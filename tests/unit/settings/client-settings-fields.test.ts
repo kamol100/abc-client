@@ -23,6 +23,7 @@ describe("client settings fields", () => {
         ["invoice_prefix", "list_invoices", "filter_position_invoices"],
         ["pid_prefix", "list_payments", "filter_position_payments"],
         ["expense_id_prefix", "list_expenses", "filter_position_expenses"],
+        ["tns_id_prefix", "list_fund_transactions", "filter_position_fund_transactions"],
         ["product_code_prefix", "list_products", "filter_position_products"],
         ["ticket_code_prefix", "list_tickets", "filter_position_tickets"],
     ] as const)("Client settings fields: keeps %s available from general settings and its list's ⚙ dialog", (key, section, position) => {

@@ -71,8 +71,8 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
   );
 
   const columns = useMemo(
-    () => getFundTransactionColumns(() => pagination, showFundColumn),
-    [pagination, showFundColumn]
+    () => getFundTransactionColumns(showFundColumn),
+    [showFundColumn]
   );
 
   const CreateAction = useMemo(() => {

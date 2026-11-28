@@ -71,6 +71,7 @@ export const SETTINGS = {
   invoice_prefix: text(),
   pid_prefix: text(),
   expense_id_prefix: text({ default: "EXP" }),
+  tns_id_prefix: text({ default: "TNS" }),
   product_code_prefix: text({ default: "PRO" }),
   ticket_code_prefix: text({ default: "TKT" }),
 

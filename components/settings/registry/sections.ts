@@ -52,6 +52,7 @@ const PREFIX_KEYS = [
   "invoice_prefix",
   "pid_prefix",
   "expense_id_prefix",
+  "tns_id_prefix",
   "product_code_prefix",
   "ticket_code_prefix",
 ] as const satisfies readonly SettingKey[];
@@ -113,6 +114,7 @@ const LIST_PAGE_GROUPS: Partial<Record<ListPageId, SettingsGroup[]>> = {
   invoices: [{ keys: ["invoice_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   payments: [{ keys: ["pid_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   expenses: [{ keys: ["expense_id_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
+  fund_transactions: [{ keys: ["tns_id_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   products: [{ keys: ["product_code_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   tickets: [{ keys: ["ticket_code_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   olts: OLT_SECTION.groups,

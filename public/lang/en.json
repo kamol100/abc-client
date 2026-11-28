@@ -4085,6 +4085,9 @@
     },
     "fund_transaction": {
         "title_plural": "Fund Transactions",
+        "tns_id": {
+            "label": "ID"
+        },
         "create_title": "Add Fund Transaction",
         "add_transaction": "Add Transaction",
         "delete_confirmation": "Are you sure you want to delete this transaction?",
@@ -5664,6 +5667,10 @@
             "expense_id_prefix": {
                 "label": "Expense ID Prefix",
                 "placeholder": "EXP"
+            },
+            "tns_id_prefix": {
+                "label": "Fund Transaction ID Prefix",
+                "placeholder": "TNS"
             },
             "product_code_prefix": {
                 "label": "Product ID Prefix",

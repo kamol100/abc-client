@@ -10,6 +10,7 @@ describe("expense id prefix setting", () => {
             "invoice_prefix",
             "pid_prefix",
             "expense_id_prefix",
+            "tns_id_prefix",
             "product_code_prefix",
             "ticket_code_prefix",
             "payment_deadline",
@@ -36,6 +37,22 @@ describe("expense id prefix setting", () => {
     it("Expense ID prefix: keeps a saved prefix", () => {
         expect(normalizeSettingValueForForm("expense_id_prefix", "BILL")).toBe("BILL");
         expect(normalizeSettingValueForForm("expense_id_prefix", " exp ")).toBe("exp");
+    });
+});
+
+describe("fund transaction id prefix setting", () => {
+    // ফান্ড ট্রানজেকশন আইডির প্রিফিক্স সেট না থাকলে ডিফল্ট TNS দেখায় কিনা যাচাই করি।
+    it("Fund transaction ID prefix: shows TNS when the company has not saved a prefix", () => {
+        expect(fieldOf("tns_id_prefix").kind).toBe("text");
+        expect(normalizeSettingValueForForm("tns_id_prefix", undefined)).toBe("TNS");
+        expect(normalizeSettingValueForForm("tns_id_prefix", null)).toBe("TNS");
+        expect(normalizeSettingValueForForm("tns_id_prefix", "   ")).toBe("TNS");
+    });
+
+    // সেভ করা প্রিফিক্স অপরিবর্তিত (ট্রিম করে) থাকে কিনা যাচাই করি।
+    it("Fund transaction ID prefix: keeps a saved prefix", () => {
+        expect(normalizeSettingValueForForm("tns_id_prefix", "FT")).toBe("FT");
+        expect(normalizeSettingValueForForm("tns_id_prefix", " trx ")).toBe("trx");
     });
 });
 

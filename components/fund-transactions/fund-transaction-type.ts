@@ -26,6 +26,8 @@ export const FundRefSchema = z
 export const FundTransactionRowSchema = z
   .object({
     id: z.coerce.number(),
+    /** Display id, e.g. TNS-001 (prefix from the tns_id_prefix setting). */
+    tns_id: z.string().nullable().optional(),
     amount: z.coerce.number().default(0),
     note: z.string().nullable().optional(),
     transfer_by: optionalNullableNumber,

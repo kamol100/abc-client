@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { ColumnDef } from "@tanstack/react-table";
 import { usePermissions } from "@/context/app-provider";
-import { cellIndex, formatMoney, toNumber } from "@/lib/helper/helper";
+import { formatMoney, toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Badge } from "@/components/ui/badge";
@@ -12,8 +12,6 @@ import { ChainDeleteModal } from "@/components/wallets/chain-delete-modal";
 import { ExpenseTransactionDeleteModal } from "@/components/fund-transactions/expense-transaction-delete-modal";
 import { FundTransactionRow } from "./fund-transaction-type";
 import DisplayCount from "../display-count";
-
-type GetPagination = () => Pagination | undefined;
 
 const TYPE_BADGE_STYLES: Record<string, string> = {
   deposit: "theme-badge-success",
@@ -71,20 +69,18 @@ const TransactionTypeCell = ({
 };
 
 export const getFundTransactionColumns = (
-  getPagination: GetPagination,
   showFundColumn = true
 ): ColumnDef<FundTransactionRow>[] => {
   const columns: ColumnDef<FundTransactionRow>[] = [
     {
-      id: "sl",
+      accessorKey: "tns_id",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="fund_transaction.sl" />
+        <DataTableColumnHeader column={column} title="fund_transaction.tns_id.label" />
       ),
       cell: ({ row }) => (
-        <div className="font-medium">{cellIndex(row.index, getPagination())}</div>
+        <span className="font-medium text-sm">{row.original.tns_id ?? "—"}</span>
       ),
       enableSorting: false,
-      enableHiding: false,
     },
     {
       accessorKey: "created_at",

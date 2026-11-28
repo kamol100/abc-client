@@ -1,3 +1,14 @@
+## Fund transactions: display id TNS-001, like expense and payment ids — 2026-11-29
+
+Committed on `master`, not pushed. Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `fund-transaction-column.tsx`: the SL column is removed; the first column is now "ID" (bn: আইডি) and shows `tns_id` (— when missing). `getFundTransactionColumns` no longer takes a pagination getter. `fund-transaction-type.ts`: `tns_id` added to the row schema.
+- New setting `tns_id_prefix` (default TNS): on the general settings form with the other id prefixes, and in the Fund Transactions list ⚙ dialog. Same permission as the other prefixes.
+- Lang: `fund_transaction.tns_id.label` and `settings…tns_id_prefix` in `en.json` and `bn.json`.
+- Tests: 2 new in `tests/unit/settings/expense-id-prefix.test.ts`; `settings-sections`, `client-settings-fields` and the `setting-values.json` fixture include the new key.
+
+Checks: `scripts/ai/typecheck` passes. Full unit run: 1590 passed, 14 failed; the same 14 fail on unchanged `master`. Not checked in a browser.
+
 ## Client list: Total Due shows what is left after part payments and discounts — 2026-11-29
 
 Committed on `master`, not pushed. No backend change.

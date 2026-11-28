@@ -4,7 +4,7 @@ import { SETTING_KEYS } from "@/components/settings/registry/fields";
 import { SECTIONS, sectionKeys, type SectionName } from "@/components/settings/registry/sections";
 import { LIST_PAGES, LIST_PAGE_IDS, filterPositionKey, listSettingsSection } from "@/components/data-table/toolbar/list-pages";
 
-const PREFIXES = ["invoice_prefix", "pid_prefix", "expense_id_prefix", "product_code_prefix", "ticket_code_prefix"];
+const PREFIXES = ["invoice_prefix", "pid_prefix", "expense_id_prefix", "tns_id_prefix", "product_code_prefix", "ticket_code_prefix"];
 const CLIENT = [
   "payment_deadline",
   "auto_inactive_client_invoice_due",
@@ -20,6 +20,7 @@ const LIST_EXTRA: Record<string, string[]> = {
   invoices: ["invoice_prefix"],
   payments: ["pid_prefix"],
   expenses: ["expense_id_prefix"],
+  fund_transactions: ["tns_id_prefix"],
   products: ["product_code_prefix"],
   tickets: ["ticket_code_prefix"],
   olts: ["olt_poll_interval", "onu_rx_power_low_dbm"],

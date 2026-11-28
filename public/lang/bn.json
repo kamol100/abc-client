@@ -4085,6 +4085,9 @@
     },
     "fund_transaction": {
         "title_plural": "ফান্ড ট্রানজেকশন",
+        "tns_id": {
+            "label": "আইডি"
+        },
         "create_title": "ফান্ড ট্রানজেকশন যোগ করুন",
         "add_transaction": "ট্রানজেকশন যোগ করুন",
         "delete_confirmation": "আপনি কি নিশ্চিত এই ট্রানজেকশনটি মুছে ফেলতে চান?",
@@ -5664,6 +5667,10 @@
             "expense_id_prefix": {
                 "label": "এক্সপেন্স আইডি প্রিফিক্স",
                 "placeholder": "EXP"
+            },
+            "tns_id_prefix": {
+                "label": "ফান্ড ট্রানজেকশন আইডি প্রিফিক্স",
+                "placeholder": "TNS"
             },
             "product_code_prefix": {
                 "label": "প্রোডাক্ট আইডি প্রিফিক্স",
