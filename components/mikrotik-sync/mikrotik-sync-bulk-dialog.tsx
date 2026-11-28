@@ -1,11 +1,24 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useRef, useState } from "react";
+import type { FieldValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import { z } from "zod";
 import FormBuilder from "@/components/form-wrapper/form-builder";
 import { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
+import MikrotikSyncReportView from "@/components/mikrotik-sync/mikrotik-sync-report";
+import {
+  MikrotikBulkImportBatchSchema,
+  type MikrotikSyncReport,
+} from "@/components/mikrotik-sync/mikrotik-sync-type";
 import { MyDialog, useMyDialogClose } from "@/components/my-dialog";
+import useApiMutation from "@/hooks/use-api-mutation";
+import { apiErrorText } from "@/lib/helper/helper";
+
+/** The dialog lists at most this many skipped clients; the summary still carries the full count. */
+const SKIPPED_LIST_LIMIT = 100;
+const REPORT_KEYS = "mikrotik_sync.bulk.report";
 
 const MikrotikSyncBulkSchema = z
   .object({
@@ -67,6 +80,13 @@ type MikrotikSyncBulkDialogProps = {
   onImported: () => void;
 };
 
+/**
+ * Scope and owner choice + submit. The API imports in batches; the form keeps requesting the next
+ * batch until none is left, so a large import never hits the server's request time limit.
+ *
+ * Closes after a clean run. When some clients were skipped the dialog stays open and lists them
+ * with the reason.
+ */
 function MikrotikSyncBulkForm({
   importIds,
   unimportedCount,
@@ -74,36 +94,97 @@ function MikrotikSyncBulkForm({
 }: Omit<MikrotikSyncBulkDialogProps, "trigger">) {
   const closeDialog = useMyDialogClose();
   const { t } = useTranslation();
+  const [report, setReport] = useState<MikrotikSyncReport | null>(null);
+  const [importedSoFar, setImportedSoFar] = useState<number | null>(null);
+  // Set by a run that has something to report; read when the form asks to close.
+  const pendingReport = useRef<MikrotikSyncReport | null>(null);
+  const { mutateAsync } = useApiMutation<unknown, FieldValues>({
+    url: "/mikrotik-sync/bulk-import",
+    method: "POST",
+    invalidateKeys: "mikrotik-sync",
+    // The form (first batch) or this component (later batch) shows the error once.
+    ignoreError: () => true,
+  });
+
+  const finish = () => {
+    onImported();
+    closeDialog?.();
+  };
+
+  const importInBatches = async (payload: FieldValues) => {
+    const total: MikrotikSyncReport = { synced: 0, skipped_count: 0, skipped: [] };
+    let afterId: number | null = null;
+    let failed = false;
+    pendingReport.current = null;
+    setImportedSoFar(0);
+    try {
+      do {
+        const data: unknown = await mutateAsync(afterId === null ? payload : { ...payload, after_id: afterId });
+        const batch = MikrotikBulkImportBatchSchema.safeParse(data);
+        if (!batch.success) break;
+        total.synced += batch.data.imported;
+        total.skipped_count += batch.data.skipped_count;
+        total.skipped.push(...batch.data.skipped.slice(0, SKIPPED_LIST_LIMIT - total.skipped.length));
+        setImportedSoFar(total.synced);
+        const next: number | null = batch.data.next_after_id ?? null;
+        // A cursor that does not move forward would repeat the same batch forever.
+        afterId = next !== null && (afterId === null || next > afterId) ? next : null;
+      } while (afterId !== null);
+    } catch (error) {
+      // Nothing done yet: the form shows the error and stays open.
+      if (total.synced + total.skipped_count === 0) throw error;
+      // Otherwise what was imported before the failure is still reported.
+      toast.error(apiErrorText(error, t));
+      failed = true;
+    } finally {
+      setImportedSoFar(null);
+    }
+
+    if (failed || total.skipped_count > 0) {
+      pendingReport.current = total;
+      if (!failed) toast.warning(t("mikrotik_sync.messages.bulk_import_partial"));
+    } else {
+      toast.success(t("mikrotik_sync.messages.bulk_import_success"));
+    }
+    return total;
+  };
+
+  if (report) return <MikrotikSyncReportView report={report} i18nPrefix={REPORT_KEYS} onClose={finish} />;
 
   return (
-    <FormBuilder
-      formSchema={MikrotikSyncBulkFieldSchema(
-        t("mikrotik_sync.bulk.scope.options.selected", { count: importIds.length }),
-        t("mikrotik_sync.bulk.scope.options.company", { count: unimportedCount }),
-      )}
-      schema={MikrotikSyncBulkSchema}
-      data={{ import_scope: "selected", import_as: "own", reseller_id: null }}
-      api="/mikrotik-sync/bulk-import"
-      mode="create"
-      method="POST"
-      queryKey="mikrotik-sync"
-      successMessage="mikrotik_sync.messages.bulk_import_queued"
-      submitTitle="mikrotik_sync.actions.import"
-      submitHoldMs={15_000}
-      grids={1}
-      onClose={() => {
-        onImported();
-        closeDialog?.();
-      }}
-      transformPayload={(values) => ({
-        import_id: values.import_scope === "company" ? [] : importIds,
-        all_import: values.import_scope === "company",
-        reseller_id:
-          values.import_as === "reseller" && typeof values.reseller_id === "number"
-            ? values.reseller_id
-            : null,
-      })}
-    />
+    <div className="flex flex-col gap-2">
+      <FormBuilder
+        formSchema={MikrotikSyncBulkFieldSchema(
+          t("mikrotik_sync.bulk.scope.options.selected", { count: importIds.length }),
+          t("mikrotik_sync.bulk.scope.options.company", { count: unimportedCount }),
+        )}
+        schema={MikrotikSyncBulkSchema}
+        data={{ import_scope: "selected", import_as: "own", reseller_id: null }}
+        mode="create"
+        queryKey="mikrotik-sync"
+        submitTitle="mikrotik_sync.actions.import"
+        grids={1}
+        onSubmit={importInBatches}
+        onClose={() => {
+          if (pendingReport.current) {
+            setReport(pendingReport.current);
+            return;
+          }
+          finish();
+        }}
+        transformPayload={(values) => ({
+          import_id: values.import_scope === "company" ? [] : importIds,
+          all_import: values.import_scope === "company",
+          reseller_id:
+            values.import_as === "reseller" && typeof values.reseller_id === "number"
+              ? values.reseller_id
+              : null,
+        })}
+      />
+      <p aria-live="polite" className="min-h-4 text-xs text-muted-foreground">
+        {importedSoFar !== null && importedSoFar > 0 ? t(`${REPORT_KEYS}.progress`, { synced: importedSoFar }) : ""}
+      </p>
+    </div>
   );
 }
 

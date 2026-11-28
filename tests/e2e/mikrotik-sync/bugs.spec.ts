@@ -14,7 +14,7 @@ type Client = {
 };
 type State = {
   clients: Client[];
-  bulkRequests: { all_import: boolean; import_id: string[]; queuedUuids: string[] }[];
+  bulkRequests: { all_import: boolean; import_id: string[] }[];
   expectedPackageId: number;
   profileClientId: number;
   companyIds: { cp: number; mk: number };
@@ -99,7 +99,6 @@ test("FT033-13 Import selected MikroTik clients: import only the selected visibl
     expect(actual.bulkRequests).toHaveLength(1);
     expect(actual.bulkRequests[0].all_import).toBe(false);
     expect(actual.bulkRequests[0].import_id).toHaveLength(1);
-    expect(actual.bulkRequests[0].queuedUuids).toEqual(actual.bulkRequests[0].import_id);
     await page.goto(`${origin("mks_cp")}/clients`);
     await expect(row(page, "visible-only-client")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("02-actual-imported-clients.png"), animations: "disabled", fullPage: true });
