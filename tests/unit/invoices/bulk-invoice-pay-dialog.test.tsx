@@ -392,6 +392,43 @@ describe("BulkInvoicePayDialog discount", () => {
         await user.click(screen.getByRole("button", { name: "force-close" }));
         expect(onOpenChange).toHaveBeenCalledWith(false);
     });
+
+    // ডিসকাউন্ট দিয়ে পেমেন্ট না করে ডায়ালগ বন্ধ করলে ক্লায়েন্ট ও রিসেলার ক্লায়েন্ট তালিকা আবার লোড হয়, যাতে সারির বকেয়া ডিসকাউন্ট বাদ দিয়ে দেখায় কি না যাচাই করি।
+    it("Bulk invoice payment dialog: closing after a discount refreshes the client and reseller client lists", async () => {
+        const user = userEvent.setup();
+        const invalidate = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+        try {
+            const onOpenChange = vi.fn();
+            renderDialog({ onOpenChange });
+
+            await user.click(screen.getByRole("button", { name: "apply-discount" }));
+            expect(invalidate).not.toHaveBeenCalled();
+
+            await new Promise((resolve) => setTimeout(resolve, 350));
+            await user.click(screen.getByRole("button", { name: "force-close" }));
+
+            expect(onOpenChange).toHaveBeenCalledWith(false);
+            const keys = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
+            expect(keys).toEqual(expect.arrayContaining([["clients"], ["reseller-clients"], ["invoices"]]));
+        } finally {
+            invalidate.mockRestore();
+        }
+    });
+
+    // ডিসকাউন্ট না দিয়ে শুধু ডায়ালগ বন্ধ করলে অকারণে তালিকা আবার লোড হয় না কি না যাচাই করি।
+    it("Bulk invoice payment dialog: closing without a discount or payment leaves the lists as they are", async () => {
+        const user = userEvent.setup();
+        const invalidate = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+        try {
+            renderDialog();
+
+            await user.click(screen.getByRole("button", { name: "force-close" }));
+
+            expect(invalidate).not.toHaveBeenCalled();
+        } finally {
+            invalidate.mockRestore();
+        }
+    });
 });
 
 const dueInvoice = (uuid: string, trackID: string) =>

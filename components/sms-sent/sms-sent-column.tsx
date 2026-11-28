@@ -8,6 +8,7 @@ import { SmsSentClientRow } from "@/components/sms-sent/sms-sent-type";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cellIndex } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
+import { clientTotalDue } from "@/components/clients/client-due";
 
 type GetPagination = () => Pagination | undefined;
 
@@ -151,8 +152,7 @@ function SmsSentClientAddressCell({ client }: { client: SmsSentClientRow }) {
 function SmsSentClientPackageCell({ client }: { client: SmsSentClientRow }) {
   const { t } = useTranslation();
   const inactive = client.status === 0;
-  const totalDue = client.invoiceDue?.reduce((sum, invoice) => sum + invoice.total_amount, 0);
-  const dueAmount = totalDue && totalDue > 0 ? totalDue : 0;
+  const dueAmount = clientTotalDue(client.invoiceDue);
 
   return (
     <div className="flex flex-col gap-0.5 min-w-[150px]">

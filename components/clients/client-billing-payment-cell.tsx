@@ -8,6 +8,7 @@ import DisplayCount from "@/components/display-count";
 import LazyBulkInvoicePayDialog from "@/components/invoices/lazy-bulk-invoice-pay-dialog";
 import { usePermissions } from "@/context/app-provider";
 import { ClientRow } from "@/components/clients/client-type";
+import { clientTotalDue } from "@/components/clients/client-due";
 import { cn } from "@/lib/utils";
 
 type Props = { client: ClientRow };
@@ -18,8 +19,8 @@ const ClientBillingPaymentCell: FC<Props> = ({ client }) => {
     const [payOpen, setPayOpen] = useState(false);
     const [payLoading, setPayLoading] = useState(false);
     const inactive = client.status === 0;
-    const totalDue = client.invoiceDue?.reduce((acc, curr) => acc + curr.total_amount, 0);
-    const dueAmount = totalDue && totalDue > 0 ? totalDue : 0;
+    // What is left to pay: discounts and part payments are already taken off.
+    const dueAmount = clientTotalDue(client.invoiceDue);
     const canPay = hasPermission("invoices.pay");
     // A due invoice wins; the wallet advance is shown only when nothing is due.
     const advanceAmount = Number(client.wallet?.balance ?? 0);

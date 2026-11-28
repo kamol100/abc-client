@@ -62,7 +62,7 @@ const client = {
     name: "Kamal",
     billing_term: "prepaid",
     payment_deadline: "20",
-    invoiceDue: [{ uuid: "inv-1", total_amount: 150 } as InvoiceDueItem],
+    invoiceDue: [{ uuid: "inv-1", total_amount: 150, after_discount_amount: 150, amount_paid: 0 } as InvoiceDueItem],
 } as ClientRow;
 
 describe("ClientBillingPaymentCell payment action", () => {
@@ -151,5 +151,87 @@ describe("ClientBillingPaymentCell payment action", () => {
         expect(screen.getByText("150").parentElement).toHaveTextContent("client.table.total_due: 150");
         expect(screen.queryByText("500")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "client.actions.pay" })).toBeInTheDocument();
+    });
+
+    // আংশিক পরিশোধের পর সারিতে মূল বিল নয়, শুধু বাকি টাকা দেখানো হচ্ছে কি না যাচাই করি (৫০০ বিলে ২০০ দেওয়া হলে ৩০০)।
+    it("Client billing payment cell: shows only the amount left after a part payment", () => {
+        render(
+            <ClientBillingPaymentCell
+                client={{
+                    ...client,
+                    invoiceDue: [
+                        { uuid: "inv-1", total_amount: 500, after_discount_amount: 500, amount_paid: 200 } as InvoiceDueItem,
+                    ],
+                }}
+            />,
+        );
+
+        expect(screen.getByText("300").parentElement).toHaveTextContent("client.table.total_due: 300");
+        expect(screen.queryByText("500")).not.toBeInTheDocument();
+    });
+
+    // ডিসকাউন্ট দেওয়ার পর সারির বকেয়া থেকে ডিসকাউন্ট (ইনভয়েস ও লাইন দুটোই) বাদ যাচ্ছে কি না যাচাই করি।
+    it("Client billing payment cell: takes the invoice discount off the due amount", () => {
+        render(
+            <ClientBillingPaymentCell
+                client={{
+                    ...client,
+                    invoiceDue: [
+                        {
+                            uuid: "inv-1",
+                            total_amount: 500,
+                            discount: 50,
+                            line_total_discount: 20,
+                            after_discount_amount: 430,
+                            amount_paid: 0,
+                        } as InvoiceDueItem,
+                    ],
+                }}
+            />,
+        );
+
+        expect(screen.getByText("430")).toBeInTheDocument();
+        expect(screen.queryByText("500")).not.toBeInTheDocument();
+    });
+
+    // কয়েকটি ইনভয়েস থাকলে প্রতিটির বাকি টাকা যোগ করে মোট বকেয়া দেখানো হচ্ছে কি না যাচাই করি।
+    it("Client billing payment cell: adds up what is left on every unpaid invoice", () => {
+        render(
+            <ClientBillingPaymentCell
+                client={{
+                    ...client,
+                    invoiceDue: [
+                        { uuid: "inv-1", total_amount: 500, after_discount_amount: 450, amount_paid: 100 } as InvoiceDueItem,
+                        { uuid: "inv-2", total_amount: 300, after_discount_amount: 300, amount_paid: 0 } as InvoiceDueItem,
+                    ],
+                }}
+            />,
+        );
+
+        expect(screen.getByText("650")).toBeInTheDocument();
+    });
+
+    // পেমেন্ট বা ডিসকাউন্টের পর তালিকা আবার লোড হলে একই সারির বকেয়া নতুন তথ্য অনুযায়ী বদলায় কি না যাচাই করি।
+    it("Client billing payment cell: updates the due amount when the refreshed row brings a discount or payment", () => {
+        const before = {
+            ...client,
+            invoiceDue: [{ uuid: "inv-1", total_amount: 500, after_discount_amount: 500, amount_paid: 0 } as InvoiceDueItem],
+        } as ClientRow;
+        const { rerender } = render(<ClientBillingPaymentCell client={before} />);
+        expect(screen.getByText("500")).toBeInTheDocument();
+
+        rerender(
+            <ClientBillingPaymentCell
+                client={{
+                    ...before,
+                    invoiceDue: [
+                        { uuid: "inv-1", total_amount: 500, discount: 100, after_discount_amount: 400, amount_paid: 150 } as InvoiceDueItem,
+                    ],
+                }}
+            />,
+        );
+
+        expect(screen.getByText("250")).toBeInTheDocument();
+        expect(screen.queryByText("500")).not.toBeInTheDocument();
     });
 });

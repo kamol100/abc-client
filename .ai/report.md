@@ -1,3 +1,13 @@
+## Client list: Total Due shows what is left after part payments and discounts — 2026-11-29
+
+Committed on `master`, not pushed. No backend change.
+
+- The row's Total Due added up `total_amount`, the bill before discounts and payments. A 500 bill with 200 paid still showed 500, and a discount never changed it. New `components/clients/client-due.ts` (`invoiceDueBalance`, `clientTotalDue`) sums `after_discount_amount − amount_paid`, used by `client-billing-payment-cell.tsx` and the SMS-sent client list (`sms-sent-column.tsx`, same bug).
+- `bulk-invoice-pay-dialog.tsx`: closing after a discount, or after paying, now also refreshes `reseller-clients`, so the reseller client report's due column updates like the company client list. The backend already clears its client list cache on discount and bulk pay.
+- Tests: 4 new in `tests/unit/clients/client-billing-payment-cell.test.tsx` (part payment, discount, several invoices, refreshed row); its fixture now carries `after_discount_amount`/`amount_paid`. 2 new in `tests/unit/invoices/bulk-invoice-pay-dialog.test.tsx` (close after discount refreshes both client lists; plain close refreshes nothing).
+
+Checks: `scripts/ai/typecheck` passes. Touched test files: 26 passed. Full unit run: 1586 passed, 14 failed in the same 9 files that fail on the previous `master`. Not checked in a browser.
+
 ## Bulk pay: a reused pay dialog no longer pays or prints an earlier client's invoices — 2026-11-29
 
 Committed on `master`, not pushed. Backend part: `isp-backend/.ai/report.md`, same date.

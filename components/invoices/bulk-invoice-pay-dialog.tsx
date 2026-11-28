@@ -214,8 +214,11 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     const queryClient = useQueryClient();
     // Refetching while the host table shows its loading skeleton would unmount this
     // component and the print dialog with it, so lists refresh after printing.
+    // The reseller client report has its own key; its due column must follow too.
     const refreshLists = useCallback(() => {
-        ["clients", "invoices"].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+        ["clients", "reseller-clients", "invoices"].forEach((key) =>
+            queryClient.invalidateQueries({ queryKey: [key] }),
+        );
     }, [queryClient]);
 
     const handleOpenChange = useCallback(
