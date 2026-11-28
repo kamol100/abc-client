@@ -1,0 +1,118 @@
+"use client";
+
+import { ColumnDef } from "@tanstack/react-table";
+import { useTranslation } from "react-i18next";
+import { Badge } from "@/components/ui/badge";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { BkashPaymentRetry } from "@/components/bkash-payments/bkash-payment-retry";
+import {
+  canRetryBkashPayment,
+  type BkashPaymentRow,
+  type BkashPaymentStatus,
+} from "@/components/bkash-payments/bkash-payment-type";
+import { formatMoney } from "@/lib/helper/helper";
+import { cn } from "@/lib/utils";
+
+const STATUS_STYLES: Record<BkashPaymentStatus, string> = {
+  created: "bg-muted text-muted-foreground hover:bg-muted",
+  completed: "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15 dark:text-amber-400",
+  recorded: "bg-green-500/15 text-green-600 hover:bg-green-500/15 dark:text-green-400",
+  failed: "bg-red-500/15 text-red-600 hover:bg-red-500/15 dark:text-red-400",
+  cancelled: "bg-muted text-muted-foreground hover:bg-muted",
+  expired: "bg-muted text-muted-foreground hover:bg-muted",
+  needs_review: "bg-red-500/15 text-red-600 hover:bg-red-500/15 dark:text-red-400",
+};
+
+function StatusBadge({ status }: { status: BkashPaymentStatus }) {
+  const { t } = useTranslation();
+  return <Badge className={cn("whitespace-nowrap", STATUS_STYLES[status])}>{t(`bkash_payment.status.${status}`)}</Badge>;
+}
+
+function PurposeLabel({ purpose }: { purpose: BkashPaymentRow["purpose"] }) {
+  const { t } = useTranslation();
+  return <span>{t(`bkash_payment.purpose.${purpose}`)}</span>;
+}
+
+function formatDateTime(value: string | null | undefined): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+export const BkashPaymentColumns = (canRetry: boolean): ColumnDef<BkashPaymentRow>[] => [
+  {
+    accessorKey: "payment_id",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.payment_id" />,
+    cell: ({ row }) => (
+      <div className="flex flex-col">
+        <span className="font-mono text-xs">{row.original.payment_id}</span>
+        {row.original.trx_id ? (
+          <span className="font-mono text-xs text-muted-foreground">{row.original.trx_id}</span>
+        ) : null}
+      </div>
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
+  {
+    id: "payer",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.payer" />,
+    cell: ({ row }) => (
+      <div className="flex flex-col">
+        <span>{row.original.client?.name ?? row.original.payer_account ?? "—"}</span>
+        {row.original.client?.pppoe_username ? (
+          <span className="text-xs text-muted-foreground">{row.original.client.pppoe_username}</span>
+        ) : null}
+      </div>
+    ),
+    enableSorting: false,
+  },
+  {
+    accessorKey: "purpose",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.purpose.label" />,
+    cell: ({ row }) => <PurposeLabel purpose={row.original.purpose} />,
+    enableSorting: false,
+  },
+  {
+    accessorKey: "amount",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.amount" />,
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatMoney(row.original.paid_amount ?? row.original.amount, 2)}</span>
+    ),
+    enableSorting: false,
+  },
+  {
+    accessorKey: "status",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.status.label" />,
+    cell: ({ row }) => <StatusBadge status={row.original.status} />,
+    enableSorting: false,
+  },
+  {
+    id: "note",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.note" />,
+    cell: ({ row }) => (
+      <span className="block max-w-xs whitespace-normal text-xs text-muted-foreground">
+        {row.original.error ?? row.original.note ?? ""}
+      </span>
+    ),
+    enableSorting: false,
+  },
+  {
+    accessorKey: "created_at",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.created_at" />,
+    cell: ({ row }) => <span className="whitespace-nowrap text-xs">{formatDateTime(row.original.created_at)}</span>,
+    enableSorting: false,
+  },
+  {
+    id: "actions",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} className="mr-3 flex justify-end capitalize" title="common.actions" />
+    ),
+    cell: ({ row }) => (
+      // The cell keeps its width whether or not the button shows, so rows do not shift.
+      <div className="mr-3 flex min-h-8 min-w-32 items-center justify-end">
+        {canRetry && canRetryBkashPayment(row.original) ? <BkashPaymentRetry id={row.original.id} /> : null}
+      </div>
+    ),
+  },
+];

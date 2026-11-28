@@ -79,6 +79,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/agents": "menu.agents.title",
   "/agent-transactions": "menu.agent_transactions.title",
   "/fund-transactions": "menu.funds.transaction.title",
+  "/bkash-payments": "menu.payments.gateways.bkash_payments.title",
   "/staffs": "menu.staffs.title",
   "/salaries": "menu.staffs.salaries.title",
   "/my-wallets": "menu.wallets.my_wallets.title",

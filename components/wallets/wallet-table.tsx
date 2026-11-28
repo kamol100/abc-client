@@ -89,6 +89,14 @@ export const MyWalletTable: FC = () => {
       router.replace("/my-wallets?payment=success");
     },
     onError: (error) => {
+      // "processing": bKash has the money but the wallet is not credited yet. Not a failure.
+      const review =
+        (error as { error?: { status?: string } } | null)?.error?.status === "processing";
+      if (review) {
+        toast.info(t("wallet.messages.payment_review"));
+        router.replace("/my-wallets?payment=review");
+        return;
+      }
       toast.error(t(String(parseApiError(error) || "wallet.messages.recharge_failed")));
       router.replace("/my-wallets?payment=failure");
     },
@@ -114,6 +122,9 @@ export const MyWalletTable: FC = () => {
       )}
       {paymentStatus === "failure" && (
         <StatusNotice type="error" message={t("wallet.messages.payment_failed")} />
+      )}
+      {paymentStatus === "review" && (
+        <StatusNotice type="info" message={t("wallet.messages.payment_review")} />
       )}
       {paymentStatus === "success" && (
         <StatusNotice type="success" message={t("wallet.messages.payment_success")} />

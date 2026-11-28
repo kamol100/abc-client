@@ -376,6 +376,8 @@
             "back_to_pay": "Back to Pay",
             "back_to_dashboard": "Back to dashboard",
             "back_to_invoices": "Back to invoices",
+            "processing": "bKash received your payment. It is being processed and will show on your account shortly. Please do not pay again.",
+            "payment_id": "Payment ID: {{id}}",
             "dismiss": "Dismiss"
         },
         "short_link": {
@@ -3637,6 +3639,7 @@
         "messages": {
             "processing_payment": "Processing payment...",
             "payment_failed": "Payment failed. Please try again.",
+            "payment_review": "bKash received your payment, but the recharge could not be completed. It has been kept for review; please do not pay again.",
             "payment_success": "Payment completed successfully.",
             "recharge_successful": "Wallet recharge successful.",
             "recharge_failed": "Wallet recharge failed.",
@@ -5173,6 +5176,34 @@
         "omitted_days": "Days without recorded traffic are not shown",
         "retry": "Retry"
     },
+    "bkash_payment": {
+        "title_plural": "bKash Payments",
+        "payment_id": "Payment ID",
+        "trx_id": "Transaction ID",
+        "payer": "Paid by",
+        "purpose": {
+            "label": "For",
+            "client_invoice": "Client bill",
+            "wallet_recharge": "Wallet recharge",
+            "subscription": "Subscription"
+        },
+        "amount": "Amount",
+        "status": {
+            "label": "Status",
+            "created": "Started",
+            "completed": "Received, not recorded",
+            "recorded": "Recorded",
+            "failed": "Failed",
+            "cancelled": "Cancelled",
+            "expired": "Expired",
+            "needs_review": "Needs review"
+        },
+        "note": "Note",
+        "created_at": "Started at",
+        "retry": "Record again",
+        "retry_success": "The payment has been recorded.",
+        "search": "Search by payment ID, transaction ID or invoice"
+    },
     "menu": {
         "dashboard": {
             "title": "Dashboard"
@@ -5234,7 +5265,13 @@
         "payments": {
             "title": "Payments",
             "gateways": {
-                "title": "Payment Gateways"
+                "title": "Payment Gateways",
+                "gateway": {
+                    "title": "Gateway"
+                },
+                "bkash_payments": {
+                    "title": "bKash Payments"
+                }
             }
         },
         "traffic_report": {
@@ -8214,6 +8251,7 @@
                 "failed": "Payment failed.",
                 "pending": "Payment is still pending.",
                 "session": "Payment session was not found.",
+                "review": "bKash received your payment, but the invoices could not be marked paid. It has been kept for review; please do not pay again.",
                 "amount": "Paid amount does not match the selected invoices.",
                 "bkash": "bKash is not available for subscription payments."
             }

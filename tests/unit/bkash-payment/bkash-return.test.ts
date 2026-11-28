@@ -45,6 +45,10 @@ describe("bKash return target", () => {
     expect(resolveBkashReturnTarget("javascript:alert(1)", null)).toBe("pay");
     expect(bkashPaymentSuccessPath("client-dashboard")).toBe("/client/dashboard?payment=success");
     expect(bkashPaymentSuccessPath("pay")).toBe("/pay?payment=success");
+    expect(bkashPaymentSuccessPath("pay", "recorded")).toBe("/pay?payment=success");
+    expect(bkashPaymentSuccessPath("client-invoices", "processing")).toBe(
+      "/client/invoices?payment=processing",
+    );
   });
 
   // বিকাশ পেমেন্ট যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps the callback on this origin and puts the return key in the query»।

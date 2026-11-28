@@ -384,10 +384,14 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
     {
       id: 10,
       title: t("menu.payments.gateways.title"),
-      url: "/payment-gateways",
+      url: "#",
       icon: Banknote,
-      permissions: ["payment-gateways.access"],
+      permissions: ["payment-gateways.access", "bkash-payments.access"],
       feature: "billing",
+      items: [
+        { title: t("menu.payments.gateways.gateway.title"), url: "/payment-gateways", permission: "payment-gateways.access" },
+        { title: t("menu.payments.gateways.bkash_payments.title"), url: "/bkash-payments", permission: "bkash-payments.access" },
+      ],
     },
     {
       id: 36,
