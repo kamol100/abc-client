@@ -5265,7 +5265,13 @@
         "payments": {
             "title": "Payments",
             "gateways": {
-                "title": "Payment Gateways"
+                "title": "Payment Gateways",
+                "gateway": {
+                    "title": "Gateway"
+                },
+                "bkash_payments": {
+                    "title": "bKash Payments"
+                }
             }
         },
         "traffic_report": {
@@ -5405,9 +5411,6 @@
             "title": "Funds",
             "transaction": {
                 "title": "Fund Transactions"
-            },
-            "bkash_payments": {
-                "title": "bKash Payments"
             }
         },
         "staffs": {

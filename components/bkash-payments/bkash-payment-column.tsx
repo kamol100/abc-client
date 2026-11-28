@@ -17,10 +17,10 @@ const STATUS_STYLES: Record<BkashPaymentStatus, string> = {
   created: "bg-muted text-muted-foreground hover:bg-muted",
   completed: "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15 dark:text-amber-400",
   recorded: "bg-green-500/15 text-green-600 hover:bg-green-500/15 dark:text-green-400",
-  failed: "bg-destructive/15 text-destructive hover:bg-destructive/15",
+  failed: "bg-red-500/15 text-red-600 hover:bg-red-500/15 dark:text-red-400",
   cancelled: "bg-muted text-muted-foreground hover:bg-muted",
   expired: "bg-muted text-muted-foreground hover:bg-muted",
-  needs_review: "bg-destructive/15 text-destructive hover:bg-destructive/15",
+  needs_review: "bg-red-500/15 text-red-600 hover:bg-red-500/15 dark:text-red-400",
 };
 
 function StatusBadge({ status }: { status: BkashPaymentStatus }) {

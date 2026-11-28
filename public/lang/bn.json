@@ -5265,7 +5265,13 @@
         "payments": {
             "title": "পেমেন্ট",
             "gateways": {
-                "title": "পেমেন্ট গেটওয়ে"
+                "title": "পেমেন্ট গেটওয়ে",
+                "gateway": {
+                    "title": "গেটওয়ে"
+                },
+                "bkash_payments": {
+                    "title": "বিকাশ পেমেন্ট"
+                }
             }
         },
         "traffic_report": {
@@ -5405,9 +5411,6 @@
             "title": "ফান্ড",
             "transaction": {
                 "title": "ফান্ড ট্রানজেকশন"
-            },
-            "bkash_payments": {
-                "title": "বিকাশ পেমেন্ট"
             }
         },
         "staffs": {

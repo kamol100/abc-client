@@ -277,12 +277,11 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.funds.title"),
       url: "#",
       icon: Landmark,
-      permissions: ["funds.access", "fund-transactions.access", "bkash-payments.access"],
+      permissions: ["funds.access", "fund-transactions.access"],
       feature: "finance",
       items: [
         { title: t("menu.funds.title"), url: "/funds", permission: "funds.access" },
         { title: t("menu.funds.transaction.title"), url: "/fund-transactions", permission: "fund-transactions.access" },
-        { title: t("menu.funds.bkash_payments.title"), url: "/bkash-payments", permission: "bkash-payments.access" },
       ],
     },
     {
@@ -385,10 +384,14 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
     {
       id: 10,
       title: t("menu.payments.gateways.title"),
-      url: "/payment-gateways",
+      url: "#",
       icon: Banknote,
-      permissions: ["payment-gateways.access"],
+      permissions: ["payment-gateways.access", "bkash-payments.access"],
       feature: "billing",
+      items: [
+        { title: t("menu.payments.gateways.gateway.title"), url: "/payment-gateways", permission: "payment-gateways.access" },
+        { title: t("menu.payments.gateways.bkash_payments.title"), url: "/bkash-payments", permission: "bkash-payments.access" },
+      ],
     },
     {
       id: 36,
