@@ -1,3 +1,15 @@
+## bKash: real result on the pay, wallet and subscription pages; staff list of bKash payments — 2026-11-29
+
+Committed on branch `feat/bkash-payment-record` (a0898ab), not pushed. Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `use-bkash-payment.ts`: `executePayment` returns `state` (`recorded` or `processing`). When execute fails or the request is lost, it asks `GET /v1/bkash/status/{paymentID}` before saying the payment failed. `bkashPaymentSuccessPath(target, state)` returns `?payment=processing` for a payment bKash received but that is not recorded yet.
+- `BkashPaymentResultNotice`: amber "being processed, do not pay again" notice for `payment=processing`; it does not auto-hide. The callback page shows the payment ID under a failure.
+- `wallet-table.tsx` and `my-subscription.tsx`: a "kept for review" answer shows an info notice (`payment=review`), not a failure.
+- New `components/bkash-payments/` (type, filter, column, table, retry button), page `/bkash-payments`, menu item under Funds (`bkash-payments.access`); "Record again" needs `bkash-payments.retry` and shows only for `needs_review` and `completed` rows.
+- i18n: `bkash_payment.*`, `menu.funds.bkash_payments.title`, `pay.bkash.processing`, `pay.bkash.payment_id`, `wallet.messages.payment_review`, `subscription.payment.errors.review` in `en.json` and `bn.json`.
+
+Checks: `scripts/ai/typecheck` passes. `tests/unit/bkash-payment`: 20 passed (2 assertions added for the processing state). Full unit run: 14 failed in 9 files, the same files and counts as on `master` without these changes. Not done: browser check of the new list and the notices (light and dark, layout shift), which `UI-update.mdc` asks for.
+
 ## SMS send: the invoice_due list includes partly paid invoices — 2026-11-29
 
 Uncommitted on branch `fix/sms-invoice-due-partial`. Backend part: `isp-backend/.ai/report.md`, same date.
