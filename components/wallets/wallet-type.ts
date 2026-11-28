@@ -36,6 +36,8 @@ export const LinkedPaymentChainSchema = z
     invoice: z.coerce.string().nullable().optional(),
     invoice_deleted: z.boolean().default(false),
     fund: z.string().nullable().optional(),
+    /** Sequence ids (tns_id) of the fund transactions that go too, comma separated. */
+    fund_transaction: z.string().nullable().optional(),
     /** A wallet transaction goes too. False for an ordinary bill payment, which has none. */
     wallet: z.boolean().nullable().optional(),
   })

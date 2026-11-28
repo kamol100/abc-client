@@ -1,3 +1,16 @@
+## Payment delete: confirmation lists the fund transaction (with its sequence ID) that goes too — 2026-11-29
+
+Committed on `master`, not pushed. Backend part: `isp-backend/.ai/report.md`, same date.
+
+- Payment list: when the API sends `linked`, the delete button opens `ChainDeleteModal`, the same one linked fund transactions use. It shows ticked entries for the payment, "Fund transaction TNS-… (fund)" with the balance change, the wallet transaction and invoice when they go too, and the type-OK step. A row without `linked` (older API) keeps the plain `DeleteModal`.
+- `ChainDeleteModal` takes an optional `description` key; the payment list passes `payment.chain_delete_description`.
+- `chainDeleteEntries`: the fund transaction entry carries the sequence ID when `linked.fund_transaction` is set (new key `wallet.chain_delete.entries.fund_transaction_with_id`). The fund and wallet transaction lists show it too.
+- New keys in `en.json` and `bn.json`: `payment.chain_delete_description`, `wallet.chain_delete.entries.fund_transaction_with_id`.
+- `payment-column.tsx`, `payment-type.ts` and `wallet-type.ts` keep their CRLF line endings.
+- Tests: new `tests/unit/wallets/chain-delete-modal.test.tsx` (2); 2 new in `chain-delete.test.ts` and its label check extended; 2 new in `tests/unit/payments/payment-column.test.tsx`.
+
+Checks: `scripts/ai/typecheck` passes. Full unit run: 1596 passed, 14 failed in the same 9 files that fail on the previous `master`. The live vp API (`GET /payments`) returns `linked.fund_transaction` (TNS-001…TNS-004). Not checked in a browser.
+
 ## Fund transactions: display id TNS-001, like expense and payment ids — 2026-11-29
 
 Committed on `master`, not pushed. Backend part: `isp-backend/.ai/report.md`, same date.
@@ -40,7 +53,7 @@ No code changed; investigation only.
 
 ## Ticket list: client name links to the client view — 2026-11-28
 
-Not committed; working tree changes on `master`. Backend part: `isp-backend/.ai/report.md`, same date.
+Committed on `master`, not pushed. Backend part: `isp-backend/.ai/report.md`, same date.
 
 - `components/tickets/ticket-column.tsx`: the client name in the ticket list is now a `ClientViewLink`, so it follows the company's "Open client view in" setting like the other lists. New exported `TicketClientCell`.
 - The link shows only with the `clients.show` permission and when the row has the client's `uuid`; otherwise the name is plain text as before. The phone line is unchanged.

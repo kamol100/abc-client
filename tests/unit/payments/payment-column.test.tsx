@@ -23,7 +23,23 @@ const permissions = vi.hoisted(() => ({
 }));
 
 vi.mock("@/components/delete-modal", () => ({
-    DeleteModal: () => null,
+    DeleteModal: ({ api_url }: { api_url: string }) => <div data-testid="plain-delete">{api_url}</div>,
+}));
+
+vi.mock("@/components/wallets/chain-delete-modal", () => ({
+    ChainDeleteModal: ({
+        api_url,
+        linked,
+        description,
+    }: {
+        api_url: string;
+        linked: { fund_transaction?: string | null };
+        description?: string;
+    }) => (
+        <div data-testid="chain-delete" data-description={description}>
+            {api_url} {linked.fund_transaction}
+        </div>
+    ),
 }));
 
 vi.mock("next/link", () => ({
@@ -107,5 +123,47 @@ describe("payment client column", () => {
 
         expect(view?.queryByRole("link")).not.toBeInTheDocument();
         expect(view?.getByText("—")).toBeInTheDocument();
+    });
+});
+
+const actionsColumn = PaymentColumns.find((column) => column.id === "actions");
+
+const renderActionsCell = (payment: Partial<PaymentRow>) => {
+    const cell = actionsColumn?.cell;
+
+    expect(typeof cell).toBe("function");
+    if (typeof cell !== "function") return;
+
+    return render(cell({ row: { original: { id: "pay-uuid", amount: 500, ...payment } } } as never) as ReactElement);
+};
+
+describe("payment delete action", () => {
+    // পেমেন্টের সাথে fund লেনদেন যুক্ত থাকলে মোছার বোতাম যুক্ত এন্ট্রির তালিকাসহ নিশ্চিতকরণ খোলে এবং fund লেনদেনের আইডি পায় কি না যাচাই করি।
+    it("Payment delete: uses the linked-entries confirmation with the fund transaction ID when the payment has one", () => {
+        const view = renderActionsCell({
+            linked: {
+                source: null,
+                amount: 500,
+                payment: "PAY-9",
+                invoice: "INV-9",
+                invoice_deleted: false,
+                fund: "cash",
+                fund_transaction: "FT-0007",
+                wallet: false,
+            },
+        });
+
+        const modal = view?.getByTestId("chain-delete");
+        expect(modal).toHaveTextContent("/payments/pay-uuid FT-0007");
+        expect(modal).toHaveAttribute("data-description", "payment.chain_delete_description");
+        expect(view?.queryByTestId("plain-delete")).not.toBeInTheDocument();
+    });
+
+    // API যুক্ত এন্ট্রির তথ্য না পাঠালে আগের সাধারণ মোছার নিশ্চিতকরণই দেখায় কি না যাচাই করি।
+    it("Payment delete: keeps the plain confirmation when the API sends no linked entries", () => {
+        const view = renderActionsCell({ linked: null });
+
+        expect(view?.getByTestId("plain-delete")).toHaveTextContent("/payments/pay-uuid");
+        expect(view?.queryByTestId("chain-delete")).not.toBeInTheDocument();
     });
 });

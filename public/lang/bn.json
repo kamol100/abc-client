@@ -2678,6 +2678,7 @@
         }
     },
     "payment": {
+        "chain_delete_description": "এই পেমেন্ট মুছলে নিচের সব এন্ট্রিও মুছে যাবে।",
         "title_plural": "পেমেন্ট",
         "create_title": "বিল যোগ করুন",
         "edit_title": "পেমেন্ট এডিট",
@@ -3534,6 +3535,7 @@
                 "invoice": "ইনভয়েস {{id}}",
                 "payment": "পেমেন্ট {{id}}",
                 "fund_transaction": "ফান্ড লেনদেন ({{fund}})",
+                "fund_transaction_with_id": "ফান্ড লেনদেন {{id}} ({{fund}})",
                 "wallet_transaction": "ওয়ালেট লেনদেন"
             },
             "effects": {

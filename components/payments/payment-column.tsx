@@ -6,6 +6,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { DeleteModal } from "@/components/delete-modal";
+import { ChainDeleteModal } from "@/components/wallets/chain-delete-modal";
 import DisplayCount from "@/components/display-count";
 import { isWalletPaid, PaymentRow } from "@/components/payments/payment-type";
 import { Badge } from "@/components/ui/badge";
@@ -193,10 +194,20 @@ export const PaymentColumns: ColumnDef<PaymentRow>[] = [
             const paymentId = String(payment.id);
             return (
                 <div className="flex items-end justify-end gap-1 mr-2">
-                    <DeleteModal
-                        api_url={`/payments/${paymentId}`}
-                        keys="payments"
-                    />
+                    {payment.linked ? (
+                        // Names the fund transaction (with its sequence id) and every
+                        // other record the delete takes with the payment.
+                        <ChainDeleteModal
+                            api_url={`/payments/${paymentId}`}
+                            linked={payment.linked}
+                            description="payment.chain_delete_description"
+                        />
+                    ) : (
+                        <DeleteModal
+                            api_url={`/payments/${paymentId}`}
+                            keys="payments"
+                        />
+                    )}
                 </div>
             );
         },

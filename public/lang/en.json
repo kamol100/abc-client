@@ -2678,6 +2678,7 @@
         }
     },
     "payment": {
+        "chain_delete_description": "Deleting this payment also deletes every entry below.",
         "title_plural": "Payments",
         "create_title": "Add Bill",
         "edit_title": "Edit Payment",
@@ -3534,6 +3535,7 @@
                 "invoice": "Invoice {{id}}",
                 "payment": "Payment {{id}}",
                 "fund_transaction": "Fund transaction ({{fund}})",
+                "fund_transaction_with_id": "Fund transaction {{id}} ({{fund}})",
                 "wallet_transaction": "Wallet transaction"
             },
             "effects": {

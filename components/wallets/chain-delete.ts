@@ -42,11 +42,15 @@ export function chainDeleteEntries(linked: LinkedPaymentChain): ChainDeleteEntry
   }
 
   if (fund !== "") {
+    // Older API answers do not send the fund transaction's sequence id.
+    const fundTransactionId = linked.fund_transaction?.trim() ?? "";
     entries.push({
       key: "fund_transaction",
-      label: "wallet.chain_delete.entries.fund_transaction",
+      label: fundTransactionId
+        ? "wallet.chain_delete.entries.fund_transaction_with_id"
+        : "wallet.chain_delete.entries.fund_transaction",
       effect: "wallet.chain_delete.effects.fund_decrease",
-      values: { id: "", fund },
+      values: { id: fundTransactionId, fund },
     });
   }
 

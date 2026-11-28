@@ -26,13 +26,19 @@ const CHAIN_QUERY_KEYS =
 interface ChainDeleteModalProps {
   api_url: string;
   linked: LinkedPaymentChain;
+  /** Translation key of the line under the title. Defaults to the transaction wording. */
+  description?: string;
 }
 
 /**
- * Delete confirmation for a wallet or fund transaction that belongs to a payment.
+ * Delete confirmation for a payment, or a wallet or fund transaction that belongs to one.
  * It names every record the delete takes with it, and the user types OK to allow it.
  */
-export function ChainDeleteModal({ api_url, linked }: ChainDeleteModalProps) {
+export function ChainDeleteModal({
+  api_url,
+  linked,
+  description = "wallet.chain_delete.description",
+}: ChainDeleteModalProps) {
   const { t } = useTranslation();
   const inputId = useId();
   const [typed, setTyped] = useState("");
@@ -93,7 +99,7 @@ export function ChainDeleteModal({ api_url, linked }: ChainDeleteModalProps) {
           <div className="space-y-2">
             <DialogTitle className="text-center">{t("common.confirm_delete")}</DialogTitle>
             <DialogDescription className="text-center">
-              {t("wallet.chain_delete.description")}
+              {t(description)}
             </DialogDescription>
           </div>
         </div>

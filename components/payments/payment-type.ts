@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LinkedPaymentChainSchema } from "@/components/wallets/wallet-type";
 
 const ClientRefSchema = z.object({
     id: z.coerce.number(),
@@ -67,6 +68,8 @@ export const PaymentRowSchema = z.object({
     source: z.string().nullable().optional(),
     payment_type: PaymentTypeRefSchema.nullable().optional(),
     payment_type_id: z.coerce.number().nullable().optional(),
+    /** What deleting this payment takes with it (fund transaction, wallet entry, invoice). */
+    linked: LinkedPaymentChainSchema.nullable().optional(),
 }).passthrough();
 
 export type PaymentRow = z.infer<typeof PaymentRowSchema>;

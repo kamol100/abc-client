@@ -90,6 +90,32 @@ describe("Linked delete confirmation", () => {
         expect(chainDeleteDueAgainInvoice(billPayment)).toBe("INV-9");
     });
 
+    // API fund লেনদেনের ক্রমিক আইডি (tns_id) পাঠালে fund লেনদেনের এন্ট্রিতে সেই আইডি সহ লেবেল দেখায় কি না যাচাই করি।
+    it("Fund transaction entry: shows the fund transaction sequence ID when the API sends it", () => {
+        const billPayment = LinkedPaymentChainSchema.parse({
+            source: null,
+            amount: 500,
+            payment: "PAY-9",
+            invoice: "INV-9",
+            invoice_deleted: false,
+            fund: "cash",
+            fund_transaction: "FT-0007",
+            wallet: false,
+        });
+        const fundEntry = chainDeleteEntries(billPayment).find((entry) => entry.key === "fund_transaction");
+
+        expect(fundEntry?.label).toBe("wallet.chain_delete.entries.fund_transaction_with_id");
+        expect(fundEntry?.values).toEqual({ id: "FT-0007", fund: "cash" });
+    });
+
+    // পুরনো API উত্তরে fund লেনদেনের আইডি না থাকলে আগের মতো শুধু ফান্ডের নাম সহ লেবেল দেখায় কি না যাচাই করি।
+    it("Fund transaction entry: keeps the fund-name label when the API sends no sequence ID", () => {
+        const fundEntry = chainDeleteEntries(recharge).find((entry) => entry.key === "fund_transaction");
+
+        expect(fundEntry?.label).toBe("wallet.chain_delete.entries.fund_transaction");
+        expect(fundEntry?.values.id).toBe("");
+    });
+
     // OK লিখলেই কেবল delete অনুমতি পায় কি না যাচাই করি।
     it("Confirm word: allows the delete only after OK is typed", () => {
         expect(isChainDeleteConfirmed("OK")).toBe(true);
@@ -127,6 +153,9 @@ describe("Linked delete confirmation", () => {
             expect(text.entries.invoice).toContain("{{id}}");
             expect(text.entries.payment).toContain("{{id}}");
             expect(text.entries.fund_transaction).toContain("{{fund}}");
+            expect(text.entries.fund_transaction_with_id).toContain("{{id}}");
+            expect(text.entries.fund_transaction_with_id).toContain("{{fund}}");
+            expect(lang.payment.chain_delete_description).toBeTruthy();
             expect(text.entries.wallet_transaction).toBeTruthy();
             expect(text.effects.fund_decrease).toContain("{{amount}}");
             expect(text.effects.wallet_decrease).toContain("{{amount}}");
