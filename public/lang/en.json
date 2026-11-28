@@ -4953,6 +4953,24 @@
                 "errors": {
                     "required": "Reseller is required"
                 }
+            },
+            "report": {
+                "progress": "Imported {{synced}} clients so far…",
+                "summary": "Imported {{synced}} clients, skipped {{skipped}}.",
+                "skipped_title": "Skipped clients",
+                "more": "Showing the first {{shown}} of {{total}} skipped clients.",
+                "close": "Close",
+                "reasons": {
+                    "not_in_mikrotik": "Not found in MikroTik. Run MikroTik Import again.",
+                    "package_missing": "No package in the app for profile {{profile}}",
+                    "package_unpriced": "Package {{profile}} has no price. Set the price first.",
+                    "already_exists": "Already a client in the app. Linked to that client.",
+                    "name_missing": "The MikroTik user has no name",
+                    "router_unreachable": "Could not connect to the MikroTik router",
+                    "network_missing": "Network not found",
+                    "failed": "Import failed. Try again.",
+                    "unknown": "Could not be imported"
+                }
             }
         },
         "messages": {
@@ -4964,7 +4982,8 @@
             "delete_confirmation": "Are you sure you want to delete this synced client?",
             "delete_client_confirmation": "Are you sure you want to delete this client?",
             "select_all_pages": "All clients ({{count}}) across every page will be imported.",
-            "bulk_import_queued": "Bulk import queued"
+            "bulk_import_success": "Clients imported successfully",
+            "bulk_import_partial": "Some clients were skipped"
         },
         "mikrotik_profile": {
             "label": "Mikrotik Profile",

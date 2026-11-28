@@ -123,6 +123,11 @@ export const MikrotikSyncReportSchema = z.object({
   next_after_id: z.coerce.number().nullable().optional(),
 });
 
+/** One Bulk Import batch. Same shape as an All Sync batch, counting imported clients. */
+export const MikrotikBulkImportBatchSchema = MikrotikSyncReportSchema.omit({ synced: true }).extend({
+  imported: z.coerce.number().default(0),
+});
+
 export type MikrotikSyncReport = z.output<typeof MikrotikSyncReportSchema>;
 export type MikrotikSyncRow = z.infer<typeof MikrotikSyncRowSchema>;
 export type MikrotikSyncList = z.infer<typeof MikrotikSyncListSchema>;
