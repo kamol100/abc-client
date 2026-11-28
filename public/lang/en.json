@@ -4719,11 +4719,15 @@
             "errors": {
                 "required": "Package name is required",
                 "invalid": "Package name must be a string",
-                "min": "Package name must be at least 2 characters"
+                "min": "Package name must be at least 2 characters",
+                "exists": "Profile {{profile}} already exists on this MikroTik"
             }
         },
         "messages": {
             "delete_confirmation": "Are you sure you want to delete this Mikrotik package?"
+        },
+        "errors": {
+            "router_unreachable": "Could not connect to the MikroTik of this network"
         }
     },
     "package": {
@@ -4754,7 +4758,13 @@
         },
         "mikrotik_profile": {
             "label": "Mikrotik Profile",
-            "placeholder": "Enter mikrotik profile"
+            "placeholder": "Enter mikrotik profile",
+            "errors": {
+                "duplicate": "MikroTik profile {{profile}} is already used by package {{package}}",
+                "not_on_router": "MikroTik profile {{profile}} does not exist on the MikroTik of this network",
+                "router_unreachable": "Could not connect to the MikroTik of this network to check the profile",
+                "network_missing": "Select a network before choosing a MikroTik profile"
+            }
         },
         "bandwidth": {
             "label": "Bandwidth",
@@ -4800,7 +4810,8 @@
             "price": "Price",
             "buying_price": "Cost",
             "reseller_price": "Reseller Price",
-            "cost": "Cost"
+            "cost": "Cost",
+            "clients": "Clients"
         },
         "view": {
             "title": "Package Details",
