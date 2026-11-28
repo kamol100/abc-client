@@ -104,7 +104,10 @@ export const MikrotikSyncImportSchema = z.object({
   mikrotik_profile: z.string().nullable().optional(),
 });
 
-/** All Sync result: how many clients were synced and which were skipped, with a reason code each. */
+/**
+ * All Sync result: how many clients were synced and which were skipped, with a reason code each.
+ * The API works in batches; while next_after_id is set, the next request sends it back as after_id.
+ */
 export const MikrotikSyncReportSchema = z.object({
   synced: z.coerce.number().default(0),
   skipped_count: z.coerce.number().default(0),
@@ -117,12 +120,13 @@ export const MikrotikSyncReportSchema = z.object({
       }),
     )
     .default([]),
+  next_after_id: z.coerce.number().nullable().optional(),
 });
 
 export type MikrotikSyncReport = z.output<typeof MikrotikSyncReportSchema>;
 export type MikrotikSyncRow = z.infer<typeof MikrotikSyncRowSchema>;
 export type MikrotikSyncList = z.infer<typeof MikrotikSyncListSchema>;
 export type MikrotikSyncNetworkInput = z.input<typeof MikrotikSyncNetworkSchema>;
-export type MikrotikSyncNetworkPayload = z.output<typeof MikrotikSyncNetworkSchema>;
+export type MikrotikSyncNetworkPayload = z.output<typeof MikrotikSyncNetworkSchema> & { after_id?: number };
 export type MikrotikSyncImportInput = z.input<typeof MikrotikSyncImportSchema>;
 export type MikrotikSyncImportPayload = z.output<typeof MikrotikSyncImportSchema>;
