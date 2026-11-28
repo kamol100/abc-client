@@ -213,7 +213,7 @@ const MissingInvoiceDialog: FC<MissingInvoiceDialogProps> = ({ open, onOpenChang
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate text-sm font-medium">{client.name}</p>
                                             <p className="truncate text-xs text-muted-foreground">
-                                                {[client.client_id, client.pppoe_username, client.package_name]
+                                                {[client.pppoe_username, client.package_name]
                                                     .filter(Boolean)
                                                     .join(" · ")}
                                             </p>
