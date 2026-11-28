@@ -4834,6 +4834,7 @@
                 "resolve": "Sync client package and status between MikroTik and this app."
             },
             "report": {
+                "progress": "Synced {{synced}} clients so far…",
                 "summary": "Synced {{synced}} clients, skipped {{skipped}}.",
                 "skipped_title": "Skipped clients",
                 "more": "Showing the first {{shown}} of {{total}} skipped clients.",
