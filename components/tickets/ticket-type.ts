@@ -22,6 +22,7 @@ export const TicketRowSchema = z.object({
     priority: z.enum(["low", "medium", "high"]),
     status: z.enum(["open", "in_progress", "resolved", "closed"]),
     client: RefSchema.extend({
+        uuid: z.string().nullable().optional(),
         phone: z.string().nullable().optional(),
         current_address: z.string().nullable().optional(),
     }).nullable().optional(),

@@ -1,3 +1,14 @@
+## Ticket list: client name links to the client view — 2026-11-28
+
+Not committed; working tree changes on `master`. Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `components/tickets/ticket-column.tsx`: the client name in the ticket list is now a `ClientViewLink`, so it follows the company's "Open client view in" setting like the other lists. New exported `TicketClientCell`.
+- The link shows only with the `clients.show` permission and when the row has the client's `uuid`; otherwise the name is plain text as before. The phone line is unchanged.
+- `ticket-type.ts`: `client.uuid` added to the row schema (optional).
+- Test: new `tests/unit/tickets/ticket-client-cell.test.tsx` (3 tests).
+
+Checks: `scripts/ai/typecheck` passes. `vitest run tests/unit/tickets`: 10 passed. Browser (headless Chromium, tenant cp, 1440 and 390 wide): the ticket list has the links and a click opens the client view over the list (`?view_client=…`). Slow load and dark theme were not checked.
+
 ## Package lists: Clients column with total, active and inactive counts — 2026-11-28
 
 Not committed; working tree changes on branch `feat/package-mikrotik-profile-checks`. Backend part: `isp-backend/.ai/report.md`, same date.

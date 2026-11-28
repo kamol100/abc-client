@@ -1,6 +1,7 @@
 "use client";
 
 import ChoiceMenu from "@/components/choice-menu";
+import ClientViewLink from "@/components/clients/view-mode/client-view-link";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import MyBadge from "@/components/my-badge";
 import TicketRowActions from "@/components/tickets/ticket-row-actions";
@@ -193,6 +194,33 @@ function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
     );
 }
 
+/** The client's name links to the client view for staff who may open it; others see plain text. */
+export function TicketClientCell({ client }: { client: TicketRow["client"] }) {
+    const { hasPermission } = usePermissions();
+    if (!client) return <span>—</span>;
+
+    const clientId = client.uuid?.trim() ?? "";
+    const canView = clientId !== "" && hasPermission("clients.show");
+
+    return (
+        <div className="text-sm">
+            {canView ? (
+                <ClientViewLink
+                    clientId={clientId}
+                    className="block font-medium underline-offset-4 hover:underline"
+                >
+                    {client.name}
+                </ClientViewLink>
+            ) : (
+                <div className="font-medium">{client.name}</div>
+            )}
+            {client.phone && (
+                <div className="text-muted-foreground">{client.phone}</div>
+            )}
+        </div>
+    );
+}
+
 export const TicketColumns: ColumnDef<TicketRow>[] = [
     {
         accessorKey: "ticket_code",
@@ -208,18 +236,7 @@ export const TicketColumns: ColumnDef<TicketRow>[] = [
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="ticket.client.label" />
         ),
-        cell: ({ row }) => {
-            const client = row.original.client;
-            if (!client) return <span>—</span>;
-            return (
-                <div className="text-sm">
-                    <div className="font-medium">{client.name}</div>
-                    {client.phone && (
-                        <div className="text-muted-foreground">{client.phone}</div>
-                    )}
-                </div>
-            );
-        },
+        cell: ({ row }) => <TicketClientCell client={row.original.client} />,
         enableSorting: false,
     },
     {
