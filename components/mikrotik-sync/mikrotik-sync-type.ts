@@ -104,6 +104,22 @@ export const MikrotikSyncImportSchema = z.object({
   mikrotik_profile: z.string().nullable().optional(),
 });
 
+/** All Sync result: how many clients were synced and which were skipped, with a reason code each. */
+export const MikrotikSyncReportSchema = z.object({
+  synced: z.coerce.number().default(0),
+  skipped_count: z.coerce.number().default(0),
+  skipped: z
+    .array(
+      z.object({
+        name: z.string(),
+        reason: z.string(),
+        profile: z.string().nullable().optional(),
+      }),
+    )
+    .default([]),
+});
+
+export type MikrotikSyncReport = z.output<typeof MikrotikSyncReportSchema>;
 export type MikrotikSyncRow = z.infer<typeof MikrotikSyncRowSchema>;
 export type MikrotikSyncList = z.infer<typeof MikrotikSyncListSchema>;
 export type MikrotikSyncNetworkInput = z.input<typeof MikrotikSyncNetworkSchema>;

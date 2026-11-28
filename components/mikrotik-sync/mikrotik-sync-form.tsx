@@ -2,16 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Import, RefreshCw, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import Label from "@/components/label";
 import MyButton, { type MyButtonActionType } from "@/components/my-button";
 import { MyDialog, useMyDialogClose } from "@/components/my-dialog";
 import SelectDropdown from "@/components/select-dropdown";
 import { MikrotikSyncNetworkFieldSchema } from "@/components/mikrotik-sync/mikrotik-sync-form-schema";
+import MikrotikSyncReportView from "@/components/mikrotik-sync/mikrotik-sync-report";
 import {
   MikrotikSyncNetworkInput,
   MikrotikSyncNetworkPayload,
+  type MikrotikSyncReport,
+  MikrotikSyncReportSchema,
   MikrotikSyncNetworkSchema,
 } from "@/components/mikrotik-sync/mikrotik-sync-type";
 import { Form } from "@/components/ui/form";
@@ -48,10 +53,14 @@ const ACTION_CONFIG: Record<
   },
 };
 
-/** Network select + submit. Closes its dialog after a successful run. */
+/**
+ * Network select + submit. Closes its dialog after a successful run, except when All Sync
+ * skipped some clients: then the dialog stays open and lists them with the reason.
+ */
 function MikrotikSyncForm({ action }: { action: MikrotikSyncAction }) {
   const { t } = useTranslation();
   const closeDialog = useMyDialogClose();
+  const [report, setReport] = useState<MikrotikSyncReport | null>(null);
   const form = useForm<MikrotikSyncNetworkInput>({
     resolver: zodResolver(MikrotikSyncNetworkSchema),
     mode: "onSubmit",
@@ -62,13 +71,20 @@ function MikrotikSyncForm({ action }: { action: MikrotikSyncAction }) {
     url: config.apiUrl,
     method: "POST",
     invalidateKeys: "mikrotik-sync",
-    successMessage: config.successMessageKey,
-    onSuccess: () => {
+    onSuccess: (data) => {
       form.reset();
+      const result = MikrotikSyncReportSchema.safeParse(data);
+      if (action === "resolve" && result.success && result.data.skipped_count > 0) {
+        toast.warning(t("mikrotik_sync.messages.all_sync_partial"));
+        setReport(result.data);
+        return;
+      }
+      toast.success(t(config.successMessageKey));
       closeDialog?.();
     },
   });
 
+  if (report) return <MikrotikSyncReportView report={report} onClose={() => closeDialog?.()} />;
   if (!networkField || networkField.type !== "dropdown") return null;
 
   return (
