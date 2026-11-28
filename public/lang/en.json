@@ -4832,6 +4832,19 @@
             "descriptions": {
                 "load": "Load data from MikroTik and import it into this app.",
                 "resolve": "Sync client package and status between MikroTik and this app."
+            },
+            "report": {
+                "summary": "Synced {{synced}} clients, skipped {{skipped}}.",
+                "skipped_title": "Skipped clients",
+                "more": "Showing the first {{shown}} of {{total}} skipped clients.",
+                "close": "Close",
+                "reasons": {
+                    "client_missing": "Client not found in the app",
+                    "not_in_mikrotik": "Not found in MikroTik. Run MikroTik Import again.",
+                    "package_missing": "No package in the app for profile {{profile}}",
+                    "package_unpriced": "Package {{profile}} has no price. Set the price first.",
+                    "unknown": "Could not be synced"
+                }
             }
         },
         "table": {
@@ -4933,6 +4946,7 @@
         "messages": {
             "load_success": "Mikrotik sync completed successfully",
             "all_sync_success": "All clients synced successfully",
+            "all_sync_partial": "Some clients were skipped",
             "individual_sync_success": "Client synced successfully",
             "import_success": "Client imported successfully",
             "delete_confirmation": "Are you sure you want to delete this synced client?",
