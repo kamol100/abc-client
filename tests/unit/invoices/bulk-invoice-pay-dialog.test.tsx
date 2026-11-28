@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
@@ -22,6 +22,13 @@ const discountHarness = vi.hoisted(() => ({
 }));
 
 const mutate = vi.hoisted(() => vi.fn());
+const mutation = vi.hoisted(() => ({
+    onSuccess: undefined as ((response: unknown) => void) | undefined,
+}));
+const printDialog = vi.hoisted(() => ({
+    invoices: [] as Array<{ uuid?: string | null }>,
+    open: false,
+}));
 const fundApi = vi.hoisted(() => ({ value: undefined as string | undefined }));
 
 vi.mock("react-i18next", () => ({
@@ -51,14 +58,21 @@ vi.mock("@/context/app-provider", () => ({
 }));
 
 vi.mock("@/hooks/use-api-mutation", () => ({
-    default: () => ({
-        mutate,
-        isPending: false,
-    }),
+    default: (options: { onSuccess?: (response: unknown) => void }) => {
+        mutation.onSuccess = options.onSuccess;
+        return {
+            mutate,
+            isPending: false,
+        };
+    },
 }));
 
 vi.mock("@/components/invoices/invoice-print-dialog", () => ({
-    default: () => null,
+    default: (props: { invoices: Array<{ uuid?: string | null }>; open: boolean }) => {
+        printDialog.invoices = props.invoices;
+        printDialog.open = props.open;
+        return null;
+    },
 }));
 
 vi.mock("@/components/invoices/invoice-discount-dialog", () => ({
@@ -377,5 +391,106 @@ describe("BulkInvoicePayDialog discount", () => {
         await new Promise((resolve) => setTimeout(resolve, 350));
         await user.click(screen.getByRole("button", { name: "force-close" }));
         expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+});
+
+const dueInvoice = (uuid: string, trackID: string) =>
+    ({
+        uuid,
+        trackID,
+        total_amount: 500,
+        after_discount_amount: 500,
+        discount: 0,
+        line_total_discount: 0,
+        amount_paid: 0,
+    }) as InvoiceDueItem;
+
+const clientA = [dueInvoice("client-a-invoice", "INV-A")];
+const clientB = [dueInvoice("client-b-invoice", "INV-B")];
+
+/** One dialog instance, as a client-list row keeps it while the row shows another client. */
+const renderReusedRow = () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = (items: InvoiceDueItem[], open: boolean) => (
+        <QueryClientProvider client={queryClient}>
+            <BulkInvoicePayDialog invoiceDue={items} open={open} onOpenChange={() => undefined} />
+        </QueryClientProvider>
+    );
+    const result = render(view(clientA, true));
+    return {
+        showClientB: () => {
+            result.rerender(view(clientA, false));
+            result.rerender(view(clientB, false));
+            result.rerender(view(clientB, true));
+        },
+    };
+};
+
+describe("BulkInvoicePayDialog reused for another client", () => {
+    beforeEach(() => {
+        mutate.mockReset();
+        mutation.onSuccess = undefined;
+        printDialog.invoices = [];
+        printDialog.open = false;
+        session.roles = ["Staff"];
+        session.canChangeFund = false;
+        session.canUseBkash = false;
+        session.canDiscount = false;
+        discountHarness.enabled = false;
+        session.staff = { fund: { id: 4, name: "cash" } };
+    });
+
+    // একই ডায়ালগে আগে এক ক্লায়েন্ট খোলা হলে পরের ক্লায়েন্টের জন্য খুললে শুধু নতুন ক্লায়েন্টের ইনভয়েস টিক করা থাকে এবং পেমেন্টে শুধু সেটাই যায় কি না যাচাই করি।
+    it("Bulk invoice payment dialog reopened for another client: preselects and pays only that client's invoice", async () => {
+        const user = userEvent.setup();
+        const row = renderReusedRow();
+        row.showClientB();
+
+        await waitFor(() => expect(fundSelect()).toHaveValue("4"));
+        const [selectAll, clientBInvoice] = screen.getAllByRole("checkbox");
+        expect(selectAll).toHaveAttribute("data-state", "checked");
+        expect(clientBInvoice).toHaveAttribute("data-state", "checked");
+
+        await user.click(submitButton());
+
+        await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+        expect(mutate.mock.calls[0][0].invoice_ids).toEqual(["client-b-invoice"]);
+    });
+
+    // আগের ক্লায়েন্টের ইনভয়েস টিক তুলে আবার দিলেও পেমেন্টে শুধু ডায়ালগে দেখানো ইনভয়েস যায়, আগের ক্লায়েন্টের কিছু যুক্ত হয় না কি না যাচাই করি।
+    it("Bulk invoice payment dialog reopened for another client: unticking and ticking again sends only the listed invoice", async () => {
+        const user = userEvent.setup();
+        const row = renderReusedRow();
+        row.showClientB();
+
+        await waitFor(() => expect(fundSelect()).toHaveValue("4"));
+        const clientBInvoice = screen.getAllByRole("checkbox")[1];
+        await user.click(clientBInvoice);
+        await user.click(clientBInvoice);
+        await user.click(submitButton());
+
+        await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+        expect(mutate.mock.calls[0][0].invoice_ids).toEqual(["client-b-invoice"]);
+    });
+
+    // সার্ভার অন্য ক্লায়েন্টের পরিশোধিত ইনভয়েস ফেরত দিলেও রসিদে শুধু এই পেমেন্টে পাঠানো ইনভয়েস ছাপা হয় কি না যাচাই করি।
+    it("Bulk invoice payment receipt: prints only the invoices this payment was sent for", async () => {
+        const user = userEvent.setup();
+        const row = renderReusedRow();
+        row.showClientB();
+
+        await waitFor(() => expect(fundSelect()).toHaveValue("4"));
+        await user.click(submitButton());
+        await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+
+        act(() => {
+            mutation.onSuccess?.([
+                { id: "client-a-invoice", trackID: "INV-A", status: "paid" },
+                { id: "client-b-invoice", trackID: "INV-B", status: "paid" },
+            ]);
+        });
+
+        await waitFor(() => expect(printDialog.open).toBe(true));
+        expect(printDialog.invoices.map((invoice) => invoice.uuid)).toEqual(["client-b-invoice"]);
     });
 });

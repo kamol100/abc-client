@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { type DefaultValues, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -59,6 +59,21 @@ function applyInvoiceDiscount(item: InvoiceDueItem, amount: number): InvoiceDueI
     };
 }
 
+function bulkPayDefaults(
+    invoiceIds: string[],
+    fundId: number | null | undefined,
+): DefaultValues<BulkInvoicePayFormInput> {
+    return {
+        invoice_ids: invoiceIds,
+        fund_id: fundId ?? undefined,
+        payment_date: toApiDateString(new Date()) ?? "",
+        status: "paid",
+        partial_amount: 0,
+        confirmation_sms: 0,
+        note: "",
+    };
+}
+
 interface BulkInvoicePayDialogProps {
     invoiceDue: InvoiceDueItem[];
     open: boolean;
@@ -90,30 +105,30 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     const [selectedIds, setSelectedIds] = useState<string[]>(allUuids);
     const [paidInvoices, setPaidInvoices] = useState<InvoiceDetail[]>([]);
     const [printOpen, setPrintOpen] = useState(false);
+    // The invoices the last payment was sent for. The receipt prints only these.
+    const submittedIds = useRef<string[]>([]);
 
     const form = useForm<BulkInvoicePayFormInput>({
         resolver: zodResolver(BulkInvoicePaySchema),
-        defaultValues: {
-            invoice_ids: allUuids,
-            fund_id: assignedFundId ?? undefined,
-            payment_date: toApiDateString(new Date()) ?? "",
-            status: "paid",
-            partial_amount: 0,
-            confirmation_sms: 0,
-            note: "",
-        },
+        defaultValues: bulkPayDefaults(allUuids, assignedFundId),
     });
 
-    const { handleSubmit, watch, setValue, setError } = form;
+    const { handleSubmit, watch, setValue, setError, reset } = form;
     const status = watch("status");
 
+    // A client list reuses the dialog of a row for whichever client the row shows next
+    // (after a search, a page change or a refresh). Every open starts from this client's
+    // invoices only, so nothing chosen for an earlier client is paid or printed with it.
     useEffect(() => {
         if (open && !wasOpen.current) {
+            const uuids = invoiceDue.map((item) => item.uuid);
             setInvoices(invoiceDue);
+            setSelectedIds(uuids);
+            reset(bulkPayDefaults(uuids, assignedFundId));
             discountApplied.current = false;
         }
         wasOpen.current = open;
-    }, [open, invoiceDue]);
+    }, [open, invoiceDue, reset, assignedFundId]);
 
     useEffect(() => () => {
         if (discountLockTimer.current != null) clearTimeout(discountLockTimer.current);
@@ -223,7 +238,8 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
         method: "POST",
         successMessage: "invoice.bulk_pay.success",
         onSuccess: (response) => {
-            const paid = toPaidInvoices(response);
+            const sent = new Set(submittedIds.current);
+            const paid = toPaidInvoices(response).filter((invoice) => sent.has(String(invoice.uuid)));
             setPaidInvoices(paid);
             setPrintOpen(paid.length > 0);
             discountApplied.current = false;
@@ -239,7 +255,10 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
 
     const onSubmit = (data: BulkInvoicePayInput) => {
         if (blockSubmit || partialAboveDue) return;
-        if (data.invoice_ids.length === 0) {
+        // Only invoices listed in this dialog can be paid from it.
+        const listed = new Set(invoices.map((item) => item.uuid));
+        const invoiceIds = data.invoice_ids.filter((id) => listed.has(id));
+        if (invoiceIds.length === 0) {
             setError("invoice_ids", {
                 message: t("invoice.bulk_pay.errors.select_invoice"),
             });
@@ -258,7 +277,8 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
             });
             return;
         }
-        submitBulkPay({ ...data, fund_id: fundId });
+        submittedIds.current = invoiceIds;
+        submitBulkPay({ ...data, invoice_ids: invoiceIds, fund_id: fundId });
     };
 
     const hasInvoices = invoices.length > 0;

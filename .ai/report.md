@@ -1,3 +1,22 @@
+## Bulk pay: a reused pay dialog no longer pays or prints an earlier client's invoices — 2026-11-29
+
+Committed on `master`, not pushed. Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `bulk-invoice-pay-dialog.tsx`: every open resets the ticked invoices and the form to the invoices of the client shown now. Submit sends only uuids listed in the dialog. The receipt keeps only invoices this payment was sent for.
+- Tests: 3 new in `tests/unit/invoices/bulk-invoice-pay-dialog.test.tsx` (dialog reused for a second client). All 3 fail without the fix.
+
+Checks: `scripts/ai/typecheck` passes. `vitest run tests/unit/invoices/bulk-invoice-pay-dialog.test.tsx`: 13 passed. Full unit run: 1580 passed, 14 failed; the same 14 fail on unchanged `master` (maps, menu, pay page, field markup, column visibility, reseller client table, invoice print settings, client dashboard info). Not checked in a browser.
+
+## Receipt printed other clients' invoices after a bulk pay — investigation 2026-11-29
+
+No code changed; investigation only.
+
+- Cause: `BulkInvoicePayDialog` seeds `selectedIds` and the form's `invoice_ids` once, on mount. On open it resets only the `invoices` list. In the client list it lives inside the row cells (`client-billing-payment-cell.tsx`, `client-row-actions.tsx`), and once loaded `LazyBulkInvoicePayDialog` keeps it mounted. `DataTable` has no `getRowId`, so rows are keyed by index. After a refetch, search or page change, the same dialog instance serves a different client and keeps the previous client's invoice uuids.
+- Effect: a pay sends the stale uuids, plus the new one when the cashier ticks it (it shows unchecked). The backend pays only the unpaid ones, but `bulkPay` returns every requested invoice. `toPaidInvoices` keeps every one that is not `due`, so the receipt lists all those clients and sums their last payments.
+- Money risk: a previous client whose dialog was cancelled without paying stays in the list, and their due invoices get paid in the next client's bulk pay.
+- Backend does not check that `invoice_ids` belong to one client.
+- Reproduced with a temporary Vitest test (deleted): after a re-render with client B, an untouched submit sent `["client-a-inv"]`, and ticking B sent `["client-a-inv","client-b-inv"]`.
+
 ## Ticket list: client name links to the client view — 2026-11-28
 
 Not committed; working tree changes on `master`. Backend part: `isp-backend/.ai/report.md`, same date.
