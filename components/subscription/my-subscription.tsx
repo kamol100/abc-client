@@ -281,12 +281,20 @@ function useSubscriptionPaymentNotice() {
     onError: (error) => {
       const keyed = apiErrorKey(error);
       const pending = keyed?.key === "subscription.payment.errors.pending";
+      // bKash has the money but the bills are not marked paid yet: not a failure.
+      const review = keyed?.key === "subscription.payment.errors.review";
       toast.error(
         keyed
           ? t(keyed.key, { ...keyed.params, defaultValue: keyed.message ?? t("subscription.payment.errors.failed") })
           : t(String(parseApiError(error) || "subscription.payment.errors.failed")),
       );
-      router.replace(pending ? "/subscription?payment=pending" : "/subscription?payment=failure");
+      router.replace(
+        review
+          ? "/subscription?payment=review"
+          : pending
+            ? "/subscription?payment=pending"
+            : "/subscription?payment=failure",
+      );
     },
   });
 
@@ -323,6 +331,9 @@ function useSubscriptionPaymentNotice() {
   }
   if (payment === "pending") {
     return <PaymentNotice type="info" message={t("subscription.payment.pending_notice")} />;
+  }
+  if (payment === "review") {
+    return <PaymentNotice type="info" message={t("subscription.payment.errors.review")} />;
   }
   if (payment === "success") {
     return <PaymentNotice type="success" message={t("subscription.payment.success_notice")} />;

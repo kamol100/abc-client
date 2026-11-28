@@ -277,11 +277,12 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.funds.title"),
       url: "#",
       icon: Landmark,
-      permissions: ["funds.access", "fund-transactions.access"],
+      permissions: ["funds.access", "fund-transactions.access", "bkash-payments.access"],
       feature: "finance",
       items: [
         { title: t("menu.funds.title"), url: "/funds", permission: "funds.access" },
         { title: t("menu.funds.transaction.title"), url: "/fund-transactions", permission: "fund-transactions.access" },
+        { title: t("menu.funds.bkash_payments.title"), url: "/bkash-payments", permission: "bkash-payments.access" },
       ],
     },
     {

@@ -70,7 +70,7 @@ export default function BkashCallbackPage() {
 
       if (result.success) {
         clearBkashReturnTarget();
-        window.location.replace(bkashPaymentSuccessPath(target));
+        window.location.replace(bkashPaymentSuccessPath(target, result.state));
         return;
       }
 
@@ -111,6 +111,11 @@ export default function BkashCallbackPage() {
                     : t("pay.bkash.failed_title")}
                 </h2>
                 <p className="text-sm text-muted-foreground">{message}</p>
+                {status === "failed" && paymentID ? (
+                  <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
+                    {t("pay.bkash.payment_id", { id: paymentID })}
+                  </p>
+                ) : null}
               </div>
             </>
           )}

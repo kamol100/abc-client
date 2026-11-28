@@ -31,6 +31,17 @@ describe("BkashPaymentResultNotice", () => {
     expect(screen.getByRole("status")).toHaveTextContent("pay.bkash.success");
   });
 
+  // বিকাশ টাকা পেয়েছে কিন্তু রেকর্ড এখনও হয়নি: সফল বার্তার বদলে "প্রসেস হচ্ছে, আবার পেমেন্ট করবেন না" বার্তা দেখায় কি না যাচাই করি।
+  it("bKash payment result notice: shows the processing message when the money is received but not yet recorded", () => {
+    searchParams.value = new URLSearchParams("payment=processing");
+
+    render(<BkashPaymentResultNotice />);
+
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent("pay.bkash.processing");
+    expect(screen.getByRole("status")).not.toHaveTextContent("pay.bkash.success");
+  });
+
   // বিকাশ পেমেন্ট যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides when the dismiss icon is clicked»।
   it("bKash payment result notice: hides when the dismiss icon is clicked", async () => {
     const user = userEvent.setup();

@@ -34,6 +34,17 @@ type BkashExecuteRequest = {
 
 type BkashExecuteResponseData = {
   message?: string;
+  /** "recorded" or "processing" on success; "failed" or "pending" on error. */
+  status?: string;
+  /** bKash's own reason, on error. */
+  reason?: string | null;
+};
+
+type BkashStatusResponseData = {
+  payment_id?: string;
+  status?: string;
+  money_received?: boolean;
+  recorded?: boolean;
 };
 
 type ApiEnvelope<T> = {
@@ -85,8 +96,17 @@ export function bkashReturnTargetFromPath(pathname: string): BkashReturnTarget {
   return "pay";
 }
 
-export function bkashPaymentSuccessPath(target: BkashReturnTarget): string {
-  return `${BKASH_RETURN_PATHS[target]}?payment=success`;
+/**
+ * "recorded": the money is on the account. "processing": bKash has the money
+ * and it will be recorded shortly; the payer must not pay again.
+ */
+export type BkashReceivedState = "recorded" | "processing";
+
+export function bkashPaymentSuccessPath(
+  target: BkashReturnTarget,
+  state: BkashReceivedState = "recorded",
+): string {
+  return `${BKASH_RETURN_PATHS[target]}?payment=${state === "processing" ? "processing" : "success"}`;
 }
 
 export function bkashReturnBackLabelKey(target: BkashReturnTarget): string {
@@ -147,6 +167,8 @@ export function clearBkashReturnTarget(): void {
 export type BkashExecuteResult = {
   success: boolean;
   message: string;
+  /** Set when success is true. */
+  state?: BkashReceivedState;
 };
 
 // ── API helpers ────────────────────────────────────────────────────
@@ -231,21 +253,47 @@ export function useBkashPayment() {
   return { startPayment, isCreating };
 }
 
+/**
+ * How the payment stands on the server, or null when that cannot be read.
+ * Used when the execute call itself gave no clear answer.
+ */
+async function bkashReceivedState(paymentID: string): Promise<BkashReceivedState | null> {
+  try {
+    const response = await fetch(`${API_BASE}/api/v1/bkash/status/${encodeURIComponent(paymentID)}`, {
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+    const result = (await response.json()) as ApiEnvelope<BkashStatusResponseData>;
+    if (!result.success || !result.data?.money_received) return null;
+    return result.data.recorded ? "recorded" : "processing";
+  } catch {
+    return null;
+  }
+}
+
 export async function executePayment(
   paymentID: string,
   clientId: string,
 ): Promise<BkashExecuteResult> {
+  let errorMessage = "Network error during payment execution";
+
   try {
     const result = await bkashExecute({ paymentID, pid: clientId });
     if (result.success && result.data?.message === "OK") {
-      return { success: true, message: "OK" };
+      return {
+        success: true,
+        message: "OK",
+        state: result.data.status === "processing" ? "processing" : "recorded",
+      };
     }
-    const errorMessage =
-      (result.error as Record<string, string> | undefined)?.message ??
-      result.data?.message ??
-      "Payment execution failed";
-    return { success: false, message: errorMessage };
+    errorMessage =
+      result.error?.reason ?? result.error?.message ?? result.data?.message ?? "Payment execution failed";
   } catch {
-    return { success: false, message: "Network error during payment execution" };
+    // The request may have reached the server before the connection dropped.
   }
+
+  // A failed or lost answer is not proof that no money moved: ask the server.
+  const state = await bkashReceivedState(paymentID);
+  if (state) return { success: true, message: "OK", state };
+
+  return { success: false, message: errorMessage };
 }
