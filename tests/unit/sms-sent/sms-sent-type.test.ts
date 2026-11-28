@@ -59,8 +59,8 @@ describe("sms send mode payload", () => {
 });
 
 describe("invoice due client list", () => {
-  // SMS-এর কোট ও পাঠানোর নিয়ম যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «asks for due invoices only for invoice due and reminder templates»।
-  it("SMS sent type: asks for due invoices only for invoice due and reminder templates", () => {
+  // SMS-এর কোট ও পাঠানোর নিয়ম যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «asks for due and partly paid invoices only for invoice due and reminder templates»।
+  it("SMS sent type: asks for due and partly paid invoices only for invoice due and reminder templates", () => {
     expect(isInvoiceDueSmsTemplate("invoice_due")).toBe(true);
     expect(isInvoiceDueSmsTemplate("invoice_due_reminder")).toBe(true);
     expect(isInvoiceDueSmsTemplate("custom_client")).toBe(false);
@@ -72,7 +72,7 @@ describe("invoice due client list", () => {
     expect(usesClientListSmsTemplate(null)).toBe(false);
 
     expect(buildSmsSentClientParams(filterValues, { invoiceDueOnly: true })).toEqual({
-      invoice: "due",
+      invoice: "unpaid",
     });
     expect(buildSmsSentClientParams(filterValues)).toEqual({});
   });

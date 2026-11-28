@@ -167,7 +167,8 @@ export function buildSmsSentClientParams(
   if (filters.network_id) params.network_id = filters.network_id;
   if (filters.zone_id) params.zone_id = filters.zone_id;
   if (filters.status === 0 || filters.status === 1) params.status = filters.status;
-  if (options?.invoiceDueOnly) params.invoice = "due";
+  // "unpaid" lists every client who still owes money: invoices that are due or only partly paid.
+  if (options?.invoiceDueOnly) params.invoice = "unpaid";
 
   return params;
 }
