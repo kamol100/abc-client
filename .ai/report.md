@@ -1,3 +1,13 @@
+## SMS send: the invoice_due list includes partly paid invoices — 2026-11-29
+
+Uncommitted on branch `fix/sms-invoice-due-partial`. Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `sms-sent-type.ts`: an invoice_due / invoice_due_reminder template asks `sms-clients` for `invoice=unpaid` (was `due`). The list shows every client who still owes money: an invoice that is due or partly paid. On tenant cp that is 7 clients, where it used to be 4.
+- Lang: `sms_sent.client_list.invoice_due_description` (en, bn) now mentions partly paid invoices.
+- Test: `tests/unit/sms-sent/sms-sent-type.test.ts`. Title renamed to "asks for due and partly paid invoices only for invoice due and reminder templates".
+
+Checks: `scripts/ai/typecheck` passes. `tests/unit/sms-sent` 28 passed. Full unit run: 1596 passed, 14 failed. The same 14 fail with the change stashed. Live cp API `GET /sms-clients?invoice=unpaid` returns 7 clients, including Ayesha Begum, Rafiqul Uddin and Karim Ahmed. Not checked in a browser.
+
 ## Payment delete: confirmation lists the fund transaction (with its sequence ID) that goes too — 2026-11-29
 
 Committed on `master`, not pushed. Backend part: `isp-backend/.ai/report.md`, same date.
