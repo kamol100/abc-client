@@ -1,3 +1,23 @@
+## Package lists: Clients column with total, active and inactive counts — 2026-11-28
+
+Not committed; working tree changes on branch `feat/package-mikrotik-profile-checks`. Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `usePackageColumns` (Client Packages and Reseller Packages): new "Clients" column before Actions. It shows the total, then an "Active N" and an "Inactive N" badge, from `active_clients` and `inactive_clients` of the list API. The cell stays on one line.
+- New key `package.table.clients` in `en.json` and `bn.json`.
+- Test: 1 new in `tests/unit/packages/package-column.test.tsx`.
+
+Checks: `scripts/ai/typecheck` passes. `vitest run tests/unit/packages`: 10 passed. Browser (headless Chromium, tenant vp, 1440 and 390 wide): both lists show the column, the page has no horizontal overflow; on 390 the table scrolls sideways inside its box as before. Slow load and dark theme were not checked.
+
+## Packages: MikroTik profile errors shown in English and Bengali — 2026-11-28
+
+Not committed; working tree changes on branch `feat/package-mikrotik-profile-checks` (from `master`). Backend part: `isp-backend/.ai/report.md`, same date.
+
+- The API now refuses a package whose MikroTik profile is already used or is not on the router, and a new router profile whose name already exists. It answers 422 with a `message_key`, which the form toast already translates.
+- New keys in `public/lang/en.json` and `public/lang/bn.json`: `package.mikrotik_profile.errors.{duplicate,not_on_router,router_unreachable,network_missing}`, `mikrotik_package.name.errors.exists`, `mikrotik_package.errors.router_unreachable`.
+- No component changed. The package form and the MikroTik package form keep their fields.
+
+Checks: `scripts/ai/typecheck` passes. `scripts/ai/test`: 1567 pass, 14 fail in 9 files, the same count as before this change (only the two language files changed). Not tried in a browser.
+
 ## Table headers: one small uppercase style; short client list labels — 2026-11-28
 
 Not committed; working tree changes on `master`. The user chose design "A" from four HTML mockups.

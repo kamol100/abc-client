@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { formatMoney } from "@/lib/helper/helper";
@@ -8,11 +9,13 @@ import PackageRowActions from "@/components/packages/package-row-actions";
 import { PackageRow } from "@/components/packages/package-type";
 import { PackageFormType } from "@/components/packages/package-form-schema";
 import { useProfile } from "@/context/app-provider";
+import MyBadge from "@/components/my-badge";
 
 export function usePackageColumns(
   packageType: PackageFormType
 ): ColumnDef<PackageRow>[] {
   const { profile } = useProfile();
+  const { t } = useTranslation();
   const isReseller = !!profile?.reseller;
 
   return useMemo(() => {
@@ -85,6 +88,31 @@ export function usePackageColumns(
         ]
         : []),
       {
+        id: "clients",
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="package.table.clients" />
+        ),
+        cell: ({ row }) => {
+          const active = row.original.active_clients ?? 0;
+          const inactive = row.original.inactive_clients ?? 0;
+
+          return (
+            <div className="flex items-center gap-1 whitespace-nowrap">
+              <span className="min-w-6 font-medium tabular-nums">
+                {active + inactive}
+              </span>
+              <MyBadge type="success" variant="soft" size="sm" icon={false}>
+                {t("common.active")} {active}
+              </MyBadge>
+              <MyBadge type="error" variant="soft" size="sm" icon={false}>
+                {t("common.inactive")} {inactive}
+              </MyBadge>
+            </div>
+          );
+        },
+        enableSorting: false,
+      },
+      {
         id: "actions",
         header: ({ column }) => (
           <DataTableColumnHeader
@@ -99,5 +127,5 @@ export function usePackageColumns(
         enableSorting: false,
       },
     ];
-  }, [packageType, isReseller]);
+  }, [packageType, isReseller, t]);
 }
