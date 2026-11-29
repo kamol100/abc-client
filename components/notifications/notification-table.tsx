@@ -11,6 +11,7 @@ import {
 } from "@/components/notifications/notification-filter-schema";
 import useApiQuery, { type PaginatedApiResponse } from "@/hooks/use-api-query";
 import { NOTIFICATIONS_QUERY_KEY, useNotificationActions } from "@/hooks/use-notifications";
+import { CheckCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -18,7 +19,7 @@ export function NotificationTable() {
     const { t } = useTranslation();
     const [filterValue, setFilter] = useState<string | null>(null);
     const params = useMemo(() => notificationListParams(filterValue), [filterValue]);
-    const { markRead, markUnread, markAllRead } = useNotificationActions();
+    const { markRead, markUnread, markAllRead, isMarking } = useNotificationActions();
 
     const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<NotificationRow>>({
         queryKey: [NOTIFICATIONS_QUERY_KEY, "list"],
@@ -56,31 +57,36 @@ export function NotificationTable() {
         features: {
             columns: true,
             filter: toolbarOptions,
+            // The add slot: always last, right after the filter button.
+            add: (
+                <MyButton
+                    size="default"
+                    onClick={() => markAllRead()}
+                    disabled={isMarking}
+                    aria-label={t("notifications.mark_all_read")}
+                    className="px-2.5 sm:px-4"
+                    data-testid="notification-mark-all"
+                >
+                    <CheckCheck aria-hidden />
+                    {/* Icon only on mobile, so the toolbar row still fits. */}
+                    <span className="hidden capitalize sm:inline">{t("notifications.mark_all_read")}</span>
+                </MyButton>
+            ),
         },
     };
 
     return (
-        <div className="flex flex-col gap-3">
-            <div className="flex justify-end">
-                <MyButton
-                    icon={false}
-                    title="notifications.mark_all_read"
-                    onClick={() => markAllRead()}
-                    data-testid="notification-mark-all"
-                />
-            </div>
-            <DataTable
-                data={rows}
-                setFilter={setFilter}
-                columns={columns}
-                toolbar={toolbar}
-                pagination={pagination}
-                setCurrentPage={setCurrentPage}
-                isLoading={isLoading || isFetching}
-                isFetching={isFetching}
-                queryKey={NOTIFICATIONS_QUERY_KEY}
-            />
-        </div>
+        <DataTable
+            data={rows}
+            setFilter={setFilter}
+            columns={columns}
+            toolbar={toolbar}
+            pagination={pagination}
+            setCurrentPage={setCurrentPage}
+            isLoading={isLoading || isFetching}
+            isFetching={isFetching}
+            queryKey={NOTIFICATIONS_QUERY_KEY}
+        />
     );
 }
 
