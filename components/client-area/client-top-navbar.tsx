@@ -18,6 +18,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { ClientProfile } from "@/components/client-area/client-profile";
+import { ClientWalletBalanceButton } from "@/components/client-area/client-wallet-balance-button";
 import { CLIENT_DASHBOARD_PATH, CLIENT_PROFILE_PATH } from "@/lib/auth/routes";
 
 const CLIENT_ROUTE_TO_MENU_KEY: Record<string, string> = {
@@ -56,10 +57,10 @@ function ClientBreadcrumb() {
 
   if (isDashboard) {
     return (
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
+      <Breadcrumb className="min-w-0">
+        <BreadcrumbList className="flex-nowrap">
+          <BreadcrumbItem className="min-w-0">
+            <BreadcrumbPage className="truncate">{pageTitle}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -67,16 +68,16 @@ function ClientBreadcrumb() {
   }
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList>
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap">
         <BreadcrumbItem className="hidden md:block">
           <BreadcrumbLink asChild>
             <Link href={CLIENT_DASHBOARD_PATH}>{t("menu.dashboard.title")}</Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator className="hidden md:block" />
-        <BreadcrumbItem>
-          <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
+        <BreadcrumbItem className="min-w-0">
+          <BreadcrumbPage className="truncate">{pageTitle}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -86,12 +87,13 @@ function ClientBreadcrumb() {
 export const ClientTopNavbar: FC = () => {
   return (
     <header className="theme-header sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background px-4 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger className="-ml-1 hidden md:flex" />
         <Separator orientation="vertical" className="mr-2 h-4 hidden md:block" />
         <ClientBreadcrumb />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
+        <ClientWalletBalanceButton />
         <LanguageSwitcher />
         <ThemeCustomize scope="device" />
         <ClientProfile />

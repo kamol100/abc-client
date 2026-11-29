@@ -27,6 +27,8 @@ export type ClientPaymentData = {
   invoice: InvoiceDueItem[];
   total_due: number | string;
   total_discount: number | string;
+  /** Advance money the client holds. Only the client portal sends it. */
+  wallet_balance?: number;
 };
 
 export type ClientPaymentResponse = {
