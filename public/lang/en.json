@@ -5102,6 +5102,7 @@
             "view": "View collection list: {{period}}",
             "total": "Total collected",
             "filters": {
+                "fund": "Fund",
                 "any": "Invoice ID, note or amount"
             }
         },

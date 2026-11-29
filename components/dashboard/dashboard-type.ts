@@ -219,7 +219,7 @@ export type DashboardStaffCollectionDetail = {
   payment_date?: string | null;
   amount: number | string;
   note?: string | null;
-  client?: { id: number; uuid?: string | null; name: string } | null;
+  client?: { id: number; uuid?: string | null; name: string; pppoe_username?: string | null } | null;
   invoice?: {
     id: number;
     trackID?: string | null;

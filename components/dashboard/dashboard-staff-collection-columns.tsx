@@ -1,10 +1,49 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import ClientViewLink from "@/components/clients/view-mode/client-view-link";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import type { DashboardStaffCollectionDetail } from "@/components/dashboard/dashboard-type";
 import DisplayCount from "@/components/display-count";
+import { usePermissions } from "@/context/app-provider";
 import { toNumber } from "@/lib/helper/helper";
+
+/**
+ * The client's name with the PPPoE username under it. Both open the client view
+ * when the user may see clients; otherwise they are plain text.
+ */
+function CollectionClientCell({ client }: { client: DashboardStaffCollectionDetail["client"] }) {
+  const { hasPermission } = usePermissions();
+  const name = client?.name?.trim() || "—";
+  const username = client?.pppoe_username?.trim() || "";
+  const clientId = client?.uuid?.trim() || "";
+
+  const lines = (
+    <>
+      <span className="block truncate capitalize" title={name}>
+        {name}
+      </span>
+      {username && (
+        <span className="block truncate text-xs text-muted-foreground" title={username}>
+          {username}
+        </span>
+      )}
+    </>
+  );
+
+  if (!clientId || !hasPermission("clients.show")) {
+    return <div className="max-w-[180px] text-sm">{lines}</div>;
+  }
+
+  return (
+    <ClientViewLink
+      clientId={clientId}
+      className="block max-w-[180px] text-sm underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+    >
+      {lines}
+    </ClientViewLink>
+  );
+}
 
 export const DashboardStaffCollectionColumns: ColumnDef<DashboardStaffCollectionDetail>[] = [
   {
@@ -40,14 +79,7 @@ export const DashboardStaffCollectionColumns: ColumnDef<DashboardStaffCollection
     id: "client",
     accessorFn: (row) => row.client?.name ?? "",
     header: ({ column }) => <DataTableColumnHeader column={column} title="invoice.filter.client" />,
-    cell: ({ row }) => {
-      const name = row.original.client?.name?.trim() || "—";
-      return (
-        <span className="block max-w-[160px] truncate text-sm capitalize" title={name}>
-          {name}
-        </span>
-      );
-    },
+    cell: ({ row }) => <CollectionClientCell client={row.original.client} />,
     enableSorting: false,
   },
   {
