@@ -1,3 +1,17 @@
+## "Auto inactive client on termination date" for the company, in the clients settings — 2026-11-29
+
+Not committed (working tree on `master`). Backend part: `isp-backend/.ai/report.md`, same date. The reseller values need the backend migration.
+
+- The setting key is now `auto_inactive_client_termination_date` (was `auto_inactive_reseller_client_termination_date`), labelled "Auto Inactive Client On Termination Date" (`en.json`, `bn.json`).
+- Registry: the switch is in General settings → Clients and in the clients ⚙ dialog, after "Auto Inactive Client Invoice Due". "Client Auto Inactive Time" shows when either switch is on.
+- A reseller's staff never see the switch (new `companyOnly` option on a setting); the company sets it per reseller in the reseller settings dialog, which now uses the new key. A setting the user cannot see no longer makes "Client Auto Inactive Time" appear (`core/visibility.ts`; `visibleWhen.key` accepts a list).
+
+Checks:
+- `scripts/ai/typecheck` passed. `vitest run tests/unit/settings tests/unit/resellers`: 201 pass, 1 fails (`invoice-print-settings.test.tsx`, a receipt text check this change does not touch).
+- Browser (Chromium script, cp tenant, 1280px and 390px): the clients ⚙ dialog shows the new switch; switching it on and off saves and the dialog does not move; the reseller dialog shows the new label; no horizontal overflow.
+- Not checked in the browser: the time row appearing from the new switch alone (invoice-due was already on for cp; unit test only), a reseller login, dark theme, Bengali. The e2e reseller specs were updated but not run.
+
+
 ## Client portal header: wallet balance button, like the staff header — 2026-11-29
 
 Not committed (working tree on `master`). No backend change: `client-invoice-payment` already sends `wallet_balance`.

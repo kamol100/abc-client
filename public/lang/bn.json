@@ -5924,8 +5924,8 @@
                 "label": "ক্লায়েন্ট অটো ইনঅ্যাক্টিভ সময়",
                 "placeholder": "অটো ইনঅ্যাক্টিভ সময় নির্বাচন করুন"
             },
-            "auto_inactive_reseller_client_termination_date": {
-                "label": "অটো ইনঅ্যাক্টিভ রিসেলার ক্লায়েন্ট টার্মিনেশন তারিখ"
+            "auto_inactive_client_termination_date": {
+                "label": "টার্মিনেশন তারিখে ক্লায়েন্ট অটো ইনঅ্যাক্টিভ"
             },
             "dashboard_show_client": {
                 "label": "ক্লায়েন্ট কার্ড"

@@ -9,6 +9,7 @@ const CLIENT_SETTINGS_FIELDS = [
     "client_sid_prefix",
     "payment_deadline",
     "auto_inactive_client_invoice_due",
+    "auto_inactive_client_termination_date",
     "auto_inactive_client_time",
     "client_view_open_mode",
     "client_edit_open_on_new_tab",
@@ -34,6 +35,45 @@ describe("client settings fields", () => {
         expect(isSettingVisible("client_next_id", context([], true))).toBe(false);
         expect(isSettingVisible("client_next_id", context(["resellers.client-next-id"], true))).toBe(true);
         expect(isSettingVisible("client_next_id", context([], false))).toBe(true);
+    });
+
+    // "টার্মিনেশন তারিখে ক্লায়েন্ট অটো ইনঅ্যাক্টিভ" কোম্পানির স্টাফ দেখে; রিসেলারের স্টাফ দেখে না, কারণ কোম্পানি রিসেলার লিস্ট থেকে সেট করে।
+    it("Auto inactive client on termination date: show it to company staff and hide it from reseller staff", () => {
+        const context = (isReseller: boolean) => ({
+            hasPermission: () => true,
+            valueOf: () => null,
+            isReseller,
+        });
+
+        expect(isSettingVisible("auto_inactive_client_termination_date", context(false))).toBe(true);
+        expect(isSettingVisible("auto_inactive_client_termination_date", context(true))).toBe(false);
+    });
+
+    // ইনভয়েস-ডিউ বা টার্মিনেশন-তারিখ, যেকোনো একটি সুইচ চালু থাকলে "ক্লায়েন্ট অটো ইনঅ্যাক্টিভ সময়" দেখায়।
+    it.each([
+        [[], false],
+        [["auto_inactive_client_invoice_due"], true],
+        [["auto_inactive_client_termination_date"], true],
+        [["auto_inactive_client_invoice_due", "auto_inactive_client_termination_date"], true],
+    ])("Client auto inactive time: With %j switched on for company staff: shown is %j", (switchedOn, shown) => {
+        const visible = isSettingVisible("auto_inactive_client_time", {
+            hasPermission: () => true,
+            valueOf: (key) => (switchedOn as string[]).includes(key),
+            isReseller: false,
+        });
+
+        expect(visible).toBe(shown);
+    });
+
+    // রিসেলারের স্টাফ টার্মিনেশন-তারিখ সুইচ দেখে না, তাই শুধু সেটি চালু থাকলে তারা সময়ের সেটিংও দেখে না।
+    it("Client auto inactive time: hide it from reseller staff when only the termination-date switch, which they cannot see, is on", () => {
+        const visible = isSettingVisible("auto_inactive_client_time", {
+            hasPermission: () => true,
+            valueOf: (key) => key === "auto_inactive_client_termination_date",
+            isReseller: true,
+        });
+
+        expect(visible).toBe(false);
     });
 
     // "ক্লায়েন্টের পরবর্তী আইডি"-র ব্যাখ্যা লেবেলের নিচে নয়, ইনফো বাটনের পপআপে থাকে।

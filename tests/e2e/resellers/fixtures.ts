@@ -162,7 +162,7 @@ export function flag(value: unknown): boolean {
   return false;
 }
 
-export const TERMINATION_SETTING = "auto_inactive_reseller_client_termination_date";
+export const TERMINATION_SETTING = "auto_inactive_client_termination_date";
 
 export async function openRowMenu(page: Page, reseller: Reseller) {
   await resellerRow(page, reseller).getByRole("button", { name: "Open menu" }).click();

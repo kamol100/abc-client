@@ -10,6 +10,7 @@ const CLIENT = [
   "client_sid_prefix",
   "payment_deadline",
   "auto_inactive_client_invoice_due",
+  "auto_inactive_client_termination_date",
   "auto_inactive_client_time",
   "client_view_open_mode",
   "client_edit_open_on_new_tab",
@@ -64,10 +65,10 @@ describe("settings sections", () => {
     expect(sectionKeys(name)).toEqual(EXPECTED[name]);
   });
 
-  // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «places every setting somewhere, except the per-reseller one»।
-  it("Settings section fields: places every setting somewhere, except the per-reseller one", () => {
+  // প্রতিটি সেটিং কোনো না কোনো সেটিংস পেজ বা ⚙ ডায়ালগে আছে কি না দেখি।
+  it("Settings section fields: places every setting on a settings page or a ⚙ dialog", () => {
     const placed = new Set((Object.keys(SECTIONS) as SectionName[]).flatMap(sectionKeys));
-    expect(SETTING_KEYS.filter((key) => !placed.has(key))).toEqual(["auto_inactive_reseller_client_termination_date"]);
+    expect(SETTING_KEYS.filter((key) => !placed.has(key))).toEqual([]);
   });
 
   // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «titles each list page's ⚙ dialog with the page title»।

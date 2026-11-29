@@ -91,11 +91,15 @@ export const SETTINGS = {
   // ── General: clients ───────────────────────────────────────────────
   payment_deadline: select({ options: PAYMENT_DEADLINE_OPTIONS, default: PAYMENT_DEADLINE_RANGE.fallback, strict: true }),
   auto_inactive_client_invoice_due: toggle(),
+  // Clients whose termination date has come are made inactive at the auto inactive time.
+  // The company's switch covers its own clients; each reseller's switch is set by the
+  // company from the reseller list (reseller settings dialog), never by the reseller.
+  auto_inactive_client_termination_date: toggle({ companyOnly: true }),
   auto_inactive_client_time: select({
     options: CLIENT_AUTO_INACTIVE_TIME_OPTIONS,
     default: CLIENT_AUTO_INACTIVE_TIME_RANGE.fallback,
     strict: true,
-    visibleWhen: { key: "auto_inactive_client_invoice_due", equals: true },
+    visibleWhen: { key: ["auto_inactive_client_invoice_due", "auto_inactive_client_termination_date"], equals: true },
   }),
   // Replaces the on/off "client_view_open_on_new_tab"; the API migration copies "on" to new_tab.
   client_view_open_mode: select({
@@ -169,9 +173,6 @@ export const SETTINGS = {
 
   // ── Telegram ───────────────────────────────────────────────────────
   telegram_bot_token: text(),
-
-  // ── Resellers (edited from the reseller list, per reseller) ─────────
-  auto_inactive_reseller_client_termination_date: toggle(),
 
   // ── Dashboard cards ────────────────────────────────────────────────
   ...dashboardSettings,
