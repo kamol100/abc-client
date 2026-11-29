@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, useState } from "react";
  *
  * Put `anchorRef` on any element inside the toolbar's start slot (the title).
  * `level` starts at 0 (everything in full). While the row is wider than the
- * toolbar, the level goes up one step at a time, up to `maxLevel`; the page
+ * toolbar, or a wide side pushes the center slot off the middle, the level goes up one step at a time, up to `maxLevel`; the page
  * draws each level a little narrower. When the toolbar is again wide enough for
  * the level before, it goes back. The row is measured before the browser paints,
  * so the steps in between are never seen.
@@ -32,9 +32,21 @@ export function useToolbarFit(maxLevel: number, resetKey?: unknown) {
 
     const check = () => {
       const width = row.clientWidth;
-      if (row.scrollWidth > width + 1) {
+      // How far the center slot sits from the middle of the row. Each side of the
+      // centered grid is at least as wide as its content, so a wide title pushes
+      // the center off the middle; that counts as not fitting too.
+      const center = row.querySelector<HTMLElement>(':scope > [data-toolbar-slot="center"]');
+      let offset = 0;
+      if (center) {
+        const r = row.getBoundingClientRect();
+        const c = center.getBoundingClientRect();
+        offset = Math.abs(c.left + c.width / 2 - (r.left + r.width / 2));
+      }
+      const overflow = row.scrollWidth > width + 1;
+      if (overflow || offset > 1) {
         if (level < maxLevel) {
-          needs.current[level] = row.scrollWidth;
+          // Centering needs twice the offset more room than this level had.
+          needs.current[level] = Math.max(row.scrollWidth, width + 2 * offset);
           setLevel(level + 1);
         }
         return;
