@@ -23,7 +23,7 @@ const CompanyWalletForm: FC<CompanyWalletFormProps> = ({ company }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const formSchema = useMemo(() => CompanyWalletFormFieldSchema(), []);
-  const defaultValues = useMemo<CompanyWalletFormInput>(
+  const defaultValues = useMemo<Partial<CompanyWalletFormInput>>(
     () => ({
       recharge_method: "cash",
       balance: 0,

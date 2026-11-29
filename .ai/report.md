@@ -1,3 +1,20 @@
+
+## Company wallet top-up form: fund field — 2026-11-29
+
+Not committed (working tree on `fix/wallet-company-guards`). Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `components/company-wallets/company-wallet-form-schema.ts` and `company-wallet-type.ts`: required "Fund" dropdown (`/dropdown-funds`), sent as `fund_id`. The API books the top-up as a receipt in that fund.
+- i18n: `company_wallet.fund.{label,placeholder,errors.required}` in `en.json` and `bn.json`.
+- The reseller "extend by days" dialog is unchanged; the API now ignores the `cost` it sends.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/wallets tests/unit/companies tests/unit/i18n`: 34 passed. No new unit test. Not checked in the browser.
+
+## Company list: wallet top-up button for super admins only — 2026-11-29
+
+Not committed (working tree on `fix/wallet-company-guards`). Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `components/companies/companies-column.tsx`: the wallet top-up button shows only when the signed-in user has the "Super Admin" role, because the API now refuses everyone else.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/companies tests/unit/wallets`: 32 passed. No new unit test. Not checked in the browser.
+
 ## "Auto inactive client on termination date" for the company, in the clients settings — 2026-11-29
 
 Not committed (working tree on `master`). Backend part: `isp-backend/.ai/report.md`, same date. The reseller values need the backend migration.

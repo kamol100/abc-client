@@ -1467,6 +1467,13 @@
                 "required": "Recharge method is required"
             }
         },
+        "fund": {
+            "label": "Fund",
+            "placeholder": "Select the fund that received the money",
+            "errors": {
+                "required": "Fund is required"
+            }
+        },
         "balance": {
             "label": "Amount",
             "placeholder": "Enter recharge amount",

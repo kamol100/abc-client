@@ -31,6 +31,17 @@ const CompanyWalletFormFieldSchema = (): FormFieldConfig[] => [
     },
     placeholder: "company_wallet.balance.placeholder",
   },
+  {
+    // The platform fund that received the money: the receipt is booked there.
+    type: "dropdown",
+    name: "fund_id",
+    label: {
+      labelText: "company_wallet.fund.label",
+      mandatory: true,
+    },
+    placeholder: "company_wallet.fund.placeholder",
+    api: "/dropdown-funds",
+  },
 ];
 
 export default CompanyWalletFormFieldSchema;
