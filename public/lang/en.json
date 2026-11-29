@@ -376,6 +376,7 @@
             "back_to_pay": "Back to Pay",
             "back_to_dashboard": "Back to dashboard",
             "back_to_invoices": "Back to invoices",
+            "back_to_payments": "Back to payments",
             "processing": "bKash received your payment. It is being processed and will show on your account shortly. Please do not pay again.",
             "payment_id": "Payment ID: {{id}}",
             "dismiss": "Dismiss"
@@ -3577,6 +3578,15 @@
         "recharge_action": "Recharge wallet",
         "recharge_with_bkash": "Recharge with bKash",
         "pay_with_bkash": "Pay with bKash",
+        "client_advance": {
+            "hint": "The amount is added to your balance and pays your next bills.",
+            "hint_due": "You have ৳{{due}} due. This payment clears the due first; the rest stays in your balance.",
+            "errors": {
+                "min": "An advance payment must be at least ৳10",
+                "min_due": "The amount must be at least ৳1",
+                "max": "You can pay at most ৳25,000 in advance"
+            }
+        },
         "termination_date.label": "Termination Date",
         "payment_date": {
             "label": "Payment Date"
