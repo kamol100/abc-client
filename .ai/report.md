@@ -1,3 +1,19 @@
+## Client portal header: wallet balance button, like the staff header — 2026-11-29
+
+Not committed (working tree on `master`). No backend change: `client-invoice-payment` already sends `wallet_balance`.
+
+- New `components/client-area/client-wallet-balance-button.tsx`: same look as the staff `WalletBalanceButton` (wallet icon, "Balance" label from `sm` up, amount, fixed-width placeholder while loading). It reads the balance through `useClientInvoicePayment` (the query the dashboard and invoice list already use, so no extra request there) and links to `/client/payments`; the portal has no wallet page.
+- `client-top-navbar.tsx`: the button sits before the language switcher. The right side no longer shrinks and the page title is cut with "…" when the phone header is too narrow.
+- `client-dashboard-type.ts` / `types/pay-types.ts`: the payment data keeps `wallet_balance` (it was dropped while parsing); 0 when missing.
+- i18n: no new keys (`wallet.my_balance`, `wallet.balance.label`).
+
+Checks:
+- `scripts/ai/typecheck` passed.
+- `vitest run tests/unit/client-area`: 23 pass (4 new), 1 fails — `client-dashboard-info.test.tsx` "show the subscriber's saved account details", which fails the same way without this change.
+- Browser (Chromium script, cp tenant, a local client with a wallet, 1280px and 390px): the button shows "Balance 15,500.00/-" on desktop and the icon with the amount on the phone; no horizontal overflow; on the phone the title shows as "Dash…".
+- Not checked in the browser: dark theme, Bengali, a client with no wallet (unit test only). The full unit suite was not run.
+
+
 ## "Client SID prefix" setting with a "new clients / all clients" question — 2026-11-29
 
 Not committed (working tree on `feat/client-sid-prefix`). Backend part: `isp-backend/.ai/report.md`, same date. Needs the backend migration before it can be used.

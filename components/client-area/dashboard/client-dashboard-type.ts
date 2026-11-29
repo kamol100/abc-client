@@ -60,6 +60,8 @@ export const ClientDashboardPaymentSchema = z.object({
     .default([]),
   total_due: money,
   total_discount: money.optional().default(0),
+  // Advance money the client holds; it pays the next bills.
+  wallet_balance: NumberLikeSchema.optional().default(0),
 });
 
 export type ClientDashboardPayment = ClientPaymentData;
