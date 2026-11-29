@@ -6,6 +6,7 @@ import { LIST_PAGES, LIST_PAGE_IDS, filterPositionKey, listSettingsSection } fro
 
 const PREFIXES = ["invoice_prefix", "pid_prefix", "expense_id_prefix", "tns_id_prefix", "product_code_prefix", "ticket_code_prefix"];
 const CLIENT = [
+  "client_next_id",
   "payment_deadline",
   "auto_inactive_client_invoice_due",
   "auto_inactive_client_time",

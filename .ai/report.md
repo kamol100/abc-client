@@ -1,3 +1,26 @@
+## "Client next ID" setting; the SID on the client add page follows it — 2026-11-29
+
+Not committed (working tree on `master`). Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `components/settings/registry/fields.ts` + `sections.ts`: new number setting `client_next_id`, first in the Clients group of General settings and of the clients ⚙ dialog (permission `company-settings.general.clients`). A reseller user sets their own on the same page.
+- `components/clients/client-form.tsx`: `client-next-sid` may answer `sid: null` (setting not set), and then no SID is shown next to "Client ID". After a client is created the loaded settings get the next number, so the settings page is not one behind.
+- i18n: `settings.fields.client_next_id.{label,placeholder,description,errors.range}` in `en.json` and `bn.json`.
+- Tests: the three settings tests that list the fields in order and the values fixture include the new key.
+
+Checks:
+- `scripts/ai/typecheck` passed.
+- `vitest run`: 14 failed before the change and 14 fail after it, the same tests (reseller client table/filter, invoice print settings, form field snapshots and others); none are in files this change touches.
+- Browser (Chromium script, local stack, cp tenant, 1280px and 390px): add page shows no SID while the setting is off; saving 5 is refused with "must be 20 or more"; saving 500 shows `SID:500` on the add page; clearing hides it again. No horizontal overflow at 390px; the settings row stays at the same position through edit and save. The local setting was left cleared. Not checked in the browser: creating a client (would use up an ID in the local data), the reseller login, dark theme.
+
+
+Later the same day (user's request):
+- `reseller-settings-dialog.tsx`: "Client next ID" row (edit, save, info button). It is hidden when the API says the reseller sets its own (`reseller_sets_client_next_id`).
+- Registry: new `resellerPermission` on a setting (`define.ts`, `core/visibility.ts`); `client_next_id` uses `resellers.client-next-id`, so a reseller's staff see it on their settings page only with that permission. Company staff see it as before. `settings-panel.tsx` reads the profile for this.
+- The help line under the label is gone; the same text opens from the info button (`settings.fields.client_next_id.info.{what,off}` in both languages). `SettingInfo` is exported for the dialog.
+- Layout fix in `SettingRow`: with a long help line the Edit button was pushed out of the card on desktop. The control now keeps its width (`sm:shrink-0 sm:max-w-[60%]`), the label side takes the rest.
+- Checks: `scripts/ai/typecheck` passed; `vitest run`: the same 14 tests fail as before the task, 1600 pass (2 new tests; two settings test files now provide `useProfile`). Browser (cp tenant): Edit button stays inside the card at 1280px; info popover shows the text on the page and in the dialog; in the dialog a value saves, clears, and the row fits at 390px with no horizontal overflow. Test values were cleared. Not checked in the browser: the reseller side and the hidden state in the dialog (the permission is not in the local database until `update:permission` runs), dark theme.
+
+
 ## bKash: real result on the pay, wallet and subscription pages; staff list of bKash payments — 2026-11-29
 
 Committed on branch `feat/bkash-payment-record` (a0898ab), not pushed. Backend part: `isp-backend/.ai/report.md`, same date.

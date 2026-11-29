@@ -19,6 +19,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/context/app-provider", () => ({
+    useProfile: () => ({ profile: {} }),
     useSettings: () => ({ settings: {}, updateSettings: vi.fn() }),
     usePermissions: () => ({ hasPermission: (permission: string) => state.allowed.has(permission) }),
 }));

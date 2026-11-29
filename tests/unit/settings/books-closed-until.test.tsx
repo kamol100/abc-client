@@ -15,6 +15,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("react-toastify", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.mock("@/context/app-provider", () => ({
+    useProfile: () => ({ profile: {} }),
     useSettings: () => ({ settings: state.settings, updateSettings: vi.fn() }),
     usePermissions: () => ({ hasPermission: () => true }),
 }));
