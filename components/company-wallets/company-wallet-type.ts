@@ -31,6 +31,12 @@ export const CompanyWalletFormSchema = z.object({
       invalid_type_error: "company_wallet.balance.errors.required",
     })
     .gt(0, { message: "company_wallet.balance.errors.min" }),
+  fund_id: z.coerce
+    .number({
+      required_error: "company_wallet.fund.errors.required",
+      invalid_type_error: "company_wallet.fund.errors.required",
+    })
+    .min(1, { message: "company_wallet.fund.errors.required" }),
 });
 
 export type CompanyWalletMethod = z.infer<typeof CompanyWalletMethodSchema>;

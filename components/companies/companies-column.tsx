@@ -7,7 +7,7 @@ import { CompanyRow } from "./company-type";
 import CompanyForm from "./company-form";
 import { DeleteModal } from "../delete-modal";
 import CompanyWalletForm from "@/components/company-wallets/company-wallet-form";
-import { usePermissions } from "@/context/app-provider";
+import { usePermissions, useSetting } from "@/context/app-provider";
 import { formatMoney, toNumber } from "@/lib/helper/helper";
 import DisplayCount from "../display-count";
 
@@ -15,6 +15,9 @@ const CompanyActionsCell: FC<{ company: CompanyRow }> = ({ company }) => {
     const { hasPermission } = usePermissions();
     const canEdit = hasPermission("companies.edit");
     const canDelete = hasPermission("companies.delete");
+    // The API takes a wallet top-up from a super admin only; no permission opens it.
+    const roles = useSetting("roles");
+    const canTopUpWallet = Array.isArray(roles) && roles.includes("Super Admin");
 
     return (
         <div className="flex items-end justify-end gap-2 mr-3">
@@ -26,7 +29,7 @@ const CompanyActionsCell: FC<{ company: CompanyRow }> = ({ company }) => {
                     method="PUT"
                 />
             )}
-            <CompanyWalletForm company={company} />
+            {canTopUpWallet && <CompanyWalletForm company={company} />}
             {canDelete && (
                 <DeleteModal
                     api_url={`companies/${company.id}`}
