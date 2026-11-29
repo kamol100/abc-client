@@ -20,7 +20,7 @@ export function useClientColumns(): ColumnDef<ClientRow>[] {
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="client.table.sid" />
             ),
-            cell: ({ row }) => <span className="text-sm font-semibold">{row.original.sid}</span>,
+            cell: ({ row }) => <span className="whitespace-nowrap text-sm font-semibold">{row.original.sid}</span>,
             size: 50,
             enableSorting: false,
             enableHiding: false,

@@ -41,6 +41,7 @@ export type SettingsSection = {
 
 const CLIENT_KEYS: SettingKey[] = [
   "client_next_id",
+  "client_sid_prefix",
   "payment_deadline",
   "auto_inactive_client_invoice_due",
   "auto_inactive_client_time",

@@ -26,6 +26,7 @@ import { fieldOf, settingLabelKey, type SettingKey } from "@/components/settings
 import { canOpenSettingsPage } from "@/components/settings/registry/permissions";
 import { SECTIONS, permittedGroups, type SectionName, type SettingsSection } from "@/components/settings/registry/sections";
 import { SettingControl } from "@/components/settings/ui/setting-controls";
+import { SID_PREFIX_APPLY_FIELD, useSidPrefixConfirm } from "@/components/settings/ui/sid-prefix-confirm";
 
 type SettingsPanelProps = {
   section: SectionName;
@@ -41,6 +42,14 @@ export function SettingsPanel({ section, inDialog = false }: SettingsPanelProps)
   const { save, isSaving } = useSaveSetting();
   const config: SettingsSection = SECTIONS[section];
   const smsLock = useSmsLock(config.guard === "sms-gateway");
+  const sidPrefix = useSidPrefixConfirm();
+
+  /** A client SID prefix is saved only after the user says which clients it applies to. */
+  const saveSetting = async (key: SettingKey, next: unknown) => {
+    if (key !== "client_sid_prefix") return save(key, next);
+    const apply = await sidPrefix.confirmApply(next);
+    return apply === null ? false : save(key, next, { [SID_PREFIX_APPLY_FIELD]: apply });
+  };
 
   const valueOf = (key: SettingKey) => readSetting(key, settings[key]);
   const groups = permittedGroups(section, hasPermission)
@@ -79,13 +88,15 @@ export function SettingsPanel({ section, inDialog = false }: SettingsPanelProps)
                   value={valueOf(key)}
                   saving={isSaving(key)}
                   disabled={smsLock.locks(key)}
-                  save={(next) => save(key, next)}
+                  save={(next) => saveSetting(key, next)}
                 />
               </SettingRow>
             ))}
           </Card>
         </section>
       ))}
+
+      {sidPrefix.dialog}
     </div>
   );
 }

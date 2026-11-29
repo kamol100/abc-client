@@ -56,7 +56,7 @@ export default function OltClientsTable({ oltId, summary, ponPorts, thresholdDbm
         {
             id: "sid",
             header: ({ column }) => <DataTableColumnHeader column={column} title="client.table.sid" />,
-            cell: ({ row }) => <span className="text-sm font-semibold">{row.original.sid ?? "—"}</span>,
+            cell: ({ row }) => <span className="whitespace-nowrap text-sm font-semibold">{row.original.sid ?? "—"}</span>,
         },
         {
             id: "id_name_phone",

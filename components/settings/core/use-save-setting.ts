@@ -35,12 +35,13 @@ export function useSaveSetting({ notify = true }: SaveOptions = {}) {
   /**
    * Saves one setting. `key` is a registry key (value converted by its kind) or,
    * for settings outside the registry such as notification switches, a raw key
-   * whose value is sent as given.
+   * whose value is sent as given. `extra` fields go beside `settings` in the request
+   * (how a saved client SID prefix applies).
    */
   const save = useCallback(
-    async (key: string, value: unknown): Promise<boolean> => {
+    async (key: string, value: unknown, extra?: Record<string, string>): Promise<boolean> => {
       const apiValue = isSettingKey(key) ? toPayload(key, value) : (value as string | number | null);
-      const payload = SettingsPayloadSchema.parse({ settings: { [key]: apiValue } });
+      const payload = { ...extra, ...SettingsPayloadSchema.parse({ settings: { [key]: apiValue } }) };
 
       setSaving((previous) => new Set(previous).add(key));
       try {

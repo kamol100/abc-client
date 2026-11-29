@@ -14,6 +14,7 @@ describe("expense id prefix setting", () => {
             "product_code_prefix",
             "ticket_code_prefix",
             "client_next_id",
+            "client_sid_prefix",
             "payment_deadline",
             "auto_inactive_client_invoice_due",
             "auto_inactive_client_time",

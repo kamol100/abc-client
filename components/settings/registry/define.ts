@@ -59,6 +59,8 @@ export type TextSetting = Common & {
   kind: "text";
   /** Shown when nothing (or only spaces) is saved. */
   default?: string;
+  /** A typed value must match this (an empty value is always allowed). */
+  pattern?: RegExp;
 };
 
 /** A number typed into a box, with an optional range. Saved as a number. */

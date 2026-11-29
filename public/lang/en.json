@@ -5685,6 +5685,24 @@
             "monitor_fail_threshold_9": "9 failed checks in a row",
             "monitor_fail_threshold_10": "10 failed checks in a row"
         },
+        "sid_prefix_confirm": {
+            "set": {
+                "title": "Use \"{{prefix}}\" as the client SID prefix",
+                "description": "Choose which clients get this prefix.",
+                "new": "Only new clients",
+                "new_hint": "Clients added from now on get the prefix. Existing clients keep their current SID.",
+                "all": "All clients (existing and new)",
+                "all_hint": "Every existing client gets the prefix too. They are updated in the background, which can take a moment."
+            },
+            "remove": {
+                "title": "Remove the client SID prefix",
+                "description": "Choose which clients lose the prefix.",
+                "new": "Only new clients",
+                "new_hint": "Clients added from now on get the plain number. Existing clients keep their prefix.",
+                "all": "All clients (existing and new)",
+                "all_hint": "The prefix is removed from every existing client too. They are updated in the background, which can take a moment."
+            }
+        },
         "fields": {
             "filter_position": {
                 "label": "Filter position"
@@ -5731,6 +5749,23 @@
             },
             "create_invoice_billing_type_auto": {
                 "label": "Create invoice for billing type auto"
+            },
+            "client_sid_prefix": {
+                "label": "Client SID prefix",
+                "placeholder": "e.g. ISP",
+                "info": {
+                    "what": {
+                        "title": "What it does",
+                        "text": "Letters put in front of a client's SID, for example ISP500. When it is empty, the SID is only the number."
+                    },
+                    "apply": {
+                        "title": "New or all clients",
+                        "text": "When you save, you choose whether it applies to new clients only or to all existing clients too."
+                    }
+                },
+                "errors": {
+                    "format": "Use up to 10 letters, numbers, - or _ (no spaces)"
+                }
             },
             "client_next_id": {
                 "label": "Client next ID",

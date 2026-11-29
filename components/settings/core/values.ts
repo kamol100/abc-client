@@ -96,6 +96,10 @@ export function toPayload(key: SettingKey, value: unknown): string | number | nu
 /** Translation key of the problem with a typed value, or null when it can be saved. */
 export function validateSetting(key: SettingKey, value: unknown): string | null {
   const field = fieldOf(key);
+  if (field.kind === "text" && field.pattern) {
+    const text = value === null || value === undefined ? "" : String(value).trim();
+    return text === "" || field.pattern.test(text) ? null : `settings.fields.${key}.errors.format`;
+  }
   if (field.kind !== "number" || value === null || value === undefined || value === "") return null;
   const parsed = toNumber(value);
   if (parsed === null) return "settings.errors.number";

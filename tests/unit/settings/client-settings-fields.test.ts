@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { validateSetting } from "@/components/settings/core/values";
 import { isSettingVisible } from "@/components/settings/core/visibility";
 import { fieldOf } from "@/components/settings/registry/fields";
 import { sectionKeys } from "@/components/settings/registry/sections";
 
 const CLIENT_SETTINGS_FIELDS = [
     "client_next_id",
+    "client_sid_prefix",
     "payment_deadline",
     "auto_inactive_client_invoice_due",
     "auto_inactive_client_time",
@@ -43,6 +45,30 @@ describe("client settings fields", () => {
             "settings.fields.client_next_id.info.what.text",
             "settings.fields.client_next_id.info.off.text",
         ]);
+    });
+
+    // ক্লায়েন্ট এসআইডি প্রিফিক্সে শুধু ইংরেজি অক্ষর, সংখ্যা, - ও _ চলে, সর্বোচ্চ ১০টি; খালি মানে প্রিফিক্স নেই।
+    it.each([
+        ["ISP", null],
+        ["Ab1-_Cd2-9", null],
+        ["", null],
+        ["IS P", "settings.fields.client_sid_prefix.errors.format"],
+        ["ISP#", "settings.fields.client_sid_prefix.errors.format"],
+        ["ABCDEFGHIJK", "settings.fields.client_sid_prefix.errors.format"],
+    ])("Client SID prefix: Type %j: report %j", (typed, problem) => {
+        expect(validateSetting("client_sid_prefix", typed)).toBe(problem);
+    });
+
+    // রিসেলারের স্টাফ শুধু অনুমতি পেলে প্রিফিক্স সেটিং দেখে, পরবর্তী আইডির মতোই।
+    it("Client SID prefix: hide it from reseller staff until they get the permission", () => {
+        const context = (allowed: string[]) => ({
+            hasPermission: (permission: string) => allowed.includes(permission),
+            valueOf: () => null,
+            isReseller: true,
+        });
+
+        expect(isSettingVisible("client_sid_prefix", context([]))).toBe(false);
+        expect(isSettingVisible("client_sid_prefix", context(["resellers.client-next-id"]))).toBe(true);
     });
 
     // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps %s available from general settings and its list's ⚙ dialog»।
