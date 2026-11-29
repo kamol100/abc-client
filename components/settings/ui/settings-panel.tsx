@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import MyButton from "@/components/my-button";
 import { Card } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { usePermissions, useSettings } from "@/context/app-provider";
+import { usePermissions, useProfile, useSettings } from "@/context/app-provider";
 import { cn } from "@/lib/utils";
 import { useSmsGatewayStatus } from "@/components/sms-sent/sms-gateway";
 import { isSmsSendingSetting, smsSettingsLocked } from "@/components/sms-sent/sms-gateway-status";
@@ -36,13 +36,15 @@ export function SettingsPanel({ section, inDialog = false }: SettingsPanelProps)
   const { t } = useTranslation();
   const { settings } = useSettings();
   const { hasPermission } = usePermissions();
+  const { profile } = useProfile();
+  const isReseller = Boolean(profile?.reseller);
   const { save, isSaving } = useSaveSetting();
   const config: SettingsSection = SECTIONS[section];
   const smsLock = useSmsLock(config.guard === "sms-gateway");
 
   const valueOf = (key: SettingKey) => readSetting(key, settings[key]);
   const groups = permittedGroups(section, hasPermission)
-    .map((group) => ({ ...group, keys: visibleSettingKeys(group.keys, { hasPermission, valueOf }) }))
+    .map((group) => ({ ...group, keys: visibleSettingKeys(group.keys, { hasPermission, valueOf, isReseller }) }))
     .filter((group) => group.keys.length > 0);
 
   // A settings page opened by its address, without the permission of its menu item.
@@ -108,20 +110,21 @@ function SettingRow({ settingKey, children }: { settingKey: SettingKey; children
       data-setting={settingKey}
       className="flex min-h-14 flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
     >
-      <div className="min-w-0">
+      <div className="min-w-0 sm:flex-1">
         <div className="flex items-center gap-1">
           <p className="text-sm font-medium">{label}</p>
           {info && <SettingInfo label={label} parts={info} />}
         </div>
         {description && <p className="mt-0.5 text-xs text-muted-foreground">{t(description)}</p>}
       </div>
-      <div className="flex min-w-0 justify-end">{children}</div>
+      {/* The control keeps its width beside a long label or help line; a long value still wraps. */}
+      <div className="flex min-w-0 justify-end sm:max-w-[60%] sm:shrink-0">{children}</div>
     </div>
   );
 }
 
 /** Info button next to a label; the explanation opens in a popover. */
-function SettingInfo({ label, parts }: { label: string; parts: SettingInfoPart[] }) {
+export function SettingInfo({ label, parts }: { label: string; parts: SettingInfoPart[] }) {
   const { t } = useTranslation();
   return (
     <Popover>

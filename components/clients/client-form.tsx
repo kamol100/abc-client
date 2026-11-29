@@ -37,15 +37,16 @@ const ClientForm: FC<Props> = ({
   const router = useRouter();
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const denied = mode === "create" ? !hasPermission("clients.create") : !hasPermission("clients.edit");
-  const { data: nextSidResponse } = useApiQuery<ApiResponse<{ sid: number }>>({
+  // The "client next ID" setting; null while that setting is not set.
+  const { data: nextSidResponse } = useApiQuery<ApiResponse<{ sid: number | null }>>({
     queryKey: ["clients", "next-sid"],
     url: "client-next-sid",
     pagination: false,
     enabled: mode === "create",
   });
-  const nextSid = nextSidResponse?.data?.sid;
+  const nextSid = nextSidResponse?.data?.sid ?? undefined;
 
   if (denied) {
     return (
@@ -72,6 +73,10 @@ const ClientForm: FC<Props> = ({
       fullPage
       actionButtonClass="justify-center"
       transformPayload={omitClientImages}
+      // The API moved the setting forward; keep the loaded settings (settings page) the same.
+      onSuccess={() => {
+        if (mode === "create" && nextSid !== undefined) updateSettings({ client_next_id: nextSid + 1 });
+      }}
       sectionSlots={{
         client_images: <ClientImageFields />,
       }}

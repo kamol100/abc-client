@@ -17,6 +17,7 @@ import {
   type DashboardVisibilitySettingKey,
 } from "@/components/dashboard/dashboard-visibility";
 import { date, number, select, text, toggle, type SelectSetting, type SettingDefinition, type ToggleSetting } from "@/components/settings/registry/define";
+import { RESELLER_CLIENT_NEXT_ID_PERMISSION } from "@/components/settings/registry/permissions";
 import {
   CLIENT_AUTO_INACTIVE_TIME_OPTIONS,
   CLIENT_AUTO_INACTIVE_TIME_RANGE,
@@ -105,6 +106,19 @@ export const SETTINGS = {
   }),
   client_edit_open_on_new_tab: toggle(),
   create_invoice_billing_type_auto: toggle(),
+  // The SID the next new client gets (shown on the client add page). The API moves it
+  // forward after each new client. Empty = off: the add page shows no SID.
+  // A reseller's number is set by the company (reseller settings dialog) unless the
+  // reseller was given the permission to set its own.
+  client_next_id: number({
+    min: 1,
+    max: 4294967295,
+    resellerPermission: RESELLER_CLIENT_NEXT_ID_PERMISSION,
+    info: ["what", "off"].map((part) => ({
+      title: `settings.fields.client_next_id.info.${part}.title`,
+      text: `settings.fields.client_next_id.info.${part}.text`,
+    })),
+  }),
 
   // ── SMS: client events ─────────────────────────────────────────────
   sms_after_client_create: toggle(),

@@ -16,18 +16,29 @@ import {
     readSetting,
     SettingsPayloadSchema,
     toPayload,
-    type SettingsApiResponse,
 } from "@/components/settings/core/values";
 import type { SettingValue } from "@/components/settings/registry/define";
-import { fieldOf } from "@/components/settings/registry/fields";
+import { fieldOf, settingLabelKey } from "@/components/settings/registry/fields";
 import { SettingControl } from "@/components/settings/ui/setting-controls";
+import { SettingInfo } from "@/components/settings/ui/settings-panel";
 import useApiMutation from "@/hooks/use-api-mutation";
-import useApiQuery from "@/hooks/use-api-query";
+import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 
 const SETTING_KEY = "auto_inactive_reseller_client_termination_date" as const;
 /** Hour of day (00–23) when the reseller's clients are made inactive. Same key as the company setting. */
 const TIME_KEY = "auto_inactive_client_time" as const;
-type ResellerSettingKey = typeof SETTING_KEY | typeof TIME_KEY;
+/**
+ * The SID the reseller's next new client gets. The company sets it here, unless it gave the
+ * reseller the permission to set its own (then it is on the reseller's settings page instead).
+ */
+const NEXT_ID_KEY = "client_next_id" as const;
+type ResellerSettingKey = typeof SETTING_KEY | typeof TIME_KEY | typeof NEXT_ID_KEY;
+
+/** GET /company/settings?reseller_uuid=… */
+type ResellerSettingsResponse = ApiResponse<{
+    settings: Record<string, unknown>;
+    reseller_sets_client_next_id?: boolean;
+}>;
 
 const ResellerSettingsFormSchema = z.object({
     [SETTING_KEY]: z.boolean(),
@@ -100,7 +111,7 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
 }) => {
     const { t } = useTranslation();
     const resellerUuid = reseller.id ?? "";
-    const { data: settingsResponse, isLoading } = useApiQuery<SettingsApiResponse>({
+    const { data: settingsResponse, isLoading } = useApiQuery<ResellerSettingsResponse>({
         queryKey: ["settings", "reseller", resellerUuid],
         url: "company/settings",
         params: { reseller_uuid: resellerUuid },
@@ -112,16 +123,21 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
         readSetting(SETTING_KEY, remoteSettings?.[SETTING_KEY])
     );
     const remoteHour = clientAutoInactiveTimeSetting(remoteSettings?.[TIME_KEY]);
+    const remoteNextId = readSetting(NEXT_ID_KEY, remoteSettings?.[NEXT_ID_KEY]);
+    const resellerSetsNextId = settingsResponse?.data?.reseller_sets_client_next_id === true;
     const [syncedValue, setSyncedValue] = useState(false);
     const [syncedHour, setSyncedHour] = useState<number>(remoteHour);
     const [pending, setPending] = useState(false);
     const [hourPending, setHourPending] = useState(false);
+    const [syncedNextId, setSyncedNextId] = useState<SettingValue>("");
+    const [nextIdPending, setNextIdPending] = useState(false);
 
     useEffect(() => {
         if (!settingsResponse) return;
         setSyncedValue(remoteValue);
         setSyncedHour(remoteHour);
-    }, [remoteHour, remoteValue, settingsResponse]);
+        setSyncedNextId(remoteNextId);
+    }, [remoteHour, remoteNextId, remoteValue, settingsResponse]);
 
     const { mutateAsync } = useApiMutation<
         unknown,
@@ -184,6 +200,20 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
         [saveSetting]
     );
 
+    const commitNextId = useCallback(
+        async (nextValue: SettingValue) => {
+            setNextIdPending(true);
+            try {
+                const saved = await saveSetting(NEXT_ID_KEY, nextValue);
+                if (saved) setSyncedNextId(String(nextValue ?? "").trim());
+                return saved;
+            } finally {
+                setNextIdPending(false);
+            }
+        },
+        [saveSetting]
+    );
+
     return (
         <MyDialog
             open={open}
@@ -233,6 +263,28 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
                         />
                     </div>
                 </div>
+                {/* Shown while loading too, so the dialog does not grow; gone once the reseller is known to set its own. */}
+                {!resellerSetsNextId && (
+                    <div className="rounded-md border p-3 sm:p-4">
+                        <div className="flex min-h-9 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-1">
+                                <p className="text-sm font-medium">{t(settingLabelKey(NEXT_ID_KEY))}</p>
+                                <SettingInfo
+                                    label={t(settingLabelKey(NEXT_ID_KEY))}
+                                    parts={fieldOf(NEXT_ID_KEY).info ?? []}
+                                />
+                            </div>
+                            <SettingControl
+                                settingKey={NEXT_ID_KEY}
+                                field={fieldOf(NEXT_ID_KEY)}
+                                value={syncedNextId}
+                                saving={nextIdPending}
+                                disabled={isLoading}
+                                save={commitNextId}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
         </MyDialog>
     );

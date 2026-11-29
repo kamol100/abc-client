@@ -5732,6 +5732,23 @@
             "create_invoice_billing_type_auto": {
                 "label": "Create invoice for billing type auto"
             },
+            "client_next_id": {
+                "label": "Client next ID",
+                "placeholder": "e.g. 500",
+                "info": {
+                    "what": {
+                        "title": "What it does",
+                        "text": "The ID (SID) the next new client gets. It is shown on the client add page and goes up by one after each new client."
+                    },
+                    "off": {
+                        "title": "Leave it empty",
+                        "text": "When it is empty, the client add page shows no ID."
+                    }
+                },
+                "errors": {
+                    "range": "Enter a whole number from 1 to 4294967295"
+                }
+            },
             "invoice_due_reminder_voice_campaign_name": {
                 "label": "Voice Campaign Name",
                 "placeholder": "Enter voice campaign name"
