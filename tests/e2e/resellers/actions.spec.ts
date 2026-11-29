@@ -132,7 +132,7 @@ test("RS-S01 Reseller termination setting: save a toggle, restore it, and retain
     await openRowMenu(page, reseller);
     await page.getByRole("menuitem", { name: "Reseller settings" }).click();
     const dialog = page.getByRole("dialog", { name: "Reseller Settings" });
-    await expect(dialog.getByText("Auto Inactive Reseller Client Termination Date", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("Auto Inactive Client On Termination Date", { exact: true })).toBeVisible();
     await expect(dialog.getByText(original ? "Active" : "Inactive", { exact: true })).toBeVisible();
     await dialog.getByRole("switch").click();
     await expect(page.getByText("Setting updated successfully", { exact: true })).toBeVisible();

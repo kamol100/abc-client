@@ -30,8 +30,16 @@ type Common = {
   resellerPermission?: string;
   /** Read the stored value with a rule of its own instead of the kind's rule. */
   read?: (raw: unknown) => SettingValue;
-  /** Show this setting only while another setting has this value. */
-  visibleWhen?: { key: string; equals: SettingValue };
+  /**
+   * Hidden from a reseller's staff, whatever their permissions: the company sets it
+   * for them (reseller settings dialog). Company staff are not affected.
+   */
+  companyOnly?: boolean;
+  /**
+   * Show this setting only while another setting has this value. With several keys,
+   * one of them having the value is enough; a key the user may not see does not count.
+   */
+  visibleWhen?: { key: string | string[]; equals: SettingValue };
 };
 
 export type SettingInfoPart = { title: string; text: string };

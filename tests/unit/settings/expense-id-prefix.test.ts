@@ -17,6 +17,7 @@ describe("expense id prefix setting", () => {
             "client_sid_prefix",
             "payment_deadline",
             "auto_inactive_client_invoice_due",
+            "auto_inactive_client_termination_date",
             "auto_inactive_client_time",
             "client_view_open_mode",
             "client_edit_open_on_new_tab",

@@ -63,10 +63,13 @@ describe("Reseller settings", () => {
         state.fetch.mockResolvedValue({ success: true, data: {} });
     });
 
-    // রিসেলারের তথ্য ও সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «removes the termination-date setting from general settings»।
-    it("Reseller settings: removes the termination-date setting from general settings", () => {
-        expect(getSectionFieldKeys("general")).not.toContain(
-            "auto_inactive_reseller_client_termination_date",
+    // কোম্পানির নিজের ক্লায়েন্টের জন্য একই টার্মিনেশন-তারিখ সেটিং জেনারেল সেটিংস ও ক্লায়েন্ট পেজের ⚙ ডায়ালগে থাকে।
+    it("Reseller settings: Use the same termination-date setting the company has for its own clients in general settings and the clients ⚙ dialog", () => {
+        expect(getSectionFieldKeys("list_clients")).toContain(
+            "auto_inactive_client_termination_date",
+        );
+        expect(getSectionFieldKeys("general")).toContain(
+            "auto_inactive_client_termination_date",
         );
     });
 
@@ -77,7 +80,7 @@ describe("Reseller settings", () => {
         expect(screen.getByText("reseller.settings.title")).toBeInTheDocument();
         expect(screen.getByText("North Reseller")).toBeInTheDocument();
         expect(
-            screen.getByText("settings.fields.auto_inactive_reseller_client_termination_date.label"),
+            screen.getByText("settings.fields.auto_inactive_client_termination_date.label"),
         ).toBeInTheDocument();
         expect(screen.getByText("common.inactive")).toBeInTheDocument();
     });
@@ -99,7 +102,7 @@ describe("Reseller settings", () => {
                 data: {
                     reseller_uuid: "reseller-1",
                     settings: {
-                        auto_inactive_reseller_client_termination_date: 1,
+                        auto_inactive_client_termination_date: 1,
                     },
                 },
             }),
@@ -124,7 +127,7 @@ describe("Reseller settings", () => {
             success: true,
             data: {
                 settings: {
-                    auto_inactive_reseller_client_termination_date: 1,
+                    auto_inactive_client_termination_date: 1,
                     auto_inactive_client_time: 9,
                 },
             },

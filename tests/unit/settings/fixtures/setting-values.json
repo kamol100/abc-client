@@ -2879,7 +2879,7 @@
    0
   ]
  },
- "auto_inactive_reseller_client_termination_date": {
+ "auto_inactive_client_termination_date": {
   "read": [
    false,
    false,

@@ -5924,8 +5924,8 @@
                 "label": "Client Auto Inactive Time",
                 "placeholder": "Select auto inactive time"
             },
-            "auto_inactive_reseller_client_termination_date": {
-                "label": "Auto Inactive Reseller Client Termination Date"
+            "auto_inactive_client_termination_date": {
+                "label": "Auto Inactive Client On Termination Date"
             },
             "dashboard_show_client": {
                 "label": "Client Card"

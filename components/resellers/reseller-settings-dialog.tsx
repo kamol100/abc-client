@@ -25,7 +25,8 @@ import { SID_PREFIX_APPLY_FIELD, useSidPrefixConfirm } from "@/components/settin
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 
-const SETTING_KEY = "auto_inactive_reseller_client_termination_date" as const;
+/** On: the reseller's clients are made inactive on their termination date. The company has the same switch for its own clients. */
+const SETTING_KEY = "auto_inactive_client_termination_date" as const;
 /** Hour of day (00–23) when the reseller's clients are made inactive. Same key as the company setting. */
 const TIME_KEY = "auto_inactive_client_time" as const;
 /**
