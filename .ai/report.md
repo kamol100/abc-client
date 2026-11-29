@@ -1,4 +1,11 @@
 
+## Notifications list: "Mark all read" in the toolbar — 2026-11-29
+
+Not committed (working tree on `feat/notifications-mark-all-toolbar`).
+
+- `components/notifications/notification-table.tsx`: the "Mark all read" button moved from its own row above the table into the toolbar, right after the filter button, with a double-check icon. Below the `sm` breakpoint it shows the icon only (with an `aria-label`), because the text pushed the page-size selector off the row at 390px. It is disabled while the request runs.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/notifications`: 18 passed (no new test). Browser (Chromium script, cp tenant, 1440px and 390px, the read-all request blocked): the button sits last in the toolbar, no horizontal overflow. The list was empty for this user; the click itself, dark theme and Bengali were not checked.
+
 ## Client payments page: my-wallet layout and bKash advance payment — 2026-11-29
 
 Not committed (working tree on `feat/client-payments-bkash-advance`). No backend change: `POST /v1/bkash/create` already accepts an advance (10 to 25,000 taka with nothing due; 1 taka up to the due plus 25,000 with a due), clears due bills oldest first and puts the rest in the client's wallet.
