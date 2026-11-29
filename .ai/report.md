@@ -1,4 +1,18 @@
 
+## Client payments page: my-wallet layout and bKash advance payment — 2026-11-29
+
+Not committed (working tree on `feat/client-payments-bkash-advance`). No backend change: `POST /v1/bkash/create` already accepts an advance (10 to 25,000 taka with nothing due; 1 taka up to the due plus 25,000 with a due), clears due bills oldest first and puts the rest in the client's wallet.
+
+- `components/client-area/payments/client-payments-table.tsx`: laid out like `/my-wallets`. The "Total Paid" card is gone; the toolbar has the title, a "My Balance" chip and a "Total Paid" chip in the middle, the column menu, the filter, and a "Pay with bKash" button on the right. Rows and filters are still the client's payments (user's choice). The bKash result notice shows above the table.
+- New `client-advance-payment-form.tsx` (dialog: amount, a line saying where the money goes, Pay with bKash) and `client-advance-payment.ts` (amount rules matching the API, invoice reference: due bill numbers, or `ADV-HHMM`).
+- `components/bkash-payment/use-bkash-payment.ts`: new return target `client-payments`, so the payer comes back to `/client/payments` (was `/pay` for this path).
+- i18n: `wallet.client_advance.*`, `pay.bkash.back_to_payments` in `en.json` and `bn.json`.
+
+Checks:
+- `scripts/ai/typecheck` passed. `vitest run tests/unit/client-area tests/unit/bkash-payment tests/unit/i18n tests/unit/pay`: 61 passed, 3 failed. The 3 (`client-dashboard-info` 1, `pay-content` 2) fail the same way without this change.
+- Browser (Chromium script, cp tenant, 1440px and 390px, the bKash create call mocked so nothing reached bKash or the database): toolbar and chips render; with the list delayed 1.5s the bKash button and the table top stay in place; no horizontal page overflow; the dialog shows the due line for a client with a due and the advance line for one without; 5 taka with nothing due is refused in the form; the create request carries the amount, the client id, `ADV-HHMM` or the due bill number, and a callback ending `return=client-payments`; the success notice shows on `?payment=success` (dark theme, 390px).
+- Not checked: a real bKash payment end to end (local gateways use a placeholder host), the callback page's "Back to payments" button, Bengali, dark theme at desktop width, a reseller's client.
+
 ## Staff collection list: client link with PPPoE username, fund filter, wider modal — 2026-11-29
 
 Not committed (working tree on `feat/staff-collection-fund-filter`). Backend part: `isp-backend/.ai/report.md`, same date.

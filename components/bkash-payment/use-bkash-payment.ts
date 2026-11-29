@@ -58,6 +58,7 @@ export const BKASH_RETURN_PATHS = {
   pay: "/pay",
   "client-dashboard": "/client/dashboard",
   "client-invoices": "/client/invoices",
+  "client-payments": "/client/payments",
 } as const;
 
 export type BkashReturnTarget = keyof typeof BKASH_RETURN_PATHS;
@@ -93,6 +94,7 @@ export function bkashReturnTargetFromPath(pathname: string): BkashReturnTarget {
   const normalized = path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
   if (normalized === BKASH_RETURN_PATHS["client-dashboard"]) return "client-dashboard";
   if (normalized === BKASH_RETURN_PATHS["client-invoices"]) return "client-invoices";
+  if (normalized === BKASH_RETURN_PATHS["client-payments"]) return "client-payments";
   return "pay";
 }
 
@@ -112,6 +114,7 @@ export function bkashPaymentSuccessPath(
 export function bkashReturnBackLabelKey(target: BkashReturnTarget): string {
   if (target === "client-dashboard") return "pay.bkash.back_to_dashboard";
   if (target === "client-invoices") return "pay.bkash.back_to_invoices";
+  if (target === "client-payments") return "pay.bkash.back_to_payments";
   return "pay.bkash.back_to_pay";
 }
 

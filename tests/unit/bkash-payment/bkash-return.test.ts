@@ -29,7 +29,8 @@ describe("bKash return target", () => {
     expect(bkashReturnTargetFromPath("/client/dashboard")).toBe("client-dashboard");
     expect(bkashReturnTargetFromPath("/client/dashboard/")).toBe("client-dashboard");
     expect(bkashReturnTargetFromPath("/client/invoices")).toBe("client-invoices");
-    expect(bkashReturnTargetFromPath("/client/payments")).toBe("pay");
+    expect(bkashReturnTargetFromPath("/client/payments")).toBe("client-payments");
+    expect(bkashReturnTargetFromPath("/client/tickets")).toBe("pay");
   });
 
   // বিকাশ পেমেন্ট যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «accepts only known return keys»।
@@ -46,6 +47,7 @@ describe("bKash return target", () => {
     expect(bkashPaymentSuccessPath("client-dashboard")).toBe("/client/dashboard?payment=success");
     expect(bkashPaymentSuccessPath("pay")).toBe("/pay?payment=success");
     expect(bkashPaymentSuccessPath("pay", "recorded")).toBe("/pay?payment=success");
+    expect(bkashPaymentSuccessPath("client-payments")).toBe("/client/payments?payment=success");
     expect(bkashPaymentSuccessPath("client-invoices", "processing")).toBe(
       "/client/invoices?payment=processing",
     );
