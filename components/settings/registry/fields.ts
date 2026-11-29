@@ -120,6 +120,17 @@ export const SETTINGS = {
     })),
   }),
 
+  // Letters in front of a client's SID ("ISP" + 500). Empty = the bare number. Saving asks whether
+  // existing clients change too (ui/sid-prefix-confirm.tsx). Set by the same people as client_next_id.
+  client_sid_prefix: text({
+    pattern: /^[A-Za-z0-9_-]{1,10}$/,
+    resellerPermission: RESELLER_CLIENT_NEXT_ID_PERMISSION,
+    info: ["what", "apply"].map((part) => ({
+      title: `settings.fields.client_sid_prefix.info.${part}.title`,
+      text: `settings.fields.client_sid_prefix.info.${part}.text`,
+    })),
+  }),
+
   // ── SMS: client events ─────────────────────────────────────────────
   sms_after_client_create: toggle(),
   sms_after_client_activated: toggle(),

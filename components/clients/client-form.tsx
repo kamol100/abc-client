@@ -60,6 +60,7 @@ const ClientForm: FC<Props> = ({
     <AccordionFormBuilder
       formSchema={ClientFormFieldSchema({
         mode,
+        // Only the number: the "client SID prefix" is not shown here.
         nextSid,
         paymentDeadline: settings.payment_deadline,
       })}

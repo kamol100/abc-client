@@ -154,4 +154,64 @@ describe("Reseller settings", () => {
         });
         expect(screen.getByRole("combobox")).toHaveTextContent("18");
     });
+
+    // রিসেলারের ক্লায়েন্ট এসআইডি প্রিফিক্স সেভ করার আগে জিজ্ঞেস করা হয় এটি শুধু নতুন নাকি সব ক্লায়েন্টে প্রযোজ্য; বাছাইটি রিকোয়েস্টে যায়।
+    it("Reseller settings: Save a client SID prefix for all clients: ask which clients it applies to and send the choice", async () => {
+        const user = userEvent.setup();
+        renderDialog();
+        await waitFor(() => {
+            expect(screen.getByRole("switch")).toBeEnabled();
+        });
+
+        await user.click(screen.getByRole("button", { name: "settings.actions.edit settings.fields.client_sid_prefix.label" }));
+        await user.type(screen.getByRole("textbox", { name: "settings.fields.client_sid_prefix.label" }), "RS");
+        await user.click(screen.getByRole("button", { name: "common.save" }));
+
+        // Nothing is saved until the question is answered.
+        expect(state.fetch).not.toHaveBeenCalledWith(expect.objectContaining({ method: "POST" }));
+        expect(screen.getByRole("radio", { name: /settings.sid_prefix_confirm.set.new/ })).toBeChecked();
+        await user.click(screen.getByRole("radio", { name: /settings.sid_prefix_confirm.set.all/ }));
+        await user.click(screen.getByRole("button", { name: "common.confirm" }));
+
+        await waitFor(() => {
+            expect(state.fetch).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    url: "/company/settings",
+                    method: "POST",
+                    data: {
+                        client_sid_prefix_apply: "all",
+                        reseller_uuid: "reseller-1",
+                        settings: { client_sid_prefix: "RS" },
+                    },
+                }),
+            );
+        });
+    });
+
+    // প্রিফিক্সের প্রশ্নটি বাতিল করলে কিছুই সেভ হয় না।
+    it("Reseller settings: Cancel the client SID prefix question: save nothing", async () => {
+        const user = userEvent.setup();
+        renderDialog();
+        await waitFor(() => {
+            expect(screen.getByRole("switch")).toBeEnabled();
+        });
+
+        await user.click(screen.getByRole("button", { name: "settings.actions.edit settings.fields.client_sid_prefix.label" }));
+        await user.type(screen.getByRole("textbox", { name: "settings.fields.client_sid_prefix.label" }), "RS");
+        await user.click(screen.getByRole("button", { name: "common.save" }));
+        await user.click(screen.getAllByRole("button", { name: "common.cancel" }).at(-1)!);
+
+        expect(state.fetch).not.toHaveBeenCalledWith(expect.objectContaining({ method: "POST" }));
+    });
+
+    // রিসেলার নিজে পরবর্তী আইডি ও প্রিফিক্স সেট করার অনুমতি পেলে এই ডায়ালগে ওই দুটি সেটিং দেখায় না।
+    it("Reseller settings: Hide the client next ID and SID prefix when the reseller sets its own", async () => {
+        state.fetch.mockResolvedValue({ success: true, data: { settings: {}, reseller_sets_client_next_id: true } });
+        renderDialog();
+
+        await waitFor(() => {
+            expect(screen.queryByText("settings.fields.client_next_id.label")).not.toBeInTheDocument();
+        });
+        expect(screen.queryByText("settings.fields.client_sid_prefix.label")).not.toBeInTheDocument();
+    });
 });

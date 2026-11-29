@@ -298,7 +298,7 @@ export function useArchivedClientColumns(): ColumnDef<ArchivedClientRow>[] {
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="client.table.sid" />
             ),
-            cell: ({ row }) => <span className="text-sm font-semibold">{row.original.sid || "—"}</span>,
+            cell: ({ row }) => <span className="whitespace-nowrap text-sm font-semibold">{row.original.sid || "—"}</span>,
             enableSorting: false,
             enableHiding: false,
         },

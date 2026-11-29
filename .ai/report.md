@@ -1,3 +1,19 @@
+## "Client SID prefix" setting with a "new clients / all clients" question — 2026-11-29
+
+Not committed (working tree on `feat/client-sid-prefix`). Backend part: `isp-backend/.ai/report.md`, same date. Needs the backend migration before it can be used.
+
+- Registry: text setting `client_sid_prefix` after `client_next_id` (General settings → Clients, clients ⚙ dialog), with an info button, a format check (new `pattern` on text settings) and the same reseller permission as the next ID.
+- New `components/settings/ui/sid-prefix-confirm.tsx`: before a prefix is saved or removed, a window asks "Only new clients" (default) or "All clients (existing and new)"; Cancel saves nothing. The choice is sent as `client_sid_prefix_apply`. `useSaveSetting().save` takes optional extra request fields for this.
+- `reseller-settings-dialog.tsx`: "Client SID prefix" row with the same question; hidden with the next ID when the reseller sets its own.
+- `client-form.tsx`: the add-page hint shows the prefix with the number (`SID:ISP500`).
+- i18n: `settings.fields.client_sid_prefix.*` and `settings.sid_prefix_confirm.*` in `en.json` and `bn.json`.
+
+Checks:
+- `scripts/ai/typecheck` passed. `vitest run` on `tests/unit/resellers`, `settings`, `clients`: only the 4 tests that failed before this work fail (reseller client table/filter, invoice print settings). New tests: the question and its payload, cancel, hidden rows, format check, reseller visibility, prefixed hint. The full suite was last run before the final one-line label change: the same 14 old failures plus the cancel test that this change fixed.
+- Browser (cp tenant, 1280px and 390px, nothing saved): the row shows "Not set"; a bad value shows the format message; Save opens the question with both options; it fits at 390px with no horizontal overflow; Cancel returns to the edit row and no request is sent.
+- Not checked in the browser: an actual save, the backfill, prefixed SIDs in the lists, the reseller dialog row, dark theme (the local database does not have the new column yet).
+
+
 ## "Client next ID" setting; the SID on the client add page follows it — 2026-11-29
 
 Not committed (working tree on `master`). Backend part: `isp-backend/.ai/report.md`, same date.
