@@ -48,6 +48,7 @@ const sizeClasses = {
   "2xl": "sm:max-w-2xl",
   "3xl": "sm:max-w-3xl",
   "4xl": "sm:max-w-4xl",
+  "5xl": "sm:max-w-5xl",
   fullscreen: "max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)]",
 } as const;
 

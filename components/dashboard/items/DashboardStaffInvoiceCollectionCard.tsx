@@ -91,7 +91,7 @@ export default function DashboardStaffInvoiceCollectionCard({
       <MyDialog
         open={open}
         onOpenChange={setOpen}
-        size="4xl"
+        size="5xl"
         title="dashboard.staff_collection.title"
         titleValues={{ period: openMetric ? t(openMetric.labelKey) : "" }}
       >

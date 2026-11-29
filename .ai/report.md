@@ -1,4 +1,19 @@
 
+## Staff collection list: client link with PPPoE username, fund filter, wider modal — 2026-11-29
+
+Not committed (working tree on `feat/staff-collection-fund-filter`). Backend part: `isp-backend/.ai/report.md`, same date.
+
+- `dashboard-staff-collection-columns.tsx`: the client column shows the PPPoE username under the name. Both are one `ClientViewLink` (opens the client view by the company's "open client view in" setting) for users with `clients.show`; plain text otherwise.
+- `dashboard-staff-collection-filter-schema.ts`: "Fund" dropdown after the due date, from `/dropdown-funds?scope=invoice-payment`, the same list as the pay dialog: own fund; plus bKash with `invoices.bkash-fund-access`; every fund with `invoices.change-fund`. Sent as `fund_id`.
+- Modal: `size="5xl"`; `components/my-dialog.tsx` gets a `5xl` size (`sm:max-w-5xl`).
+- i18n: `dashboard.staff_collection.filters.fund` in `en.json` and `bn.json`.
+
+Checks:
+- `scripts/ai/typecheck` passed. `vitest run tests/unit/dashboard`: 31 passed (4 new).
+- Browser (Chromium script, cp tenant, 1440px and 390px): the modal is about 975px wide at 1440px; the username shows under the name; clicking the client opens the client view over the dashboard; the fund filter (then limited to own fund and bKash) listed "bkash" for this user and choosing it reloads the list with `fund_id`; no horizontal page overflow at 390px.
+- The fund list was switched to the permission-based one after the browser check; that list was not re-checked in the browser.
+- Not checked in the browser: a user with an own fund, a user without `clients.show`, dark theme, Bengali.
+
 ## Company wallet top-up form: fund field — 2026-11-29
 
 Not committed (working tree on `fix/wallet-company-guards`). Backend part: `isp-backend/.ai/report.md`, same date.
