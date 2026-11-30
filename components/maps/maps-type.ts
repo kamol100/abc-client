@@ -87,6 +87,7 @@ export const TjBoxMapListSchema = z.array(TjBoxMapRowSchema);
 export type TjBoxMapRow = z.infer<typeof TjBoxMapRowSchema>;
 
 export const ClientMapFilterSchema = z.object({
+  any: z.string().optional(),
   device_id: z.union([z.coerce.number(), z.string()]).optional(),
   network_id: z.union([z.coerce.number(), z.string()]).optional(),
   zone_id: z.union([z.coerce.number(), z.string()]).optional(),

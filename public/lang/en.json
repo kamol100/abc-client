@@ -4654,6 +4654,7 @@
             "unknown": "Unknown"
         },
         "filter": {
+            "any": "Search clients",
             "device": "Device",
             "network": "Network",
             "zone": "Zone",

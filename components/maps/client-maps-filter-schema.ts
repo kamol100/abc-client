@@ -1,6 +1,13 @@
 import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
 export const ClientMapsFilterSchema = (): FieldConfig[] => [
+  // Same search as the client list: name, phone, address, SID, PPPoE username.
+  {
+    type: "text",
+    name: "any",
+    placeholder: "client_map.filter.any",
+    watchForFilter: true,
+  },
   {
     type: "dropdown",
     name: "device_id",
