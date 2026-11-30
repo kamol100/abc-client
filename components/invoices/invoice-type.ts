@@ -344,7 +344,6 @@ export const InvoicePaySchema = z.object({
     partial_amount: z.coerce.number().optional(),
     transaction_id: z.string().trim().nullable().optional(),
     reference: z.string().trim().nullable().optional(),
-    confirmation_sms: z.coerce.number().int().min(0).max(1).default(0),
     note: z.string().trim().nullable().optional(),
 }).superRefine((values, ctx) => {
     if (values.status === "partial_paid" && toNumber(values.partial_amount) <= 0) {
@@ -418,7 +417,6 @@ export const BulkInvoicePaySchema = z.object({
     payment_date: bulkPayPaymentDateSchema,
     status: z.enum(["paid", "partial"]),
     partial_amount: z.coerce.number().min(0),
-    confirmation_sms: z.coerce.number().int().min(0).max(1),
     note: z.string().nullable().optional(),
 });
 
