@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { InvoiceDueItemSchema } from "@/components/clients/client-type";
+import { isBdMobile, normalizeBdMobile } from "@/lib/phone";
 
 const NullableNumberSchema = z.preprocess((value) => {
   if (value === null || value === undefined || value === "") return null;
@@ -94,6 +95,19 @@ export const SmsSentClientFilterSchema = z.object({
 
 export type SmsSentClientFilterInput = z.input<typeof SmsSentClientFilterSchema>;
 export type SmsSentClientFilterValues = z.output<typeof SmsSentClientFilterSchema>;
+
+/**
+ * A number typed on the send page, or several separated by commas: true when every one is a
+ * Bangladeshi mobile number. The API applies the same rule.
+ */
+export function isSendablePhoneList(value: string | null | undefined): boolean {
+  const numbers = (value ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+
+  return numbers.length > 0 && numbers.every((part) => isBdMobile(normalizeBdMobile(part)));
+}
 
 const INVOICE_DUE_TEMPLATE_TYPES = ["invoice_due", "invoice_due_reminder"] as const;
 

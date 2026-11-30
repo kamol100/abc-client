@@ -1,3 +1,12 @@
+## SMS send form: a typed phone number is checked — 2026-11-30
+
+Not committed (working tree on `fix/sms-review-low-items`). Frontend part of the last low items of the SMS review; backend details are in `isp-backend/.ai/report.md`.
+
+- `components/sms-sent/sms-sent-type.ts`: new `isSendablePhoneList()` (one number or several separated by commas, each a Bangladeshi mobile number).
+- `components/sms-sent/sms-sent-form.tsx`: with the Custom Other template, a number that fails the check shows the existing "enter a valid mobile number" error under the phone field and the confirm dialog does not open. Other sends rely on the API's 422.
+- Test: one case added to `tests/unit/sms-sent/sms-sent-type.test.ts`.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/sms-sent tests/unit/sms-templates`: 32 passed. Not checked in the browser.
+
 ## Pay dialogs: the "confirmation SMS" tick is removed — 2026-11-30
 
 Not committed (working tree on `fix/payment-sms-tick`). Issue 9 of the SMS review; the user chose to keep the setting and remove the tick. Backend part: `isp-backend`, same branch name (deploy it first: the old API requires the field on bulk pay).

@@ -9,6 +9,7 @@ import {
   canConfirmSmsSend,
   isCustomOtherSmsTemplate,
   isInvoiceDueSmsTemplate,
+  isSendablePhoneList,
   usesClientListSmsTemplate,
   type SmsSendQuote,
 } from "@/components/sms-sent/sms-sent-type";
@@ -134,5 +135,16 @@ describe("custom sms recipients", () => {
     expect(phonePayload.phone).toBe("01700000000");
     expect(phonePayload.clientIds).toBeNull();
     expect(phonePayload.all_client).toBe(0);
+  });
+
+  // টাইপ করা ফোন নম্বর (একটি বা কমা দিয়ে একাধিক) বাংলাদেশি মোবাইল নম্বর হলে গ্রহণ হয়, ভুল বা খালি হলে বাতিল হয় কি না যাচাই করি।
+  it("SMS sent type: accepts typed Bangladeshi mobile numbers and rejects anything else", () => {
+    expect(isSendablePhoneList("01712345678")).toBe(true);
+    expect(isSendablePhoneList("+880 1712-345678, 01812345678")).toBe(true);
+    expect(isSendablePhoneList("12345")).toBe(false);
+    expect(isSendablePhoneList("01212345678")).toBe(false);
+    expect(isSendablePhoneList("01712345678, abc")).toBe(false);
+    expect(isSendablePhoneList("")).toBe(false);
+    expect(isSendablePhoneList(null)).toBe(false);
   });
 });
