@@ -109,13 +109,12 @@ describe("client update payload", () => {
             cable_invoice: 0,
             billing_type: "auto",
             invoice_day: "01",
-            reseller_id: null,
         });
+        expect(payload).not.toHaveProperty("reseller_id");
         expect(payload).not.toHaveProperty("created_by");
         expect(payload).not.toHaveProperty("upazila_id");
         expect(Object.values(payload)).not.toContain(undefined);
         expect(Object.values(payload)).not.toContain("$undefined");
-        expect(payload.reseller_id).not.toBe("null");
     });
 
     // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «accepts the leaked string markers and coerces integer columns»।
@@ -138,7 +137,7 @@ describe("client update payload", () => {
         });
 
         expect(payload.zone_id).toBeNull();
-        expect(payload.reseller_id).toBeNull();
+        expect(payload).not.toHaveProperty("reseller_id");
         expect(payload.payment_deadline).toBe(5);
         expect(payload.network_id).toBe(8);
         expect(payload.package_id).toBe(19);
@@ -150,8 +149,8 @@ describe("client update payload", () => {
         expect(payload.payment_deadline).not.toBe("$undefined");
     });
 
-    // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps payment deadline 0 and an assigned reseller»।
-    it("Client validation and request data: keeps payment deadline 0 and an assigned reseller", () => {
+    // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps payment deadline 0 and never sends a reseller»।
+    it("Client validation and request data: keeps payment deadline 0 and never sends a reseller", () => {
         const payload = clientPayload({
             name: "testuser02",
             phone: "+8801677217129",
@@ -166,7 +165,7 @@ describe("client update payload", () => {
         });
 
         expect(payload.payment_deadline).toBe(0);
-        expect(payload.reseller_id).toBe(15);
+        expect(payload).not.toHaveProperty("reseller_id");
         expect(payload.status).toBe(0);
         expect(payload.welcome_notification).toBe(0);
     });

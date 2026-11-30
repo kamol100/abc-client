@@ -204,7 +204,6 @@ export const ClientFormSchema = z.object({
         z.string(),
     ),
     fund: nullableText,
-    reseller_id: nullableInt,
     type: nullableText,
     created_by: z.preprocess((value) => {
         if (isBlankClientValue(value) || value === "null" || (typeof value === "object" && value !== null)) {
