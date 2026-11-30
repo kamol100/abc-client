@@ -56,6 +56,11 @@ export function SettingsPanel({ section, inDialog = false }: SettingsPanelProps)
     .map((group) => ({ ...group, keys: visibleSettingKeys(group.keys, { hasPermission, valueOf, isReseller }) }))
     .filter((group) => group.keys.length > 0);
 
+  // A reseller's own page opened by company staff.
+  if (!inDialog && config.resellerOnly && !isReseller) {
+    return <NoSettingsPermission />;
+  }
+
   // A settings page opened by its address, without the permission of its menu item.
   if (!inDialog && config.permission && !canOpenSettingsPage(config.permission, hasPermission)) {
     return <NoSettingsPermission />;

@@ -36,6 +36,9 @@ export const SETTINGS_PERMISSIONS = {
  */
 export const RESELLER_CLIENT_NEXT_ID_PERMISSION = "resellers.client-next-id";
 
+/** A reseller's own settings page. Open to any staff of a reseller, hidden from company staff; it is not in SETTINGS_PAGES because no permission opens it. */
+export const MY_SETTINGS_PAGE = { url: "/settings/my-settings", title: "menu.settings.my_settings.title" } as const;
+
 /** Needed to read the settings at all; every settings page asks for it too. */
 export const SETTINGS_ACCESS_PERMISSION = "company-settings.access";
 

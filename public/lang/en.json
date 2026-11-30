@@ -5526,6 +5526,9 @@
             },
             "menu_layout": {
                 "title": "Sidebar menu"
+            },
+            "my_settings": {
+                "title": "My settings"
             }
         },
         "noc": {
@@ -5716,6 +5719,10 @@
             "telegram": {
                 "title": "Telegram Settings",
                 "description": "Configure the Telegram bot token."
+            },
+            "my_settings": {
+                "title": "My settings",
+                "description": "Settings your reseller sets for itself."
             },
             "dashboard": {
                 "title": "Dashboard Settings",
