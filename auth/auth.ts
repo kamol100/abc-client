@@ -2,6 +2,7 @@ import NextAuth, { CredentialsSignin } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import { z } from 'zod';
 import { authConfig } from './auth.config';
+import { accountKindForLoginApi } from '@/lib/auth/account-kind';
 const BASE_URL = `${process.env.NEXTAPI_URL}/api/v1`;
 
 /** 1 year in seconds — keeps NextAuth JWT/cookie aligned with backend token lifetime */
@@ -88,6 +89,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
                         favicon: data.user?.company?.favicon,
                         company: data.user?.company,
                         staff: data.user?.staff,
+                        account_kind: accountKindForLoginApi(parsedCredentials.data.api),
                     };
                 }
 

@@ -1,5 +1,6 @@
 import "server-only";
 import { auth } from "@/auth/auth";
+import { accountKindFromToken } from "@/lib/auth/account-kind";
 import { ANONYMOUS_HELP_ACTOR, helpActorFromSettings, type HelpActor } from "@/lib/help/authorization";
 
 function sessionToken(session: unknown): string | null {
@@ -9,7 +10,10 @@ function sessionToken(session: unknown): string | null {
 }
 
 export async function loadHelpActor(): Promise<HelpActor> {
-  const token = sessionToken(await auth());
+  const session = await auth();
+  // A subscriber has no staff settings; `/user-settings` would refuse the token.
+  if (accountKindFromToken(session) === "client") return ANONYMOUS_HELP_ACTOR;
+  const token = sessionToken(session);
   const base = process.env.NEXTAPI_URL;
   if (!token || !base) return ANONYMOUS_HELP_ACTOR;
   try {

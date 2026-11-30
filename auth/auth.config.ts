@@ -33,6 +33,7 @@ export const authConfig = {
             return {
                 ...session,
                 token: token?.token,
+                account_kind: token?.account_kind ?? null,
                 user: {
                     ...session?.user,
                     name: token?.name,
@@ -64,6 +65,7 @@ export const authConfig = {
                     reseller_id: (user as any)?.reseller_id,
                     logo: (user as any)?.logo,
                     favicon: (user as any)?.favicon,
+                    account_kind: (user as any)?.account_kind,
                 };
             }
 

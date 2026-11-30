@@ -1,3 +1,18 @@
+## Customer session on staff pages — 2026-11-30
+
+Not committed. Working tree on `fix/client-token-staff-routes` (branched from `master`). Backend part: `isp-backend`, same branch name (403 `staff_only` on staff routes).
+
+Cause: staff and subscriber logins share one NextAuth cookie. After a customer-portal login (`/login`, maybe in another tab), the proxy sent the session from `/` and staff pages to `/dashboard`, whose layout called `/user-settings` with the subscriber token, and the API crashed (500).
+
+- New `lib/auth/account-kind.ts`: `account_kind` (`staff` | `client`) from the login API, token reader, `staff_only` check. `auth/auth.ts` sets it at sign-in; `auth/auth.config.ts` keeps it in the JWT (impersonation updates keep it) and the session.
+- `lib/auth/routes.ts` `resolveAuthGate` (`accountKind`, passed by `proxy.ts`): a client session on `/`, `/home`, `/dashboard` or any non-public page goes to `/client/dashboard`; `/admin` stays open so staff can sign in again; staff and older sessions unchanged.
+- `app/(dashboard)/layout.tsx`: a 403 `staff_only` from `/user-settings` redirects to `/client/dashboard` (covers sessions signed in before this change, which carry no kind).
+- `lib/help/actor.ts`: no `/user-settings` call for a client session. `components/client-area/login-form.tsx` uses the shared `CLIENT_AUTH_API`.
+- Limit: one cookie per browser still means signing in to the portal signs staff out of the admin in that browser (now a redirect, not a crash). Not changed: a staff session on `/client/*`.
+- Tests: new `tests/unit/auth/account-kind.test.ts` (3), `tests/unit/dashboard/dashboard-layout-account.test.tsx` (2); 5 new cases in `tests/unit/auth/auth-gate.test.ts`.
+- Checks: `scripts/ai/typecheck` passed. Full `vitest run`: 11 failed, 1728 passed; the 11 already fail on `master`.
+- Not checked: the browser (customer login then staff tab).
+
 ## Ticket replies: images (staff and client) — 2026-11-30
 
 Not committed. Same working tree as the ticket view redesign: `feat/ticket-view-redesign`. Backend part: `isp-backend` branch `feat/ticket-reply-images` (see its report); it needs its migration run first.
