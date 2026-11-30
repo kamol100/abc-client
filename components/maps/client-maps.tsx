@@ -56,7 +56,7 @@ export default function ClientMapsTable() {
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <MapFilter
         formSchema={filterSchema}
-        grids={4}
+        grids={5}
         filterValue={filterValue}
         setFilter={setFilter}
         title="menu.maps.client_maps.title"

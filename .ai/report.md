@@ -1,3 +1,14 @@
+## Client map: search box for clients — 2026-11-30
+
+Not committed. Working tree on `feat/client-map-any-search` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the search needs it.
+
+- `components/maps/client-maps-filter-schema.ts`: new first field `any` (text, filters while typing), sent to `client-maps` as `any`.
+- `components/maps/client-maps.tsx`: filter row is 5 columns.
+- `components/maps/maps-type.ts`: `any` in `ClientMapFilterSchema`.
+- `public/lang/en.json`, `bn.json`: `client_map.filter.any` ("Search clients"). A longer text listing the fields was cut off in the field at 1440px.
+- Checks: `scripts/ai/typecheck` passed. `vitest run`: 12 failed, 1646 passed; the same 12 fail on `master` without this change (field-markup snapshots, reseller client table/filter, column visibility, menu order, invoice print settings, client dashboard info, and `tests/unit/maps/client-map-rows.test.ts` which has no test in it).
+- Browser (Chromium script, cp tenant, 1440px, light theme): typing "Ayesha" requests `client-maps?any=Ayesha` and the markers go from 12 to 1; clearing brings back 12. The map's top edge stays at the same position through loading and both updates. Not checked: dark theme, the mobile filter sheet, Bengali.
+
 ## SMS template form: variables follow the template type — 2026-11-30
 
 Not committed (working tree on `fix/sms-confirm-error-reason`, with the confirm dialog entry below). Backend part: `isp-backend` (see its report).
