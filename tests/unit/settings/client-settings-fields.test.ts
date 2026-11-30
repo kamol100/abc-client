@@ -14,6 +14,7 @@ const CLIENT_SETTINGS_FIELDS = [
     "client_view_open_mode",
     "client_edit_open_on_new_tab",
     "create_invoice_billing_type_auto",
+    "reseller_recharge_creates_invoice",
 ] as const;
 
 describe("client settings fields", () => {
@@ -35,6 +36,19 @@ describe("client settings fields", () => {
         expect(isSettingVisible("client_next_id", context([], true))).toBe(false);
         expect(isSettingVisible("client_next_id", context(["resellers.client-next-id"], true))).toBe(true);
         expect(isSettingVisible("client_next_id", context([], false))).toBe(true);
+    });
+
+    // "ক্লায়েন্ট রিচার্জে ইনভয়েস তৈরি" শুধু রিসেলারের স্টাফ দেখে; কোম্পানির স্টাফ দেখে না।
+    it("Create invoice when recharge client: show it to reseller staff only, off by default", () => {
+        const context = (isReseller: boolean) => ({
+            hasPermission: () => true,
+            valueOf: () => null,
+            isReseller,
+        });
+
+        expect(isSettingVisible("reseller_recharge_creates_invoice", context(true))).toBe(true);
+        expect(isSettingVisible("reseller_recharge_creates_invoice", context(false))).toBe(false);
+        expect(fieldOf("reseller_recharge_creates_invoice")).toMatchObject({ kind: "toggle", default: false });
     });
 
     // "টার্মিনেশন তারিখে ক্লায়েন্ট অটো ইনঅ্যাক্টিভ" কোম্পানির স্টাফ দেখে; রিসেলারের স্টাফ দেখে না, কারণ কোম্পানি রিসেলার লিস্ট থেকে সেট করে।

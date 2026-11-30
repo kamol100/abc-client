@@ -5850,6 +5850,23 @@
             "client_edit_open_on_new_tab": {
                 "label": "Client edit open on new tab"
             },
+            "reseller_recharge_creates_invoice": {
+                "label": "Create invoice when recharge client",
+                "info": {
+                    "off": {
+                        "title": "When it is off",
+                        "text": "Client Recharge takes the package buying price for the days from your wallet and extends the client's termination date. No invoice is created."
+                    },
+                    "on": {
+                        "title": "When it is on",
+                        "text": "The client also gets an invoice for the days at your own package price, already marked as paid. Your wallet is still charged the buying price, with a wallet transaction linked to the payment."
+                    },
+                    "price": {
+                        "title": "Package price",
+                        "text": "The invoice uses the price you set on the client's package. If you have not set a price, the recharge is refused until you set one."
+                    }
+                }
+            },
             "create_invoice_billing_type_auto": {
                 "label": "Create invoice for billing type auto"
             },

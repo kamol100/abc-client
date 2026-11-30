@@ -111,6 +111,15 @@ export const SETTINGS = {
   }),
   client_edit_open_on_new_tab: toggle(),
   create_invoice_billing_type_auto: toggle(),
+  // A reseller's own switch. Off: "Client Recharge" charges the reseller wallet and moves the
+  // client's end date. On: the client also gets a paid bill at the reseller's package price.
+  reseller_recharge_creates_invoice: toggle({
+    resellerOnly: true,
+    info: ["off", "on", "price"].map((part) => ({
+      title: `settings.fields.reseller_recharge_creates_invoice.info.${part}.title`,
+      text: `settings.fields.reseller_recharge_creates_invoice.info.${part}.text`,
+    })),
+  }),
   // The SID the next new client gets (shown on the client add page). The API moves it
   // forward after each new client. Empty = off: the add page shows no SID.
   // A reseller's number is set by the company (reseller settings dialog) unless the
