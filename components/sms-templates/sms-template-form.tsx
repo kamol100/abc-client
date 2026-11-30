@@ -7,14 +7,14 @@ import FormBuilder from "@/components/form-wrapper/form-builder";
 import FormTrigger from "@/components/form-trigger";
 import SmsTemplateFormFieldSchema from "@/components/sms-templates/sms-template-form-schema";
 import {
-  SMS_TEMPLATE_TOKENS,
   SmsTemplateFormInput,
   SmsTemplateFormSchema,
   SmsTemplateRow,
+  smsTemplateTokensFor,
 } from "@/components/sms-templates/sms-template-type";
 import { FC, ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 type SmsTemplateFormProps = {
   mode?: "create" | "edit";
@@ -33,7 +33,15 @@ const SmsTemplateFormLayout: FC<SmsTemplateFormLayoutProps> = ({
   renderField,
 }) => {
   const { t } = useTranslation();
-  const { getValues, setValue } = useFormContext<SmsTemplateFormInput>();
+  const { control, getValues, setValue } = useFormContext<SmsTemplateFormInput>();
+  // Each template type has its own variables: only the ones its SMS can fill are offered.
+  const templateType = useWatch({ control, name: "template_type" });
+  const tokens = smsTemplateTokensFor(templateType);
+  const tokensHintKey = !templateType
+    ? "sms_template.tokens.select_type"
+    : tokens.length === 0
+      ? "sms_template.tokens.none"
+      : "sms_template.tokens.description";
 
   const nameField = formFields.find((field) => field.name === "name");
   const templateTypeField = formFields.find(
@@ -77,12 +85,12 @@ const SmsTemplateFormLayout: FC<SmsTemplateFormLayoutProps> = ({
         <div className="space-y-1">
           <p className="text-sm font-medium">{t("sms_template.tokens.title")}</p>
           <p className="text-xs text-muted-foreground">
-            {t("sms_template.tokens.description")}
+            {t(tokensHintKey)}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-          {SMS_TEMPLATE_TOKENS.map((token) => (
+          {tokens.map((token) => (
             <MyButton
               key={token}
               type="button"

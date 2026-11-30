@@ -41,13 +41,13 @@ export const SMS_TEMPLATE_TYPE_LABEL_KEYS: Record<
 export type SmsTemplateType = (typeof SMS_TEMPLATE_TYPES)[number];
 
 export const SmsTemplateTokenSchema = z.enum([
-  "{{client_id}}",
   "{{client_name}}",
-  "{{total_due}}",
-  "{{deadline}}",
-  "{{this_month}}",
+  "{{client_id}}",
   "{{password}}",
   "{{package}}",
+  "{{deadline}}",
+  "{{total_due}}",
+  "{{this_month}}",
   "{{day}}",
   "{{company_name}}",
   "{{company_phone}}",
@@ -55,15 +55,79 @@ export const SmsTemplateTokenSchema = z.enum([
   "{{invoice_discount}}",
   "{{payment_link}}",
   "{{payment_amount}}",
+  "{{payment_method}}",
   "{{payment_discount}}",
-  "{{payment_Id}}",
+  "{{payment_id}}",
   "{{fund}}",
   "{{wallet_balance}}",
 ]);
 
 export type SmsTemplateToken = z.infer<typeof SmsTemplateTokenSchema>;
 
+/** Every variable the SMS builder can fill, for some template type. */
 export const SMS_TEMPLATE_TOKENS = SmsTemplateTokenSchema.options;
+
+/** Known from the client alone, so every client SMS can use them. */
+const CLIENT_TOKENS: SmsTemplateToken[] = [
+  "{{client_name}}",
+  "{{client_id}}",
+  "{{password}}",
+  "{{package}}",
+  "{{deadline}}",
+  "{{total_due}}",
+  "{{this_month}}",
+];
+
+const COMPANY_TOKENS: SmsTemplateToken[] = ["{{company_name}}", "{{company_phone}}"];
+
+/**
+ * The variables the SMS builder fills for each template type (BuildSms in the backend). A variable
+ * that is not in a type's list is removed from the SMS before it is sent, so the form offers only
+ * these. "custom_other" goes to a typed phone number: there is no client to take a value from.
+ */
+export const SMS_TEMPLATE_TOKENS_BY_TYPE: Record<SmsTemplateType, SmsTemplateToken[]> = {
+  welcome: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
+  client_activated: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
+  client_deactivated: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
+  client_auto_deactivated: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
+  invoice_due: [...CLIENT_TOKENS, "{{invoice_discount}}", "{{payment_link}}", ...COMPANY_TOKENS],
+  invoice_due_reminder: [...CLIENT_TOKENS, "{{day}}", "{{payment_link}}", ...COMPANY_TOKENS],
+  manual_invoice_client: [
+    ...CLIENT_TOKENS,
+    "{{invoice_type}}",
+    "{{invoice_discount}}",
+    "{{payment_link}}",
+    ...COMPANY_TOKENS,
+  ],
+  payment_received: [
+    ...CLIENT_TOKENS,
+    "{{payment_amount}}",
+    "{{payment_method}}",
+    "{{payment_discount}}",
+    "{{payment_id}}",
+    "{{fund}}",
+    ...COMPANY_TOKENS,
+  ],
+  wallet_payment: [...CLIENT_TOKENS, "{{payment_amount}}", "{{payment_discount}}", ...COMPANY_TOKENS],
+  wallet_recharge: [
+    ...CLIENT_TOKENS,
+    "{{payment_amount}}",
+    "{{payment_method}}",
+    "{{payment_id}}",
+    "{{wallet_balance}}",
+    "{{fund}}",
+    ...COMPANY_TOKENS,
+  ],
+  custom_client: [...CLIENT_TOKENS, "{{payment_link}}", ...COMPANY_TOKENS],
+  custom_other: [],
+};
+
+/** The variables to offer for a template type; none until a type is chosen. */
+export function smsTemplateTokensFor(type: string | null | undefined): SmsTemplateToken[] {
+  return type && type in SMS_TEMPLATE_TOKENS_BY_TYPE
+    ? SMS_TEMPLATE_TOKENS_BY_TYPE[type as SmsTemplateType]
+    : [];
+}
 
 export const SmsTemplateRowSchema = z.object({
   id: z.coerce.number(),

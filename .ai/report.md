@@ -1,3 +1,23 @@
+## SMS template form: variables follow the template type — 2026-11-30
+
+Not committed (working tree on `fix/sms-confirm-error-reason`, with the confirm dialog entry below). Backend part: `isp-backend` (see its report).
+
+- `components/sms-templates/sms-template-type.ts`: `SMS_TEMPLATE_TOKENS_BY_TYPE` lists, for each template type, the variables its SMS can fill, and `smsTemplateTokensFor()` returns them. New `{{payment_method}}` (bKash, Cash or Wallet) and `{{payment_id}}`; the old spelling `{{payment_Id}}` is no longer offered (the API still fills it in saved templates).
+- `components/sms-templates/sms-template-form.tsx`: the "Template Variables" panel shows only the variables of the chosen type. Before a type is chosen it asks to select one; Custom Other (a typed phone number) has none and says so.
+- `public/lang/en.json`, `bn.json`: `sms_template.tokens.select_type` and `sms_template.tokens.none`.
+- Tests: two cases added to `tests/unit/sms-templates/sms-template-type.test.ts`.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/sms-templates tests/unit/sms-sent tests/unit/wallets`: 68 passed. Browser (Chromium script, vp tenant, 1440px, light theme): the Add SMS Template dialog shows no variables and the hint before a type is chosen; Payment Received, Advance Payment, Welcome and Custom Other each show their own list; no horizontal overflow. Dark theme, Bengali and 390px were not checked; inserting a variable by click was not exercised.
+
+## SMS confirm dialog: shows why the cost preview was refused — 2026-11-30
+
+Not committed (working tree on `fix/sms-confirm-error-reason`). No backend change.
+
+- Reported on vp.isp.test: sending the "payment received" template from the send page showed only "Could not calculate the SMS cost. Please try again."
+- Cause, checked against the vp API: that template (id 54) holds `{{payment_method}}`, `{{payment_amount}}`, `{{payment_discount}}`, `{{payment_Id}}`. A send by hand has no payment to take them from, so `POST /sms-store/preview` answers 422 with "Remove these placeholders from the SMS body, they cannot be filled when sending by hand: …". The dialog replaced that with its general text. With only client placeholders in the body the same preview returns a quote (1 recipient, cost 0.5).
+- `components/sms-sent/sms-send-confirm-dialog.tsx`: the alert shows the API's message; the general text stays as the fallback. The preview no longer raises a toast as well.
+- Tests: two cases added to `tests/unit/sms-sent/sms-send-confirm-dialog.test.tsx`.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/sms-sent`: 31 passed. The API was called with curl as the vp user; the dialog itself was not opened in the browser.
+
 ## SMS send form: a typed phone number is checked — 2026-11-30
 
 Not committed (working tree on `fix/sms-review-low-items`). Frontend part of the last low items of the SMS review; backend details are in `isp-backend/.ai/report.md`.
