@@ -34,12 +34,14 @@ import {
   buildSmsSentPayload,
   isCustomOtherSmsTemplate,
   isInvoiceDueSmsTemplate,
+  isSendablePhoneList,
   usesClientListSmsTemplate,
 } from "@/components/sms-sent/sms-sent-type";
 import DisplayCount from "@/components/display-count";
 import DisplayMoney from "@/components/display-money";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { LabelProps } from "@/components/form-wrapper/form-builder-type";
+import { BD_MOBILE_INVALID } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_FILTER_VALUES: SmsSentClientFilterValues = {
@@ -478,6 +480,13 @@ const SmsSentForm: FC<SmsSentFormProps> = ({
 
     if (isCustomOtherSmsTemplate(templateType) && !normalizedForm.phone?.trim()) {
       sendForm.setError("phone", { message: "sms_sent.phone_number.errors.required" });
+      return;
+    }
+
+    // A typed number is checked before the confirm dialog opens. Only Custom Other shows the phone
+    // field; for any other send the API answers with the same message in the confirm dialog.
+    if (isCustomOtherSmsTemplate(templateType) && !isSendablePhoneList(normalizedForm.phone)) {
+      sendForm.setError("phone", { message: BD_MOBILE_INVALID });
       return;
     }
 
