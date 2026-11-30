@@ -118,15 +118,15 @@ describe("Invoice print settings page", () => {
         expect(basicReceipt()).toHaveTextContent("VP Net");
         expect(basicReceipt()).toHaveTextContent("mahi");
         expect(basicReceipt()).toHaveTextContent("800.00");
-        expect(basicReceipt()).toHaveTextContent("Eight Hundred");
+        expect(basicReceipt()).toHaveTextContent("Five Hundred Fifty");
         expect(basicReceipt()).toHaveStyle({ fontSize: "28px", fontWeight: "700" });
         expect(originalReceipt()).toHaveTextContent("VP Net");
         expect(originalReceipt()).not.toHaveTextContent("670@01711000000");
         expect(customReceipt()).not.toBeInTheDocument();
 
         await user.click(screen.getByRole("switch", { name: "settings.invoice_print.flags.show_total_amount_in_words" }));
-        expect(basicReceipt()).not.toHaveTextContent("Eight Hundred");
-        expect(originalReceipt()).not.toHaveTextContent("Eight Hundred");
+        expect(basicReceipt()).not.toHaveTextContent("Five Hundred Fifty");
+        expect(originalReceipt()).not.toHaveTextContent("Five Hundred Fifty");
 
         await user.click(screen.getByRole("radio", { name: "settings.invoice_print.modes.advanced" }));
 
@@ -167,6 +167,105 @@ describe("Invoice print settings page", () => {
             font_weight: 700,
             content_spacing: "full",
         }));
+    });
+
+    // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «loads a saved payload without the receipt design and shows the design at its defaults»।
+    it("Invoice print settings: loads a saved payload without the receipt design and shows the design at its defaults", async () => {
+        const older: Record<string, unknown> = { ...DEFAULT_INVOICE_PRINT_SETTINGS };
+        for (const key of ["language", "paper_width", "copies", "feed_lines", "divider", "thank_you_text"]) {
+            delete older[key];
+        }
+        queryState.data = { success: true, data: older as InvoicePrintSettings };
+        render(<InvoicePrintSettingsPage />);
+
+        expect(await screen.findByText("settings.invoice_print.sections.paper")).toBeInTheDocument();
+        expect(screen.getByRole("radio", { name: "settings.invoice_print.paper_options.58" })).toBeChecked();
+        expect(screen.getByLabelText("settings.invoice_print.copies")).toHaveTextContent("settings.invoice_print.copies_count");
+        expect(basicReceipt()?.className).toContain("w-[384px]");
+        expect(screen.getByRole("button", { name: "settings.invoice_print.save" })).toBeDisabled();
+    });
+
+    // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «previews the receipt design and sends every design key on save»।
+    it("Invoice print settings: previews the receipt design and sends every design key on save", async () => {
+        const user = userEvent.setup();
+        render(<InvoicePrintSettingsPage />);
+
+        await user.click(await screen.findByRole("radio", { name: "settings.invoice_print.paper_options.80" }));
+        expect(basicReceipt()?.className).toContain("w-[576px]");
+        expect(originalReceipt()?.className).toContain("w-[384px]");
+
+        await user.click(screen.getByLabelText("settings.invoice_print.language"));
+        await user.click(await screen.findByRole("option", { name: "settings.invoice_print.language_options.bn" }));
+
+        await user.click(screen.getByLabelText("settings.invoice_print.divider"));
+        await user.click(await screen.findByRole("option", { name: "settings.invoice_print.divider_options.dashed" }));
+        expect(basicReceipt()?.querySelector("[data-receipt-rule]")?.className).toContain("border-dashed");
+
+        await user.click(screen.getByLabelText("settings.invoice_print.font_family"));
+        await user.click(await screen.findByRole("option", { name: "Baloo Da 2" }));
+        expect(basicReceipt()?.getAttribute("style")).toContain("--receipt-font: var(--font-baloo-da-2)");
+
+        await user.click(screen.getByLabelText("settings.invoice_print.size_company"));
+        await user.click(await screen.findByRole("option", { name: "150%" }));
+        expect(screen.getAllByText("VP Net")[1]).toHaveStyle({ fontSize: "42px" });
+
+        await user.type(screen.getByLabelText("settings.invoice_print.thank_you_text"), "Thanks, see you next month");
+        expect(basicReceipt()).toHaveTextContent("Thanks, see you next month");
+        expect(originalReceipt()).toHaveTextContent("invoice.receipt.thank_you");
+        await user.type(screen.getByLabelText("settings.invoice_print.header_note"), "Trade licence 12345");
+        await user.type(screen.getByLabelText("settings.invoice_print.footer_note"), "Pay by the 10th");
+        expect(basicReceipt()).toHaveTextContent("Trade licence 12345");
+        expect(basicReceipt()).toHaveTextContent("Pay by the 10th");
+
+        await user.click(screen.getByRole("radio", { name: "#1D4ED8" }));
+        expect(screen.getAllByText("VP Net")[1]).toHaveStyle({ color: "#1D4ED8" });
+
+        await user.click(screen.getByRole("switch", { name: "settings.invoice_print.show_logo" }));
+
+        await user.click(screen.getByLabelText("settings.invoice_print.copies"));
+        // The mocked t gives every option the same label: 1, 2, 3 copies in order.
+        const copyOptions = await screen.findAllByRole("option", { name: "settings.invoice_print.copies_count" });
+        expect(copyOptions).toHaveLength(3);
+        await user.click(copyOptions[1]);
+
+        await user.click(screen.getByRole("button", { name: "settings.invoice_print.save" }));
+
+        expect(mutateAsync).toHaveBeenCalledTimes(1);
+        const payload = mutateAsync.mock.calls[0]?.[0] as InvoicePrintSettings;
+        expect(payload).toMatchObject({
+            mode: "basic",
+            language: "bn",
+            paper_width: 80,
+            font_family: "baloo_da_2",
+            size_company: 150,
+            size_totals: 100,
+            size_footer: 100,
+            line_spacing: "normal",
+            divider: "dashed",
+            header_align: "center",
+            show_logo: true,
+            logo_size: "medium",
+            accent_color: "#1D4ED8",
+            text_color: "#000000",
+            header_note: "Trade licence 12345",
+            thank_you_text: "Thanks, see you next month",
+            footer_note: "Pay by the 10th",
+            copies: 2,
+            feed_lines: 6,
+        });
+        expect(Object.keys(payload).sort()).toEqual(Object.keys(DEFAULT_INVOICE_PRINT_SETTINGS).sort());
+    });
+
+    // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps the design controls read-only without the edit permission»।
+    it("Invoice print settings: keeps the design controls read-only without the edit permission", async () => {
+        permissionState.allowed = new Set(["company-settings.access", "company-settings.invoice-print"]);
+        render(<InvoicePrintSettingsPage />);
+
+        expect(await screen.findByRole("radio", { name: "settings.invoice_print.paper_options.80" })).toBeDisabled();
+        expect(screen.getByLabelText("settings.invoice_print.thank_you_text")).toBeDisabled();
+        expect(screen.getByRole("switch", { name: "settings.invoice_print.show_logo" })).toBeDisabled();
+        expect(screen.getByLabelText("settings.invoice_print.copies")).toBeDisabled();
+        expect(screen.queryByRole("button", { name: "settings.invoice_print.save" })).not.toBeInTheDocument();
     });
 
     // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «resets the draft to the default configuration»।

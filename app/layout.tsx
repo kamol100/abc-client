@@ -10,7 +10,15 @@ import { paletteCss, THEME_PALETTE_STYLE_ID } from "@/lib/theme/theme-palette";
 import { THEME_BOOT_SCRIPT, readThemeSettings, themeOverrideStyle } from "@/lib/theme/theme-settings";
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
-import { Geist, Geist_Mono, Hind_Siliguri, IBM_Plex_Sans } from "next/font/google";
+import {
+  Baloo_Da_2,
+  Geist,
+  Geist_Mono,
+  Hind_Siliguri,
+  IBM_Plex_Sans,
+  Noto_Sans_Bengali,
+  Noto_Serif_Bengali,
+} from "next/font/google";
 import { cookies } from "next/headers";
 import { ToastContainer } from "react-toastify";
 import { headers } from "next/headers";
@@ -39,6 +47,29 @@ const hindSiliguri = Hind_Siliguri({
   subsets: ["bengali", "latin"],
   weight: ["300", "400", "500", "600", "700"],
   display: "swap",
+});
+
+// Receipt typefaces a company can choose under Settings → Invoice print. Only the
+// receipt uses them, so they load when a receipt is drawn, not with every page.
+const notoSansBengali = Noto_Sans_Bengali({
+  variable: "--font-noto-sans-bengali",
+  subsets: ["bengali", "latin"],
+  display: "swap",
+  preload: false,
+});
+
+const notoSerifBengali = Noto_Serif_Bengali({
+  variable: "--font-noto-serif-bengali",
+  subsets: ["bengali", "latin"],
+  display: "swap",
+  preload: false,
+});
+
+const balooDa2 = Baloo_Da_2({
+  variable: "--font-baloo-da-2",
+  subsets: ["bengali", "latin"],
+  display: "swap",
+  preload: false,
 });
 
 export async function fetchHostName() {
@@ -106,6 +137,9 @@ export default async function RootLayout({
     geistMono.variable,
     plexSans.variable,
     hindSiliguri.variable,
+    notoSansBengali.variable,
+    notoSerifBengali.variable,
+    balooDa2.variable,
     themeMode === "system" ? "" : themeMode,
   ].filter(Boolean).join(" ");
   return (

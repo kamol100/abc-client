@@ -11,7 +11,8 @@ body {
 }
 
 .invoice-receipt-root {
-  font-family: var(--font-hind), ui-sans-serif, sans-serif;
+  /* --receipt-font is set by the receipt when the company picked another typeface. */
+  font-family: var(--receipt-font, var(--font-hind)), ui-sans-serif, sans-serif;
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
 }
