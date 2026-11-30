@@ -36,7 +36,7 @@ const statusBadgeType = (status: string) => {
     }
 };
 
-function TicketStatusSelect({ ticket }: { ticket: TicketRow }) {
+export function TicketStatusSelect({ ticket }: { ticket: TicketRow }) {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
     const [status, setStatus] = useState<TicketRow["status"]>(ticket.status);
@@ -49,7 +49,8 @@ function TicketStatusSelect({ ticket }: { ticket: TicketRow }) {
     const { mutate, isPending } = useApiMutation<unknown, { status: TicketRow["status"] }>({
         url: `/ticket-status/${ticket.id}`,
         method: "PUT",
-        invalidateKeys: "tickets",
+        // The list and an open ticket page both show it.
+        invalidateKeys: "tickets,ticket",
         successMessage: "ticket.status.updated",
         onError: () => setStatus(ticket.status),
     });
@@ -118,7 +119,7 @@ function WithUserIcon({ children }: { children: ReactNode }) {
     );
 }
 
-function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
+export function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
     const canAssign = hasPermission("tickets.assignee.update");
@@ -138,7 +139,8 @@ function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
     const { mutate, isPending } = useApiMutation<unknown, { assigned_to: number | null }>({
         url: `/ticket-assignee/${ticket.id}`,
         method: "PUT",
-        invalidateKeys: "tickets",
+        // The list and an open ticket page both show it.
+        invalidateKeys: "tickets,ticket",
         successMessage: "ticket.assigned_to.updated",
         onError: () => setAssignee(toStaffChoice(ticket.staff)),
     });

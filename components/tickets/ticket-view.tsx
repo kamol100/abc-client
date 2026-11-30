@@ -1,16 +1,19 @@
 "use client";
 
-import { FC } from "react";
+import { FC, ReactNode } from "react";
+import Link from "next/link";
+import { ChevronLeft, ExternalLink, Phone } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { Badge } from "@/components/ui/badge";
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import Card from "../card";
 import { Skeleton } from "@/components/ui/skeleton";
-import MyButton from "@/components/my-button";
-import { useTranslation } from "react-i18next";
-import { TicketRow } from "./ticket-type";
-import TicketReplyForm from "./ticket-reply-form";
-import TicketMessageThread from "./ticket-message-thread";
+import ClientViewLink from "@/components/clients/view-mode/client-view-link";
+import { usePermissions } from "@/context/app-provider";
+import { TicketAssigneeSelect, TicketStatusSelect } from "@/components/tickets/ticket-column";
+import { formatTicketTime, initialsOf } from "@/components/tickets/ticket-date";
+import TicketMessageThread from "@/components/tickets/ticket-message-thread";
+import TicketReplyForm from "@/components/tickets/ticket-reply-form";
+import { TicketRow } from "@/components/tickets/ticket-type";
 
 interface TicketViewProps {
     ticketId: string;
@@ -20,23 +23,46 @@ const priorityVariant = (p: string) => {
     switch (p) {
         case "high": return "destructive" as const;
         case "medium": return "secondary" as const;
-        case "low": return "outline" as const;
-        default: return "secondary" as const;
+        default: return "outline" as const;
     }
 };
 
-const statusVariant = (s: string) => {
-    switch (s) {
-        case "open": return "default" as const;
-        case "in_progress": return "secondary" as const;
-        case "resolved": return "outline" as const;
-        case "closed": return "outline" as const;
-        default: return "default" as const;
-    }
-};
+const panel = "rounded-xl border border-border bg-card text-card-foreground";
+const actionLink =
+    "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted";
 
+function Field({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <>
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="min-w-0 break-words">{children}</dd>
+        </>
+    );
+}
+
+/** The shape of the page while the ticket loads, so nothing moves when it arrives. */
+function TicketViewSkeleton() {
+    return (
+        <div className="flex w-full flex-col gap-4" aria-hidden>
+            <Skeleton className="h-7 w-72" />
+            <div className="flex flex-wrap items-start gap-4">
+                <Skeleton className="h-[calc(100dvh-13rem)] min-h-[24rem] min-w-0 flex-[999_1_560px] rounded-xl md:h-[calc(100dvh-9.5rem)]" />
+                <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+                    <Skeleton className="h-64 rounded-xl" />
+                    <Skeleton className="h-48 rounded-xl" />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * A ticket as a conversation (left) with its details and client (right).
+ * On a narrow screen the details move under the conversation.
+ */
 const TicketView: FC<TicketViewProps> = ({ ticketId }) => {
     const { t } = useTranslation();
+    const { hasPermission } = usePermissions();
 
     const { data, isLoading } = useApiQuery<ApiResponse<TicketRow>>({
         queryKey: ["ticket", ticketId],
@@ -46,136 +72,118 @@ const TicketView: FC<TicketViewProps> = ({ ticketId }) => {
 
     const ticket = data?.data;
 
-    if (isLoading) {
-        return (
-            <div className="space-y-6 w-full">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Skeleton className="h-8 w-48" />
-                    <Skeleton className="h-9 w-32" />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Skeleton className="h-40 w-full rounded-xl" />
-                    <Skeleton className="h-40 w-full rounded-xl" />
-                </div>
-                <Skeleton className="h-32 w-full rounded-xl" />
-            </div>
-        );
-    }
-
+    if (isLoading) return <TicketViewSkeleton />;
     if (!ticket) return null;
 
+    const client = ticket.client;
+    const clientUuid = client?.uuid?.trim() ?? "";
+    const canOpenClient = clientUuid !== "" && hasPermission("clients.show");
+    const phone = client?.phone?.trim() ?? "";
+
     return (
-        <div className="space-y-6 w-full">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                        {t("ticket.title_single")} {ticket.ticket_code}
-                    </h1>
-                    <Badge variant={priorityVariant(ticket.priority)} className="capitalize shrink-0">
-                        {ticket.priority}
-                    </Badge>
-                    <Badge variant={statusVariant(ticket.status)} className="capitalize shrink-0">
-                        {ticket.status.replace("_", " ")}
-                    </Badge>
-                </div>
-                <MyButton
-                    action="cancel"
-                    url="/tickets"
-                    title={t("ticket.back_to_list")}
-                    className="shrink-0"
-                />
+        <div className="flex w-full flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <Link
+                    href="/tickets"
+                    className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                >
+                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                    {t("ticket.title_plural")}
+                </Link>
+                <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
+                    {ticket.subject?.name ?? t("ticket.title_single")}
+                </h1>
+                <span className="text-sm text-muted-foreground">{ticket.ticket_code}</span>
+                <Badge variant={priorityVariant(ticket.priority)} className="shrink-0">
+                    {t(`ticket.priority.${ticket.priority}`)}
+                </Badge>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
-                <Card className="border-border bg-card">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-base font-medium">
-                            {t("ticket.client.label")}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                        <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-1">
-                            <span className="shrink-0 text-muted-foreground">
-                                {t("ticket.client_name")}:
-                            </span>
-                            <span className="break-words">{ticket.client?.name ?? "—"}</span>
-                        </div>
-                        <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-1">
-                            <span className="shrink-0 text-muted-foreground">
-                                {t("ticket.client_phone")}:
-                            </span>
-                            <span className="break-words">{ticket.client?.phone ?? "—"}</span>
-                        </div>
-                        {ticket.client?.current_address && (
-                            <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-1">
-                                <span className="shrink-0 text-muted-foreground">
-                                    {t("ticket.client_address")}:
-                                </span>
-                                <span className="break-words">{ticket.client.current_address}</span>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+            <div className="flex flex-wrap items-start gap-4">
+                <section
+                    aria-label={t("ticket.conversation")}
+                    className={`${panel} flex h-[calc(100dvh-13rem)] min-h-[24rem] min-w-0 flex-[999_1_560px] flex-col overflow-hidden md:h-[calc(100dvh-9.5rem)]`}
+                >
+                    <TicketMessageThread ticket={ticket} />
+                    <TicketReplyForm ticketId={ticketId} status={ticket.status} />
+                </section>
 
-                <Card className="border-border bg-card">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-base font-medium">
+                <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+                    <section aria-labelledby="ticket-details" className={`${panel} flex flex-col gap-3 p-4`}>
+                        <h2 id="ticket-details" className="text-sm font-semibold">
                             {t("ticket.information")}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                        <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-1">
-                            <span className="shrink-0 text-muted-foreground">
-                                {t("ticket.subject.label")}:
-                            </span>
-                            <span className="break-words">{ticket.subject?.name ?? "—"}</span>
-                        </div>
-                        <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-1">
-                            <span className="shrink-0 text-muted-foreground">
-                                {t("ticket.assigned_to.label")}:
-                            </span>
-                            <span className="break-words">
-                                {ticket.staff?.name ?? t("ticket.not_assigned")}
-                            </span>
-                        </div>
-                        {ticket.tag && ticket.tag.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="shrink-0 text-muted-foreground">
-                                    {t("ticket.tags.label")}:
+                        </h2>
+                        <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 text-sm">
+                            <Field label={t("ticket.status.label")}>
+                                <TicketStatusSelect ticket={ticket} />
+                            </Field>
+                            <Field label={t("ticket.assigned_to.label")}>
+                                <TicketAssigneeSelect ticket={ticket} />
+                            </Field>
+                            <Field label={t("ticket.priority.label")}>{t(`ticket.priority.${ticket.priority}`)}</Field>
+                            <Field label={t("ticket.subject.label")}>{ticket.subject?.name ?? "—"}</Field>
+                            <Field label={t("ticket.tags.label")}>
+                                {ticket.tag && ticket.tag.length > 0 ? (
+                                    <span className="flex flex-wrap gap-1">
+                                        {ticket.tag.map((tag) => (
+                                            <Badge key={tag.id} variant="outline" className="text-xs font-normal">
+                                                {tag.name}
+                                            </Badge>
+                                        ))}
+                                    </span>
+                                ) : (
+                                    "—"
+                                )}
+                            </Field>
+                            {ticket.user?.name && <Field label={t("ticket.opened_by")}>{ticket.user.name}</Field>}
+                            <Field label={t("ticket.created_at")}>{formatTicketTime(ticket.created_at) || "—"}</Field>
+                            <Field label={t("ticket.updated_at")}>{formatTicketTime(ticket.updated_at) || "—"}</Field>
+                        </dl>
+                    </section>
+
+                    {client && (
+                        <section aria-labelledby="ticket-client" className={`${panel} flex flex-col gap-3 p-4`}>
+                            <h2 id="ticket-client" className="sr-only">
+                                {t("ticket.client.label")}
+                            </h2>
+                            <div className="flex items-center gap-3">
+                                <span
+                                    aria-hidden
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold"
+                                >
+                                    {initialsOf(client.name)}
                                 </span>
-                                <span className="flex flex-wrap gap-1">
-                                    {ticket.tag.map((tag) => (
-                                        <Badge
-                                            key={tag.id}
-                                            variant="outline"
-                                            className="text-xs font-normal"
-                                        >
-                                            {tag.name}
-                                        </Badge>
-                                    ))}
-                                </span>
+                                <div className="min-w-0">
+                                    <p className="truncate text-sm font-semibold">{client.name}</p>
+                                    <p className="text-xs text-muted-foreground">{t("ticket.client.label")}</p>
+                                </div>
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
+                            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
+                                <Field label={t("ticket.client_phone")}>{phone || "—"}</Field>
+                                {client.current_address && (
+                                    <Field label={t("ticket.client_address")}>{client.current_address}</Field>
+                                )}
+                            </dl>
+                            {(phone || canOpenClient) && (
+                                <div className="grid grid-cols-2 gap-2">
+                                    {phone && (
+                                        <a href={`tel:${phone}`} className={actionLink}>
+                                            <Phone className="h-4 w-4" aria-hidden />
+                                            {t("ticket.call")}
+                                        </a>
+                                    )}
+                                    {canOpenClient && (
+                                        <ClientViewLink clientId={clientUuid} className={actionLink}>
+                                            <ExternalLink className="h-4 w-4" aria-hidden />
+                                            {t("ticket.open_client")}
+                                        </ClientViewLink>
+                                    )}
+                                </div>
+                            )}
+                        </section>
+                    )}
+                </aside>
             </div>
-
-            <Card className="border-border bg-card">
-                <CardHeader className="pb-2">
-                    <CardTitle className="text-base font-medium">
-                        {t("ticket.message.label")}
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="rounded-lg border border-border bg-muted/50 p-4 text-sm text-foreground">
-                        {ticket.message}
-                    </div>
-                </CardContent>
-            </Card>
-
-            <TicketReplyForm ticketId={ticketId} />
-
-            <TicketMessageThread ticketId={ticketId} />
         </div>
     );
 };

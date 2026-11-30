@@ -29,6 +29,8 @@ export const TicketRowSchema = z.object({
     subject: RefSchema.nullable().optional(),
     tag: z.array(RefSchema).nullable().optional(),
     staff: RefSchema.nullable().optional(),
+    /** Who opened the ticket (a staff account), when the API sends it. */
+    user: RefSchema.nullable().optional(),
     messages_count: z.coerce.number().optional(),
     created_at: z.string().nullable().optional(),
     updated_at: z.string().nullable().optional(),
@@ -39,6 +41,16 @@ export type TicketRow = z.infer<typeof TicketRowSchema>;
 export const TicketMessageSchema = z.object({
     id: z.coerce.number(),
     message: z.string(),
+    /** A staff-only note the client does not see. */
+    is_internal: z.boolean().optional(),
+    /** Images on the reply; each is read through app/api/ticket-attachments. */
+    attachments: z.array(z.object({
+        id: z.string(),
+        mime: z.string().optional(),
+        width: z.coerce.number().nullable().optional(),
+        height: z.coerce.number().nullable().optional(),
+        name: z.string().nullable().optional(),
+    })).optional(),
     staff: RefSchema.nullable().optional(),
     client: RefSchema.nullable().optional(),
     created_at: z.string().nullable().optional(),
@@ -86,11 +98,15 @@ export const TicketCreateSchema = z.object({
 export type TicketCreateInput = z.input<typeof TicketCreateSchema>;
 export type TicketCreatePayload = z.output<typeof TicketCreateSchema>;
 
+/** The text of a reply. It may be empty when the reply carries images; the reply forms check that. */
 export const TicketReplySchema = z.object({
-    message: z.string({
-        required_error: "ticket.reply.errors.required",
-    }).min(1, { message: "ticket.reply.errors.required" }),
+    message: z.string().optional(),
 });
+
+/** A reply needs text or at least one image. */
+export function replyIsEmpty(message: string | undefined, imageCount: number): boolean {
+    return (message ?? "").trim() === "" && imageCount === 0;
+}
 
 export type TicketReplyInput = z.input<typeof TicketReplySchema>;
 

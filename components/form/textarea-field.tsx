@@ -14,6 +14,8 @@ type TextareaFieldProps = {
     control?: Control<FieldValues>;
     rules?: RegisterOptions;
     disabled?: boolean;
+    /** E.g. send a chat reply on Enter. */
+    onKeyDown?: React.KeyboardEventHandler<HTMLTextAreaElement>;
 };
 
 const TextareaField: React.FC<TextareaFieldProps> = ({
@@ -25,6 +27,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
     control: controlProp,
     rules,
     disabled = false,
+    onKeyDown,
 }) => {
     const control = useFieldControl(controlProp);
     const id = useFieldId(name);
@@ -50,6 +53,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
                         ref={ref}
                         rows={rows}
                         disabled={disabled}
+                        onKeyDown={onKeyDown}
                         className={cn(error && "border-destructive dark:border-destructive")}
                     />
                 )}

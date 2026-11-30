@@ -115,7 +115,7 @@ describe("ticket status column", () => {
         expect(useApiMutationMock).toHaveBeenCalledWith(expect.objectContaining({
             url: "/ticket-status/ticket-uuid",
             method: "PUT",
-            invalidateKeys: "tickets",
+            invalidateKeys: "tickets,ticket",
             successMessage: "ticket.status.updated",
         }));
         expect(mutate).toHaveBeenCalledWith({ status: "resolved" });
@@ -164,7 +164,7 @@ describe("ticket assignee column", () => {
         expect(useApiMutationMock).toHaveBeenCalledWith(expect.objectContaining({
             url: "/ticket-assignee/ticket-uuid",
             method: "PUT",
-            invalidateKeys: "tickets",
+            invalidateKeys: "tickets,ticket",
             successMessage: "ticket.assigned_to.updated",
         }));
 

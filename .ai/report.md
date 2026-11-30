@@ -1,3 +1,38 @@
+## Ticket replies: images (staff and client) — 2026-11-30
+
+Not committed. Same working tree as the ticket view redesign: `feat/ticket-view-redesign`. Backend part: `isp-backend` branch `feat/ticket-reply-images` (see its report); it needs its migration run first.
+
+Decisions (user, 2026-11-30): staff and clients may attach; up to 3 images per reply, 5 MB each; a reply may be only images.
+
+- `components/tickets/reply-images.tsx`: image button (JPEG, PNG, WebP), previews with remove, browser-side shrink of large photos (longest side 1600 px, JPEG 0.85), and `sendReplyWithImages` (multipart to the Next proxy).
+- `components/tickets/ticket-reply-form.tsx`, `components/client-area/tickets/client-ticket-reply-form.tsx`: the button and previews; text is optional when an image is attached (`replyIsEmpty`; `TicketReplySchema` message now optional, the forms check it). A reply without images still uses the Server Action as before.
+- `components/tickets/ticket-message-thread.tsx`: images under the message as 112 px thumbnails (fixed size, so nothing moves when they load), each opening the full image in a new tab.
+- New `app/api/ticket-replies/[scope]/[ticket]` (POST, same-site only, 16 MB cap, forwards with the session token) and `app/api/ticket-attachments/[scope]/[attachment]` (GET, image only), in `lib/tickets/ticket-attachment-proxy.ts`. A Server Action could not carry the photos (1 MB body limit). `lib/tickets/ticket-attachment-src.ts` is the browser-safe URL helper.
+- `public/lang/en.json`, `bn.json`: `ticket.reply.images.*`.
+- Layout (staff and client pages): the conversation panel fills the screen (`100dvh` minus the header; 24 rem at least) and its reply box is pinned at its bottom; only the messages scroll. The thread opens at the newest message and follows new ones, after the reader's own reply always, otherwise only while the reader is already at the bottom (within 120 px). A growing reply box (lines, image previews) keeps the reader at the newest message. Browser (vp tenant, 1440px and 390px): reply box at the bottom, thread opened at the newest message.
+- Tests: 3 new cases in `tests/unit/tickets/ticket-view.test.tsx`, new `tests/unit/lib/ticket-attachment-proxy.test.ts` (3); the page tests now render inside a QueryClientProvider.
+- Checks: `scripts/ai/typecheck` passed. Full `vitest run`: 11 failed, 1717 passed; the 11 already fail on `master`.
+- Not checked: the browser (needs the backend migration on local MySQL first), dark theme, Bengali.
+
+## Ticket view redesign (design A) — 2026-11-30
+
+Not committed. Working tree on `feat/ticket-view-redesign` (branched from `master`). No backend change.
+
+Design A from the canvas https://claude.ai/artifact/WJnCBzeeXLze4QYkSYkkfx, chosen by the user.
+
+- `components/tickets/ticket-view.tsx`: header (back link, subject, code, priority); left a conversation panel, right "Information" (status and assignee pickers, priority, subject, tags, opened by, created, updated) and a client card (phone, address, Call `tel:` link, Open client for `clients.show`). The sidebar moves under the conversation on a narrow screen. The loading skeleton has the same shape.
+- `components/tickets/ticket-message-thread.tsx`: the opening message, then the replies oldest first (the API sends newest first); staff on the right, the client on the left, staff-only notes (`is_internal`, already in the API) dashed and labelled.
+- `components/tickets/ticket-reply-form.tsx`: sits under the conversation; "Mark resolved after sending" (for `tickets.status.update`, hidden once resolved or closed) sends the reply, then `PUT /ticket-status/{id}` resolved.
+- `components/tickets/ticket-column.tsx`: `TicketStatusSelect` and `TicketAssigneeSelect` exported and reused; they now refresh `tickets,ticket`, so the open ticket page updates too.
+- `components/tickets/ticket-type.ts`: `user` on a ticket, `is_internal` on a message. New `ticket-date.ts` (time format, initials).
+- `public/lang/en.json`, `bn.json`: `ticket.conversation`, `opened_the_ticket`, `opened_by`, `internal_note`, `call`, `open_client`, `reply.resolve_after_send`.
+- Client portal (`/client/tickets/{id}`, `components/client-area/tickets/client-ticket-view.tsx`): the same layout. The conversation uses the shared `TicketMessageThread` (new `viewer`, `messagesUrl`, `queryKey` props; the client's own messages on the right, its `client-tickets` API). Sidebar: status, priority, subject, assigned to, created, updated; no staff controls and no client card. `client-ticket-reply-form.tsx` sits under the conversation; a resolved or closed ticket shows `ticket.reply.closed` in its place. `client-ticket-message-thread.tsx` is no longer used and was left in place (an e2e spec note names it).
+- Status-change events in the thread were left out: the API does not send them.
+- Reply boxes (staff and client): Enter sends, Shift + Enter makes a new line; nothing is sent while an input method is composing (Bengali keyboards) or while a reply is sending. Hint `ticket.reply.enter_hint` beside the button (hidden on a phone). New `components/tickets/ticket-reply-keys.ts`; `components/form/textarea-field.tsx` takes an optional `onKeyDown`.
+- Tests: new `tests/unit/tickets/ticket-view.test.tsx` (7) and `tests/unit/client-area/client-ticket-view.test.tsx` (4); `ticket-status-select.test.tsx` expects the new refresh keys.
+- Checks: `scripts/ai/typecheck` passed. Full `vitest run`: 11 failed, 1709 passed; the 11 already fail on `master`.
+- Browser (Chromium script, vp tenant, light theme): the ticket from the request at 1440px (two columns) and 390px (sidebar under the conversation). Not checked: sending a reply, resolve-after-send, dark theme, Bengali, and the client portal page in a browser (no client login in the e2e credentials). The breadcrumb reads "Dashboard > Dashboard" on this page, as before.
+
 ## Reseller bulk recharge (client list toolbar) — 2026-11-30
 
 Not committed. Working tree on `feat/reseller-bulk-recharge` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the modal needs it.
