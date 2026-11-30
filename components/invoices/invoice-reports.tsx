@@ -6,7 +6,7 @@ import { BadgePercent, CircleAlert, CircleCheck, Receipt, Sigma, Wallet, type Lu
 import { toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import DisplayCount from "@/components/display-count";
+import DisplayCount, { type DisplayCountFormatter } from "@/components/display-count";
 import type { InvoiceReports as InvoiceReportsType } from "@/components/invoices/invoice-type";
 
 type Props = {
@@ -20,7 +20,8 @@ type Props = {
     /**
      * Toolbar layout only. The invoice table picks it from the room the toolbar has:
      * "full": one row. "compact": one row without the icons. "tight": the same with
-     * less padding. "grid": two columns (phones, or when even "tight" does not fit).
+     * less padding. "plain": the same, and amounts lose the "/-" and a ".00" (tablets).
+     * "grid": two columns (phones, or when even "plain" does not fit).
      */
     density?: InvoiceReportsDensity;
     /**
@@ -30,7 +31,20 @@ type Props = {
     advancePayment?: number | string | null;
 };
 
-export type InvoiceReportsDensity = "full" | "compact" | "tight" | "grid";
+export type InvoiceReportsDensity = "full" | "compact" | "tight" | "plain" | "grid";
+
+/**
+ * "plain" amounts. The fraction is decided by the chip's final amount, not by the
+ * value on screen, so the count-up animation keeps one width. Paisa that are not
+ * zero stay: 1,250.50 is not shown as 1,251.
+ */
+const plainAmount = (fractionDigits: number): DisplayCountFormatter => (value, { locale }) =>
+    new Intl.NumberFormat(locale, {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+    }).format(value);
+const PLAIN_WHOLE = plainAmount(0);
+const PLAIN_FRACTION = plainAmount(2);
 
 type Stat = {
     key: string;
@@ -77,7 +91,8 @@ const InvoiceReports: FC<Props> = ({ reports, isLoading = false, layout = "block
     // One row in the toolbar: never wraps; the invoice table steps the density down instead.
     const row = layout === "toolbar" && density !== "grid";
     const noIcons = row && density !== "full";
-    const tight = row && density === "tight";
+    const tight = row && (density === "tight" || density === "plain");
+    const plain = row && density === "plain";
 
     return (
         <dl
@@ -87,34 +102,39 @@ const InvoiceReports: FC<Props> = ({ reports, isLoading = false, layout = "block
                 layout === "toolbar" && !row && "w-full",
             )}
         >
-            {stats.map(({ key, label, icon: Icon, tone, amount }) => (
-                <div
-                    key={key}
-                    className={cn(
-                        "flex min-w-0 flex-col gap-0.5 rounded-[var(--radius)] border border-border bg-background py-1.5 sm:h-9 sm:flex-row sm:items-center sm:whitespace-nowrap sm:py-0",
-                        tight ? "px-1.5 sm:gap-1" : noIcons ? "px-2 sm:gap-1.5" : "px-2.5 sm:gap-2",
-                        !row && oddCount && "last:col-span-2",
-                    )}
-                >
-                    <dt className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                        {!noIcons && <Icon className={cn("size-4 shrink-0", tone)} aria-hidden />}
-                        <span className="truncate">{t(label)}</span>
-                    </dt>
-                    <dd className={cn("flex h-5 items-center text-sm font-semibold sm:justify-end", !noIcons && "min-w-16", tone)}>
-                        {isLoading ? (
-                            <Skeleton className="h-4 w-16" />
-                        ) : (
-                            <DisplayCount
-                                amount={amount(reports)}
-                                formatCurrency
-                                currency="BDT"
-                                animate
-                                duration={800}
-                            />
+            {stats.map(({ key, label, icon: Icon, tone, amount }) => {
+                const value = amount(reports);
+                return (
+                    <div
+                        key={key}
+                        className={cn(
+                            "flex min-w-0 flex-col gap-0.5 rounded-[var(--radius)] border border-border bg-background py-1.5 sm:h-9 sm:flex-row sm:items-center sm:whitespace-nowrap sm:py-0",
+                            tight ? "px-1.5 sm:gap-1" : noIcons ? "px-2 sm:gap-1.5" : "px-2.5 sm:gap-2",
+                            !row && oddCount && "last:col-span-2",
                         )}
-                    </dd>
-                </div>
-            ))}
+                    >
+                        <dt className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                            {!noIcons && <Icon className={cn("size-4 shrink-0", tone)} aria-hidden />}
+                            <span className="truncate">{t(label)}</span>
+                        </dt>
+                        <dd className={cn("flex h-5 items-center text-sm font-semibold sm:justify-end", !noIcons && "min-w-16", tone)}>
+                            {isLoading ? (
+                                <Skeleton className="h-4 w-16" />
+                            ) : (
+                                <DisplayCount
+                                    amount={value}
+                                    formatCurrency
+                                    currency="BDT"
+                                    currencySuffix={!plain}
+                                    formatter={plain ? (Number.isInteger(value) ? PLAIN_WHOLE : PLAIN_FRACTION) : undefined}
+                                    animate
+                                    duration={800}
+                                />
+                            )}
+                        </dd>
+                    </div>
+                );
+            })}
         </dl>
     );
 };

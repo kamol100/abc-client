@@ -16,7 +16,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import useApiQuery from "@/hooks/use-api-query";
 
 // Toolbar fit level 0 and 1 show the totals in full; each level after that is one step narrower.
-const REPORT_DENSITIES: InvoiceReportsDensity[] = ["full", "compact", "tight"];
+const REPORT_DENSITIES: InvoiceReportsDensity[] = ["full", "compact", "tight", "plain"];
 
 interface Props {
     clientId: string;

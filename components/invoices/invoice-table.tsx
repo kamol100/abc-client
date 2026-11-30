@@ -15,7 +15,7 @@ import InvoiceReports, { type InvoiceReportsDensity } from "./invoice-reports";
 import { InvoiceListApiResponse } from "./invoice-type";
 
 // Toolbar fit level 0 and 1 show the totals in full; each level after that is one step narrower.
-const REPORT_DENSITIES: InvoiceReportsDensity[] = ["full", "compact", "tight"];
+const REPORT_DENSITIES: InvoiceReportsDensity[] = ["full", "compact", "tight", "plain"];
 
 type InvoiceTableProps = {
     toolbarTitleKey?: string;
@@ -80,7 +80,8 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
     );
 
     // The toolbar is one row. When it does not fit, it gives up room in this order:
-    // the title becomes a count chip, the totals lose their icons, then their padding.
+    // the title becomes a count chip, the totals lose their icons, then their padding,
+    // then the ".00/-" of whole amounts.
     // Only when that is still too wide do the totals fall back to the two-column grid.
     const fitKey = `${isLoading}|${pagination?.total}|${reports?.total_amount}|${reports?.discount}|${reports?.after_discount_amount}|${reports?.amount_paid}|${t(toolbarTitleKey)}`;
     const { level: fitLevel, anchorRef: titleRef } = useToolbarFit(REPORT_DENSITIES.length + 1, fitKey);

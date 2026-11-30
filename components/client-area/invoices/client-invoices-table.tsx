@@ -14,7 +14,7 @@ import ClientInvoiceFilterSchema from "@/components/client-area/invoices/client-
 import BkashPaymentResultNotice from "@/components/bkash-payment/bkash-payment-result-notice";
 
 // Toolbar fit level 0 and 1 show the totals in full; each level after that is one step narrower.
-const REPORT_DENSITIES: InvoiceReportsDensity[] = ["full", "compact", "tight"];
+const REPORT_DENSITIES: InvoiceReportsDensity[] = ["full", "compact", "tight", "plain"];
 
 const ClientInvoicesTable: FC = () => {
   const { t } = useTranslation();
