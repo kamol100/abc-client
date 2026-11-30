@@ -95,6 +95,8 @@ describe("settings permissions", () => {
             "company-settings.general.books",
         ]);
         expect(SECTIONS.sms.groups.map((group) => group.permission)).toEqual([
+            // "Message text" (client name length) has no block of its own: the page permission covers it.
+            "company-settings.sms",
             "company-settings.sms.client-events",
             "company-settings.sms.invoices",
             "company-settings.sms.due-reminders",

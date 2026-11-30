@@ -1,3 +1,15 @@
+## SMS setting: client name length on SMS — 2026-11-30
+
+Not committed. Working tree on `feat/sms-client-name-length` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the cutting happens there. No migration, no new permission.
+
+- `components/settings/registry/fields.ts`: new number setting `sms_client_name_length` (1 to 100) with an info button (what it does, leave it empty, example). Empty is the default (full name); the box is empty until a length is saved.
+- `components/settings/registry/options.ts`: `SMS_CLIENT_NAME_LENGTH` (min, max), the same numbers as the API.
+- `components/settings/registry/sections.ts`: new first block "Message text" on the SMS settings page, under the page permission `company-settings.sms`. The gateway lock does not apply to it.
+- `public/lang/en.json`, `bn.json`: `settings.groups.sms_message` and `settings.fields.sms_client_name_length.*`.
+- Tests: new `tests/unit/settings/sms-client-name-length.test.ts` (6); `settings-sections`, `settings-permissions` and the `setting-values.json` fixture updated for the new key.
+- Checks: `scripts/ai/typecheck` passed. `vitest run`: 12 failed, the same 12 that fail on `master` without this change (field-markup snapshots, reseller client table/filter, column visibility, menu order, invoice print settings, client dashboard info, `client-map-rows.test.ts`); everything else passed.
+- Not checked: the browser (SMS settings page layout, the info dialog, save and clear, dark theme, Bengali).
+
 ## Top bar wallet balance refreshes every 3 minutes — 2026-11-30
 
 Not committed. Working tree on `feat/wallet-balance-auto-refresh` (branched from `master`). No backend change.

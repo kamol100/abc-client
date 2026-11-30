@@ -29,6 +29,7 @@ import {
   PAYMENT_DEADLINE_RANGE,
   REMINDER_CHANNEL_OPTIONS,
   REMINDER_DAY_OPTIONS,
+  SMS_CLIENT_NAME_LENGTH,
   SMS_SCHEDULE_OPTIONS,
   FILTER_POSITION_OPTIONS,
 } from "@/components/settings/registry/options";
@@ -132,6 +133,17 @@ export const SETTINGS = {
     info: ["what", "apply"].map((part) => ({
       title: `settings.fields.client_sid_prefix.info.${part}.title`,
       text: `settings.fields.client_sid_prefix.info.${part}.text`,
+    })),
+  }),
+
+  // ── SMS: message text ──────────────────────────────────────────────
+  // A longer client name is cut at this many characters and ends in "...".
+  // Empty (the default) = the full name.
+  sms_client_name_length: number({
+    ...SMS_CLIENT_NAME_LENGTH,
+    info: ["what", "empty", "example"].map((part) => ({
+      title: `settings.fields.sms_client_name_length.info.${part}.title`,
+      text: `settings.fields.sms_client_name_length.info.${part}.text`,
     })),
   }),
 

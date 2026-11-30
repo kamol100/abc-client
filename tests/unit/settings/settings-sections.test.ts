@@ -39,6 +39,7 @@ const EXPECTED = {
   general: [...PREFIXES, ...CLIENT, "books_closed_until"],
   dashboard: DASHBOARD_VISIBILITY_ITEMS.map((item) => item.settingKey),
   sms: [
+    "sms_client_name_length",
     "sms_after_client_create",
     "sms_after_client_activated",
     "sms_after_client_deactivated",
