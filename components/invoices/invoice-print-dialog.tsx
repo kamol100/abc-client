@@ -15,9 +15,14 @@ import { parseApiError } from "@/lib/helper/helper";
 import { Loader2, Printer } from "lucide-react";
 import InvoiceReceipt from "@/components/invoices/invoice-receipt";
 import {
+    INVOICE_PRINT_FONT_FAMILIES,
+    INVOICE_PRINT_FONTS,
     InvoicePrintSettingsSchema,
     receiptContentPaddingX,
+    receiptFeedPx,
     receiptLineHeight,
+    receiptPaperWidthPx,
+    type InvoicePrintFontFamily,
     type InvoicePrintSettings,
 } from "@/components/invoices/invoice-print-config";
 import { InvoiceDetail, type InvoiceLine } from "@/components/invoices/invoice-type";
@@ -26,10 +31,12 @@ import { usePathname } from "next/navigation";
 /** GOOJPRT PT-210: 58mm roll, 48mm print head, 203 dpi, 384 dots. */
 const PT210_PRINT_WIDTH_MM = 48;
 const PT210_PAGE_DOTS = 384;
+/** 203 dpi: 8 dots to the millimetre, so an 80mm roll's 576 dots print 72mm wide. */
+const THERMAL_DOTS_PER_MM = PT210_PAGE_DOTS / PT210_PRINT_WIDTH_MM;
 const RECEIPT_MAX_PAGE_HEIGHT_MM = 280;
 /** Print drivers auto-rotate pages that are not clearly taller than wide, which prints blank on the 58mm roll. */
 const RECEIPT_MIN_PAGE_HEIGHT_MM = 60;
-const RECEIPT_MIN_PAGE_DOTS = Math.ceil((RECEIPT_MIN_PAGE_HEIGHT_MM * PT210_PAGE_DOTS) / PT210_PRINT_WIDTH_MM);
+const RECEIPT_MIN_PAGE_DOTS = Math.ceil(RECEIPT_MIN_PAGE_HEIGHT_MM * THERMAL_DOTS_PER_MM);
 const PAGE_CAPACITY_BUFFER_MM = 2;
 const INK_THRESHOLD = 168;
 /** Staging is already 384px wide — one CSS pixel per print-head dot — so a higher scale only adds delay. */
@@ -37,30 +44,56 @@ const THERMAL_CAPTURE_SCALE = 1;
 const PREPARE_DELAY_MS = 250;
 const RECEIPT_FONT_WAIT_MS = 400;
 
-const canvasHeightToMm = (canvas: HTMLCanvasElement, widthMm: number) =>
-    (canvas.height * widthMm) / Math.max(canvas.width, 1);
+/** Print width in mm of a roll that prints this many dots across. */
+export const thermalPrintWidthMm = (pageDots: number) => pageDots / THERMAL_DOTS_PER_MM;
 
-const thermalFontFamily = () => {
-    const hindFamily = getComputedStyle(document.documentElement)
-        .getPropertyValue("--font-hind")
+const fontFamilyFromReceipt = (element: HTMLElement): InvoicePrintFontFamily => {
+    const value = element.dataset.receiptFontFamily;
+    return (INVOICE_PRINT_FONT_FAMILIES as readonly string[]).includes(value ?? "")
+        ? (value as InvoicePrintFontFamily)
+        : "hind_siliguri";
+};
+
+const fontVariableValue = (fontFamily: InvoicePrintFontFamily) =>
+    getComputedStyle(document.documentElement)
+        .getPropertyValue(INVOICE_PRINT_FONTS[fontFamily].variable)
         .trim();
-    return hindFamily.length > 0 ? `${hindFamily}, sans-serif` : "sans-serif";
+
+const thermalFontFamily = (fontFamily: InvoicePrintFontFamily = "hind_siliguri") => {
+    const family = fontVariableValue(fontFamily) || fontVariableValue("hind_siliguri");
+    return family.length > 0 ? `${family}, sans-serif` : "sans-serif";
 };
 
 type ReceiptTypography = {
     fontSize: number;
     fontWeight: number;
+    lineHeight: number;
 };
 
 const typographyFromReceipt = (element: HTMLElement): ReceiptTypography | null => {
     const fontSize = Number(element.dataset.receiptFontSize);
     const fontWeight = Number(element.dataset.receiptFontWeight);
+    const lineHeight = Number(element.dataset.receiptLineHeight);
     if (!Number.isFinite(fontSize) || fontSize <= 0) return null;
 
     return {
         fontSize,
         fontWeight: Number.isFinite(fontWeight) && fontWeight > 0 ? fontWeight : 700,
+        lineHeight: Number.isFinite(lineHeight) && lineHeight > 0 ? lineHeight : receiptLineHeight(fontSize),
     };
+};
+
+const pageDotsFromReceipt = (element: HTMLElement): number => {
+    const width = Number(element.dataset.receiptPaperWidth);
+    return width === receiptPaperWidthPx(80) ? width : PT210_PAGE_DOTS;
+};
+
+/** The look of the printed strip, read off the receipt on screen. */
+type ThermalLook = {
+    typography: ReceiptTypography | null;
+    paddingX: number;
+    pageDots: number;
+    fontFamily: string;
 };
 
 const paddingXFromReceipt = (element: HTMLElement): number => {
@@ -71,15 +104,12 @@ const paddingXFromReceipt = (element: HTMLElement): number => {
     return parsed;
 };
 
-const paintThermalSurface = (
-    element: HTMLElement,
-    typography: ReceiptTypography | null,
-    paddingX: number,
-) => {
+const paintThermalSurface = (element: HTMLElement, look: ThermalLook) => {
+    const { typography, paddingX } = look;
     const fontSize = typography?.fontSize ?? 28;
     const fontWeight = typography?.fontWeight ?? 700;
     element.style.boxSizing = "border-box";
-    element.style.width = `${PT210_PAGE_DOTS}px`;
+    element.style.width = `${look.pageDots}px`;
     element.style.margin = "0";
     element.style.paddingTop = "16px";
     element.style.paddingRight = `${paddingX}px`;
@@ -90,17 +120,23 @@ const paintThermalSurface = (
     element.style.border = "0";
     element.style.background = "#ffffff";
     element.style.color = "#000000";
-    element.style.fontFamily = thermalFontFamily();
+    element.style.fontFamily = look.fontFamily;
     element.style.fontWeight = String(fontWeight);
     element.style.fontSize = `${fontSize}px`;
-    element.style.lineHeight = `${receiptLineHeight(fontSize)}px`;
+    element.style.lineHeight = `${typography?.lineHeight ?? receiptLineHeight(fontSize)}px`;
     element.style.letterSpacing = "0px";
     element.style.setProperty("-webkit-font-smoothing", "auto");
     element.style.setProperty("-moz-osx-font-smoothing", "auto");
     element.dataset.thermalSurface = "true";
 };
 
-const forceThermalInk = (root: HTMLElement, typography: ReceiptTypography | null) => {
+/**
+ * A thermal head prints black only, so the receipt's design colours print black too.
+ * Sizes set on a part (the basic layout, scaled totals and footer) are kept with their
+ * own line height; everything else takes the receipt's size.
+ */
+const forceThermalInk = (root: HTMLElement, look: ThermalLook) => {
+    const { typography } = look;
     const paint = (node: HTMLElement, keepWhiteBackground: boolean) => {
         node.style.color = "#000000";
         node.style.borderColor = "#000000";
@@ -109,15 +145,20 @@ const forceThermalInk = (root: HTMLElement, typography: ReceiptTypography | null
         node.style.opacity = "1";
         node.style.filter = "none";
         node.style.backgroundColor = keepWhiteBackground ? "#ffffff" : "transparent";
-        node.style.fontFamily = thermalFontFamily();
+        node.style.fontFamily = look.fontFamily;
         node.style.setProperty("-webkit-font-smoothing", "auto");
         const inlineSize = node.dataset.thermalSurface === "true"
             ? Number.NaN
             : Number.parseFloat(node.style.fontSize);
         if (Number.isFinite(inlineSize) && inlineSize > 0) {
             const inlineWeight = Number.parseFloat(node.style.fontWeight);
+            const inlineLineHeight = node.style.lineHeight.endsWith("px")
+                ? Number.parseFloat(node.style.lineHeight)
+                : Number.NaN;
             node.style.fontSize = `${inlineSize}px`;
-            node.style.lineHeight = `${Math.round(inlineSize * 1.2)}px`;
+            node.style.lineHeight = `${Number.isFinite(inlineLineHeight) && inlineLineHeight > 0
+                ? inlineLineHeight
+                : Math.round(inlineSize * 1.2)}px`;
             if (Number.isFinite(inlineWeight) && inlineWeight > 0) {
                 node.style.fontWeight = String(inlineWeight);
             }
@@ -126,7 +167,7 @@ const forceThermalInk = (root: HTMLElement, typography: ReceiptTypography | null
         node.style.fontWeight = String(typography?.fontWeight ?? 700);
         if (typography) {
             node.style.fontSize = `${typography.fontSize}px`;
-            node.style.lineHeight = `${receiptLineHeight(typography.fontSize)}px`;
+            node.style.lineHeight = `${typography.lineHeight}px`;
         }
     };
 
@@ -134,8 +175,8 @@ const forceThermalInk = (root: HTMLElement, typography: ReceiptTypography | null
     root.querySelectorAll<HTMLElement>("*").forEach((node) => paint(node, false));
 };
 
-const flattenToInk = (source: HTMLCanvasElement) => {
-    const targetWidth = PT210_PAGE_DOTS;
+const flattenToInk = (source: HTMLCanvasElement, pageDots: number) => {
+    const targetWidth = pageDots;
     const targetHeight = Math.max(
         1,
         Math.round((source.height * targetWidth) / Math.max(source.width, 1)),
@@ -166,11 +207,12 @@ const flattenToInk = (source: HTMLCanvasElement) => {
     return target;
 };
 
-export const thermalPageHeightDots = (contentHeightDots: number) =>
-    Math.max(Math.ceil(contentHeightDots), RECEIPT_MIN_PAGE_DOTS);
+/** The page for this much receipt, with `feedDots` of blank paper after it. */
+export const thermalPageHeightDots = (contentHeightDots: number, feedDots = 0) =>
+    Math.max(Math.ceil(contentHeightDots + Math.max(feedDots, 0)), RECEIPT_MIN_PAGE_DOTS);
 
-const padThermalCanvasToPortrait = (source: HTMLCanvasElement) => {
-    const pageHeight = thermalPageHeightDots(source.height);
+const padThermalCanvasToPortrait = (source: HTMLCanvasElement, feedDots: number) => {
+    const pageHeight = thermalPageHeightDots(source.height, feedDots);
     if (pageHeight === source.height) return source;
     const target = document.createElement("canvas");
     target.width = source.width;
@@ -183,7 +225,7 @@ const padThermalCanvasToPortrait = (source: HTMLCanvasElement) => {
     return target;
 };
 
-const toThermalCanvas = async (element: HTMLElement, typography: ReceiptTypography | null) => {
+const toThermalCanvas = async (element: HTMLElement, look: ThermalLook) => {
     const source = await html2canvas(element, {
         scale: THERMAL_CAPTURE_SCALE,
         useCORS: true,
@@ -194,10 +236,43 @@ const toThermalCanvas = async (element: HTMLElement, typography: ReceiptTypograp
         windowWidth: element.scrollWidth,
         windowHeight: element.scrollHeight,
         onclone: (_clonedDocument, clonedElement) => {
-            forceThermalInk(clonedElement, typography);
+            forceThermalInk(clonedElement, look);
         },
     });
-    return flattenToInk(source);
+    return flattenToInk(source, look.pageDots);
+};
+
+/** One printed page: the receipt (or part of it) as a black-and-white image. */
+export type ThermalPage = {
+    image: string;
+    widthDots: number;
+    heightDots: number;
+};
+
+/** How many times the receipt prints, within what the settings allow. */
+export const receiptCopies = (copies: number | undefined) =>
+    Math.min(Math.max(Math.round(copies ?? 1), 1), 3);
+
+/**
+ * The PDF the printer gets: the receipt's pages, once per copy, each page as wide as
+ * the paper prints.
+ */
+export const writeThermalPdf = (pages: ThermalPage[], title: string, copies = 1): jsPDF | null => {
+    let pdf: jsPDF | null = null;
+    for (let copy = 0; copy < receiptCopies(copies); copy += 1) {
+        for (const page of pages) {
+            const widthMm = thermalPrintWidthMm(page.widthDots);
+            const heightMm = (page.heightDots * widthMm) / Math.max(page.widthDots, 1);
+            const pageFormat: [number, number] = [widthMm, heightMm];
+            if (!pdf) {
+                pdf = createThermalPdf(pageFormat, title);
+            } else {
+                pdf.addPage(pageFormat, "p");
+            }
+            pdf.addImage(page.image, "PNG", 0, 0, widthMm, heightMm, undefined, "NONE");
+        }
+    }
+    return pdf;
 };
 
 export const createThermalPdf = (pageFormat: [number, number], title: string) => {
@@ -252,21 +327,25 @@ const yieldToMain = () =>
         window.setTimeout(resolve, 0);
     });
 
-const waitForReceiptFonts = () => {
-    if (!document.fonts || document.fonts.status === "loaded") return Promise.resolve();
+const waitForReceiptFonts = (look: ThermalLook) => {
+    if (!document.fonts) return Promise.resolve();
+    // A typeface other than Hind Siliguri loads only when a receipt uses it.
+    const weight = look.typography?.fontWeight ?? 700;
+    const loads = [400, weight].map((fontWeight) =>
+        document.fonts.load(`${fontWeight} 16px ${look.fontFamily}`).catch(() => []));
     return Promise.race([
-        document.fonts.ready.then(() => undefined),
+        Promise.all([document.fonts.ready, ...loads]).then(() => undefined),
         new Promise<void>((resolve) => {
             window.setTimeout(resolve, RECEIPT_FONT_WAIT_MS);
         }),
     ]);
 };
 
-const pxToMm = (px: number, widthPx: number) =>
-    (px * PT210_PRINT_WIDTH_MM) / Math.max(widthPx, 1);
+const pxToMm = (px: number, widthPx: number, pageDots: number) =>
+    (px * thermalPrintWidthMm(pageDots)) / Math.max(widthPx, 1);
 
 const companySettingKey = (settings: Record<string, unknown>) =>
-    ["company", "company_address", "address", "company_phone", "phone", "support_phone"]
+    ["company", "company_address", "address", "company_phone", "phone", "support_phone", "logo"]
         .map((key) => {
             const value = settings[key];
             return typeof value === "string" ? value.trim() : "";
@@ -359,6 +438,7 @@ const createReceiptPdf = async (
     receiptElement: HTMLElement,
     title: string,
     isCancelled: () => boolean,
+    printing: { copies: number; feedLines: number },
 ): Promise<jsPDF | null> => {
     const receiptRoot = receiptElement.querySelector<HTMLElement>("[data-receipt-root]") ?? receiptElement;
     const receiptHeader = receiptElement.querySelector<HTMLElement>("[data-receipt-header]");
@@ -369,17 +449,24 @@ const createReceiptPdf = async (
 
     if (!receiptItemsBody || !receiptSummary || isCancelled()) return null;
 
-    await waitForReceiptFonts();
+    const pageDots = pageDotsFromReceipt(receiptRoot);
+    const look: ThermalLook = {
+        typography: typographyFromReceipt(receiptRoot),
+        paddingX: paddingXFromReceipt(receiptRoot),
+        pageDots,
+        fontFamily: thermalFontFamily(fontFamilyFromReceipt(receiptRoot)),
+    };
+    const toMm = (px: number, widthPx: number) => pxToMm(px, widthPx, pageDots);
+
+    await waitForReceiptFonts(look);
     await yieldToMain();
     if (isCancelled()) return null;
 
-    const typography = typographyFromReceipt(receiptRoot);
-    const paddingX = paddingXFromReceipt(receiptRoot);
     const stagingContainer = document.createElement("div");
     stagingContainer.style.position = "fixed";
     stagingContainer.style.left = "-99999px";
     stagingContainer.style.top = "0";
-    stagingContainer.style.width = `${PT210_PAGE_DOTS}px`;
+    stagingContainer.style.width = `${pageDots}px`;
     stagingContainer.style.pointerEvents = "none";
     stagingContainer.style.background = "#ffffff";
     document.body.appendChild(stagingContainer);
@@ -387,7 +474,7 @@ const createReceiptPdf = async (
     try {
         const buildPage = (rowIndexes: number[], includeSummary: boolean) => {
             const pageContainer = document.createElement("div");
-            paintThermalSurface(pageContainer, typography, paddingX);
+            paintThermalSurface(pageContainer, look);
             if (receiptHeader) pageContainer.appendChild(cloneForPdf(receiptHeader));
             if (receiptItemsHead) pageContainer.appendChild(cloneForPdf(receiptItemsHead));
 
@@ -399,34 +486,34 @@ const createReceiptPdf = async (
             });
             pageContainer.appendChild(pageRowsContainer);
             if (includeSummary) pageContainer.appendChild(cloneForPdf(receiptSummary));
-            forceThermalInk(pageContainer, typography);
+            forceThermalInk(pageContainer, look);
             return pageContainer;
         };
 
         const fullPage = buildPage(receiptRows.map((_, index) => index), true);
         stagingContainer.appendChild(fullPage);
         const widthPx = fullPage.getBoundingClientRect().width;
-        const contentHeightMm = widthPx > 0 ? pxToMm(fullPage.scrollHeight, widthPx) : 0;
+        const contentHeightMm = widthPx > 0 ? toMm(fullPage.scrollHeight, widthPx) : 0;
         const pages: HTMLElement[] = [];
 
         if (widthPx <= 0 || contentHeightMm <= RECEIPT_MAX_PAGE_HEIGHT_MM) {
             pages.push(fullPage);
         } else {
-            const headerHeightMm = pxToMm(
+            const headerHeightMm = toMm(
                 fullPage.querySelector<HTMLElement>("[data-receipt-header]")?.getBoundingClientRect().height ?? 0,
                 widthPx,
             );
-            const itemsHeadHeightMm = pxToMm(
+            const itemsHeadHeightMm = toMm(
                 fullPage.querySelector<HTMLElement>("[data-receipt-items-head]")?.getBoundingClientRect().height ?? 0,
                 widthPx,
             );
-            const summaryHeightMm = pxToMm(
+            const summaryHeightMm = toMm(
                 fullPage.querySelector<HTMLElement>("[data-receipt-summary]")?.getBoundingClientRect().height ?? 0,
                 widthPx,
             );
             const rowHeightsMm = Array.from(
                 fullPage.querySelectorAll<HTMLElement>("[data-receipt-item-row]"),
-            ).map((row) => pxToMm(row.getBoundingClientRect().height, widthPx));
+            ).map((row) => toMm(row.getBoundingClientRect().height, widthPx));
 
             fullPage.remove();
             const maxRowsPerPageMm = Math.max(
@@ -442,7 +529,7 @@ const createReceiptPdf = async (
             });
         }
 
-        let pdf: jsPDF | null = null;
+        const thermalPages: ThermalPage[] = [];
         for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
             if (isCancelled()) return null;
             if (pageIndex > 0) await yieldToMain();
@@ -450,29 +537,20 @@ const createReceiptPdf = async (
             if (!pageContainer) continue;
             if (!pageContainer.isConnected) stagingContainer.appendChild(pageContainer);
 
-            const pageCanvas = padThermalCanvasToPortrait(await toThermalCanvas(pageContainer, typography));
+            // Blank paper after the receipt's last page, so it feeds past the tear bar.
+            const feedDots = pageIndex === pages.length - 1 ? receiptFeedPx(printing.feedLines) : 0;
+            const pageCanvas = padThermalCanvasToPortrait(await toThermalCanvas(pageContainer, look), feedDots);
             pageContainer.remove();
             if (isCancelled()) return null;
 
-            const pageImageHeightMm = canvasHeightToMm(pageCanvas, PT210_PRINT_WIDTH_MM);
-            const pageFormat: [number, number] = [PT210_PRINT_WIDTH_MM, pageImageHeightMm];
-            if (!pdf) {
-                pdf = createThermalPdf(pageFormat, title);
-            } else {
-                pdf.addPage(pageFormat, "p");
-            }
-            pdf.addImage(
-                pageCanvas.toDataURL("image/png"),
-                "PNG",
-                0,
-                0,
-                PT210_PRINT_WIDTH_MM,
-                pageImageHeightMm,
-                undefined,
-                "NONE",
-            );
+            thermalPages.push({
+                image: pageCanvas.toDataURL("image/png"),
+                widthDots: pageCanvas.width,
+                heightDots: pageCanvas.height,
+            });
         }
 
+        const pdf = writeThermalPdf(thermalPages, title, printing.copies);
         return isCancelled() ? null : pdf;
     } finally {
         stagingContainer.remove();
@@ -604,7 +682,10 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
             cancelled: false,
             promise: Promise.resolve(null),
         };
-        task.promise = createReceiptPdf(receiptElement, task.title, () => task.cancelled).then(
+        task.promise = createReceiptPdf(receiptElement, task.title, () => task.cancelled, {
+            copies: printSettings?.copies ?? 1,
+            feedLines: printSettings?.feed_lines ?? 0,
+        }).then(
             (pdf) => {
                 task.settled = true;
                 if (!pdf || task.cancelled) {
@@ -758,7 +839,7 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
                         <InvoiceReceipt invoices={invoices} printSettings={printSettings} />
                     </div>
                     <p className="mt-3 text-center text-xs text-muted-foreground">
-                        {t("invoice.print.paper_hint")}
+                        {t(printSettings.paper_width === 80 ? "invoice.print.paper_hint_80" : "invoice.print.paper_hint")}
                     </p>
                 </div>
             )}

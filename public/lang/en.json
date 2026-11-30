@@ -2246,7 +2246,8 @@
         "print": {
             "title": "Print Invoice",
             "print_button": "Print",
-            "paper_hint": "58mm thermal paper. Print this PDF at actual size (100%)."
+            "paper_hint": "58mm thermal paper. Print this PDF at actual size (100%).",
+            "paper_hint_80": "80mm thermal paper. Print this PDF at actual size (100%)."
         },
         "receipt": {
             "default_company": "ISP Client",
@@ -5571,6 +5572,78 @@
             "saved": "Invoice print settings saved",
             "reset_done": "Invoice print settings reset to default",
             "load_error": "Could not load invoice print settings",
+            "sections": {
+                "layout_language": "Layout & language",
+                "paper": "Paper",
+                "font": "Font",
+                "text_size": "Text size",
+                "spacing_lines": "Spacing & lines",
+                "header_logo": "Header & logo",
+                "colors": "Colors",
+                "own_text": "Your own text",
+                "printing": "Printing"
+            },
+            "language": "Receipt language",
+            "language_hint": "Web language follows the language you use this site in.",
+            "language_options": {
+                "auto": "Web language",
+                "bn": "বাংলা",
+                "en": "English"
+            },
+            "paper_width": "Paper width",
+            "paper_options": {
+                "58": "58 mm",
+                "80": "80 mm"
+            },
+            "paper_hint": "Match your printer's roll. 58 mm prints 384 dots across, 80 mm prints 576.",
+            "font_family": "Typeface",
+            "size_company": "Company name",
+            "size_totals": "Amounts and totals",
+            "size_footer": "Footer lines",
+            "size_hint": "Font size is in print dots (8 dots = 1 mm). The others are a share of their usual size.",
+            "line_spacing": "Line spacing",
+            "line_spacing_options": {
+                "tight": "Tight",
+                "normal": "Normal",
+                "loose": "Loose"
+            },
+            "divider": "Divider lines",
+            "divider_options": {
+                "solid": "Solid",
+                "dashed": "Dashed",
+                "none": "None"
+            },
+            "header_align": "Header alignment",
+            "header_align_options": {
+                "center": "Center",
+                "left": "Left"
+            },
+            "show_logo": "Company logo",
+            "logo_size": "Logo size",
+            "logo_size_options": {
+                "small": "Small",
+                "medium": "Medium",
+                "large": "Large"
+            },
+            "logo_hint": "Uses the logo from Company settings. On thermal paper it prints in black and white.",
+            "logo_missing": "Your company has no logo yet. Add one in Company settings.",
+            "accent_color": "Brand color",
+            "text_color": "Text color",
+            "custom_color": "Pick another color",
+            "color_hint": "Shown in the preview. Thermal printers print black only.",
+            "header_note": "Under the address",
+            "header_note_placeholder": "e.g. Trade licence 12345",
+            "thank_you_text": "Thank-you line",
+            "footer_note": "Last line",
+            "footer_note_placeholder": "e.g. Pay by the 10th to stay connected",
+            "own_text_hint": "Up to {{max}} characters each. Leave the thank-you line empty to keep the usual one.",
+            "copies": "Copies per print",
+            "copies_count_one": "{{count}} copy",
+            "copies_count_other": "{{count}} copies",
+            "feed_lines": "Blank paper after the receipt",
+            "feed_lines_count_one": "{{count}} line",
+            "feed_lines_count_other": "{{count}} lines",
+            "feed_lines_hint": "Raise it if the last line stays inside the printer.",
             "flags": {
                 "show_company_name": "Show company name",
                 "show_company_address": "Show company address",
