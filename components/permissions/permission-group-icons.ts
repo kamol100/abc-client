@@ -34,7 +34,7 @@ const GROUP_ALIASES: Record<string, string> = {
 type MenuIconSource = {
   icon: LucideIcon;
   permissions: string[];
-  items?: { permission: string }[];
+  items?: { permission?: string }[];
 };
 
 const groupOf = (permission: string): string => permission.split(".")[0] ?? permission;
@@ -52,7 +52,7 @@ export function permissionGroupIcons(menu: MenuIconSource[]): Map<string, Lucide
   };
 
   menu.forEach((item) => item.permissions.forEach((permission) => claim(permission, item.icon)));
-  menu.forEach((item) => item.items?.forEach((sub) => claim(sub.permission, item.icon)));
+  menu.forEach((item) => item.items?.forEach((sub) => sub.permission && claim(sub.permission, item.icon)));
 
   Object.entries(GROUP_ALIASES).forEach(([group, target]) => {
     const icon = icons.get(target);

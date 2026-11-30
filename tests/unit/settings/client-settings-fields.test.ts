@@ -14,7 +14,6 @@ const CLIENT_SETTINGS_FIELDS = [
     "client_view_open_mode",
     "client_edit_open_on_new_tab",
     "create_invoice_billing_type_auto",
-    "reseller_recharge_creates_invoice",
 ] as const;
 
 describe("client settings fields", () => {

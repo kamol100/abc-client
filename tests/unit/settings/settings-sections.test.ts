@@ -15,7 +15,6 @@ const CLIENT = [
   "client_view_open_mode",
   "client_edit_open_on_new_tab",
   "create_invoice_billing_type_auto",
-  "reseller_recharge_creates_invoice",
 ];
 
 // Each list page's ⚙ dialog: its own settings, then where its filter opens.
@@ -59,6 +58,7 @@ const EXPECTED = {
   monitoring: ["device_monitor_interval", "device_monitor_fail_threshold"],
   olt: ["olt_poll_interval", "onu_rx_power_low_dbm"],
   telegram: ["telegram_bot_token"],
+  my_settings: ["reseller_recharge_creates_invoice"],
 } as Record<SectionName, string[]>;
 
 describe("settings sections", () => {

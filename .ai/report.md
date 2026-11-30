@@ -1,3 +1,16 @@
+## Reseller "My settings" page — 2026-11-30
+
+Not committed. Working tree on `feat/reseller-my-settings` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); saving needs it.
+
+- New page `/settings/my-settings` (`app/(dashboard)/settings/my-settings/page.tsx`), section `my_settings` in `components/settings/registry/sections.ts` with the new `resellerOnly` section flag. Company staff who open the address get the "no permission" card.
+- Menu: "My settings" is the last item under Settings, for a reseller's staff only, with no permission (`MY_SETTINGS_PAGE` in `registry/permissions.ts`; it is not in `SETTINGS_PAGES`). `hooks/use-menu-items.ts`: a child's `permission` is now optional, and a child without one opens its group by itself. `permission-group-icons.ts` skips such a child.
+- "Create invoice when recharge client" moved here from the client settings (General settings and the client list ⚙ dialog no longer show it).
+- `components/settings/core/use-save-setting.ts`: a `resellerOnly` setting is saved with `POST /reseller/my-settings`; everything else still goes to `POST /company/settings`.
+- `public/lang/en.json`, `bn.json`: `menu.settings.my_settings.title`, `settings.sections.my_settings.*`.
+- Tests: new `tests/unit/settings/my-settings.test.tsx` (6); the three key-order tests updated.
+- Checks: `scripts/ai/typecheck` passed. `vitest run tests/unit/settings tests/unit/menu tests/unit/permissions tests/unit/resellers`: 1 failed, 277 passed; the failure is the menu order test that already fails on `master`. The full unit run was not repeated.
+- Not checked: the browser (no reseller login in `.env.e2e.tenants.local`): the page layout, the menu link, saving the switch, dark theme, Bengali.
+
 ## Reseller setting: create invoice when recharge client — 2026-11-30
 
 Not committed. Working tree on `feat/reseller-recharge-invoice-setting` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the behaviour is there. No new permission.

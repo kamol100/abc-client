@@ -37,6 +37,8 @@ export type SettingsSection = {
   guard?: "sms-gateway";
   /** Shown when the user may see none of the settings (translation key). */
   emptyText?: string;
+  /** A reseller's own page: only a reseller's staff may open it, and no permission is asked. */
+  resellerOnly?: boolean;
 };
 
 const CLIENT_KEYS: SettingKey[] = [
@@ -49,7 +51,6 @@ const CLIENT_KEYS: SettingKey[] = [
   "client_view_open_mode",
   "client_edit_open_on_new_tab",
   "create_invoice_billing_type_auto",
-  "reseller_recharge_creates_invoice",
 ];
 
 const PREFIX_KEYS = [
@@ -182,6 +183,13 @@ export const SECTIONS = {
   },
   olt: OLT_SECTION,
   telegram: TELEGRAM_SECTION,
+  // A reseller's own settings (/settings/my-settings). No permission: any staff of the reseller.
+  my_settings: {
+    title: "settings.sections.my_settings.title",
+    description: "settings.sections.my_settings.description",
+    resellerOnly: true,
+    groups: [{ keys: ["reseller_recharge_creates_invoice"] }],
+  },
 
   // ── ⚙ dialogs on list pages (one per LIST_PAGES id) ─────────────────
   ...LIST_SECTIONS,

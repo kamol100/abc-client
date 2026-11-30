@@ -35,7 +35,10 @@ type Common = {
    * for them (reseller settings dialog). Company staff are not affected.
    */
   companyOnly?: boolean;
-  /** Shown to a reseller's staff only: the setting is the reseller's own and means nothing for the company. */
+  /**
+   * A reseller's own setting: shown to a reseller's staff only and saved through the
+   * reseller's "My settings" API, which asks for no permission.
+   */
   resellerOnly?: boolean;
   /**
    * Show this setting only while another setting has this value. With several keys,

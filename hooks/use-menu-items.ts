@@ -35,6 +35,7 @@ import {
 import { usePermissions, useProfile, useSetting, useSubscription } from "@/context/app-provider";
 import { applyMenuLayout, parseMenuLayout } from "@/lib/menu/menu-layout";
 import {
+  MY_SETTINGS_PAGE,
   SETTINGS_ACCESS_PERMISSION,
   SETTINGS_PAGES,
   SETTINGS_PERMISSIONS,
@@ -47,7 +48,8 @@ import { useTranslation } from "react-i18next";
 interface MenuSubItemConfig {
   title: string;
   url: string;
-  permission: string;
+  /** Left out for a link that needs no permission (a reseller's "My settings"). */
+  permission?: string;
   /** Child stays hidden unless the user also has one of these. Keeps a link from opening just because it now shares a parent with another group. */
   requiresAny?: string[];
   /** Subscription lock for this child when the parent group covers more than one feature. */
@@ -463,12 +465,16 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       permissions: SETTINGS_PAGES.map((page) => page.permission),
       feature: "core",
       // One permission per settings page. Every page but the menu layout also reads the company settings.
-      items: SETTINGS_PAGES.map((page) => ({
-        title: t(page.title),
-        url: page.url,
-        permission: page.permission,
-        ...(page.permission === SETTINGS_PERMISSIONS.menuLayout ? {} : { requiresAny: [SETTINGS_ACCESS_PERMISSION] }),
-      })),
+      items: [
+        ...SETTINGS_PAGES.map((page) => ({
+          title: t(page.title),
+          url: page.url,
+          permission: page.permission,
+          ...(page.permission === SETTINGS_PERMISSIONS.menuLayout ? {} : { requiresAny: [SETTINGS_ACCESS_PERMISSION] }),
+        })),
+        // A reseller's own settings: any staff of the reseller, no permission.
+        { title: t(MY_SETTINGS_PAGE.title), url: MY_SETTINGS_PAGE.url, resellerOnly: true },
+      ],
     },
     {
       id: 4,
@@ -514,7 +520,7 @@ function childIsLocked(access: MenuAccess, feature?: string): boolean {
 
 function childIsPermitted(access: MenuAccess, sub: MenuSubItemConfig): boolean {
   if (sub.resellerOnly && !access.isReseller) return false;
-  if (!access.hasPermission(sub.permission)) return false;
+  if (sub.permission && !access.hasPermission(sub.permission)) return false;
   if (!sub.requiresAny) return true;
   return sub.requiresAny.some((permission) => access.hasPermission(permission));
 }
@@ -530,7 +536,9 @@ export function selectMenuItems(menuConfig: MenuItemConfig[], access: MenuAccess
       config.always ||
       parentLocked ||
       anyChildLocked ||
-      config.permissions.some((permission) => access.hasPermission(permission));
+      config.permissions.some((permission) => access.hasPermission(permission)) ||
+      // A child that needs no permission opens its group by itself.
+      (config.items?.some((sub) => !sub.permission && childIsPermitted(access, sub)) ?? false);
     if (!hasAccess) return acc;
 
     if (!config.items) {

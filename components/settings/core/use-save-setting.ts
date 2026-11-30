@@ -3,7 +3,8 @@
 /**
  * The one way to save a company setting.
  *
- * Sends `{ settings: { [key]: value } }` to POST /company/settings, updates the
+ * Sends `{ settings: { [key]: value } }` to POST /company/settings (a reseller's
+ * own setting goes to POST /reseller/my-settings), updates the
  * settings already loaded in the app, and shows the "updated" message. On
  * failure the API error is shown by useApiMutation and `save` returns false,
  * so the caller can put the old value back.
@@ -15,7 +16,7 @@ import { toast } from "react-toastify";
 import { useSettings } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { SettingsPayloadSchema, toPayload, type SettingsPayload } from "@/components/settings/core/values";
-import { isSettingKey } from "@/components/settings/registry/fields";
+import { fieldOf, isSettingKey } from "@/components/settings/registry/fields";
 
 type SaveOptions = {
   /** Show "Setting updated" after a successful save. Default true. */
@@ -28,6 +29,12 @@ export function useSaveSetting({ notify = true }: SaveOptions = {}) {
   const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
   const { mutateAsync } = useApiMutation<unknown, SettingsPayload>({
     url: "/company/settings",
+    method: "POST",
+    invalidateKeys: "settings",
+  });
+  // A reseller's own settings ("My settings") have their own API, which asks for no permission.
+  const { mutateAsync: mutateOwnAsync } = useApiMutation<unknown, SettingsPayload>({
+    url: "/reseller/my-settings",
     method: "POST",
     invalidateKeys: "settings",
   });
@@ -45,7 +52,8 @@ export function useSaveSetting({ notify = true }: SaveOptions = {}) {
 
       setSaving((previous) => new Set(previous).add(key));
       try {
-        await mutateAsync(payload);
+        const resellerOwn = isSettingKey(key) && fieldOf(key).resellerOnly === true;
+        await (resellerOwn ? mutateOwnAsync : mutateAsync)(payload);
         updateSettings({ [key]: apiValue });
         if (notify) toast.success(t("settings.messages.updated"));
         return true;
@@ -59,7 +67,7 @@ export function useSaveSetting({ notify = true }: SaveOptions = {}) {
         });
       }
     },
-    [mutateAsync, notify, t, updateSettings],
+    [mutateAsync, mutateOwnAsync, notify, t, updateSettings],
   );
 
   return { save, isSaving: (key: string) => saving.has(key) };
