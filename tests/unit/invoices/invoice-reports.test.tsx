@@ -73,6 +73,23 @@ describe("InvoiceReports", () => {
         expect(icons()).toBe(5);
     });
 
+    // plain ঘনত্বে চিপ এক সারিতেই থাকে, পূর্ণ টাকার ".00/-" বাদ যায়, কিন্তু পয়সা থাকলে তা দেখায় কি না যাচাই করি।
+    it("Invoice totals in the toolbar: the plain density drops /- and a .00 but keeps paisa that are not zero", () => {
+        const reports = { total_amount: 1300, discount: 100.5, after_discount_amount: 1199.5, amount_paid: 450 };
+        const { container, rerender } = render(<InvoiceReports reports={reports} layout="toolbar" density="tight" />);
+        const shown = (index: number) =>
+            screen.getAllByRole("definition")[index].querySelector('[aria-hidden="true"] .invisible')?.textContent;
+
+        expect(shown(0)).toBe("1,300.00/-");
+
+        rerender(<InvoiceReports reports={reports} layout="toolbar" density="plain" />);
+        expect(container.querySelector("dl")).toHaveClass("flex");
+        expect(container.querySelectorAll("dt svg")).toHaveLength(0);
+        expect(shown(0)).toBe("1,300");
+        expect(shown(1)).toBe("100.50");
+        expect(shown(3)).toBe("450");
+    });
+
     // পরিশোধ মোটের সমান বা বেশি হলে ডিউ শূন্য থাকে, আর রিপোর্ট না থাকলেও শূন্য দেখায় কি না যাচাই করি।
     it("Invoice totals: due is zero when everything is paid, overpaid, or there are no totals", () => {
         expect(invoiceReportsDue({ total_amount: 500, discount: 0, after_discount_amount: 500, amount_paid: 500 })).toBe(0);
