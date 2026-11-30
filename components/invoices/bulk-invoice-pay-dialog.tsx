@@ -69,7 +69,6 @@ function bulkPayDefaults(
         payment_date: toApiDateString(new Date()) ?? "",
         status: "paid",
         partial_amount: 0,
-        confirmation_sms: 0,
         note: "",
     };
 }
@@ -569,20 +568,6 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                                         )}
                                     </div>
                                 )}
-                                <RadioField
-                                    name="confirmation_sms"
-                                    label={{
-                                        labelText: t(
-                                            "invoice.bulk_pay.confirmation_sms.label",
-                                        ),
-                                    }}
-                                    options={[
-                                        { label: t("common.yes"), value: 1 },
-                                        { label: t("common.no"), value: 0 },
-                                    ]}
-                                    defaultValue="0"
-                                    direction="row"
-                                />
                             </div>
                             <TextareaField
                                 name="note"

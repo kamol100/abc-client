@@ -62,7 +62,6 @@ const InvoicePayDialog: FC<InvoicePayDialogProps> = ({
             partial_amount: 0,
             transaction_id: "",
             reference: "",
-            confirmation_sms: 0,
             note: "",
         },
     });
@@ -101,7 +100,6 @@ const InvoicePayDialog: FC<InvoicePayDialogProps> = ({
             partial_amount: toNumber(invoice.partial_amount),
             transaction_id: invoice.transaction_id ?? "",
             reference: invoice.reference ?? "",
-            confirmation_sms: toNumber(invoice.confirmation_sms),
             note: invoice.note ?? "",
         });
     }, [invoice, open, reset]);
@@ -279,18 +277,6 @@ const InvoicePayDialog: FC<InvoicePayDialogProps> = ({
                                 name="reference"
                                 label={{ labelText: "invoice.pay.reference.label" }}
                                 placeholder="invoice.pay.reference.placeholder"
-                            />
-                            <RadioField
-                                name="confirmation_sms"
-                                label={{
-                                    labelText: "invoice.pay.confirmation_sms.label",
-                                }}
-                                options={[
-                                    { label: "common.yes", value: 1 },
-                                    { label: "common.no", value: 0 },
-                                ]}
-                                direction="row"
-                                defaultValue="0"
                             />
                         </div>
 

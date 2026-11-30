@@ -1,3 +1,13 @@
+## Pay dialogs: the "confirmation SMS" tick is removed — 2026-11-30
+
+Not committed (working tree on `fix/payment-sms-tick`). Issue 9 of the SMS review; the user chose to keep the setting and remove the tick. Backend part: `isp-backend`, same branch name (deploy it first: the old API requires the field on bulk pay).
+
+- `components/invoices/invoice-pay-dialog.tsx`, `bulk-invoice-pay-dialog.tsx`: the Yes/No "confirmation SMS" field is removed. The payment SMS follows the "SMS after payment received" setting only, as the API already did.
+- `components/invoices/invoice-type.ts`: `confirmation_sms` removed from `InvoicePaySchema` and `BulkInvoicePaySchema`, so it is no longer sent.
+- `public/lang/en.json`, `bn.json`: the two unused labels (`invoice.pay.confirmation_sms`, `invoice.bulk_pay.confirmation_sms`) are removed.
+- Not changed: the tick on the invoice form and on the advance payment form.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/invoices tests/unit/payments`: 126 passed. No new test. Not checked in the browser (dialog layout after the field is gone, light/dark, 390px).
+
 ## SMS templates: new types and labels, locked body for invoice SMS — 2026-11-30
 
 Not committed (working tree on `fix/sms-review-rest`). Frontend part of the SMS review fixes; backend details are in `isp-backend/.ai/report.md`.

@@ -2212,9 +2212,6 @@
                 "label": "Reference",
                 "placeholder": "Enter reference"
             },
-            "confirmation_sms": {
-                "label": "Send Confirmation SMS"
-            },
             "note": {
                 "label": "Note",
                 "placeholder": "Write note"
@@ -2378,9 +2375,6 @@
                     "min": "Amount must be greater than 0",
                     "max": "Amount cannot be greater than total due"
                 }
-            },
-            "confirmation_sms": {
-                "label": "Confirm SMS"
             },
             "note": {
                 "label": "Note",
