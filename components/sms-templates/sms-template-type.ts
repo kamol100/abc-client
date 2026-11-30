@@ -1,15 +1,21 @@
 import { z } from "zod";
 
+/**
+ * The types the API accepts (SmsTemplate::TYPES in the backend).
+ * "client_deactivated" is sent when staff switch a client off, "client_auto_deactivated" when
+ * the system does it. "wallet_recharge" is the advance payment SMS.
+ */
 export const SMS_TEMPLATE_TYPES = [
   "welcome",
   "invoice_due",
-  "invoice_due_reseller",
+  "invoice_due_reminder",
+  "manual_invoice_client",
   "payment_received",
   "wallet_payment",
   "wallet_recharge",
   "client_activated",
   "client_deactivated",
-  "invoice_due_reminder",
+  "client_auto_deactivated",
   "custom_client",
   "custom_other",
 ] as const;
@@ -20,12 +26,13 @@ export const SMS_TEMPLATE_TYPE_LABEL_KEYS: Record<
 > = {
   welcome: "sms_template.template_type.options.welcome",
   invoice_due: "sms_template.template_type.options.invoice_due",
-  invoice_due_reseller: "sms_template.template_type.options.invoice_due_reseller",
+  manual_invoice_client: "sms_template.template_type.options.manual_invoice_client",
   payment_received: "sms_template.template_type.options.payment_received",
   wallet_payment: "sms_template.template_type.options.wallet_payment",
   wallet_recharge: "sms_template.template_type.options.wallet_recharge",
   client_activated: "sms_template.template_type.options.client_activated",
   client_deactivated: "sms_template.template_type.options.client_deactivated",
+  client_auto_deactivated: "sms_template.template_type.options.client_auto_deactivated",
   invoice_due_reminder: "sms_template.template_type.options.invoice_due_reminder",
   custom_client: "sms_template.template_type.options.custom_client",
   custom_other: "sms_template.template_type.options.custom_other",
@@ -51,9 +58,6 @@ export const SmsTemplateTokenSchema = z.enum([
   "{{payment_discount}}",
   "{{payment_Id}}",
   "{{fund}}",
-  "{{reseller_name}}",
-  "{{opening_balance}}",
-  "{{closing_balance}}",
   "{{wallet_balance}}",
 ]);
 
