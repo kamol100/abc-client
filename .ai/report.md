@@ -1,3 +1,16 @@
+## Reseller setting: create invoice when recharge client — 2026-11-30
+
+Not committed. Working tree on `feat/reseller-recharge-invoice-setting` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the behaviour is there. No new permission.
+
+- `components/settings/registry/fields.ts`: new switch `reseller_recharge_creates_invoice` (off by default) with an info button (when off, when on, package price).
+- `components/settings/registry/define.ts`, `core/visibility.ts`: new `resellerOnly` flag. A reseller's staff see the setting; company staff never do.
+- `components/settings/registry/sections.ts`: last in the client settings, so it is on General settings and in the client list ⚙ dialog (block permission `company-settings.general.clients`).
+- `public/lang/en.json`, `bn.json`: `settings.fields.reseller_recharge_creates_invoice.*`.
+- The recharge dialog is unchanged: it still shows the wallet cost (buying price). With the setting on and no package price, the API's message is shown as the error toast.
+- Tests: one new case in `client-settings-fields.test.ts`; the three key-order tests and the `setting-values.json` fixture updated.
+- Checks: `scripts/ai/typecheck` passed. `vitest run tests/unit/settings tests/unit/resellers tests/unit/wallets`: 245 passed. The full unit run was not repeated.
+- Not checked: the browser (a reseller login turning the switch on and recharging a client).
+
 ## Client row action: "Client Recharge" label for resellers — 2026-11-30
 
 Not committed. Working tree on `feat/client-recharge-label` (branched from `master`). No backend change.

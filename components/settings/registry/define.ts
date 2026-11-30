@@ -35,6 +35,8 @@ type Common = {
    * for them (reseller settings dialog). Company staff are not affected.
    */
   companyOnly?: boolean;
+  /** Shown to a reseller's staff only: the setting is the reseller's own and means nothing for the company. */
+  resellerOnly?: boolean;
   /**
    * Show this setting only while another setting has this value. With several keys,
    * one of them having the value is enough; a key the user may not see does not count.

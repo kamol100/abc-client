@@ -22,6 +22,7 @@ describe("expense id prefix setting", () => {
             "client_view_open_mode",
             "client_edit_open_on_new_tab",
             "create_invoice_billing_type_auto",
+            "reseller_recharge_creates_invoice",
             "books_closed_until",
         ]);
         expect(getSectionFieldKeys("general")[2]).toBe("expense_id_prefix");

@@ -1,7 +1,8 @@
 /**
  * Which settings a user sees: those they have permission for (a reseller's
  * staff also need the setting's `resellerPermission` and never see a
- * `companyOnly` setting), and, for a setting with `visibleWhen`, only while
+ * `companyOnly` setting; company staff never see a `resellerOnly` one), and,
+ * for a setting with `visibleWhen`, only while
  * one of the other settings, itself visible, has that value.
  */
 
@@ -20,6 +21,7 @@ export function isSettingVisible(key: SettingKey, context: VisibilityContext): b
   const field = fieldOf(key);
   if (field.permission && !hasPermission(field.permission)) return false;
   if (isReseller && field.companyOnly) return false;
+  if (!isReseller && field.resellerOnly) return false;
   if (isReseller && field.resellerPermission && !hasPermission(field.resellerPermission)) return false;
   const rule = field.visibleWhen;
   if (!rule) return true;
