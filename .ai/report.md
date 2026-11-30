@@ -1,3 +1,15 @@
+## Reseller's new client saved as a company client — 2026-11-30
+
+Not committed. Working tree on `fix/reseller-client-owner` (branched from `master`). Backend part: `isp-backend`, same branch name.
+
+Cause: the client form sent `reseller_id: null` on every save (`ClientFormSchema` turned the missing value into `null`), and since backend commit `fb5d9da8` (2026-11-05) a sent `reseller_id`, even `null`, stops the API from stamping the reseller. A reseller's new client was saved with no reseller, so it showed in the tenant manager's list and not in the reseller's.
+
+- `components/clients/client-type.ts`: `reseller_id` removed from `ClientFormSchema`; the form no longer sends it (create and edit). The owner is set by the API from the session.
+- Tests: `tests/unit/clients/client-payload.test.ts` now expects no `reseller_id` in the payload; one title renamed ("keeps payment deadline 0 and never sends a reseller").
+- Checks: `scripts/ai/typecheck` passed. `vitest run tests/unit/clients`: 3 failed, 178 passed; the 3 (reseller client filter schema / table) fail the same way without this change.
+- Not done (user decision): repairing clients already saved without a reseller; that will be done by hand.
+- Not checked: the browser.
+
 ## Customer session on staff pages — 2026-11-30
 
 Not committed. Working tree on `fix/client-token-staff-routes` (branched from `master`). Backend part: `isp-backend`, same branch name (403 `staff_only` on staff routes).
