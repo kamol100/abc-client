@@ -2512,11 +2512,29 @@
             "title": "Reply",
             "placeholder": "Type your reply here...",
             "send": "Send Reply",
+            "closed": "This ticket is closed, so it takes no more replies. Open a new ticket if you need more help.",
+            "enter_hint": "Enter to send · Shift + Enter for a new line",
+            "images": {
+                "add": "Attach images",
+                "picked": "Images to send",
+                "remove": "Remove {{name}}",
+                "open": "Open image {{name}}",
+                "too_many": "At most {{max}} images per reply.",
+                "wrong_type": "Only JPEG, PNG or WebP images can be attached.",
+                "too_large": "An image is larger than 5 MB."
+            },
+            "resolve_after_send": "Mark resolved after sending",
             "success": "Reply sent successfully",
             "errors": {
                 "required": "Reply message is required"
             }
         },
+        "conversation": "Conversation",
+        "opened_the_ticket": "opened the ticket",
+        "opened_by": "Opened by",
+        "internal_note": "Internal note (staff only)",
+        "call": "Call",
+        "open_client": "Open client",
         "replied_by": "Replied by",
         "create_success": "Ticket created successfully",
         "no_messages": "No messages yet",
