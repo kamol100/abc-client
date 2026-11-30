@@ -1,3 +1,18 @@
+## Reseller bulk recharge (client list toolbar) — 2026-11-30
+
+Not committed. Working tree on `feat/reseller-bulk-recharge` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the modal needs it.
+
+Design B from the canvas https://claude.ai/artifact/UoYHHxcYxTGAM4cbyvBuf1, chosen by the user. Decisions (user, 2026-11-30): opens on "Expiring in 7 days"; all or nothing; inactive clients are switched on too; at most 50 clients.
+
+- New `components/clients/bulk-recharge/`: `bulk-recharge-button.tsx` (toolbar icon, lazy-loads the modal; `useCanBulkRecharge`: a reseller's staff with `clients.wallet-recharge`, `clients.advanced-payment`, `client-wallet.recharge` or `wallets.access`), `bulk-recharge-dialog.tsx` (search, chips Expiring in 7 days / Expired / All with counts, checkboxes, select all on the page, 50-client cap, day chips 7 / 15 / 30 + Other, per-client cost and new end date, total, wallet after, reason line), `bulk-recharge-cost.ts` (same price rule as the API).
+- `components/clients/client-table.tsx`: the icon is in the toolbar before the missing-invoice button, on the default client list only.
+- A client the API would refuse (no buying price; no package price while invoices are made) cannot be ticked and says why. The list and footer reason line keep a fixed height.
+- Header: a centre chip with the current wallet balance and a top-right chip with Total and Wallet after (new optional `headerCenter` slot on `components/my-dialog.tsx`; other dialogs are unchanged). The body has 4 px of padding so the search box's focus ring is no longer cut off at the top.
+- `public/lang/en.json`, `bn.json`: `client.bulk_recharge.*`.
+- Tests: new `tests/unit/clients/bulk-recharge/bulk-recharge-dialog.test.tsx` (7) and `bulk-recharge-button.test.tsx` (3). `reseller-client-table.test.tsx`: its provider mock now has `useProfile`.
+- Checks: `scripts/ai/typecheck` passed. Full `vitest run`: 11 failed, 1700 passed; all 11 are tests that already fail on `master` (field-markup snapshots, reseller client table/filter, column visibility, menu order, client dashboard info, `client-map-rows.test.ts`).
+- Not checked: the browser (no reseller login in `.env.e2e.tenants.local`), dark theme, mobile, Bengali.
+
 ## Reseller "My settings" page — 2026-11-30
 
 Not committed. Working tree on `feat/reseller-my-settings` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); saving needs it.

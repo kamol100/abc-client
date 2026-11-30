@@ -37,6 +37,8 @@ vi.mock("@/components/clients/client-online-status-cell", () => ({
 }));
 
 vi.mock("@/context/app-provider", () => ({
+    // Company staff: the reseller's bulk recharge icon stays hidden.
+    useProfile: () => ({ profile: {} }),
     usePermissions: () => ({
         hasPermission: (name: string) =>
             (name === "clients.access" && clientAccess.list) || (name === "clients.create" && clientAccess.create),
