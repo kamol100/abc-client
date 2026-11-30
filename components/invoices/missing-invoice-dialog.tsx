@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { FileCheck2, TriangleAlert } from "lucide-react";
 import { MyDialog } from "@/components/my-dialog";
 import MyButton from "@/components/my-button";
+import { MISSING_INVOICES_KEY } from "@/components/invoices/missing-invoice-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,7 +43,6 @@ type MissingInvoiceList = {
 type MissingInvoiceResult = { queued: number; skipped: number };
 type MissingInvoicePayload = { client_ids: string[]; mode: MissingInvoiceMode };
 
-const MISSING_INVOICES_KEY = "invoices-missing";
 const SKELETON_ROWS = 6;
 
 function monthLabel(month: string | undefined, language: string): string {

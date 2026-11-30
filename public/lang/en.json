@@ -2318,6 +2318,7 @@
         },
         "missing": {
             "button": "Create missing invoices",
+            "button_count": "Create missing invoices ({{count}} this month)",
             "title": "Clients without an invoice this month",
             "description": "These clients have no invoice for {{month}} yet. Select the clients to bill.",
             "select_all": "Select all",

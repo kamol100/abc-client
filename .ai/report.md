@@ -1,3 +1,15 @@
+## Missing invoice button: count badge — 2026-11-30
+
+Not committed. Working tree on `feat/missing-invoice-count` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the badge needs it. No new permission.
+
+- `components/invoices/missing-invoice-button.tsx`: a badge on the corner of the button shows how many clients have no invoice this month (99+ above 99; nothing at 0 or when the request fails). The tooltip and label read "Create missing invoices (3 this month)". The badge is absolutely positioned, so the toolbar does not move when the count arrives.
+- New `hooks/use-page-settled.ts`: true once no request has been running for 400 ms (or after 10 s at the latest), then true for good. The count query is enabled only then, so it never runs beside the client list request.
+- The count is `GET invoices/missing?count_only=1`, query key `["invoices-missing", "count"]`, fresh for 5 minutes. Creating invoices from the dialog invalidates `invoices-missing`, which refreshes the badge. The key constant moved from the dialog to the button file.
+- `public/lang/en.json`, `bn.json`: `invoice.missing.button_count`.
+- Tests: new `tests/unit/invoices/missing-invoice-button.test.tsx` (5) and `tests/unit/hooks/use-page-settled.test.ts` (4).
+- Checks: `scripts/ai/typecheck` passed. `vitest run tests/unit/invoices tests/unit/hooks/use-page-settled.test.ts tests/unit/clients`: 3 failed, 293 passed; the 3 are the reseller client table/filter tests that already fail on `master`. The full unit run was not repeated.
+- Browser (Chromium script, vp tenant, 1440px, light theme): `clients?page=1` ran from 536 to 833 ms, the last other request ended at 1069 ms, the count request started at 1429 ms. Badge shows 3; the button stays 36x36 at the same height (x moved 0.6 px while the toolbar finished loading, before the badge appeared). Not checked: dark theme, mobile, Bengali, the badge refresh after creating invoices.
+
 ## SMS setting: client name length on SMS — 2026-11-30
 
 Not committed. Working tree on `feat/sms-client-name-length` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the cutting happens there. No migration, no new permission.
