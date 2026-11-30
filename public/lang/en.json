@@ -2521,6 +2521,7 @@
         },
         "sms_body": {
             "label": "SMS Body",
+            "locked_label": "SMS Body (saved template, edit it on the SMS Templates page)",
             "placeholder": "Write SMS body",
             "errors": {
                 "required": "SMS body is required"
@@ -2673,12 +2674,13 @@
             "options": {
                 "welcome": "Welcome",
                 "invoice_due": "Invoice Due",
-                "invoice_due_reseller": "Invoice Due Reseller",
+                "manual_invoice_client": "Manual Invoice",
                 "payment_received": "Payment Received",
                 "wallet_payment": "Wallet Payment",
-                "wallet_recharge": "Advance Payment (Wallet Recharge)",
+                "wallet_recharge": "Advance Payment",
                 "client_activated": "Client Activated",
-                "client_deactivated": "Client Deactivated",
+                "client_deactivated": "Client Deactivated (Manual)",
+                "client_auto_deactivated": "Client Deactivated (Auto)",
                 "invoice_due_reminder": "Invoice Due Reminder",
                 "custom_client": "Custom client",
                 "custom_other": "Custom other"

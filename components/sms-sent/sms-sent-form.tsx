@@ -642,11 +642,17 @@ const SmsSentForm: FC<SmsSentFormProps> = ({
               </div>
             </div>
             {bodyField?.type === "textarea" && (
+              // An invoice SMS is built per client from the saved template, so its text is not edited here.
               <TextareaField
                 name={bodyField.name}
-                label={bodyField.label}
+                label={
+                  invoiceDueOnly
+                    ? { ...bodyField.label, labelText: "sms_sent.sms_body.locked_label" }
+                    : bodyField.label
+                }
                 placeholder={bodyField.placeholder}
                 rows={bodyField.rows}
+                disabled={invoiceDueOnly}
               />
             )}
           </div>

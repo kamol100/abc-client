@@ -2521,6 +2521,7 @@
         },
         "sms_body": {
             "label": "এসএমএস বডি",
+            "locked_label": "এসএমএস বডি (সংরক্ষিত টেমপ্লেট, এসএমএস টেমপ্লেট পেজে এডিট করুন)",
             "placeholder": "এসএমএস বডি",
             "errors": {
                 "required": "এসএমএস বডি আবশ্যক"
@@ -2673,12 +2674,13 @@
             "options": {
                 "welcome": "ওয়েলকাম",
                 "invoice_due": "ইনভয়েস ডিউ",
-                "invoice_due_reseller": "ইনভয়েস ডিউ রিসেলার",
+                "manual_invoice_client": "ম্যানুয়াল ইনভয়েস",
                 "payment_received": "পেমেন্ট রিসিভড",
                 "wallet_payment": "ওয়ালেট পেমেন্ট",
-                "wallet_recharge": "অগ্রিম পেমেন্ট (ওয়ালেট রিচার্জ)",
+                "wallet_recharge": "অগ্রিম পেমেন্ট",
                 "client_activated": "ক্লায়েন্ট অ্যাক্টিভেটেড",
-                "client_deactivated": "ক্লায়েন্ট ডিএ্যাক্টিভেটেড",
+                "client_deactivated": "ক্লায়েন্ট ডিএ্যাক্টিভেটেড (ম্যানুয়াল)",
+                "client_auto_deactivated": "ক্লায়েন্ট ডিএ্যাক্টিভেটেড (অটো)",
                 "invoice_due_reminder": "ইনভয়েস ডিউ রিমাইন্ডার",
                 "custom_client": "কাস্টম ক্লায়েন্ট",
                 "custom_other": "কাস্টম অন্যান্য"

@@ -1,3 +1,42 @@
+## SMS templates: new types and labels, locked body for invoice SMS — 2026-11-30
+
+Not committed (working tree on `fix/sms-review-rest`). Frontend part of the SMS review fixes; backend details are in `isp-backend/.ai/report.md`.
+
+- `components/sms-templates/sms-template-type.ts`: types now match the API: `manual_invoice_client` and `client_auto_deactivated` added, `invoice_due_reseller` removed (no builder). Placeholders the SMS builder never fills are removed (`{{reseller_name}}`, `{{opening_balance}}`, `{{closing_balance}}`).
+- `public/lang/en.json`, `bn.json`: `wallet_recharge` is shown as "Advance Payment", `client_deactivated` as "Client Deactivated (Manual)", new "Client Deactivated (Auto)" and "Manual Invoice"; new `sms_sent.sms_body.locked_label`.
+- `components/sms-sent/sms-sent-form.tsx`: for an invoice due or reminder template the SMS body is disabled and its label says the saved template is used (the API always sent the saved template). The label text is swapped in place, so the layout does not move.
+- New `tests/unit/sms-templates/sms-template-type.test.ts` (3 tests).
+- Checks: `scripts/ai/typecheck` passed. `vitest run`: 12 failed in 8 files, none about SMS; the same 12 fail on `master` without these changes. Not checked in the browser (light/dark, Bengali, 390px).
+
+
+## SMS send service: full review (no code changed) — 2026-11-30
+
+Read-only review of `components/sms-sent`, `components/sms-templates` and the backend SMS path (`BuildSms`, `SmsSendPlanner`, `StoreCommunicationQueueJob`, `CommunicationProcessor`, observers, `sms:send`, `sms:reminder`, queue controllers). Nothing was run except read-only SQL on the local database. Fixes are to be done one by one.
+
+High:
+
+1. Activation, deactivation and welcome SMS are queued twice: `ClientObserver` (`created`, `updated`) and `ClientService` (`store`, `updateStatus` → `ClientSettingJob`) both dispatch. The local queue has pairs 2 to 4 seconds apart.
+2. Manual invoice SMS is never sent: `manual_invoice_client` is dispatched but `BuildSms::build()` has no case for it, so the job ends with no row and no log. `ManualInvoiceClient()` exists but is not wired. The frontend type list (`sms-template-type.ts`) also lacks this type.
+3. Template dropdown: `SmsTemplateController::dropdownList()` hides `welcome`, `client_activated`, `client_deactivated`, `payment_received` (10 → 6). Of the 6, `manual_invoice_client` and `wallet_payment` are listed but `SmsSendPlanner` rejects them.
+4. `sms:send` (every minute) sets `locked_at` on a pending row, and `CommunicationProcessor::claim()` only takes rows where `locked_at` is null. So Resend, Resend all and Restore-as-pending never send, and a scheduled SMS can be lost when the command locks the row before its delayed job runs. Local rows 25 and 26 are stuck this way. The command's tests fake the queue.
+5. "Send to all" ignores the list filters: the form sends `all_client=1` with `client_filter`, the backend never reads `client_filter`. Only the confirm dialog shows the real recipient count.
+6. `StoreSmsTemplateRequest` / `UpdateSmsTemplateRequest` pass the whole request to `create`/`update`; `company_id` and `reseller_id` are fillable and `template_type` is not validated or unique. By code reading a template can be moved to another tenant; not exercised.
+
+Medium:
+
+7. `ClientObserver` and `PaymentObserver` read settings from the logged-in user (`get_setting()`), not from the client's owner: no SMS from queue jobs such as `ClientAutoInactive`, and a company admin acting on a reseller's client uses the company's toggles.
+8. `wallet_payment` is dispatched with an invoice but built as a payment; `{{payment_amount}}` comes out empty.
+9. Payment SMS ignores the `confirmation_sms` tick; only the setting is checked.
+10. For `invoice_due` and `invoice_due_reminder` the edited SMS body is ignored; the stored template is sent.
+11. Placeholders offered in the template form but never replaced: `{{client_id}}`, `{{password}}`, `{{package}}`, `{{deadline}}`, `{{reseller_name}}`, `{{opening_balance}}`, `{{closing_balance}}`. `invoice_due_reseller` has no builder.
+12. Failures staff cannot see: missing template or reseller phone throws inside `StoreCommunicationQueueJob` (failed job only); inactive gateway drops the SMS with a log line; activation/deactivation with no phone returns silently.
+13. Rows stuck forever: `processing` after a crash (possibly debited, not refunded) and `pending` after `expire_at`; the latter also blocks a gateway switch.
+14. Resend checks a hardcoded wallet balance of 0.5 even for private-gateway tenants.
+15. A provider reply counts as sent only when `response_code` is 202.
+
+Low: dead code (`ClientSendSms` posts to `http://smsapi.com/send`, reachable from `Client::sendWelcomeSms()` and the `test-sms` command; `InvoiceSettingJob`; unregistered `InvoicesObserver`); `sms:reminder` fixed at 10:00 and its same-day check reads only the queue table; default `sms_auto_invoice_due_reminder` = 2; one job per recipient dispatched inside the request; custom phone not validated.
+
+Not checked: voice channel, gateway settings screens, the bKash and client-portal payment paths at runtime. No tests were run.
 
 ## Notifications list: "Mark all read" in the toolbar — 2026-11-29
 
