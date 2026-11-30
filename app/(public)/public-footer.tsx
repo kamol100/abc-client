@@ -2,6 +2,7 @@
 
 import "@/components/marketing/chrome.css";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useCompany } from "@/context/company-provider";
 import { CLIENT_LOGIN_PATH } from "@/lib/auth/routes";
@@ -12,17 +13,22 @@ export default function PublicFooter() {
   const { t } = useTranslation();
   const name = company.name ?? "ISPTik";
   const hasContact = Boolean(company.address || company.phone || company.email);
+  // The pay pages are for paying a bill: no logo/name or demo request row there.
+  const pathname = usePathname();
+  const showTop = !(pathname === "/pay" || pathname?.startsWith("/pay/"));
 
   return (
     <footer className="mkt-foot">
       <div className="mkt-container">
-        <div className="mkt-foot-top">
-          <Link href="/home" className="mkt-foot-logo">
-            <img src={logoUrl} alt={company.name ? "" : name} />
-            {company.name && <span>{company.name}</span>}
-          </Link>
-          <Link href="/demo-request" className="mkt-btn">{t("marketing.nav.demo_request")}</Link>
-        </div>
+        {showTop && (
+          <div className="mkt-foot-top">
+            <Link href="/home" className="mkt-foot-logo">
+              <img src={logoUrl} alt={company.name ? "" : name} />
+              {company.name && <span>{company.name}</span>}
+            </Link>
+            <Link href="/demo-request" className="mkt-btn">{t("marketing.nav.demo_request")}</Link>
+          </div>
+        )}
 
         <div className="mkt-foot-cols">
           <nav aria-labelledby="mkt-foot-pages">

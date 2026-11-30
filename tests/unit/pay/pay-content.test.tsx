@@ -11,6 +11,8 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/pay",
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 
 describe("PayContent", () => {
