@@ -1,3 +1,13 @@
+## Client row action: "Client Recharge" label for resellers — 2026-11-30
+
+Not committed. Working tree on `feat/client-recharge-label` (branched from `master`). No backend change.
+
+- `components/clients/client-row-actions.tsx`: the wallet action in the client row menu reads "Client Recharge" for a reseller's staff (`profile.reseller` set) and "Advance Payment" for company staff. The dialogs it opens are unchanged (reseller recharge by days / company advance payment).
+- Same line, bug fix: the permission check was `A || B && (item)`, so a user holding `clients.advanced-payment` got no menu item at all (it rendered `true`). It is now `(A || B) && (item)`.
+- `public/lang/en.json`, `bn.json`: `client.actions.client_recharge`.
+- Checks: `scripts/ai/typecheck` passed. `vitest run tests/unit/clients`: 3 failed, 167 passed; the 3 are the reseller client table/filter tests that already fail on `master`. No new unit test.
+- Not checked: the browser (company and reseller logins).
+
 ## Missing invoice button: count badge — 2026-11-30
 
 Not committed. Working tree on `feat/missing-invoice-count` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the badge needs it. No new permission.
