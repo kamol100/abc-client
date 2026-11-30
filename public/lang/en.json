@@ -5602,6 +5602,7 @@
             "id_prefixes": "ID prefixes",
             "books": "Books",
             "clients": "Clients",
+            "sms_message": "Message text",
             "sms_client_events": "Client events",
             "sms_invoices": "Invoices",
             "due_reminders": "Due reminders"
@@ -5916,6 +5917,27 @@
             "sms_invoice_reminder_before_day": {
                 "label": "Invoice Reminder Before Day",
                 "placeholder": "Select reminder day"
+            },
+            "sms_client_name_length": {
+                "label": "Client name length on SMS",
+                "placeholder": "e.g. 15",
+                "info": {
+                    "what": {
+                        "title": "What it does",
+                        "text": "The most characters of a client's name an SMS shows. A longer name is cut there and ends with three dots (...). It applies to every SMS that has the client's name."
+                    },
+                    "empty": {
+                        "title": "Leave it empty",
+                        "text": "Empty is the default: the SMS shows the full name, however long it is."
+                    },
+                    "example": {
+                        "title": "Example",
+                        "text": "With 15, \"Mohammad Abdur Rahman Khan\" is sent as \"Mohammad Abdur...\". A short name such as \"Rahim Uddin\" is not changed."
+                    }
+                },
+                "errors": {
+                    "range": "Enter a whole number from 1 to 100"
+                }
             },
             "sms_after_client_create": {
                 "label": "SMS After Client Create"

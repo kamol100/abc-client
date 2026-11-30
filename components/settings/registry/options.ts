@@ -24,6 +24,9 @@ export const CLIENT_AUTO_INACTIVE_TIME_OPTIONS: SettingOption[] = range(
   CLIENT_AUTO_INACTIVE_TIME_RANGE.max,
 ).map((hour) => ({ value: hour, label: pad(hour) }));
 
+/** Characters of a client's name an SMS shows. Same range as the API (SmsClientName). */
+export const SMS_CLIENT_NAME_LENGTH = { min: 1, max: 100 } as const;
+
 /** 07:00 … 20:00, when the auto invoice SMS goes out. */
 export const SMS_SCHEDULE_OPTIONS: SettingOption[] = range(7, 20)
   .map((hour) => ({ value: hour, label: `settings.options.schedule_${pad(hour)}` }));

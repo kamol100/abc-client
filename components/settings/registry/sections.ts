@@ -67,6 +67,11 @@ const SMS_SECTION: SettingsSection = {
   guard: "sms-gateway",
   groups: [
     {
+      title: "settings.groups.sms_message",
+      permission: SETTINGS_PERMISSIONS.sms,
+      keys: ["sms_client_name_length"],
+    },
+    {
       title: "settings.groups.sms_client_events",
       permission: SETTINGS_PERMISSIONS.smsClientEvents,
       keys: ["sms_after_client_create", "sms_after_client_activated", "sms_after_client_deactivated", "sms_after_payment_received"],
