@@ -1,6 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 import { isPublicPathname } from "@/lib/auth/public-routes";
+import { accountKindFromToken } from "@/lib/auth/account-kind";
 import { resolveAuthGate } from "@/lib/auth/routes";
 import { hostnameHasTenantSubdomain } from "@/lib/helper/helper";
 import { LANGUAGE_COOKIE } from "@/lib/i18n/languages";
@@ -49,6 +50,7 @@ export async function proxy(req: NextRequest) {
     search,
     isAuthenticated,
     isPublicPath: isPublicPathname(pathname),
+    accountKind: accountKindFromToken(token),
   });
 
   if (decision.action === "next") return next(req);

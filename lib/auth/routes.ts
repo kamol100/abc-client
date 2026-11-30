@@ -1,3 +1,5 @@
+import type { AccountKind } from "@/lib/auth/account-kind";
+
 export const ADMIN_LOGIN_PATH = "/admin";
 export const ADMIN_DASHBOARD_PATH = "/dashboard";
 export const CLIENT_LOGIN_PATH = "/login";
@@ -37,8 +39,10 @@ export function resolveAuthGate(input: {
   search: string;
   isAuthenticated: boolean;
   isPublicPath: boolean;
+  /** Which login made the session; null for sessions older than this field. */
+  accountKind?: AccountKind | null;
 }): AuthGateResult {
-  const { pathname, search, isAuthenticated, isPublicPath } = input;
+  const { pathname, search, isAuthenticated, isPublicPath, accountKind = null } = input;
 
   // `/login` is the subscriber form. Do not bounce an existing session into the
   // client portal: a staff cookie would fail `/client-profile` and be cleared.
@@ -54,6 +58,15 @@ export function resolveAuthGate(input: {
     return isAuthenticated
       ? { action: "next" }
       : redirectToLogin(CLIENT_LOGIN_PATH, pathname, search);
+  }
+
+  // A subscriber session belongs in the portal. Staff pages would call the staff API with the
+  // subscriber's token (403 `staff_only`). `/admin` stays open so staff can sign in again.
+  if (isAuthenticated && accountKind === "client") {
+    if (pathname === ADMIN_LOGIN_PATH) return { action: "next" };
+    if (isHomePathname(pathname) || pathname.startsWith(ADMIN_DASHBOARD_PATH) || !isPublicPath) {
+      return redirectTo(CLIENT_DASHBOARD_PATH);
+    }
   }
 
   if (pathname === ADMIN_LOGIN_PATH) {

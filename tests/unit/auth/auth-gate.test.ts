@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
+import type { AccountKind } from "@/lib/auth/account-kind";
 import { clientLoginUrl, resolveAuthGate, sessionExpiredPath } from "@/lib/auth/routes";
 
-function gate(pathname: string, options?: { search?: string; isAuthenticated?: boolean; isPublicPath?: boolean }) {
+function gate(
+  pathname: string,
+  options?: { search?: string; isAuthenticated?: boolean; isPublicPath?: boolean; accountKind?: AccountKind | null },
+) {
   return resolveAuthGate({
     pathname,
     search: options?.search ?? "",
     isAuthenticated: options?.isAuthenticated ?? false,
     isPublicPath: options?.isPublicPath ?? false,
+    accountKind: options?.accountKind ?? null,
   });
 }
 
@@ -132,5 +137,46 @@ describe("sessionExpiredPath", () => {
     expect(sessionExpiredPath("/client/login")).toBe("/login");
     expect(sessionExpiredPath(null)).toBe("/admin");
     expect(sessionExpiredPath("/dashboard")).toBe("/admin");
+  });
+});
+
+describe("subscriber session on staff pages", () => {
+  const client = { isAuthenticated: true, accountKind: "client" as const };
+  const toPortal = { action: "redirect", pathname: "/client/dashboard", search: "" };
+
+  // গ্রাহক হিসেবে লগইন থাকলে হোম পেজ খুললে স্টাফ ড্যাশবোর্ডের বদলে গ্রাহক পোর্টালে পাঠানো হয় কিনা যাচাই।
+  it("Login and protected pages: sends a signed-in subscriber from the home page to the portal", () => {
+    expect(gate("/", client)).toEqual(toPortal);
+    expect(gate("/home", { ...client, isPublicPath: true })).toEqual(toPortal);
+  });
+
+  // গ্রাহকের সেশন দিয়ে স্টাফ পেজ খুললে গ্রাহক পোর্টালে পাঠানো হয় কিনা যাচাই।
+  it("Login and protected pages: sends a subscriber session on a staff page to the portal", () => {
+    expect(gate("/dashboard", client)).toEqual(toPortal);
+    expect(gate("/clients", client)).toEqual(toPortal);
+    expect(gate("/staffs/edit/12", { ...client, search: "?tab=1" })).toEqual(toPortal);
+  });
+
+  // গ্রাহক লগইন থাকা ব্রাউজারেও স্টাফ যেন /admin থেকে আবার লগইন করতে পারে তা যাচাই।
+  it("Login and protected pages: keeps the staff login form open for a subscriber session", () => {
+    expect(gate("/admin", client)).toEqual({ action: "next" });
+  });
+
+  // গ্রাহকের সেশনে পোর্টাল ও সাধারণ (পাবলিক) পেজ আগের মতোই খোলে কিনা যাচাই।
+  it("Login and protected pages: leaves portal and public pages alone for a subscriber session", () => {
+    expect(gate("/client/dashboard", client)).toEqual({ action: "next" });
+    expect(gate("/login", client)).toEqual({ action: "next" });
+    expect(gate("/pricing", { ...client, isPublicPath: true })).toEqual({ action: "next" });
+  });
+
+  // স্টাফ সেশন বা পুরনো (ধরনহীন) সেশনের আচরণ বদলায়নি তা যাচাই।
+  it("Login and protected pages: keeps staff and older sessions on the staff dashboard", () => {
+    expect(gate("/", { isAuthenticated: true, accountKind: "staff" })).toEqual({
+      action: "redirect",
+      pathname: "/dashboard",
+      search: "",
+    });
+    expect(gate("/clients", { isAuthenticated: true, accountKind: "staff" })).toEqual({ action: "next" });
+    expect(gate("/clients", { isAuthenticated: true })).toEqual({ action: "next" });
   });
 });

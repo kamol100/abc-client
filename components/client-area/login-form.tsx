@@ -15,9 +15,9 @@ import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import InputField from "@/components/form/input-field";
 import { PasswordField } from "@/components/form/password-field";
+import { CLIENT_AUTH_API } from "@/lib/auth/account-kind";
 import { CLIENT_DASHBOARD_PATH, CLIENT_LOGIN_PATH } from "@/lib/auth/routes";
 
-const CLIENT_AUTH_API = "/auth/client";
 const DEFAULT_LOGO = "/static/logo.png";
 const HOME_PATH = "/home";
 
