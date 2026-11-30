@@ -76,6 +76,8 @@ interface MyDialogProps {
     | ReactNode
     | ((props: { close: () => void; loading: boolean }) => ReactNode);
   headerAction?: ReactNode;
+  /** Shown in the middle of the header, between the title and `headerAction` (wraps below on a phone). */
+  headerCenter?: ReactNode;
   preventCloseOnLoading?: boolean;
   autoCloseOnSuccess?: boolean;
   contentClassName?: string;
@@ -100,6 +102,7 @@ export function MyDialog({
   loading: externalLoading,
   footer,
   headerAction,
+  headerCenter,
   preventCloseOnLoading = true,
   autoCloseOnSuccess = true,
   contentClassName,
@@ -174,17 +177,30 @@ export function MyDialog({
         onInteractOutside={isLoading ? (e) => e.preventDefault() : undefined}
         onEscapeKeyDown={isLoading ? (e) => e.preventDefault() : undefined}
       >
-        {(title || description || headerAction) && (
+        {(title || description || headerAction || headerCenter) && (
           <DialogHeader className="shrink-0 pb-4">
-            <div className="flex items-start justify-between gap-3 pr-8">
-              <div className="min-w-0 space-y-1.5">
-                {title && <DialogTitle>{t(title, titleValues)}</DialogTitle>}
-                {description && (
-                  <DialogDescription>{t(description)}</DialogDescription>
-                )}
+            {headerCenter ? (
+              <div className="flex flex-wrap items-center gap-3 pr-8">
+                <div className="min-w-0 flex-1 basis-40 space-y-1.5">
+                  {title && <DialogTitle>{t(title, titleValues)}</DialogTitle>}
+                  {description && (
+                    <DialogDescription>{t(description)}</DialogDescription>
+                  )}
+                </div>
+                <div className="shrink-0 print:hidden">{headerCenter}</div>
+                <div className="flex flex-1 basis-40 justify-end print:hidden">{headerAction}</div>
               </div>
-              {headerAction && <div className="shrink-0 print:hidden">{headerAction}</div>}
-            </div>
+            ) : (
+              <div className="flex items-start justify-between gap-3 pr-8">
+                <div className="min-w-0 space-y-1.5">
+                  {title && <DialogTitle>{t(title, titleValues)}</DialogTitle>}
+                  {description && (
+                    <DialogDescription>{t(description)}</DialogDescription>
+                  )}
+                </div>
+                {headerAction && <div className="shrink-0 print:hidden">{headerAction}</div>}
+              </div>
+            )}
           </DialogHeader>
         )}
 

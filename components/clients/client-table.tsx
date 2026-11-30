@@ -14,6 +14,7 @@ import ClientFilterSchema from "@/components/clients/client-filter-schema";
 import ResellerClientFilterSchema from "@/components/clients/reseller-client-filter-schema";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
 import MissingInvoiceButton from "@/components/invoices/missing-invoice-button";
+import BulkRechargeButton, { useCanBulkRecharge } from "@/components/clients/bulk-recharge/bulk-recharge-button";
 import { ClientOnlineStatusProvider } from "@/components/clients/client-online-status-cell";
 import dynamic from "next/dynamic";
 
@@ -45,6 +46,8 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
     const canCreateClient = !isResellerReport && hasPermission("clients.create");
     // The company's own clients only: the API lists no reseller clients.
     const canCreateMissingInvoices = !isResellerReport && hasPermission("invoices.missing.create");
+    // A reseller's staff recharge several of their clients at once.
+    const canBulkRecharge = useCanBulkRecharge() && !isResellerReport;
     const showNewClientsThisMonth = activeCreatedAt === NEW_CLIENTS_THIS_MONTH;
 
     useEffect(() => {
@@ -106,6 +109,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
             { key: "activity", node: <ClientCount />, show: !isResellerReport, mobile: "row" },
         ],
         beforeFilter: [
+            { key: "bulk-recharge", node: <BulkRechargeButton />, show: canBulkRecharge },
             { key: "missing-invoices", node: <MissingInvoiceButton />, show: canCreateMissingInvoices },
         ],
         page: "clients",
