@@ -1,3 +1,12 @@
+## Top bar wallet balance refreshes every 3 minutes — 2026-11-30
+
+Not committed. Working tree on `feat/wallet-balance-auto-refresh` (branched from `master`). No backend change.
+
+- `hooks/use-my-wallet.ts`: optional `refreshEveryMs`. When set, `my-wallet` is fetched again on that interval while the tab is visible; a hidden tab does not poll, and coming back to it fetches if the balance is older than the interval. Other callers (wallet page, recharge dialog, transactions table) are unchanged.
+- `components/wallets/my-wallet.tsx`: `WalletBalanceButton` passes 3 minutes.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/wallets`: 32 passed. No new unit test.
+- Browser (Chromium script with a fake clock, cp tenant, 1440px): 1 `my-wallet` request on load, still 1 at 2m50s, 2 at 3m05s, 3 at 6m05s. The button keeps the same position and size through each refresh (no skeleton after the first load). Not checked: the hidden-tab pause.
+
 ## Client map: search box for clients — 2026-11-30
 
 Not committed. Working tree on `feat/client-map-any-search` (branched from `master`). Backend part: `isp-backend`, same branch name (see its report); the search needs it.

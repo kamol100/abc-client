@@ -50,11 +50,14 @@ const MyWallet: FC<MyWalletProps> = ({
   );
 };
 
+/** The top bar balance fetches again on this interval. */
+const BALANCE_REFRESH_MS = 3 * 60 * 1000;
+
 export function WalletBalanceButton() {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canViewWallet = hasPermission("wallets.my");
-  const { balance, isLoading } = useMyWallet(canViewWallet);
+  const { balance, isLoading } = useMyWallet(canViewWallet, { refreshEveryMs: BALANCE_REFRESH_MS });
 
   if (!canViewWallet) {
     return null;
