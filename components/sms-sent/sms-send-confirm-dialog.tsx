@@ -19,6 +19,7 @@ import {
   canConfirmSmsSend,
   smsQuoteUsesWallet,
 } from "@/components/sms-sent/sms-sent-type";
+import { apiErrorText } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 
 interface SmsSendConfirmDialogProps {
@@ -171,8 +172,10 @@ export function SmsSendConfirmDialog({
     data: quote,
     isPending: isQuoteLoading,
     isError: isQuoteError,
+    error: quoteError,
     reset: resetQuote,
-  } = useApiMutation<SmsSendQuote, SmsSentPayload>({ url: "sms-store/preview" });
+    // The reason is shown inside the dialog, so no toast repeats it.
+  } = useApiMutation<SmsSendQuote, SmsSentPayload>({ url: "sms-store/preview", ignoreError: () => true });
 
   useEffect(() => {
     setSendNow(false);
@@ -240,7 +243,8 @@ export function SmsSendConfirmDialog({
 
         {isQuoteError && !isQuoteLoading && (
           <p role="alert" className="text-sm text-destructive">
-            {t("sms_sent.confirm.quote_error")}
+            {/* The API says why (a placeholder that cannot be filled, a wrong number…); the general text is the fallback. */}
+            {apiErrorText(quoteError, t, "sms_sent.confirm.quote_error")}
           </p>
         )}
 

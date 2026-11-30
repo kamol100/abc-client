@@ -215,4 +215,23 @@ describe("SmsSendConfirmDialog", () => {
     expect(await screen.findByText("sms_sent.confirm.no_recipients")).toBeInTheDocument();
     expect(confirmButton()).toBeDisabled();
   });
+
+  // প্রিভিউ ব্যর্থ হলে API যে কারণ জানায় (যেমন পূরণ করা যায় না এমন প্লেসহোল্ডার) সেটি ডায়ালগে দেখায় এবং কনফার্ম বাটন বন্ধ থাকে কি না যাচাই করি।
+  it("SMS send confirm dialog: shows the reason the API gives when the cost preview is refused", async () => {
+    const reason =
+      "Remove these placeholders from the SMS body, they cannot be filled when sending by hand: {{payment_amount}}";
+    vi.mocked(useFetch).mockResolvedValue({ success: false, status: 422, error: { message: reason } });
+    renderDialog();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(reason);
+    expect(screen.queryByText("sms_sent.confirm.quote_error")).not.toBeInTheDocument();
+  });
+
+  // প্রিভিউ ব্যর্থ হলে এবং API কোনো কারণ না জানালে সাধারণ বার্তাটি দেখায় কি না যাচাই করি।
+  it("SMS send confirm dialog: falls back to the general message when a failed preview gives no reason", async () => {
+    vi.mocked(useFetch).mockResolvedValue({ success: false, status: 500 });
+    renderDialog();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("sms_sent.confirm.quote_error");
+  });
 });

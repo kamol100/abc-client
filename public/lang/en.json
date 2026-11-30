@@ -2690,7 +2690,9 @@
         },
         "tokens": {
             "title": "Template Variables",
-            "description": "Click any variable to insert it into the message."
+            "description": "Click any variable to insert it into the message.",
+            "select_type": "Select a template type to see the variables it can use.",
+            "none": "This type is sent to a typed phone number, so it has no variables."
         }
     },
     "payment": {

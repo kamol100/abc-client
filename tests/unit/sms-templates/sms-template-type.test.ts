@@ -3,9 +3,11 @@ import en from "@/public/lang/en.json";
 import bn from "@/public/lang/bn.json";
 import {
   SMS_TEMPLATE_TOKENS,
+  SMS_TEMPLATE_TOKENS_BY_TYPE,
   SMS_TEMPLATE_TYPES,
   SMS_TEMPLATE_TYPE_LABEL_KEYS,
   SmsTemplateFormSchema,
+  smsTemplateTokensFor,
 } from "@/components/sms-templates/sms-template-type";
 
 const optionLabels = (lang: typeof en) => lang.sms_template.template_type.options as Record<string, string>;
@@ -46,5 +48,37 @@ describe("sms template types", () => {
       template_type: "client_auto_deactivated",
     });
     expect(parsed.success).toBe(true);
+  });
+
+  // প্রতিটি টেমপ্লেট টাইপের জন্য শুধু সেই ভ্যারিয়েবল দেখানো হয় যা ওই SMS-এ পূরণ হয়: পেমেন্টের ভ্যারিয়েবল শুধু পেমেন্ট টাইপে, ইনভয়েসের ভ্যারিয়েবল শুধু ইনভয়েস টাইপে।
+  it("SMS template variables: each template type offers only the variables its SMS can fill", () => {
+    for (const type of SMS_TEMPLATE_TYPES) {
+      const tokens = SMS_TEMPLATE_TOKENS_BY_TYPE[type];
+      expect(new Set(tokens).size, `no duplicate for ${type}`).toBe(tokens.length);
+      for (const token of tokens) expect(SMS_TEMPLATE_TOKENS).toContain(token);
+    }
+
+    expect(smsTemplateTokensFor("payment_received")).toEqual(
+      expect.arrayContaining(["{{payment_amount}}", "{{payment_method}}", "{{payment_discount}}", "{{payment_id}}"]),
+    );
+    expect(smsTemplateTokensFor("wallet_recharge")).toEqual(
+      expect.arrayContaining(["{{payment_method}}", "{{payment_id}}", "{{wallet_balance}}"]),
+    );
+    expect(smsTemplateTokensFor("welcome")).not.toContain("{{payment_amount}}");
+    expect(smsTemplateTokensFor("welcome")).toContain("{{password}}");
+    expect(smsTemplateTokensFor("client_activated")).toContain("{{total_due}}");
+    expect(smsTemplateTokensFor("invoice_due_reminder")).toContain("{{day}}");
+    expect(smsTemplateTokensFor("invoice_due")).not.toContain("{{day}}");
+    expect(smsTemplateTokensFor("manual_invoice_client")).toContain("{{invoice_type}}");
+    expect(smsTemplateTokensFor("custom_client")).not.toContain("{{payment_id}}");
+  });
+
+  // টাইপ বাছাই না করলে বা ফোন নম্বরে পাঠানোর টাইপে কোনো ভ্যারিয়েবল দেখানো হয় না, এবং পুরোনো বানান {{payment_Id}} আর তালিকায় নেই কি না যাচাই করি।
+  it("SMS template variables: none before a type is chosen or for Custom Other, and the old payment id spelling is not offered", () => {
+    expect(smsTemplateTokensFor(undefined)).toEqual([]);
+    expect(smsTemplateTokensFor("")).toEqual([]);
+    expect(smsTemplateTokensFor("custom_other")).toEqual([]);
+    expect(smsTemplateTokensFor("unknown_type")).toEqual([]);
+    expect(SMS_TEMPLATE_TOKENS as readonly string[]).not.toContain("{{payment_Id}}");
   });
 });
