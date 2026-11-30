@@ -202,10 +202,11 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
                         {t("client.actions.client_sync")}
                     </DropdownMenuItem>
                 )}
-                {hasPermission("clients.advanced-payment") || hasPermission("clients.wallet-recharge") && (
+                {(hasPermission("clients.advanced-payment") || hasPermission("clients.wallet-recharge")) && (
                     <DropdownMenuItem onSelect={() => setWalletRechargeOpen(true)}>
                         <Wallet className="mr-2 h-4 w-4" />
-                        {t("client.actions.advance_payment")}
+                        {/* A reseller recharges the client by days; the company takes an advance payment. */}
+                        {t(isResellerUser ? "client.actions.client_recharge" : "client.actions.advance_payment")}
                     </DropdownMenuItem>
                 )}
                 {canLockClients && (

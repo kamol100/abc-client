@@ -1723,6 +1723,7 @@
             "client_sync": "Client Sync",
             "wallet_recharge": "Recharge Wallet",
             "advance_payment": "Advance Payment",
+            "client_recharge": "Client Recharge",
             "lock": "Lock Client",
             "unlock": "Unlock Client",
             "add_map": "Add Map",
