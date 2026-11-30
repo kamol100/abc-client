@@ -314,7 +314,9 @@
     "pay": {
         "title": "Pay Invoice",
         "quick_pay": "Quick Pay",
-        "subtitle": "Enter your phone number to find your invoice",
+        "heading": "Pay your internet bill",
+        "secure_note": "Payments go securely through bKash.",
+        "subtitle": "Enter the phone number on your account. No login needed.",
         "phone": {
             "label": "Phone Number",
             "placeholder": "Enter your phone number",
@@ -323,7 +325,7 @@
             }
         },
         "captcha": {
-            "label": "Captcha",
+            "label": "Type the 4 digits",
             "placeholder": "Enter captcha code",
             "refresh": "Can't read the image? Refresh captcha",
             "image_alt": "Captcha image",
@@ -333,7 +335,7 @@
             }
         },
         "submit": "Find Invoice",
-        "back": "Back",
+        "back": "Back to home",
         "submit_success": "Invoice lookup submitted",
         "submit_error": "Something went wrong. Please try again.",
         "result": {
@@ -360,7 +362,15 @@
             "pay_bkash": "Pay with bKash",
             "bkash_coming_soon": "bKash payment is coming soon.",
             "not_found": "No client found with this phone number.",
-            "error": "Failed to load invoice data. Please try again."
+            "error": "Failed to load invoice data. Please try again.",
+            "greeting": "Hi {{name}}, you have",
+            "unpaid_count": "{{count}} unpaid invoices",
+            "discount_applied": "discount applied",
+            "account": "Account",
+            "unpaid_invoices": "Unpaid invoices",
+            "off": "off",
+            "search_another": "Not you? Search another number",
+            "bkash_redirect_note": "You'll be taken to bKash to confirm."
         },
         "bkash": {
             "creating": "Processing...",

@@ -4,10 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, RefreshCw, ShieldCheck, Smartphone } from "lucide-react";
 import InputField from "@/components/form/input-field";
 import { MyButton } from "@/components/my-button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { PayFormSchema, type PayFormInput } from "@/components/pay/pay-form-schema";
 import BkashPaymentResultNotice from "@/components/bkash-payment/bkash-payment-result-notice";
@@ -133,7 +134,7 @@ export default function PayContent() {
 
   if (clientData) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-2">
+      <div className="mx-auto w-full max-w-md space-y-2">
         <BkashPaymentResultNotice />
         <PayInvoice data={clientData} onSearchAgain={handleSearchAgain} />
       </div>
@@ -141,14 +142,14 @@ export default function PayContent() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-4">
+    <div className="mx-auto w-full max-w-md space-y-5">
       <BkashPaymentResultNotice />
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">{t("pay.title")}</CardTitle>
-          <p className="text-sm text-muted-foreground">{t("pay.subtitle")}</p>
-        </CardHeader>
-        <CardContent>
+      <div className="space-y-1.5 px-1">
+        <h1 className="text-2xl font-bold tracking-tight">{t("pay.heading")}</h1>
+        <p className="text-sm text-muted-foreground">{t("pay.subtitle")}</p>
+      </div>
+      <Card className="rounded-2xl">
+        <CardContent className="p-5">
           <FormProvider {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               <InputField
@@ -156,80 +157,95 @@ export default function PayContent() {
                 type="tel"
                 label={{ labelText: "pay.phone.label" }}
                 placeholder="pay.phone.placeholder"
+                prefix={<Smartphone className="size-4" aria-hidden />}
               />
 
-              <div className="space-y-1.5">
-                <div
-                  aria-label={t("pay.captcha.image_alt")}
-                  className="relative overflow-hidden rounded-md border bg-muted/20 px-4 py-3 select-none"
-                >
-                  <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.15),rgba(255,255,255,0.03),rgba(255,255,255,0.15))]" />
-                  {captcha.noiseLines.map((line, index) => (
-                    <span
-                      key={`line-${index}`}
-                      className="pointer-events-none absolute h-px bg-foreground/35"
-                      style={{
-                        top: `${line.top}%`,
-                        left: `${line.left}%`,
-                        width: `${line.width}px`,
-                        transform: `rotate(${line.rotate}deg)`,
-                      }}
-                    />
-                  ))}
-                  <p className="relative flex justify-center gap-1 font-mono text-2xl font-semibold tracking-[0.2em] text-foreground/90">
-                    {captcha.code.split("").map((character, index) => (
+              <div className="space-y-1">
+                <Label htmlFor="captcha">{t("pay.captcha.label")}</Label>
+                <div className="flex items-start gap-2">
+                  <div
+                    role="img"
+                    aria-label={t("pay.captcha.image_alt")}
+                    className="relative flex h-9 w-28 shrink-0 select-none items-center justify-center overflow-hidden rounded-md border bg-muted"
+                  >
+                    {captcha.noiseLines.map((line, index) => (
                       <span
-                        key={`${character}-${index}`}
+                        key={`line-${index}`}
+                        className="pointer-events-none absolute h-px bg-foreground/35"
                         style={{
-                          transform: `translateY(${captcha.characterOffsets[index]}px) rotate(${captcha.characterRotations[index]}deg)`,
+                          top: `${line.top}%`,
+                          left: `${line.left}%`,
+                          width: `${line.width}px`,
+                          transform: `rotate(${line.rotate}deg)`,
                         }}
-                        className="inline-block"
-                      >
-                        {character}
-                      </span>
+                      />
                     ))}
-                  </p>
+                    <p className="relative flex gap-1 font-mono text-xl font-bold tracking-[0.15em] text-foreground/90">
+                      {captcha.code.split("").map((character, index) => (
+                        <span
+                          key={`${character}-${index}`}
+                          style={{
+                            transform: `translateY(${captcha.characterOffsets[index]}px) rotate(${captcha.characterRotations[index]}deg)`,
+                          }}
+                          className="inline-block"
+                        >
+                          {character}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                  <MyButton
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="size-9 shrink-0"
+                    onClick={refreshCaptcha}
+                    aria-label={t("pay.captcha.refresh")}
+                    title={t("pay.captcha.refresh")}
+                    icon={false}
+                  >
+                    <RefreshCw className="size-4" />
+                  </MyButton>
+                  <InputField
+                    name="captcha"
+                    placeholder="pay.captcha.placeholder"
+                    className="min-w-0 flex-1"
+                  />
                 </div>
-                <InputField
-                  name="captcha"
-                  label={{ labelText: "pay.captcha.label" }}
-                  placeholder="pay.captcha.placeholder"
-                />
-                <button
-                  type="button"
-                  onClick={refreshCaptcha}
-                  className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-                >
-                  {t("pay.captcha.refresh")}
-                </button>
               </div>
 
-              <div className="flex flex-col gap-3">
-                <MyButton
-                  type="submit"
-                  variant="default"
-                  size="default"
-                  className="w-full"
-                  disabled={isPending}
-                >
-                  {isPending && <Loader2 className="animate-spin" />}
-                  {t("pay.submit")}
-                </MyButton>
-                <MyButton
-                  url={HOME_PATH}
-                  variant="outline"
-                  size="default"
-                  className="w-full"
-                  icon={false}
-                >
-                  <ArrowLeft />
-                  {t("pay.back")}
-                </MyButton>
-              </div>
+              <MyButton
+                type="submit"
+                variant="default"
+                size="lg"
+                className="w-full"
+                disabled={isPending}
+                icon={false}
+              >
+                {isPending ? <Loader2 className="animate-spin" /> : null}
+                {t("pay.submit")}
+                {!isPending ? <ArrowRight /> : null}
+              </MyButton>
             </form>
           </FormProvider>
         </CardContent>
       </Card>
+
+      <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+        <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
+        {t("pay.secure_note")}
+      </p>
+
+      <MyButton
+        url={HOME_PATH}
+        variant="ghost"
+        size="default"
+        className="mx-auto flex w-fit"
+        icon={false}
+      >
+        <ArrowLeft />
+        {t("pay.back")}
+      </MyButton>
     </div>
   );
 }
