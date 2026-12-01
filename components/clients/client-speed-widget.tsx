@@ -12,7 +12,7 @@ import { ClientSpeed } from "@/components/clients/client-type";
 export const CLIENT_SPEED_REFRESH_MS = 1_000;
 
 // Fixed width and tabular digits: the value changes every second and must not move the row.
-const badgeClass = "min-w-[6.5rem] justify-center gap-1 text-xs tabular-nums";
+const badgeClass = "min-w-[7.5rem] justify-center gap-1 text-xs tabular-nums";
 
 interface Props {
     clientId?: string;
@@ -38,8 +38,8 @@ const ClientSpeedWidget: FC<Props> = ({ clientId, url }) => {
     if (isLoading) {
         return (
             <div className="flex gap-2">
-                <Skeleton className="h-5 w-[6.5rem] rounded-md" />
-                <Skeleton className="h-5 w-[6.5rem] rounded-md" />
+                <Skeleton className="h-5 w-[7.5rem] rounded-md" />
+                <Skeleton className="h-5 w-[7.5rem] rounded-md" />
             </div>
         );
     }
