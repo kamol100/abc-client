@@ -1,3 +1,13 @@
+## Missing invoices: every billing type, any invoice day, invoice-due SMS — 2026-12-01
+
+Committed on `feat/missing-invoice-all-billing-types` (branched from `master`). Backend part: `isp-backend`, same branch name.
+
+- `components/invoices/missing-invoice-dialog.tsx`: each row shows the client's billing type; a "Send invoice-due SMS" checkbox under each row (unchecked by default, disabled when the company setting is off or the client has no phone); "SMS to all selected" in the header; a warning on auto clients whose invoice day is still to come (the daily run bills them again); `sms_client_ids` sent with the request; dialog `2xl` → `3xl`, list `h-80` → `h-96`.
+- `public/lang/en.json`, `public/lang/bn.json`: new `invoice.missing.*` keys.
+- Tests: `tests/unit/invoices/missing-invoice-dialog.test.tsx` (6 new, 2 payload expectations updated).
+- Checks: `scripts/ai/typecheck` passed. `vitest run tests/unit/invoices`: 144 passed.
+- Not checked: the browser (layout, dark theme).
+
 ## Reseller's new client saved as a company client — 2026-11-30
 
 Not committed. Working tree on `fix/reseller-client-owner` (branched from `master`). Backend part: `isp-backend`, same branch name.

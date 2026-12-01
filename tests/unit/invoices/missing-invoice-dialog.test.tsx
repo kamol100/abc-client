@@ -65,6 +65,8 @@ function client(overrides: Partial<MissingInvoiceClient>): MissingInvoiceClient 
         phone: "01700000001",
         pppoe_username: "rahim",
         invoice_day: 5,
+        billing_type: "auto",
+        billed_again_later: false,
         package_name: "10 Mbps",
         package_price: 500,
         discount: 0,
@@ -74,9 +76,12 @@ function client(overrides: Partial<MissingInvoiceClient>): MissingInvoiceClient 
     };
 }
 
-function setList(clients: MissingInvoiceClient[], remainingDays = 10) {
+function setList(clients: MissingInvoiceClient[], remainingDays = 10, dueSmsEnabled = true) {
     api.query = {
-        data: { success: true, data: { month: "2026-05", remaining_days: remainingDays, clients } },
+        data: {
+            success: true,
+            data: { month: "2026-05", remaining_days: remainingDays, due_sms_enabled: dueSmsEnabled, clients },
+        },
         isLoading: false,
         isError: false,
     };
@@ -159,7 +164,11 @@ describe("Missing invoice dialog", () => {
         await user.click(within(confirmDialog()).getByRole("button", { name: "invoice.missing.confirm.submit" }));
 
         expect(api.mutate).toHaveBeenCalledTimes(1);
-        expect(api.mutate).toHaveBeenCalledWith({ client_ids: ["client-2"], mode: "full_month" });
+        expect(api.mutate).toHaveBeenCalledWith({
+            client_ids: ["client-2"],
+            mode: "full_month",
+            sms_client_ids: [],
+        });
     });
 
     // নিশ্চিতকরণ উইন্ডোতে দুই ধরনের মোট টাকা দেখায়; "মাসের বাকি দিন" বেছে নিলে সেই ধরন পাঠানো হয়।
@@ -179,6 +188,7 @@ describe("Missing invoice dialog", () => {
         expect(api.mutate).toHaveBeenCalledWith({
             client_ids: ["client-1", "client-2"],
             mode: "rest_of_month",
+            sms_client_ids: [],
         });
     });
 
@@ -205,5 +215,104 @@ describe("Missing invoice dialog", () => {
         expect(screen.getByText("invoice.missing.empty")).toBeTruthy();
         expect(createButton()).toHaveProperty("disabled", true);
         expect(screen.getByRole("checkbox", { name: "invoice.missing.select_all" })).toHaveProperty("disabled", true);
+    });
+
+    // প্রতিটি সারিতে ক্লায়েন্টের বিলিং টাইপ দেখায়।
+    it("Missing invoice dialog - clients of each billing type: the billing type is shown on each row", () => {
+        setList([
+            client({ uuid: "client-1", name: "Rahim", billing_type: "auto" }),
+            client({ uuid: "client-2", name: "Karim", billing_type: "manual" }),
+            client({ uuid: "client-3", name: "Salim", billing_type: "no_invoice_this_month" }),
+        ]);
+        renderDialog();
+
+        const row = (name: string) => within(screen.getByText(name).closest("label") as HTMLElement);
+        expect(row("Rahim").getByText("common.auto")).toBeTruthy();
+        expect(row("Karim").getByText("common.manual")).toBeTruthy();
+        expect(row("Salim").getByText("common.no_invoice_this_month")).toBeTruthy();
+    });
+
+    // ইনভয়েসের দিন সামনে থাকা অটো ক্লায়েন্টের সারিতে "আবার বিল হবে" সতর্কবার্তা দেখায়।
+    it("Missing invoice dialog - invoice day still to come: a billed again warning is shown on that client only", () => {
+        setList([
+            client({ uuid: "client-1", name: "Rahim" }),
+            client({ uuid: "client-2", name: "Karim", invoice_day: 25, billed_again_later: true }),
+        ]);
+        renderDialog();
+
+        expect(screen.getAllByText(/invoice\.missing\.billed_again_later/)).toHaveLength(1);
+        expect(
+            within(screen.getByText("Karim").closest("label") as HTMLElement).getByText(
+                'invoice.missing.billed_again_later {"day":25}',
+            ),
+        ).toBeTruthy();
+    });
+
+    // একজনের SMS টিক দিলে সে নির্বাচিতও হয়, আর শুধু তার আইডি sms_client_ids-এ যায়।
+    it("Missing invoice dialog - SMS ticked for one client: that client is selected and only it is sent for the SMS", async () => {
+        const user = renderDialog();
+
+        await user.click(screen.getByRole("checkbox", { name: "Rahim" }));
+        await user.click(screen.getByRole("checkbox", { name: "invoice.missing.sms: Karim" }));
+
+        expect(screen.getByRole("checkbox", { name: "Karim" }).getAttribute("aria-checked")).toBe("true");
+
+        await user.click(createButton());
+        expect(within(confirmDialog()).getByText('invoice.missing.confirm.sms {"count":1}')).toBeTruthy();
+        await user.click(within(confirmDialog()).getByRole("button", { name: "invoice.missing.confirm.submit" }));
+
+        expect(api.mutate).toHaveBeenCalledWith({
+            client_ids: ["client-1", "client-2"],
+            mode: "full_month",
+            sms_client_ids: ["client-2"],
+        });
+    });
+
+    // ক্লায়েন্টের নির্বাচন তুলে নিলে তার SMS টিকও উঠে যায়।
+    it("Missing invoice dialog - client unticked after its SMS was ticked: the SMS tick is cleared", async () => {
+        const user = renderDialog();
+        const sms = () => screen.getByRole("checkbox", { name: "invoice.missing.sms: Karim" });
+
+        await user.click(sms());
+        expect(sms().getAttribute("aria-checked")).toBe("true");
+
+        await user.click(screen.getByRole("checkbox", { name: "Karim" }));
+
+        expect(sms().getAttribute("aria-checked")).toBe("false");
+        expect(createButton()).toHaveProperty("disabled", true);
+    });
+
+    // "নির্বাচিত সবাইকে SMS" শুধু নির্বাচিত ক্লায়েন্টদের SMS টিক দেয়; ফোন নেই এমন ক্লায়েন্ট বাদ থাকে।
+    it("Missing invoice dialog - SMS to all selected: only selected clients with a phone are sent for the SMS", async () => {
+        setList([
+            client({ uuid: "client-1", name: "Rahim" }),
+            client({ uuid: "client-2", name: "Karim", phone: null }),
+            client({ uuid: "client-3", name: "Salim" }),
+        ]);
+        const user = renderDialog();
+
+        expect(screen.getByRole("checkbox", { name: "invoice.missing.sms: Karim" })).toHaveProperty("disabled", true);
+
+        await user.click(screen.getByRole("checkbox", { name: "Rahim" }));
+        await user.click(screen.getByRole("checkbox", { name: "Karim" }));
+        await user.click(screen.getByRole("checkbox", { name: "invoice.missing.sms_selected" }));
+        await user.click(createButton());
+        await user.click(within(confirmDialog()).getByRole("button", { name: "invoice.missing.confirm.submit" }));
+
+        expect(api.mutate).toHaveBeenCalledWith({
+            client_ids: ["client-1", "client-2"],
+            mode: "full_month",
+            sms_client_ids: ["client-1"],
+        });
+    });
+
+    // কোম্পানির SMS সেটিং বন্ধ থাকলে SMS টিক দেওয়া যায় না এবং কারণ দেখায়।
+    it("Missing invoice dialog - company SMS setting is off: the SMS checkboxes are disabled and a note explains why", () => {
+        setList([client({ uuid: "client-1", name: "Rahim" })], 10, false);
+        renderDialog();
+
+        expect(screen.getByText("invoice.missing.sms_off")).toBeTruthy();
+        expect(screen.getByRole("checkbox", { name: "invoice.missing.sms: Rahim" })).toHaveProperty("disabled", true);
+        expect(screen.getByRole("checkbox", { name: "invoice.missing.sms_selected" })).toHaveProperty("disabled", true);
     });
 });

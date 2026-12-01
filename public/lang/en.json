@@ -2376,6 +2376,10 @@
             "selected": "{{selected}} of {{total}} selected",
             "invoice_day": "Invoice day {{day}}",
             "no_price": "Package price is 0: no invoice will be created.",
+            "billed_again_later": "Invoice day {{day}} has not come yet: the daily run will bill this client again on that day.",
+            "sms": "Send invoice-due SMS",
+            "sms_selected": "SMS to all selected",
+            "sms_off": "The SMS after an auto invoice is turned off in SMS settings, so no invoice-due SMS will be sent.",
             "empty": "Every client has an invoice for this month.",
             "create": "Create invoice ({{count}})",
             "success": "{{count}} invoices are being created.",
@@ -2384,6 +2388,7 @@
                 "title": "Create invoice for {{count}} clients",
                 "description": "Choose how to bill {{month}}.",
                 "note": "The client's discount and advance balance are applied. Invoices are created in the background and appear in the invoice list shortly.",
+                "sms": "{{count}} clients will get the invoice-due SMS.",
                 "submit": "Create invoice"
             },
             "mode": {
