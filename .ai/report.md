@@ -1,3 +1,17 @@
+## SMS sent in one job (P2) and wait-time report (P5) — 2026-12-01
+
+Backend only, branch `feat/sms-single-hop`, committed and merged locally into backend `main` (this report into frontend `master`). Not pushed.
+
+- P2: `StoreCommunicationQueueJob` sends a priority SMS (`SmsQueue::isPriority`: payment_received, manual_invoice_client, wallet_recharge, welcome, client_activated, client_deactivated) that is due now itself. It sends after `admitSms()` has committed the row, so the gateway call is outside the gateway-row lock. Other types and scheduled rows still queue `ProcessCommunicationJob`.
+- Retry safety: each job gets a `request_id` (stored in the row's meta). A retried job (attempts > 1) that finds a queue or log row with that id does nothing. A send that throws is logged to `smserror` and not rethrown; `sms:send` closes the row as before. Jobs queued before this change (no `request_id`) keep two jobs.
+- P5: the row's meta stores `requested_at`. On the first send, the processor writes `wait_seconds`: from `requested_at`, or from `send_at` for a row scheduled later than it was saved. A resend writes none. A priority SMS that waited over `SMS_SLOW_WAIT_SECONDS` (default 60) is logged as a warning. New command `sms:wait-report {--days=7} {--company=}`: count, avg, p50, p95, max and over-limit per type. `docs/sms-queue.md` updated; `.env.example` has `SMS_SLOW_WAIT_SECONDS=60`.
+- Tests: `StoreCommunicationQueueJobTest`: 6 tests rewritten for the one-job path, 4 new (wait recorded, retry saves nothing, a throwing send leaves the row, an old payload keeps two jobs). The file now fakes the gateway HTTP call. New `SmsWaitReportTest` (5). 26 SMS, payment, invoice and wallet test files: 660 passed. Pint clean; PHPStan no errors on the touched files.
+- Local Docker (company 3, payment 127, test mode):
+  - With `SMS_PRIORITY_QUEUE=sms`, one job ran (50 ms) and no send job was queued. The log got `wait_seconds=5` (the worker was started 4 s late), and `sms:wait-report` showed it.
+  - With the setting off, one job ran on `default`.
+  - The test log rows were deleted.
+- Not checked: production, a real gateway send.
+
 ## SMS priority queue (P1) and no duplicate send job (P3) — 2026-12-01
 
 Backend only, branch `feat/sms-priority-queue`, committed and merged locally into backend `main` (this report into frontend `master`). Not pushed.
