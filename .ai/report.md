@@ -1,3 +1,17 @@
+## Missing invoices for resellers — 2026-12-01
+
+Not committed. Branch `feat/reseller-missing-invoices` in both repos (backend from `main`, frontend from `master`). Needs `php artisan update:permission` so existing reseller Admin roles get the permission.
+
+- Reseller staff get the same "Clients without an invoice this month" screen for their own clients. Same as the daily `invoice:generate` run: a due invoice at the client's package price, the reseller's invoice type and prefix, the client's advance balance applied. The reseller wallet is not touched.
+- `MissingInvoiceService`: owner = company (clients with no reseller) or the acting reseller (`clients.reseller_id` = own). The package is read without the reseller scope, because reseller clients often use company packages (local data: cp reseller 7, vp reseller 3, mk reseller 6); the client is what is scoped. `dueSmsEnabled` reads the reseller's own "SMS after auto invoice" setting for a reseller (the one `CreateInvoiceService` uses). The notification goes to the reseller.
+- `MissingInvoiceController`: passes the acting reseller id to list, count and create.
+- Permission `invoices.missing.create`: added to the reseller role list in `ResellerConfigJob` (new resellers) and `UpdatePermission` gives it to existing reseller Admin roles.
+- Company behaviour unchanged: still only its own clients; the company's view of one reseller's client list still has no button. `invoice:generate-missing` (console) is still company-only.
+- Frontend: only the comment on the button gate in `client-table.tsx`; the button already showed for any user with the permission.
+- Tests: `MissingInvoiceControllerTest` 4 new reseller tests, the old reseller-staff test now expects the reseller's own client; `ResellerOnboardingTest` checks the reseller role gets the permission. 6 of these fail on the old code. Both files: 47 passed. 98 other invoice/permission test files: 1651 passed, 9 failed, the same 9 fail without this change. Pint clean (also 2 whitespace fixes in `UpdatePermission.php`); phpstan: no new errors. Frontend: `scripts/ai/typecheck` passed; missing-invoice unit tests pass.
+- Real local data (read-only, service called directly): vp-reseller lists its 4 clients, cp reseller 7 its 3 (all on company packages), cp company admin its own 8.
+- Not checked: browser, `update:permission`, creating invoices on real data.
+
 ## Package update "Not Found" on vp / cp: fixed, with company / reseller scope — 2026-12-01
 
 Committed and merged locally on branch `fix/package-update-scope` in both repos (backend into `main`, frontend into `master`). Not pushed.
