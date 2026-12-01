@@ -605,6 +605,9 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
                             <Badge variant="destructive">{t("client.basic_view.offline")}</Badge>
                         )}
                     </InfoRow>
+                    <InfoRow label={t("client.basic_view.router_name")}>
+                        {routerData?.router_name?.trim() ? routerData.router_name : "—"}
+                    </InfoRow>
                 </>
             )}
             <InfoRow label={t("client.network.label")}>{client?.network?.name ?? "—"}</InfoRow>

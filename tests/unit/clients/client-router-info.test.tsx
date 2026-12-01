@@ -294,3 +294,39 @@ describe("ClientRouterInfo ping button", () => {
         open.mockRestore();
     });
 });
+
+describe("ClientRouterInfo router name", () => {
+    beforeEach(() => {
+        useFetch.mockReset();
+    });
+
+    function renderInfo(routerName: string | null) {
+        useFetch.mockImplementation(async ({ url }: { url: string }) =>
+            url.includes("client-router-info")
+                ? { success: true, data: { ip_address: "10.0.0.8", is_online: true, router_name: routerName } }
+                : { success: true, data: null },
+        );
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <ClientRouterInfo client={client} />
+            </QueryClientProvider>,
+        );
+    }
+
+    // রাউটার তথ্য এলে "অনলাইন" সারির পরে MikroTik-এর নাম (system identity) দেখায়।
+    it("Client router info - router name returned: the MikroTik name is shown after the online row", async () => {
+        renderInfo("core-router-01");
+
+        expect(await screen.findByText("core-router-01")).toBeInTheDocument();
+        const labels = screen.getAllByText(/^client\.basic_view\.(is_online|router_name)$/).map((node) => node.textContent);
+        expect(labels).toEqual(["client.basic_view.is_online", "client.basic_view.router_name"]);
+    });
+
+    // রাউটার নাম পড়া না গেলে সারিতে "—" দেখায়।
+    it("Client router info - router name missing: a dash is shown", async () => {
+        renderInfo(null);
+
+        const label = await screen.findByText("client.basic_view.router_name");
+        expect(label.parentElement?.textContent).toContain("—");
+    });
+});

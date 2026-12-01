@@ -250,6 +250,8 @@ export interface RouterInfo {
     uptime?: string | null;
     last_logout?: string | null;
     is_online?: boolean;
+    /** The MikroTik's system identity, read from the router. */
+    router_name?: string | null;
 }
 
 export interface ClientUsagePeriod {

@@ -1,3 +1,12 @@
+## Router name on the client view — 2026-12-01
+
+Branch `feat/client-router-name` in both repos, not committed.
+
+- Backend: `MikroTikService::getPppoeUserInfo()` returns `router_name`, the MikroTik's system identity (`/system/identity/print`), online and offline; null when it cannot be read (logged as a warning on the `mikrotik` channel). One more router query per `client-router-info` request.
+- Frontend: `client-router-info.tsx` shows a "Router Name" row after "Is Online" ("—" when missing). `RouterInfo.router_name` added; `client.basic_view.router_name` in en and bn.
+- Tests: `MikroTikSimulatorTest` checks `router_name` = `dev-mikrotik` for online and offline users; `MikroTikSimulatorTest` + `NetworkMikroTikStatusTest` + `ClientControllerTest`: 172 passed; Pint clean. Frontend: 2 new tests in `client-router-info.test.tsx` (name shown after the online row; dash when missing), `tests/unit/clients`: 181 passed, 3 failed (the reseller client filter/table tests that already fail on master), `scripts/ai/typecheck` passed.
+- Not checked: browser, a real router.
+
 ## Live speed shown in Mbps — 2026-12-01
 
 Branch `fix/live-speed-mbps` in both repos, not committed.
