@@ -1,6 +1,6 @@
 ## Missing invoices for resellers — 2026-12-01
 
-Not committed. Branch `feat/reseller-missing-invoices` in both repos (backend from `main`, frontend from `master`). Needs `php artisan update:permission` so existing reseller Admin roles get the permission.
+Committed and merged locally on `feat/reseller-missing-invoices` (backend into `main`, frontend into `master`). Not pushed. `update:permission` ran locally: Admin_1_2, Admin_3_3, Admin_5_8 got `invoices.missing.create`. Resellers 6 (mk) and 7 (cp) have no `Admin_{company}_{reseller}` role; their users hold the company Admin role (reseller_id NULL), which already has it. Run `update:permission` on production too.
 
 - Reseller staff get the same "Clients without an invoice this month" screen for their own clients. Same as the daily `invoice:generate` run: a due invoice at the client's package price, the reseller's invoice type and prefix, the client's advance balance applied. The reseller wallet is not touched.
 - `MissingInvoiceService`: owner = company (clients with no reseller) or the acting reseller (`clients.reseller_id` = own). The package is read without the reseller scope, because reseller clients often use company packages (local data: cp reseller 7, vp reseller 3, mk reseller 6); the client is what is scoped. `dueSmsEnabled` reads the reseller's own "SMS after auto invoice" setting for a reseller (the one `CreateInvoiceService` uses). The notification goes to the reseller.
