@@ -1,3 +1,15 @@
+## Live client speed every second — 2026-12-01
+
+Frontend `master` and backend `main`, working tree only, not committed.
+
+- Cause: `ClientSpeedWidget` polled every 15 s (`refetchInterval: 15_000`), so the speed changed every 15 s, or later when a read was slow. The API and the router were not the limit. The `api` rate limiter is defined but not attached to any route group, so 1 request a second is not throttled.
+- Frontend `components/clients/client-speed-widget.tsx`: polls every `CLIENT_SPEED_REFRESH_MS` (1000 ms). It still stops in a hidden tab, and React Query does not start a new read while one is still out. Badges are fixed width (`min-w-[6.5rem]`) with `tabular-nums`, and the skeleton is the same width, so the row does not move when the value changes. Used by the staff client view (`client-router-info.tsx`) and the client portal dashboard.
+- Backend `MikroTikService::getUpDownSpeed()`: one router query instead of two. `/ppp/active/print` only checked that the user was online; `/interface/monitor-traffic` on `<pppoe-user>` traps for an offline user, which now returns `"PPPoE user not found.\n"`. Other traps return that message too (callers only check for an array).
+- Each read still opens a new router API connection and logs in. With many viewers at once, this can reach the router's API `max-sessions` limit.
+- Tests: new widget test (a second read after 1 s shows the new value). `scripts/ai/typecheck` passed. Full `vitest run`: 13 failures, the same 13 as on master without this change. Backend speed tests (simulator online/offline, client dashboard speed, `clients.speed`): 6 passed. Pint clean.
+- Found, not changed: speeds use `Number::fileSize()` on bits per second, so 10 Mbps shows as "9.54 MB".
+- Not checked: a real router, the browser (UI-update.mdc).
+
 ## Missing invoice dialog redesign (option A) — 2026-12-01
 
 Frontend only, branch `feat/missing-invoice-redesign`, not committed. Design picked from three canvas mockups (option A: compact table, one step).
