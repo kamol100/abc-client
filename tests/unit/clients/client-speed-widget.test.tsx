@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import ClientSpeedWidget from "@/components/clients/client-speed-widget";
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import ClientSpeedWidget, { CLIENT_SPEED_REFRESH_MS } from "@/components/clients/client-speed-widget";
 
 const useFetch = vi.hoisted(() => vi.fn());
 
@@ -34,6 +35,10 @@ describe("ClientSpeedWidget", () => {
       success: true,
       data: { upload_speed: "1.20 MB", download_speed: "8.50 MB" },
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «loads the signed-in client speed from the portal endpoint»।
@@ -71,5 +76,25 @@ describe("ClientSpeedWidget", () => {
     await waitFor(() => {
       expect(screen.getAllByText("—")).toHaveLength(2);
     });
+  });
+
+  // লাইভ স্পিড প্রতি সেকেন্ডে নতুন করে আনা হয় কিনা যাচাই করি।
+  it("Client speed widget: reads the speed again every second and shows the new value", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    useFetch
+      .mockResolvedValueOnce({ success: true, data: { upload_speed: "1.20 MB", download_speed: "8.50 MB" } })
+      .mockResolvedValue({ success: true, data: { upload_speed: "2.40 MB", download_speed: "9.10 MB" } });
+
+    renderWidget({ clientId: "client-uuid" });
+    expect(await screen.findByText("1.20 MB")).toBeInTheDocument();
+    expect(CLIENT_SPEED_REFRESH_MS).toBe(1_000);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CLIENT_SPEED_REFRESH_MS);
+    });
+
+    expect(await screen.findByText("2.40 MB")).toBeInTheDocument();
+    expect(screen.getByText("9.10 MB")).toBeInTheDocument();
+    expect(useFetch).toHaveBeenCalledTimes(2);
   });
 });
