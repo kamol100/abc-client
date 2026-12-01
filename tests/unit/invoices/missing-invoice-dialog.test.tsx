@@ -97,7 +97,8 @@ function renderDialog() {
 }
 
 const listDialog = () => screen.getByRole("region", { name: "invoice.missing.title" });
-const confirmDialog = () => screen.getByRole("region", { name: "invoice.missing.confirm.title" });
+const restOfMonth = () =>
+    within(listDialog()).getByRole("radio", { name: /invoice\.missing\.mode\.rest_of_month\.label/ });
 const createButton = () => within(listDialog()).getByRole("button", { name: /invoice\.missing\.create/ });
 
 describe("Missing invoice dialog", () => {
@@ -155,13 +156,12 @@ describe("Missing invoice dialog", () => {
         expect(createButton()).toHaveProperty("disabled", true);
     });
 
-    // একজন ক্লায়েন্ট বেছে পুরো মাসের ইনভয়েস নিশ্চিত করলে শুধু সেই ক্লায়েন্ট ও "full_month" পাঠানো হয়।
-    it("Missing invoice dialog - one client, full month confirmed: only that client is sent with the full month mode", async () => {
+    // একজন ক্লায়েন্ট বেছে তৈরি বোতাম চাপলে আলাদা নিশ্চিতকরণ ছাড়াই শুধু সেই ক্লায়েন্ট ও "full_month" পাঠানো হয়।
+    it("Missing invoice dialog - one client, create clicked: only that client is sent with the full month mode", async () => {
         const user = renderDialog();
 
         await user.click(screen.getByRole("checkbox", { name: "Karim" }));
         await user.click(createButton());
-        await user.click(within(confirmDialog()).getByRole("button", { name: "invoice.missing.confirm.submit" }));
 
         expect(api.mutate).toHaveBeenCalledTimes(1);
         expect(api.mutate).toHaveBeenCalledWith({
@@ -171,19 +171,19 @@ describe("Missing invoice dialog", () => {
         });
     });
 
-    // নিশ্চিতকরণ উইন্ডোতে দুই ধরনের মোট টাকা দেখায়; "মাসের বাকি দিন" বেছে নিলে সেই ধরন পাঠানো হয়।
+    // "বিলের সময়কাল" অংশে দুই ধরনের মোট টাকা দেখায়; "মাসের বাকি দিন" বেছে নিলে তৈরি বোতামে সেই মোট ও সেই ধরন পাঠানো হয়।
     it("Missing invoice dialog - rest of month chosen: both totals are shown and the rest of month mode is sent", async () => {
         const user = renderDialog();
 
         await user.click(screen.getByRole("checkbox", { name: "invoice.missing.select_all" }));
+
+        const list = within(listDialog());
+        expect(list.getByText("800")).toBeTruthy();
+        expect(list.getByText("267")).toBeTruthy();
+
+        await user.click(restOfMonth());
+        expect(createButton().textContent).toContain('"amount":"267"');
         await user.click(createButton());
-
-        const confirm = within(confirmDialog());
-        expect(confirm.getByText("800")).toBeTruthy();
-        expect(confirm.getByText("267")).toBeTruthy();
-
-        await user.click(confirm.getByRole("radio", { name: "invoice.missing.mode.rest_of_month.label" }));
-        await user.click(confirm.getByRole("button", { name: "invoice.missing.confirm.submit" }));
 
         expect(api.mutate).toHaveBeenCalledWith({
             client_ids: ["client-1", "client-2"],
@@ -192,19 +192,13 @@ describe("Missing invoice dialog", () => {
         });
     });
 
-    // মাসে বিল করার দিন বাকি না থাকলে "মাসের বাকি দিন" বেছে নেওয়া যায় না।
-    it("Missing invoice dialog - no billing days left: the rest of month option is disabled", async () => {
+    // মাসে বিল করার দিন বাকি না থাকলে "মাসের বাকি দিন" বেছে নেওয়া যায় না এবং কারণ দেখায়।
+    it("Missing invoice dialog - no billing days left: the rest of month option is disabled", () => {
         setList([client({ rest_of_month_amount: 0 })], 0);
-        const user = renderDialog();
+        renderDialog();
 
-        await user.click(screen.getByRole("checkbox", { name: "Rahim" }));
-        await user.click(createButton());
-
-        const confirm = within(confirmDialog());
-        expect(
-            confirm.getByRole("radio", { name: "invoice.missing.mode.rest_of_month.label" }),
-        ).toHaveProperty("disabled", true);
-        expect(confirm.getByText("invoice.missing.mode.rest_of_month.unavailable")).toBeTruthy();
+        expect(restOfMonth()).toHaveProperty("disabled", true);
+        expect(screen.getByText("invoice.missing.mode.rest_of_month.unavailable")).toBeTruthy();
     });
 
     // সব ক্লায়েন্টের ইনভয়েস থাকলে খালি বার্তা দেখায় এবং তৈরি বোতাম বন্ধ থাকে।
@@ -257,9 +251,8 @@ describe("Missing invoice dialog", () => {
 
         expect(screen.getByRole("checkbox", { name: "Karim" }).getAttribute("aria-checked")).toBe("true");
 
+        expect(screen.getByText('invoice.missing.sms_count {"count":1}')).toBeTruthy();
         await user.click(createButton());
-        expect(within(confirmDialog()).getByText('invoice.missing.confirm.sms {"count":1}')).toBeTruthy();
-        await user.click(within(confirmDialog()).getByRole("button", { name: "invoice.missing.confirm.submit" }));
 
         expect(api.mutate).toHaveBeenCalledWith({
             client_ids: ["client-1", "client-2"],
@@ -297,7 +290,6 @@ describe("Missing invoice dialog", () => {
         await user.click(screen.getByRole("checkbox", { name: "Karim" }));
         await user.click(screen.getByRole("checkbox", { name: "invoice.missing.sms_selected" }));
         await user.click(createButton());
-        await user.click(within(confirmDialog()).getByRole("button", { name: "invoice.missing.confirm.submit" }));
 
         expect(api.mutate).toHaveBeenCalledWith({
             client_ids: ["client-1", "client-2"],
@@ -314,5 +306,62 @@ describe("Missing invoice dialog", () => {
         expect(screen.getByText("invoice.missing.sms_off")).toBeTruthy();
         expect(screen.getByRole("checkbox", { name: "invoice.missing.sms: Rahim" })).toHaveProperty("disabled", true);
         expect(screen.getByRole("checkbox", { name: "invoice.missing.sms_selected" })).toHaveProperty("disabled", true);
+    });
+
+    // খোঁজার ঘরে নাম বা ফোন লিখলে শুধু মিলে যাওয়া ক্লায়েন্ট দেখায়; কেউ না মিললে "মেলেনি" বার্তা দেখায়।
+    it("Missing invoice dialog - search typed: only matching clients are listed, and a message shows when none match", async () => {
+        setList([
+            client({ uuid: "client-1", name: "Rahim", phone: "01700000001" }),
+            client({ uuid: "client-2", name: "Karim", phone: "01800000002", pppoe_username: "karim" }),
+        ]);
+        const user = renderDialog();
+        const search = screen.getByRole("searchbox", { name: "invoice.missing.search" });
+
+        await user.type(search, "0180");
+        expect(screen.queryByText("Rahim")).toBeNull();
+        expect(screen.getByText("Karim")).toBeTruthy();
+
+        await user.clear(search);
+        await user.type(search, "nobody");
+        expect(screen.getByText("invoice.missing.no_match")).toBeTruthy();
+    });
+
+    // "দেখে নিন" ফিল্টারে শুধু দাম ০ বা আবার বিল হবে এমন ক্লায়েন্ট দেখায়, সাথে প্রতিটি ফিল্টারের সংখ্যা।
+    it("Missing invoice dialog - needs a look filter: only clients with no price or a later auto bill are listed", async () => {
+        setList([
+            client({ uuid: "client-1", name: "Rahim" }),
+            client({ uuid: "client-2", name: "Karim", package_price: 0, full_month_amount: 0 }),
+            client({ uuid: "client-3", name: "Salim", billing_type: "manual", billed_again_later: true }),
+        ]);
+        const user = renderDialog();
+        const attention = screen.getByRole("button", { name: /invoice\.missing\.filter\.attention/ });
+
+        expect(attention.textContent).toContain("2");
+        await user.click(attention);
+
+        expect(attention.getAttribute("aria-pressed")).toBe("true");
+        expect(screen.queryByText("Rahim")).toBeNull();
+        expect(screen.getByText("Karim")).toBeTruthy();
+        expect(screen.getByText("Salim")).toBeTruthy();
+    });
+
+    // ফিল্টার চালু থাকলে "সব নির্বাচন" শুধু দেখানো ক্লায়েন্টদের নির্বাচন করে; লুকানো ক্লায়েন্ট পাঠানো হয় না।
+    it("Missing invoice dialog - select all with the manual filter on: only the listed clients are selected and sent", async () => {
+        setList([
+            client({ uuid: "client-1", name: "Rahim", billing_type: "auto" }),
+            client({ uuid: "client-2", name: "Karim", billing_type: "manual" }),
+        ]);
+        const user = renderDialog();
+
+        await user.click(screen.getByRole("button", { name: /invoice\.missing\.filter\.manual/ }));
+        await user.click(screen.getByRole("checkbox", { name: "invoice.missing.select_all" }));
+        expect(createButton().textContent).toContain('"count":1');
+        await user.click(createButton());
+
+        expect(api.mutate).toHaveBeenCalledWith({
+            client_ids: ["client-2"],
+            mode: "full_month",
+            sms_client_ids: [],
+        });
     });
 });

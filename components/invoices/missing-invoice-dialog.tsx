@@ -4,12 +4,13 @@ import { FC, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import { FileCheck2, TriangleAlert } from "lucide-react";
+import { FileCheck2, SearchIcon, TriangleAlert } from "lucide-react";
 import { MyDialog } from "@/components/my-dialog";
 import MyButton from "@/components/my-button";
 import { MISSING_INVOICES_KEY } from "@/components/invoices/missing-invoice-button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import useApiMutation from "@/hooks/use-api-mutation";
@@ -50,13 +51,39 @@ type MissingInvoiceList = {
 type MissingInvoiceResult = { queued: number; skipped: number };
 type MissingInvoicePayload = { client_ids: string[]; mode: MissingInvoiceMode; sms_client_ids: string[] };
 
+type ClientFilter = "all" | "auto" | "manual" | "attention";
+
 const SKELETON_ROWS = 6;
+const FILTERS: ClientFilter[] = ["all", "auto", "manual", "attention"];
+const MODES: MissingInvoiceMode[] = ["full_month", "rest_of_month"];
 
 const BILLING_TYPE_LABELS: Record<string, string> = {
     auto: "common.auto",
     manual: "common.manual",
     no_invoice_this_month: "common.no_invoice_this_month",
 };
+
+// Mobile: client and amount. From sm: client, package, invoice day, amount.
+const ROW_GRID = "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-3 sm:grid-cols-[minmax(0,1fr)_8rem_5rem_6rem]";
+// The SMS column sits outside the row's label, so ticking it never toggles the client.
+const SMS_CELL = "flex w-12 shrink-0 justify-center";
+
+/** No price, or auto billing bills the client again later this month. */
+const needsAttention = (client: MissingInvoiceClient) =>
+    toNumber(client.package_price) <= 0 || client.billed_again_later;
+
+function matchesFilter(client: MissingInvoiceClient, filter: ClientFilter): boolean {
+    if (filter === "all") return true;
+    if (filter === "attention") return needsAttention(client);
+    return client.billing_type === filter;
+}
+
+function matchesSearch(client: MissingInvoiceClient, search: string): boolean {
+    if (!search) return true;
+    return [client.name, client.client_id, client.phone, client.pppoe_username]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(search));
+}
 
 function monthLabel(month: string | undefined, language: string): string {
     if (!month) return "";
@@ -75,8 +102,9 @@ const MissingInvoiceDialog: FC<MissingInvoiceDialogProps> = ({ open, onOpenChang
     const queryClient = useQueryClient();
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [smsIds, setSmsIds] = useState<string[]>([]);
-    const [confirmOpen, setConfirmOpen] = useState(false);
     const [mode, setMode] = useState<MissingInvoiceMode>("full_month");
+    const [filter, setFilter] = useState<ClientFilter>("all");
+    const [search, setSearch] = useState("");
 
     const { data, isLoading, isError } = useApiQuery<ApiResponse<MissingInvoiceList>>({
         queryKey: [MISSING_INVOICES_KEY],
@@ -91,12 +119,25 @@ const MissingInvoiceDialog: FC<MissingInvoiceDialogProps> = ({ open, onOpenChang
     const clients = useMemo(() => data?.data?.clients ?? [], [data]);
     const remainingDays = toNumber(data?.data?.remaining_days);
     const month = monthLabel(data?.data?.month, i18n.language);
+    const searchTerm = search.trim().toLowerCase();
+    const visible = useMemo(
+        () => clients.filter((client) => matchesFilter(client, filter) && matchesSearch(client, searchTerm)),
+        [clients, filter, searchTerm],
+    );
+    const filterCounts = useMemo(
+        () =>
+            Object.fromEntries(
+                FILTERS.map((key) => [key, clients.filter((client) => matchesFilter(client, key)).length]),
+            ) as Record<ClientFilter, number>,
+        [clients],
+    );
     // A client that left the list (billed meanwhile) drops out of the selection.
     const selected = useMemo(
         () => clients.filter((client) => selectedIds.includes(client.uuid)),
         [clients, selectedIds],
     );
-    const allSelected = clients.length > 0 && selected.length === clients.length;
+    // "Select all" works on the clients the search and filter show.
+    const allVisibleSelected = visible.length > 0 && visible.every((client) => selectedIds.includes(client.uuid));
     const dueSmsEnabled = data?.data?.due_sms_enabled === true;
     // The SMS needs the company setting and a phone number on the client.
     const canSms = (client: MissingInvoiceClient) => dueSmsEnabled && Boolean(client.phone);
@@ -104,6 +145,7 @@ const MissingInvoiceDialog: FC<MissingInvoiceDialogProps> = ({ open, onOpenChang
     const smsClients = smsCapable.filter((client) => smsIds.includes(client.uuid));
     const allSms = smsCapable.length > 0 && smsClients.length === smsCapable.length;
     const canBillRest = remainingDays > 0;
+    const activeMode: MissingInvoiceMode = canBillRest ? mode : "full_month";
 
     const totals = useMemo(
         () => ({
@@ -123,7 +165,7 @@ const MissingInvoiceDialog: FC<MissingInvoiceDialogProps> = ({ open, onOpenChang
             if (skipped > 0) toast.info(t("invoice.missing.skipped", { count: skipped }));
             setSelectedIds([]);
             setSmsIds([]);
-            setConfirmOpen(false);
+            setMode("full_month");
             onOpenChange(false);
             [MISSING_INVOICES_KEY, "invoices", "clients"].forEach((key) =>
                 queryClient.invalidateQueries({ queryKey: [key] }),
@@ -137,6 +179,15 @@ const MissingInvoiceDialog: FC<MissingInvoiceDialogProps> = ({ open, onOpenChang
         );
         // A client that is not billed gets no SMS.
         if (!checked) setSmsIds((current) => current.filter((id) => id !== uuid));
+    };
+
+    const toggleVisible = (checked: boolean) => {
+        const ids = visible.map((client) => client.uuid);
+        setSelectedIds((current) => {
+            const others = current.filter((id) => !ids.includes(id));
+            return checked ? [...others, ...ids] : others;
+        });
+        if (!checked) setSmsIds((current) => current.filter((id) => !ids.includes(id)));
     };
 
     const toggleSms = (uuid: string, checked: boolean) => {
@@ -155,260 +206,297 @@ const MissingInvoiceDialog: FC<MissingInvoiceDialogProps> = ({ open, onOpenChang
         });
     };
 
-    const openConfirm = () => {
-        setMode("full_month");
-        setConfirmOpen(true);
-    };
+    const submit = () =>
+        createInvoices({
+            client_ids: selected.map((client) => client.uuid),
+            mode: activeMode,
+            sms_client_ids: smsClients.map((client) => client.uuid),
+        });
 
-    const options: { value: MissingInvoiceMode; disabled: boolean; hint: string }[] = [
-        { value: "full_month", disabled: false, hint: t("invoice.missing.mode.full_month.hint") },
-        {
-            value: "rest_of_month",
-            disabled: !canBillRest,
-            hint: canBillRest
-                ? t("invoice.missing.mode.rest_of_month.hint", { days: remainingDays })
-                : t("invoice.missing.mode.rest_of_month.unavailable"),
-        },
-    ];
+    const modeHint =
+        activeMode === "rest_of_month"
+            ? t("invoice.missing.mode.rest_of_month.hint", { days: remainingDays })
+            : canBillRest
+              ? t("invoice.missing.mode.full_month.hint")
+              : t("invoice.missing.mode.rest_of_month.unavailable");
 
     return (
-        <>
-            <MyDialog
-                open={open}
-                onOpenChange={onOpenChange}
-                title="invoice.missing.title"
-                size="3xl"
-                footer={({ close }) => (
-                    <>
-                        <MyButton
-                            action="cancel"
-                            variant="outline"
-                            size="default"
-                            onClick={close}
-                            title={t("common.cancel")}
-                        />
-                        <MyButton
-                            action="create"
-                            variant="default"
-                            size="default"
-                            onClick={openConfirm}
-                            disabled={selected.length === 0}
-                            title={t("invoice.missing.create", { count: selected.length })}
-                        />
-                    </>
-                )}
-            >
-                <div className="space-y-3">
+        <MyDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title="invoice.missing.title"
+            size="4xl"
+            loading={isPending}
+            footer={({ close, loading }) => (
+                <>
+                    <MyButton
+                        action="cancel"
+                        variant="outline"
+                        size="default"
+                        onClick={close}
+                        disabled={loading}
+                        title={t("common.cancel")}
+                    />
+                    <MyButton
+                        action="create"
+                        variant="default"
+                        size="default"
+                        loading={loading}
+                        onClick={submit}
+                        disabled={selected.length === 0}
+                        title={t("invoice.missing.create", {
+                            count: selected.length,
+                            amount: formatMoney(totals[activeMode]),
+                        })}
+                    />
+                </>
+            )}
+        >
+            <div className="space-y-3">
+                <div className="space-y-1">
                     {/* One line is reserved so the list does not move when the month arrives. */}
                     <p className="min-h-5 text-sm text-muted-foreground">
-                        {month ? t("invoice.missing.description", { month }) : ""}
+                        {month ? t("invoice.missing.description", { month, count: clients.length }) : ""}
                     </p>
                     {/* Reserved too, so the list does not move when the setting arrives. */}
                     <p className="min-h-4 text-xs text-muted-foreground">
                         {data && !dueSmsEnabled ? t("invoice.missing.sms_off") : ""}
                     </p>
-                    <div className="rounded-md border">
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-muted/50 px-3 py-2">
-                            <label className="flex items-center gap-3">
-                                <Checkbox
-                                    checked={allSelected}
-                                    disabled={clients.length === 0}
-                                    onCheckedChange={(checked) => {
-                                        setSelectedIds(checked === true ? clients.map((client) => client.uuid) : []);
-                                        if (checked !== true) setSmsIds([]);
-                                    }}
-                                    aria-label={t("invoice.missing.select_all")}
-                                />
-                                <span className="text-sm font-medium">{t("invoice.missing.select_all")}</span>
-                            </label>
-                            <label className="flex items-center gap-2">
-                                <Checkbox
-                                    className="h-3.5 w-3.5"
-                                    checked={allSms}
-                                    disabled={smsCapable.length === 0}
-                                    onCheckedChange={(checked) => toggleAllSms(checked === true)}
-                                    aria-label={t("invoice.missing.sms_selected")}
-                                />
-                                <span className="text-xs text-muted-foreground">
-                                    {t("invoice.missing.sms_selected")}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative min-w-0 flex-1 basis-56">
+                        <SearchIcon
+                            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden
+                        />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder={t("invoice.missing.search")}
+                            aria-label={t("invoice.missing.search")}
+                            className="pl-9"
+                        />
+                    </div>
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("invoice.missing.filter.label")}>
+                        {FILTERS.map((key) => (
+                            <MyButton
+                                key={key}
+                                type="button"
+                                variant={filter === key ? "default" : "outline"}
+                                size="sm"
+                                aria-pressed={filter === key}
+                                onClick={() => setFilter(key)}
+                                className="rounded-full"
+                            >
+                                {key === "attention" && filterCounts.attention > 0 && (
+                                    <TriangleAlert className="h-3.5 w-3.5" aria-hidden />
+                                )}
+                                {t(`invoice.missing.filter.${key}`)}
+                                <span className="tabular-nums opacity-80">{filterCounts[key]}</span>
+                            </MyButton>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="rounded-md border">
+                    <div className="flex items-center gap-3 border-b bg-muted/50 px-3 py-2 text-xs font-medium text-muted-foreground">
+                        <label className="flex min-w-0 flex-1 items-center gap-3">
+                            <Checkbox
+                                checked={allVisibleSelected}
+                                disabled={visible.length === 0}
+                                onCheckedChange={(checked) => toggleVisible(checked === true)}
+                                aria-label={t("invoice.missing.select_all")}
+                            />
+                            <span className={ROW_GRID}>
+                                <span className="truncate">
+                                    {t("invoice.missing.selected", { selected: selected.length, total: clients.length })}
                                 </span>
-                            </label>
-                            <span className="ml-auto text-sm tabular-nums text-muted-foreground">
-                                {t("invoice.missing.selected", { selected: selected.length, total: clients.length })}
+                                <span className="hidden sm:block">{t("invoice.missing.column.package")}</span>
+                                <span className="hidden text-right sm:block">{t("invoice.missing.column.invoice_day")}</span>
+                                <span className="text-right">{t("invoice.missing.column.amount")}</span>
                             </span>
-                        </div>
-                        {/* Fixed height: loading, empty and loaded lists take the same room. */}
-                        <div className="h-96 divide-y overflow-y-auto">
-                            {isLoading ? (
-                                Array.from({ length: SKELETON_ROWS }, (_, index) => (
-                                    <div key={index} className="flex items-center gap-3 px-3 py-2" aria-hidden>
-                                        <Skeleton className="h-4 w-4 shrink-0" />
-                                        <div className="min-w-0 flex-1 space-y-1.5">
-                                            <Skeleton className="h-4 w-40" />
-                                            <Skeleton className="h-3 w-56" />
-                                            <Skeleton className="h-3 w-32" />
-                                        </div>
-                                        <Skeleton className="h-4 w-12 shrink-0" />
+                        </label>
+                        <label className={cn(SMS_CELL, "items-center gap-1.5")}>
+                            <Checkbox
+                                className="h-3.5 w-3.5"
+                                checked={allSms}
+                                disabled={smsCapable.length === 0}
+                                onCheckedChange={(checked) => toggleAllSms(checked === true)}
+                                aria-label={t("invoice.missing.sms_selected")}
+                            />
+                            <span>{t("invoice.missing.column.sms")}</span>
+                        </label>
+                    </div>
+
+                    {/* Fixed height: loading, empty, filtered and loaded lists take the same room. */}
+                    <div className="h-[22rem] divide-y overflow-y-auto">
+                        {isLoading ? (
+                            Array.from({ length: SKELETON_ROWS }, (_, index) => (
+                                <div key={index} className="flex items-center gap-3 px-3 py-2.5" aria-hidden>
+                                    <Skeleton className="h-4 w-4 shrink-0" />
+                                    <div className="min-w-0 flex-1 space-y-1.5">
+                                        <Skeleton className="h-4 w-40" />
+                                        <Skeleton className="h-3 w-56" />
                                     </div>
-                                ))
-                            ) : clients.length === 0 ? (
-                                <div className="flex h-full flex-col items-center justify-center gap-3 px-3 text-center text-muted-foreground">
-                                    <FileCheck2 className="h-10 w-10" aria-hidden />
-                                    <p className="text-sm">
-                                        {t(isError ? "common.request_failed" : "invoice.missing.empty")}
-                                    </p>
+                                    <Skeleton className="h-4 w-14 shrink-0" />
+                                    <Skeleton className="mx-4 h-4 w-4 shrink-0" />
                                 </div>
-                            ) : (
-                                clients.map((client) => (
-                                    <div key={client.uuid} className="px-3 py-2 hover:bg-muted/50">
-                                        <label className="flex cursor-pointer items-center gap-3">
+                            ))
+                        ) : visible.length === 0 ? (
+                            <div className="flex h-full flex-col items-center justify-center gap-3 px-3 text-center text-muted-foreground">
+                                <FileCheck2 className="h-10 w-10" aria-hidden />
+                                <p className="text-sm">
+                                    {t(
+                                        isError
+                                            ? "common.request_failed"
+                                            : clients.length === 0
+                                              ? "invoice.missing.empty"
+                                              : "invoice.missing.no_match",
+                                    )}
+                                </p>
+                            </div>
+                        ) : (
+                            visible.map((client) => {
+                                const isSelected = selectedIds.includes(client.uuid);
+                                const noPrice = toNumber(client.package_price) <= 0;
+                                return (
+                                    <div
+                                        key={client.uuid}
+                                        className={cn(
+                                            "flex items-start gap-3 px-3 py-2.5 hover:bg-muted/50",
+                                            isSelected && "bg-muted/40",
+                                        )}
+                                    >
+                                        <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
                                             <Checkbox
-                                                checked={selectedIds.includes(client.uuid)}
+                                                className="mt-0.5"
+                                                checked={isSelected}
                                                 onCheckedChange={(checked) => toggleClient(client.uuid, checked === true)}
                                                 aria-label={client.name}
                                             />
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    <p className="truncate text-sm font-medium">{client.name}</p>
-                                                    {client.billing_type && (
-                                                        <Badge variant="outline" className="shrink-0 px-1.5 py-0 font-normal">
-                                                            {BILLING_TYPE_LABELS[client.billing_type]
-                                                                ? t(BILLING_TYPE_LABELS[client.billing_type])
-                                                                : client.billing_type}
-                                                        </Badge>
+                                            <span className={ROW_GRID}>
+                                                <span className="min-w-0">
+                                                    <span className="flex items-center gap-2">
+                                                        <span className="truncate text-sm font-medium">{client.name}</span>
+                                                        {client.billing_type && (
+                                                            <Badge
+                                                                variant="outline"
+                                                                className="shrink-0 px-1.5 py-0 font-normal"
+                                                            >
+                                                                {BILLING_TYPE_LABELS[client.billing_type]
+                                                                    ? t(BILLING_TYPE_LABELS[client.billing_type])
+                                                                    : client.billing_type}
+                                                            </Badge>
+                                                        )}
+                                                    </span>
+                                                    <span className="hidden truncate text-xs text-muted-foreground sm:block">
+                                                        {[client.pppoe_username, client.phone].filter(Boolean).join(" · ")}
+                                                    </span>
+                                                    {/* On a phone the package and invoice day have no column of their own. */}
+                                                    <span className="block truncate text-xs text-muted-foreground sm:hidden">
+                                                        {[
+                                                            client.pppoe_username,
+                                                            client.package_name,
+                                                            t("invoice.missing.invoice_day", { day: client.invoice_day }),
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(" · ")}
+                                                    </span>
+                                                    {noPrice && (
+                                                        <span className="flex items-center gap-1 text-xs text-destructive">
+                                                            <TriangleAlert className="h-3 w-3 shrink-0" aria-hidden />
+                                                            {t("invoice.missing.no_price")}
+                                                        </span>
                                                     )}
-                                                </div>
-                                                <p className="truncate text-xs text-muted-foreground">
-                                                    {[client.pppoe_username, client.package_name]
-                                                        .filter(Boolean)
-                                                        .join(" · ")}
-                                                </p>
-                                                {toNumber(client.package_price) <= 0 && (
-                                                    <p className="flex items-center gap-1 text-xs text-destructive">
-                                                        <TriangleAlert className="h-3 w-3 shrink-0" aria-hidden />
-                                                        {t("invoice.missing.no_price")}
-                                                    </p>
-                                                )}
-                                                {client.billed_again_later && (
-                                                    <p className="flex items-center gap-1 text-xs text-destructive">
-                                                        <TriangleAlert className="h-3 w-3 shrink-0" aria-hidden />
-                                                        {t("invoice.missing.billed_again_later", { day: client.invoice_day })}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className="shrink-0 text-right">
-                                                <p className="text-sm font-medium tabular-nums">
+                                                    {client.billed_again_later && (
+                                                        <span className="flex items-center gap-1 text-xs text-destructive">
+                                                            <TriangleAlert className="h-3 w-3 shrink-0" aria-hidden />
+                                                            {t("invoice.missing.billed_again_later", {
+                                                                day: client.invoice_day,
+                                                            })}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <span className="hidden truncate text-sm text-muted-foreground sm:block">
+                                                    {client.package_name ?? "—"}
+                                                </span>
+                                                <span className="hidden text-right text-sm tabular-nums text-muted-foreground sm:block">
+                                                    {client.invoice_day}
+                                                </span>
+                                                <span
+                                                    className={cn(
+                                                        "text-right text-sm font-medium tabular-nums",
+                                                        noPrice && "text-destructive",
+                                                    )}
+                                                >
                                                     {formatMoney(client.full_month_amount)}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {t("invoice.missing.invoice_day", { day: client.invoice_day })}
-                                                </p>
-                                            </div>
+                                                </span>
+                                            </span>
                                         </label>
-                                        {/* Lined up with the client's name, under the row's own checkbox. */}
-                                        <label
-                                            className={cn(
-                                                "ml-7 mt-1.5 flex w-fit items-center gap-2 text-xs text-muted-foreground",
-                                                canSms(client) ? "cursor-pointer" : "cursor-not-allowed opacity-60",
-                                            )}
-                                        >
+                                        <span className={cn(SMS_CELL, "pt-0.5")}>
                                             <Checkbox
-                                                className="h-3.5 w-3.5"
                                                 checked={canSms(client) && smsIds.includes(client.uuid)}
                                                 disabled={!canSms(client)}
                                                 onCheckedChange={(checked) => toggleSms(client.uuid, checked === true)}
                                                 aria-label={`${t("invoice.missing.sms")}: ${client.name}`}
                                             />
-                                            {t("invoice.missing.sms")}
-                                        </label>
+                                        </span>
                                     </div>
-                                ))
-                            )}
-                        </div>
+                                );
+                            })
+                        )}
                     </div>
                 </div>
-            </MyDialog>
 
-            <MyDialog
-                open={confirmOpen}
-                onOpenChange={setConfirmOpen}
-                title="invoice.missing.confirm.title"
-                titleValues={{ count: selected.length }}
-                size="md"
-                loading={isPending}
-                footer={({ close, loading }) => (
-                    <>
-                        <MyButton
-                            action="cancel"
-                            variant="outline"
-                            size="default"
-                            onClick={close}
-                            disabled={loading}
-                            title={t("common.cancel")}
-                        />
-                        <MyButton
-                            action="save"
-                            variant="default"
-                            size="default"
-                            loading={loading}
-                            disabled={selected.length === 0}
-                            onClick={() =>
-                                createInvoices({
-                                    client_ids: selected.map((client) => client.uuid),
-                                    mode,
-                                    sms_client_ids: smsClients.map((client) => client.uuid),
-                                })
-                            }
-                            title={t("invoice.missing.confirm.submit")}
-                        />
-                    </>
-                )}
-            >
-                <div className="space-y-3">
-                    <p className="text-sm text-muted-foreground">
-                        {t("invoice.missing.confirm.description", { month })}
-                    </p>
-                    <RadioGroup
-                        value={mode}
-                        onValueChange={(value) => setMode(value as MissingInvoiceMode)}
-                        aria-label={t("invoice.missing.confirm.title", { count: selected.length })}
-                    >
-                        {options.map((option) => (
-                            <label
-                                key={option.value}
-                                className={cn(
-                                    "flex items-start gap-3 rounded-md border p-3",
-                                    option.disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-                                    mode === option.value && "border-primary bg-muted/50",
-                                )}
-                            >
-                                <RadioGroupItem
-                                    value={option.value}
-                                    disabled={option.disabled}
-                                    className="mt-0.5"
-                                    aria-label={t(`invoice.missing.mode.${option.value}.label`)}
-                                />
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-medium">
-                                        {t(`invoice.missing.mode.${option.value}.label`)}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">{option.hint}</p>
-                                </div>
-                                <p className="shrink-0 text-sm font-medium tabular-nums">
-                                    {formatMoney(totals[option.value])}
-                                </p>
-                            </label>
-                        ))}
-                    </RadioGroup>
-                    <p className="text-xs text-muted-foreground">{t("invoice.missing.confirm.note")}</p>
-                    {smsClients.length > 0 && (
-                        <p className="text-xs text-muted-foreground">
-                            {t("invoice.missing.confirm.sms", { count: smsClients.length })}
-                        </p>
-                    )}
+                <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <span className="text-sm font-medium text-muted-foreground">{t("invoice.missing.bill_for")}</span>
+                        <RadioGroup
+                            value={activeMode}
+                            onValueChange={(value) => setMode(value as MissingInvoiceMode)}
+                            aria-label={t("invoice.missing.bill_for")}
+                            className="flex flex-wrap gap-1 rounded-lg bg-muted p-1"
+                        >
+                            {MODES.map((value) => {
+                                const disabled = value === "rest_of_month" && !canBillRest;
+                                return (
+                                    <label
+                                        key={value}
+                                        className={cn(
+                                            "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm",
+                                            disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                                            activeMode === value && "bg-background font-medium shadow-sm",
+                                        )}
+                                    >
+                                        <RadioGroupItem
+                                            value={value}
+                                            disabled={disabled}
+                                            aria-label={t(`invoice.missing.mode.${value}.label`, {
+                                                days: remainingDays,
+                                            })}
+                                        />
+                                        <span>
+                                            {t(`invoice.missing.mode.${value}.label`, { days: remainingDays })}
+                                        </span>
+                                        <span className="tabular-nums text-muted-foreground">
+                                            {formatMoney(totals[value])}
+                                        </span>
+                                    </label>
+                                );
+                            })}
+                        </RadioGroup>
+                        <span className="text-xs text-muted-foreground sm:ml-auto">
+                            {t("invoice.missing.sms_count", { count: smsClients.length })}
+                        </span>
+                    </div>
+                    {/* One line each, so the footer does not move when the mode changes. */}
+                    <p className="min-h-4 text-xs text-muted-foreground">{modeHint}</p>
+                    <p className="text-xs text-muted-foreground">{t("invoice.missing.note")}</p>
                 </div>
-            </MyDialog>
-        </>
+            </div>
+        </MyDialog>
     );
 };
 
