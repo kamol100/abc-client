@@ -11,6 +11,7 @@ import {
   Receipt,
   UserCheck,
   Users,
+  WalletCards,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ export const DASHBOARD_CARD_PERMISSIONS = {
   fund: "dashboard-card.fund",
   ticket: "dashboard-card.ticket",
   productStock: "dashboard-card.product-stock",
+  resellerCollection: "dashboard-card.reseller-collection",
   invoiceExpenseGraph: "dashboard-card.invoice-expense-graph",
 } as const;
 
@@ -50,6 +52,7 @@ export const DASHBOARD_CARD_ACCENTS = {
   fund: { icon: Landmark, tone: 3 },
   ticket: { icon: LifeBuoy, tone: 4 },
   productStock: { icon: PackageOpen, tone: 5 },
+  resellerCollection: { icon: WalletCards, tone: 3 },
 } as const satisfies Record<string, DashboardCardAccent>;
 
 export const CLIENT_DATE_FILTER_OPTIONS: ReadonlyArray<{ value: DashboardDateFilter; labelKey: string }> = [

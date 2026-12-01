@@ -8,6 +8,7 @@ import DashboardResellerSummaryCard from "@/components/dashboard/items/Dashboard
 import DashboardInvoiceSummaryCard from "@/components/dashboard/items/DashboardInvoiceSummaryCard";
 import DashboardInvoicePaidSummaryCard from "@/components/dashboard/items/DashboardInvoicePaidSummaryCard";
 import DashboardStaffInvoiceCollectionCard from "@/components/dashboard/items/DashboardStaffInvoiceCollectionCard";
+import DashboardResellerCollectionCard from "@/components/dashboard/items/DashboardResellerCollectionCard";
 import DashboardExpenseSummaryCard from "@/components/dashboard/items/DashboardExpenseSummaryCard";
 import DashboardFundSummaryCard from "@/components/dashboard/items/DashboardFundSummaryCard";
 import DashboardSupportTicketCard from "@/components/dashboard/items/DashboardSupportTicketCard";
@@ -52,6 +53,11 @@ export default function DashboardOverview() {
     isInvoiceDueSummaryFetching,
     isInvoiceDueSummaryError,
 
+    resellerCollection,
+    isResellerCollectionLoading,
+    isResellerCollectionFetching,
+    isResellerCollectionError,
+
     expenseSummary,
     isExpenseSummaryLoading,
     isExpenseSummaryFetching,
@@ -92,6 +98,7 @@ export default function DashboardOverview() {
     canSee.reseller ||
     canSee.invoice ||
     canSee.invoicePaid ||
+    canSee.resellerCollection ||
     canSee.invoiceDues ||
     canSee.expense ||
     canSee.fund ||
@@ -147,6 +154,15 @@ export default function DashboardOverview() {
               isLoading={isStaffCollectionLoading}
               isRefreshing={isStaffCollectionFetching}
               isError={isStaffCollectionError}
+            />
+          )}
+
+          {canSee.resellerCollection && (
+            <DashboardResellerCollectionCard
+              data={resellerCollection}
+              isLoading={isResellerCollectionLoading}
+              isRefreshing={isResellerCollectionFetching}
+              isError={isResellerCollectionError}
             />
           )}
 

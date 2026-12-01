@@ -5125,6 +5125,7 @@
             "invoices": "Invoices",
             "invoices_due": "Invoices Due",
             "invoice_paid": "Invoice Paid",
+            "reseller_collection": "Reseller Collection",
             "total_resellers": "Resellers",
             "total_invoice": "Total Invoice",
             "total_expense": "Total Expense",
@@ -6158,6 +6159,9 @@
             },
             "dashboard_show_invoice_paid": {
                 "label": "Invoice Paid Card"
+            },
+            "dashboard_show_reseller_collection": {
+                "label": "Reseller Collection Card"
             },
             "dashboard_show_invoice_dues": {
                 "label": "Invoice Due Card"
