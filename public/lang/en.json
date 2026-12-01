@@ -4849,6 +4849,7 @@
         "delete_button": "Delete Package",
         "delete_confirmation": "Are you sure you want to delete this package?",
         "back_to_list": "Back to List",
+        "updated": "Package updated successfully",
         "name": {
             "label": "Package Name",
             "placeholder": "Enter package name",

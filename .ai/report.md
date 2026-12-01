@@ -1,3 +1,19 @@
+## Package update "Not Found" on vp / cp: fixed, with company / reseller scope — 2026-12-01
+
+Committed and merged locally on branch `fix/package-update-scope` in both repos (backend into `main`, frontend into `master`). Not pushed.
+
+- Cause: `PUT /packages/{uuid}` route binding kept `ResellerScope`, so a company user got 404 on any package given to a reseller (cp 66, 71, 72, 73; vp 27). `show`/`destroy` removed the scope for everyone, also for reseller staff.
+- `Packages::staffVisible()` (new): own company only; company staff without the reseller scope, reseller staff with it. Used by `resolveRouteBinding`, `show`, `destroy`. In `show`, reseller staff see only their own clients of the package.
+- `UpdatePackagesRequest`: whitelist. Company: name, mikrotik_profile, bandwidth, price, buying_price, network_id, note, is_reseller_package, status. Reseller staff: only `price` (required, numeric). `company_id`, `reseller_id`, `created_by` never taken from the request.
+- `StorePackagesRequest`: same whitelist; `created_by` from auth; reseller staff cannot set `buying_price` (it is what the company charges the reseller per recharge).
+- MikroTik profile guard now checks the filtered payload, not the raw request.
+- Tests: 9 new in `tests/Feature/PackagesControllerTest.php`; 8 of them fail on the old code. File: 44 passed. 28 other package-related test files: 697 passed, 5 failed (ClientControllerTest x3, ResellerBulkRechargeTest, MikroTikSimulatorTest), the same 5 fail on `main` without this change. Pint clean; phpstan: no new errors on the touched files.
+- Real local data (read-only): PUT binding for vp 27 and cp 66, 71, 72, 73 as company admin now resolves.
+- Frontend: `package-form.tsx` shows the `package.updated` toast after an edit (the update API returns no message; create still shows the server message). New keys in `en.json` / `bn.json`.
+- Frontend: `package-form-schema.ts`: in the locked (reseller user) edit form the editable field is now `price` on both pages. Before, on the Reseller Package page it was `buying_price`, which the API now ignores from reseller staff (it would have shown a success toast with nothing saved). Company users still edit `buying_price` there.
+- Frontend tests: schema test renamed to "edits only the selling price for a locked reseller package" plus a company case; new `tests/unit/packages/package-form-toast.test.tsx` (2). `scripts/ai/typecheck` passed. Full `vitest run`: 12 failed in 8 files, the same group as on `master` (incl. the `client` snapshot in real-form-payloads).
+- Not checked: browser save on vp / cp.
+
 ## Dashboard: Reseller collection card — 2026-12-01
 
 Not committed. Working tree on `feat/dashboard-reseller-collection` (branched from `master`). Backend part: `isp-backend`, same branch name (new endpoint and permission; needs `update:permission`).

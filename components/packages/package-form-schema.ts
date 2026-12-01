@@ -12,7 +12,9 @@ export const PackageFormFieldSchema = ({
   lockExceptPrice = false,
 }: Props = {}): FieldConfig[] => {
   const isReseller = packageType === "reseller";
-  const priceFieldName = isReseller ? "buying_price" : "price";
+  // A reseller user (locked form) edits only its own selling price. buying_price is what the company
+  // charges the reseller, and the API ignores it from reseller staff.
+  const priceFieldName = isReseller && !lockExceptPrice ? "buying_price" : "price";
 
   const fields: FieldConfig[] = [
     {
