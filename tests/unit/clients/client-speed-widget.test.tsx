@@ -33,7 +33,7 @@ describe("ClientSpeedWidget", () => {
     useFetch.mockReset();
     useFetch.mockResolvedValue({
       success: true,
-      data: { upload_speed: "1.20 MB", download_speed: "8.50 MB" },
+      data: { upload_speed: "1.20 Mbps", download_speed: "8.50 Mbps" },
     });
   });
 
@@ -45,8 +45,8 @@ describe("ClientSpeedWidget", () => {
   it("Client speed widget: loads the signed-in client speed from the portal endpoint", async () => {
     renderWidget({ url: "client-dashboard-speed" });
 
-    expect(await screen.findByText("1.20 MB")).toBeInTheDocument();
-    expect(screen.getByText("8.50 MB")).toBeInTheDocument();
+    expect(await screen.findByText("1.20 Mbps")).toBeInTheDocument();
+    expect(screen.getByText("8.50 Mbps")).toBeInTheDocument();
     expect(screen.getByLabelText("client.speed.upload")).toBeInTheDocument();
     expect(screen.getByLabelText("client.speed.download")).toBeInTheDocument();
     expect(useFetch).toHaveBeenCalledWith(
@@ -58,7 +58,7 @@ describe("ClientSpeedWidget", () => {
   it("Client speed widget: loads one client from the staff endpoint", async () => {
     renderWidget({ clientId: "client-uuid" });
 
-    await screen.findByText("1.20 MB");
+    await screen.findByText("1.20 Mbps");
     expect(useFetch).toHaveBeenCalledWith(
       expect.objectContaining({ url: "/clients-speed/client-uuid" }),
     );
@@ -82,19 +82,19 @@ describe("ClientSpeedWidget", () => {
   it("Client speed widget: reads the speed again every second and shows the new value", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     useFetch
-      .mockResolvedValueOnce({ success: true, data: { upload_speed: "1.20 MB", download_speed: "8.50 MB" } })
-      .mockResolvedValue({ success: true, data: { upload_speed: "2.40 MB", download_speed: "9.10 MB" } });
+      .mockResolvedValueOnce({ success: true, data: { upload_speed: "1.20 Mbps", download_speed: "8.50 Mbps" } })
+      .mockResolvedValue({ success: true, data: { upload_speed: "2.40 Mbps", download_speed: "9.10 Mbps" } });
 
     renderWidget({ clientId: "client-uuid" });
-    expect(await screen.findByText("1.20 MB")).toBeInTheDocument();
+    expect(await screen.findByText("1.20 Mbps")).toBeInTheDocument();
     expect(CLIENT_SPEED_REFRESH_MS).toBe(1_000);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(CLIENT_SPEED_REFRESH_MS);
     });
 
-    expect(await screen.findByText("2.40 MB")).toBeInTheDocument();
-    expect(screen.getByText("9.10 MB")).toBeInTheDocument();
+    expect(await screen.findByText("2.40 Mbps")).toBeInTheDocument();
+    expect(screen.getByText("9.10 Mbps")).toBeInTheDocument();
     expect(useFetch).toHaveBeenCalledTimes(2);
   });
 });
