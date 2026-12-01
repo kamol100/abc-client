@@ -9,6 +9,16 @@ Frontend only, branch `feat/missing-invoice-redesign`, not committed. Design pic
 - Tests: `missing-invoice-dialog.test.tsx` updated for the single step, 3 new (search, needs-a-look filter, select all under a filter). `tests/unit/invoices`: 147 passed. `scripts/ai/typecheck` passed. Full `vitest run`: 12 failed in 8 files (form builder snapshots, reseller client table, column visibility, menu items, client dashboard info, client map rows); the same 12 fail on master without this change.
 - Not checked: browser (light/dark, mobile/desktop, slow load), as required by UI-update.mdc.
 
+## Activity-log delete limited to the owner — 2026-12-01
+
+Backend only, branch `fix/activity-log-delete-scope` in `isp-backend`, commit `358ae8f8` merged into backend `main` as `e05351b1`. Not pushed.
+
+- Bug: `DELETE /activity-logs/{id}` deleted any row by id, so a user with `activity-logs.delete` could delete another company's (or reseller's) audit log entry by guessing ids.
+- Fix: `ActivityLogsController::scopeToActor()` applies the list's owner rule to delete too. Super Admin: every company. Company staff: own company rows with no reseller. Reseller staff: own reseller rows.
+- Unchanged: an id that is missing or out of scope still returns 200 "Delete successful!" (existing tests pin this) and nothing is deleted.
+- Tests: 4 new in `tests/Feature/ActivityLogsControllerTest.php` (other company, reseller log for company staff, reseller own vs company vs sibling, Super Admin cross-company). The 3 cross-tenant tests fail on the old code. `ActivityLogsControllerTest` + `RoleActivityLogTest`: 28 passed. Pint and PHPStan clean.
+- Not done (investigation only, awaiting approval): resellers 6/7 hold the company Admin role locally, older reseller Admin roles miss permissions, `roles_id` is not validated.
+
 ## SMS sent in one job (P2) and wait-time report (P5) — 2026-12-01
 
 Backend only, branch `feat/sms-single-hop`, committed and merged locally into backend `main` (this report into frontend `master`). Not pushed.
