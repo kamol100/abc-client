@@ -7,6 +7,16 @@ Branch `feat/client-router-name` in both repos, not committed.
 - Tests: `MikroTikSimulatorTest` checks `router_name` = `dev-mikrotik` for online and offline users; `MikroTikSimulatorTest` + `NetworkMikroTikStatusTest` + `ClientControllerTest`: 172 passed; Pint clean. Frontend: 2 new tests in `client-router-info.test.tsx` (name shown after the online row; dash when missing), `tests/unit/clients`: 181 passed, 3 failed (the reseller client filter/table tests that already fail on master), `scripts/ai/typecheck` passed.
 - Not checked: browser, a real router.
 
+## Client details lists show the latest 5 rows, the rest scroll — 2026-12-01
+
+Frontend only, branch `feat/detail-list-five-rows`, not committed.
+
+- `DataTable` has a new `maxVisibleRows` prop. When the page has more rows than that, the table box is capped at the height of the header plus the first N rows. The rest scroll inside the box, under a sticky header. Pagination stays below. Row heights differ, so the cap is measured before paint (`useLayoutEffect`) and again on resize (`ResizeObserver`). It is applied with `style.maxHeight`, because Tailwind cannot hold a measured value (UI-update.mdc says no inline styles; this is the one exception, and the code comments say why). A table measured at 0 (hidden) stays uncapped until it has a size. The skeleton shows N rows.
+- Prop, not context: a context would also reach tables in dialogs opened from these rows (portals keep context).
+- `InvoiceTable`, `PaymentTable`, `TicketTable`, `ClientProductTable`, `ClientHistory` pass `maxVisibleRows` through. `client-view.tsx` sets it to 5 (`DETAIL_LIST_ROWS`) for invoices, payments, products, tickets and history; the deferred placeholder skeleton now has 5 rows. All five endpoints sort `id` desc and default to 10 per page, so the 5 shown are the latest; the other 5 on the page scroll, and later pages are reached through pagination.
+- Tests: new `tests/unit/data-table/max-visible-rows.test.tsx` (4: capped at 5 rows with 8, no cap with 5, no cap without the prop, no cap at size 0). `scripts/ai/typecheck` passed. Full `vitest run`: 12 failed, the same set as on master.
+- Not checked: browser (dev server needs a login). Check the client view as a modal, drawer and page, in light and dark, on mobile and desktop: 5 rows visible, header stays put while scrolling, no jump when data loads or pages change.
+
 ## Live speed shown in Mbps — 2026-12-01
 
 Branch `fix/live-speed-mbps` in both repos, not committed.
