@@ -22,6 +22,11 @@ export const DASHBOARD_VISIBILITY_ITEMS = [
     permission: DASHBOARD_CARD_PERMISSIONS.invoicePaid,
   },
   {
+    id: "resellerCollection",
+    settingKey: "dashboard_show_reseller_collection",
+    permission: DASHBOARD_CARD_PERMISSIONS.resellerCollection,
+  },
+  {
     id: "invoiceDues",
     settingKey: "dashboard_show_invoice_dues",
     permission: DASHBOARD_CARD_PERMISSIONS.invoiceDues,

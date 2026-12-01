@@ -140,6 +140,16 @@ export const DashboardStaffInvoiceCollectionSchema = z
   })
   .passthrough();
 
+/** Money resellers paid into their wallets (own bKash or a company recharge), before commission. */
+export const DashboardResellerCollectionSchema = z
+  .object({
+    total_amount: NumberLikeSchema.optional().default(0),
+    today_amount: NumberLikeSchema.optional().default(0),
+    this_month_amount: NumberLikeSchema.optional().default(0),
+    last_month_amount: NumberLikeSchema.optional().default(0),
+  })
+  .passthrough();
+
 export const DashboardExpenseSummarySchema = z
   .object({
     total_expense_amount: NumberLikeSchema.optional().default(0),
@@ -203,6 +213,7 @@ export type DashboardInvoiceSummary = z.infer<typeof DashboardInvoiceSummarySche
 export type DashboardInvoiceDueSummary = DashboardInvoiceSummary;
 export type DashboardInvoicePaidSummary = z.infer<typeof DashboardInvoicePaidSummarySchema>;
 export type DashboardStaffInvoiceCollection = z.infer<typeof DashboardStaffInvoiceCollectionSchema>;
+export type DashboardResellerCollection = z.infer<typeof DashboardResellerCollectionSchema>;
 
 export function hasStaffInvoiceCollection(
   data: Pick<DashboardStaffInvoiceCollection, "today_amount" | "this_month_amount" | "last_month_amount">,

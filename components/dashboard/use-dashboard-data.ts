@@ -18,6 +18,7 @@ import {
   DashboardInvoiceSummarySchema,
   DashboardInvoicePaidSummarySchema,
   DashboardStaffInvoiceCollectionSchema,
+  DashboardResellerCollectionSchema,
   hasStaffInvoiceCollection,
   DashboardTicketSummarySchema,
   DashboardTopDueInvoiceResponseSchema,
@@ -153,6 +154,18 @@ export function useDashboardData() {
   });
 
   const {
+    data: resellerCollectionResponse,
+    isLoading: isResellerCollectionLoading,
+    isFetching: isResellerCollectionFetching,
+    isError: isResellerCollectionError,
+  } = useApiQuery<ApiResponse<unknown>>({
+    queryKey: ["dashboard-reseller-collection"],
+    url: "dashboard-reseller-collection",
+    pagination: false,
+    enabled: canSee.resellerCollection,
+  });
+
+  const {
     data: expenseSummaryResponse,
     isLoading: isExpenseSummaryLoading,
     isFetching: isExpenseSummaryFetching,
@@ -282,6 +295,13 @@ export function useDashboardData() {
 
   const showStaffCollection = hasStaff && hasStaffInvoiceCollection(staffCollection);
 
+  const resellerCollection = useMemo(() => {
+    const parsed = DashboardResellerCollectionSchema.safeParse(resellerCollectionResponse?.data);
+    return parsed.success
+      ? parsed.data
+      : { total_amount: 0, today_amount: 0, this_month_amount: 0, last_month_amount: 0 };
+  }, [resellerCollectionResponse?.data]);
+
   const expenseSummary = useMemo(() => {
     const parsed = DashboardExpenseSummarySchema.safeParse(expenseSummaryResponse?.data);
     return parsed.success
@@ -352,6 +372,11 @@ export function useDashboardData() {
     isStaffCollectionLoading,
     isStaffCollectionFetching,
     isStaffCollectionError,
+
+    resellerCollection,
+    isResellerCollectionLoading,
+    isResellerCollectionFetching,
+    isResellerCollectionError,
 
     expenseSummary,
     isExpenseSummaryLoading,

@@ -1,3 +1,14 @@
+## Dashboard: Reseller collection card — 2026-12-01
+
+Not committed. Working tree on `feat/dashboard-reseller-collection` (branched from `master`). Backend part: `isp-backend`, same branch name (new endpoint and permission; needs `update:permission`).
+
+- New `components/dashboard/items/DashboardResellerCollectionCard.tsx`, same look as the Invoice paid and Expense cards: total, then today, this month, last month. Amount is what resellers paid into their wallets (own bKash or a company recharge), before commission.
+- `dashboard-constants.ts`: permission `dashboard-card.reseller-collection`, accent `WalletCards`, tone 3. `dashboard-type.ts`: `DashboardResellerCollectionSchema`. `dashboard-visibility.ts`: item `resellerCollection` with setting `dashboard_show_reseller_collection` (shows a switch in dashboard settings automatically). `use-dashboard-data.ts`: query `dashboard-reseller-collection`, only when permitted and switched on. `dashboard-overview.tsx`: card placed after Invoice paid / staff collection.
+- `public/lang/en.json`, `bn.json`: `dashboard.cards.reseller_collection` and the settings label.
+- Tests: new `tests/unit/dashboard/dashboard-reseller-collection-card.test.tsx` (2); `tests/unit/settings/fixtures/setting-values.json` gets the new setting key (same values as the other dashboard switches).
+- Checks: `scripts/ai/typecheck` passed. `vitest run tests/unit/dashboard tests/unit/settings`: 228 passed. Full `vitest run`: 12 failed in 8 files (client-area, clients reseller filter/table, data-table, form builder, maps, menu), none touched here; the same group fails on `master`.
+- Not checked: the browser (layout, dark theme).
+
 ## Missing invoices: every billing type, any invoice day, invoice-due SMS — 2026-12-01
 
 Committed on `feat/missing-invoice-all-billing-types` (branched from `master`). Backend part: `isp-backend`, same branch name.

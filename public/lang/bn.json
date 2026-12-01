@@ -5125,6 +5125,7 @@
             "invoices": "ইনভয়েস",
             "invoices_due": "ডিউ ইনভয়েস",
             "invoice_paid": "পেইড ইনভয়েস",
+            "reseller_collection": "রিসেলার কালেকশন",
             "total_resellers": "রিসেলার",
             "total_invoice": "টোটাল ইনভয়েস",
             "total_expense": "টোটাল এক্সপেন্স",
@@ -6158,6 +6159,9 @@
             },
             "dashboard_show_invoice_paid": {
                 "label": "ইনভয়েস পেইড কার্ড"
+            },
+            "dashboard_show_reseller_collection": {
+                "label": "রিসেলার কালেকশন কার্ড"
             },
             "dashboard_show_invoice_dues": {
                 "label": "ইনভয়েস ডিউ কার্ড"
