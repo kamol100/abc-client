@@ -1871,6 +1871,7 @@
             "usage_unavailable": "Unavailable",
             "usage_since": "Recorded since {{date}}",
             "router_mac": "Router Mac",
+            "router_name": "Router Name",
             "uptime": "Uptime",
             "last_logout": "Last logout",
             "is_online": "Is Online",

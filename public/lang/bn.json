@@ -1871,6 +1871,7 @@
             "usage_unavailable": "পাওয়া যায়নি",
             "usage_since": "{{date}} থেকে রেকর্ড",
             "router_mac": "রাউটার ম্যাক",
+            "router_name": "রাউটারের নাম",
             "uptime": "আপটাইম",
             "last_logout": "লাস্ট লগআউট",
             "is_online": "অনলাইন কিনা",
