@@ -44,7 +44,8 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
     const isResellerReport = variant === "reseller-clients";
     const canListClients = isResellerReport || hasPermission("clients.access");
     const canCreateClient = !isResellerReport && hasPermission("clients.create");
-    // The company's own clients only: the API lists no reseller clients.
+    // Company staff bill the company's own clients, reseller staff their reseller's clients.
+    // Not on the company's view of one reseller's clients: the API lists the caller's clients only.
     const canCreateMissingInvoices = !isResellerReport && hasPermission("invoices.missing.create");
     // A reseller's staff recharge several of their clients at once.
     const canBulkRecharge = useCanBulkRecharge() && !isResellerReport;
