@@ -130,9 +130,11 @@ export function useClientProductColumns(): ColumnDef<ProductReportRow>[] {
 
 type ClientProductTableProps = {
     clientUuid: string;
+    /** Details view: show this many rows; the rest of the page scrolls inside the table. */
+    maxVisibleRows?: number;
 };
 
-const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid }) => {
+const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibleRows }) => {
     const { hasPermission } = usePermissions();
     const allowed = hasPermission("products-out.report");
     const [, setFilter] = useState<string | null>(null);
@@ -162,6 +164,7 @@ const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid }) => {
                 />
             </div>
             <DataTable
+                maxVisibleRows={maxVisibleRows}
                 data={rows}
                 setFilter={setFilter}
                 columns={columns}

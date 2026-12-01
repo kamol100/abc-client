@@ -30,9 +30,11 @@ function RecordDisplay({ record }: { record?: Record<string, unknown> | null }) 
 
 interface Props {
     clientId: string;
+    /** Details view: show this many rows; the rest of the page scrolls inside the table. */
+    maxVisibleRows?: number;
 }
 
-const ClientHistory: FC<Props> = ({ clientId }) => {
+const ClientHistory: FC<Props> = ({ clientId, maxVisibleRows }) => {
     const { t } = useTranslation();
 
     const { data, isLoading, isFetching, setCurrentPage } =
@@ -120,6 +122,7 @@ const ClientHistory: FC<Props> = ({ clientId }) => {
 
     return (
         <DataTable
+            maxVisibleRows={maxVisibleRows}
             data={histories}
             columns={columns}
             pagination={pagination}

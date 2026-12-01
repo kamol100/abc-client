@@ -25,6 +25,8 @@ type InvoiceTableProps = {
     reportsToolbar?: boolean;
     /** Client view: the client's wallet balance, shown as an "Advance Payment" chip with the totals. */
     advancePayment?: number | string | null;
+    /** Details view: show this many rows; the rest of the page scrolls inside the table. */
+    maxVisibleRows?: number;
 };
 
 const InvoiceTable: FC<InvoiceTableProps> = ({
@@ -34,6 +36,7 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
     tableToolBar = true,
     reportsToolbar = true,
     advancePayment,
+    maxVisibleRows,
 }) => {
     const { t } = useTranslation();
     const { isMobile } = useSidebar();
@@ -143,6 +146,7 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
             )}
 
             <DataTable
+                maxVisibleRows={maxVisibleRows}
                 data={invoices}
                 setFilter={setFilter}
                 columns={columns}

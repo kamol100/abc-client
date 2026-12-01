@@ -25,13 +25,16 @@ type PaymentApiResponse = ApiResponse<PaymentListPayload>;
 type PaymentTableProps = {
     toolbarTitleKey?: string;
     filterValue?: string;
-    tableToolBar?: boolean
+    tableToolBar?: boolean;
+    /** Details view: show this many rows; the rest of the page scrolls inside the table. */
+    maxVisibleRows?: number;
 };
 
 const PaymentTable: FC<PaymentTableProps> = ({
     toolbarTitleKey = "payment.title_plural",
     filterValue,
-    tableToolBar = true
+    tableToolBar = true,
+    maxVisibleRows,
 }) => {
     const [filter, setFilter] = useState<string | null>(filterValue ?? null);
     const { hasPermission } = usePermissions();
@@ -86,6 +89,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
             {!tableToolBar && <div className="flex flex-wrap gap-2">{totalChip}{walletChip}</div>}
 
             <DataTable
+                maxVisibleRows={maxVisibleRows}
                 data={payments}
                 setFilter={setFilter}
                 toolbar={toolbar}

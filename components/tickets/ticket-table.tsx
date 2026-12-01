@@ -14,9 +14,11 @@ interface TicketTableProps {
     clientId?: string;
     filterValue?: string;
     tableToolBar?: boolean;
+    /** Details view: show this many rows; the rest of the page scrolls inside the table. */
+    maxVisibleRows?: number;
 }
 
-const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar = true }) => {
+const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar = true, maxVisibleRows }) => {
     const { t } = useTranslation();
     const [filter, setFilter] = useState<string | null>(filterValue ?? null);
 
@@ -59,6 +61,7 @@ const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar
 
     return (
         <DataTable
+            maxVisibleRows={maxVisibleRows}
             data={tickets}
             setFilter={setFilter}
             columns={TicketColumns}

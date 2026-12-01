@@ -58,6 +58,11 @@ interface DataTableProps<TData, TValue> {
   setFilter?: (x: string) => void;
   queryKey?: string;
   initialColumnVisibility?: VisibilityState;
+  /**
+   * Show at most this many rows; the rest scroll inside the table under a sticky header.
+   * For lists that sit in a details view next to other sections.
+   */
+  maxVisibleRows?: number;
 }
 
 type CellRenderer<TData> = ColumnDef<TData, unknown>["cell"];
@@ -80,6 +85,44 @@ const cellRendererKey = <TData,>(renderer: CellRenderer<TData>): string =>
  * a dialog opened from a row closes by itself. The caller keys this by the function's
  * code, so a cell whose code really changes still starts fresh.
  */
+/**
+ * Height, in px, of the header plus the first `rowLimit` rows: where row `rowLimit + 1` starts.
+ * Measured before paint and again when the table resizes, because rows differ in height.
+ * `null` when the table has no more rows than the limit.
+ */
+function useRowLimitHeight(
+  rowLimit: number | null,
+  scrollRef: React.RefObject<HTMLDivElement | null>,
+  rowCount: number,
+): number | null {
+  const [height, setHeight] = React.useState<number | null>(null);
+
+  React.useLayoutEffect(() => {
+    const table = scrollRef.current?.querySelector("table");
+    if (rowLimit === null || !table || rowCount <= rowLimit) {
+      setHeight(null);
+      return;
+    }
+
+    const measure = () => {
+      const firstHidden = table.tBodies[0]?.rows[rowLimit];
+      if (!firstHidden) return;
+      const offset = Math.round(firstHidden.getBoundingClientRect().top - table.getBoundingClientRect().top);
+      // A hidden table measures 0: leave it uncapped until it has a size.
+      const next = offset > 0 ? offset : null;
+      setHeight((current) => (current === next ? current : next));
+    };
+
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [rowLimit, scrollRef, rowCount]);
+
+  return height;
+}
+
 function CellContent<TData>({ cell }: { cell: Cell<TData, unknown> }) {
   const renderer = cell.column.columnDef.cell;
   if (isPlainFunction(renderer)) return <>{renderer(cell.getContext())}</>;
@@ -97,6 +140,7 @@ export function DataTable<TData, TValue>({
   setFilter = () => { },
   queryKey,
   initialColumnVisibility,
+  maxVisibleRows,
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({});
   const { t } = useTranslation();
@@ -151,10 +195,14 @@ export function DataTable<TData, TValue>({
   });
 
   const { isFixed } = useTableLayoutMode();
+  const rowLimit = maxVisibleRows ?? null;
+  const scrollRef = React.useRef<HTMLDivElement>(null);
 
   const showSkeleton =
     !hasResolvedVisibility || isLoading || (isFetching && data.length === 0);
   const visibleColumnCount = table.getVisibleFlatColumns().length || columns.length;
+  const rowCount = showSkeleton ? 0 : table.getRowModel().rows.length;
+  const limitHeight = useRowLimitHeight(rowLimit, scrollRef, rowCount);
 
   return (
     <div className={cn("flex flex-col", isFixed && "flex-1 min-h-0")}>
@@ -179,15 +227,20 @@ export function DataTable<TData, TValue>({
         )}
       >
         <div
+          ref={scrollRef}
           data-table-scroll-container
           className={cn(
             "flex flex-col",
-            isFixed && "flex-1 min-h-0 overflow-auto"
+            isFixed && "flex-1 min-h-0 overflow-auto",
+            // This box scrolls instead of the Table wrapper, so the sticky header holds.
+            limitHeight !== null && "overflow-auto overscroll-contain [&>div]:overflow-visible"
           )}
+          // Row heights differ per table, so the cap is measured; Tailwind cannot hold it.
+          style={limitHeight !== null ? { maxHeight: limitHeight } : undefined}
         >
           {showSkeleton ? (
             <DataTableSkeleton
-              rows={pagination.pageSize}
+              rows={rowLimit !== null ? Math.min(rowLimit, pagination.pageSize) : pagination.pageSize}
               columns={visibleColumnCount}
             />
           ) : (
@@ -195,7 +248,7 @@ export function DataTable<TData, TValue>({
               <TableHeader
                 className={cn(
                   "bg-[hsl(var(--table-header)/0.9)] backdrop-blur-xs",
-                  isFixed && "sticky top-0 z-10"
+                  (isFixed || limitHeight !== null) && "sticky top-0 z-10"
                 )}
               >
                 {table.getHeaderGroups().map((headerGroup) => (

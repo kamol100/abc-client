@@ -50,12 +50,15 @@ interface Props {
     scrollRoot?: Element | null;
 }
 
+/** Lists in the details view show the latest rows (the API sends newest first); the rest scroll. */
+const DETAIL_LIST_ROWS = 5;
+
 function DeferredSection({ children, scrollRoot }: { children: ReactNode; scrollRoot?: Element | null }) {
     const { ref, inView } = useInView({ root: scrollRoot ?? null, rootMargin: "640px", triggerOnce: true });
 
     return (
         <div ref={ref}>
-            {inView ? children : <DataTableSkeleton rows={4} columns={5} />}
+            {inView ? children : <DataTableSkeleton rows={DETAIL_LIST_ROWS} columns={5} />}
         </div>
     );
 }
@@ -303,33 +306,42 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
                         tableToolBar={false}
                         reportsToolbar={true}
                         advancePayment={walletBalance}
+                        maxVisibleRows={DETAIL_LIST_ROWS}
                     />
                 </DeferredSection>
             </div>
             <div className="border-t pt-4">
                 <div className="text-md font-semibold mb-2">{t('payment.title_plural')}:</div>
                 <DeferredSection scrollRoot={scrollRoot}>
-                    <PaymentTable filterValue={`client_uuid=${clientId}`} tableToolBar={false} />
+                    <PaymentTable
+                        filterValue={`client_uuid=${clientId}`}
+                        tableToolBar={false}
+                        maxVisibleRows={DETAIL_LIST_ROWS}
+                    />
                 </DeferredSection>
             </div>
             {hasPermission("products-out.report") && (
                 <div className="border-t pt-4">
                     <div className="text-md font-semibold mb-2">{t('client.products.title')}:</div>
                     <DeferredSection scrollRoot={scrollRoot}>
-                        <ClientProductTable clientUuid={clientId} />
+                        <ClientProductTable clientUuid={clientId} maxVisibleRows={DETAIL_LIST_ROWS} />
                     </DeferredSection>
                 </div>
             )}
             <div className="border-t pt-4">
                 <div className="text-md font-semibold mb-2">{t('ticket.title_plural')}:</div>
                 <DeferredSection scrollRoot={scrollRoot}>
-                    <TicketTable filterValue={`client_uuid=${clientId}`} tableToolBar={false} />
+                    <TicketTable
+                        filterValue={`client_uuid=${clientId}`}
+                        tableToolBar={false}
+                        maxVisibleRows={DETAIL_LIST_ROWS}
+                    />
                 </DeferredSection>
             </div>
             <div className="border-t pt-4">
                 <div className="text-md font-semibold mb-2">{t('client.history.title')}:</div>
                 <DeferredSection scrollRoot={scrollRoot}>
-                    <ClientHistory clientId={clientId} />
+                    <ClientHistory clientId={clientId} maxVisibleRows={DETAIL_LIST_ROWS} />
                 </DeferredSection>
             </div>
         </div>
