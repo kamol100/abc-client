@@ -1,3 +1,13 @@
+## Live speed shown in Mbps — 2026-12-01
+
+Branch `fix/live-speed-mbps` in both repos, not committed.
+
+- Bug: `getUpDownSpeed()` formatted the router's bits per second with `Number::fileSize()` (bytes, base 1024), so 10 Mbps showed as "9.54 MB".
+- Backend: new `MikroTikService::formatBitRate()`, base 1000: "10.00 Mbps" from 1 Mbps up, "3.20 Kbps" below that (so a quiet line does not read 0.00 Mbps); 999,999 bps rounds to "1.00 Mbps". Bad or missing value → "0.00 Kbps". Used by the staff and portal speed endpoints and `clientGraph('all')`.
+- Frontend: speed badges 6.5rem → 7.5rem minimum (and skeleton), so "100.00 Mbps" fits without the badge growing. Test strings changed to Mbps.
+- Tests: `MikroTikSimulatorTest` +8 (simulator speed ends in Mbps; formatter cases). `MikroTikSimulatorTest` + `ClientDashboardInfoTest`: all passed; `clients.speed`: passed. Pint clean; PHPStan: the same 3 old errors in the file, none new. Widget tests 4 passed, `scripts/ai/typecheck` passed.
+- Not checked: a real router, the browser.
+
 ## Live client speed every second — 2026-12-01
 
 Frontend `master` and backend `main`, working tree only, not committed.
