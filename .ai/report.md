@@ -1,3 +1,34 @@
+## SMS priority queue (P1) and no duplicate send job (P3) — 2026-12-01
+
+Backend only, branch `feat/sms-priority-queue`, committed and merged locally into backend `main` (this report into frontend `master`). Not pushed.
+
+- `App\Services\SMS\SmsQueue` (new): payment_received, manual_invoice_client, wallet_recharge, welcome, client_activated, client_deactivated go on the queue named by `config('sms.priority_queue')` (`SMS_PRIORITY_QUEUE`, new `config/sms.php`). The default is `default`, which turns this off, so deploying the code changes nothing until a worker runs.
+- `StoreCommunicationQueueJob`: the job itself and the `ProcessCommunicationJob` it dispatches use that queue. P3: the new row gets `locked_at` (now, or `send_at` for a scheduled row), so `sms:send` no longer queues a second send job for every new SMS. A lost job is picked up 15 min after the row is due. Resend, resend all and archive restore still clear `locked_at` and are picked up within a second.
+- `sms:send`: routes its send job by the row's `sms_type`.
+- `docs/sms-queue.md`: the Supervisor program `isp-queue-sms` and the rollout steps. `.env.example` lists `SMS_PRIORITY_QUEUE=default`.
+- Tests: 5 new in `StoreCommunicationQueueJobTest`, 2 in `SmsSendCommandTest`; 4 of them fail on the old code. Both files: 42 passed. 23 other SMS, payment, invoice and wallet test files: 609 passed. Pint clean, PHPStan no errors on the touched files.
+- Local Docker check (Redis queue, real company 3 data, payment 127, rows in test mode, so no gateway call and no wallet charge):
+  - With `SMS_PRIORITY_QUEUE=sms`, both jobs landed on `queues:sms` and nothing on `default`. A hand-started `queue:work --queue=sms` ran them in 61 ms and 26 ms, and the row was archived as simulated.
+  - A saved row left pending with its lock: three `sms:send` runs queued nothing.
+  - After clearing the lock, as Resend does: `sms:send` queued one job, and with the original that made two. Only one SMS was recorded; the second job was skipped as already claimed.
+  - With the setting unset: the jobs went on `default`, as before.
+  - The three test log rows were deleted afterwards.
+- Not checked: production, latency before and after.
+- Production rollout: add the `isp-queue-sms` program, start it, set `SMS_PRIORITY_QUEUE=sms`, run `config:cache`.
+
+## On-demand SMS delay: investigation and plan (no code changed) — 2026-12-01
+
+Read-only investigation of why payment, manual-invoice and advance-payment SMS arrive late. No code changed in either repo.
+
+- Path today: the request commits → `StoreCommunicationQueueJob` (queue hop 1) builds the text and inserts a `communication_queues` row → it dispatches `ProcessCommunicationJob` (queue hop 2, back of the queue again) → gateway HTTP call (10 s timeout).
+- Both hops go on the `default` queue. Production is bare metal, not Docker: deploy is `run.sh`, which restarts the supervisor group `isp-queue:*`. The supervisor config (`numprocs`, flags) and the production `QUEUE_CONNECTION` are not in the repo; still to be read on the server. That queue also carries the router and bulk work: `CollectClientUsageJob` (every 5 min per network, timeout 90 s), `ClientAutoInactive` (hourly, per client), `InvoiceGenerateJob` (one per client at 00:01), `sms:reminder` and bulk-send jobs (2 jobs per SMS), `MikrotikPackageSyncJob`. A payment SMS waits behind all of it, twice.
+- `sms:send` runs every second and also dispatches a `ProcessCommunicationJob` for every new pending row (the row has no `locked_at`), so each on-demand SMS gets two Process jobs. The claim stops a double send, but the queue carries the extra job.
+- When the queue is empty, each hop can still wait up to the worker's `--sleep` (3 s in the documented commands).
+- On-demand SMS types: payment_received, manual_invoice_client, wallet_recharge, welcome, client_activated, client_deactivated, custom (send page). System event, sent immediately: client_auto_deactivated, wallet_payment. Scheduled: invoice_due (at `sms_auto_invoice_schedule`, default 10:00), invoice_due_reminder.
+- A manual invoice created as "paid" with the SMS tick sends two SMS: manual_invoice_client and payment_received.
+- Local DB has only 45 queue rows (dev data), so latency was not measured. Production numbers are needed: SQL in the chat answer.
+- Plan (not started, awaiting decision): P1 a dedicated `sms` queue and a supervisor program `isp-queue-sms` for on-demand types (plus `block_for` if production uses Redis); P2 one hop (build and send in one job); P3 the safety net skips fresh rows; P4 router and bulk jobs on their own queues; P5 latency metric.
+
 ## Missing invoices for resellers — 2026-12-01
 
 Committed and merged locally on `feat/reseller-missing-invoices` (backend into `main`, frontend into `master`). Not pushed. `update:permission` ran locally: Admin_1_2, Admin_3_3, Admin_5_8 got `invoices.missing.create`. Resellers 6 (mk) and 7 (cp) have no `Admin_{company}_{reseller}` role; their users hold the company Admin role (reseller_id NULL), which already has it. Run `update:permission` on production too.
