@@ -2371,33 +2371,44 @@
             "button": "Create missing invoices",
             "button_count": "Create missing invoices ({{count}} this month)",
             "title": "Clients without an invoice this month",
-            "description": "These clients have no invoice for {{month}} yet. Select the clients to bill.",
+            "description": "{{count}} clients have no invoice for {{month}} yet. Pick who to bill, then choose the period below.",
             "select_all": "Select all",
-            "selected": "{{selected}} of {{total}} selected",
-            "invoice_day": "Invoice day {{day}}",
+            "selected": "Client · {{selected}} of {{total}} selected",
+            "search": "Search name, ID, phone or username",
+            "no_match": "No client matches the search or filter.",
+            "filter": {
+                "label": "Filter clients",
+                "all": "All",
+                "auto": "Auto",
+                "manual": "Manual",
+                "attention": "Needs a look"
+            },
+            "column": {
+                "package": "Package",
+                "invoice_day": "Invoice date",
+                "amount": "Amount",
+                "sms": "SMS"
+            },
+            "bill_for": "Bill for",
+            "sms_count": "{{count}} invoice-due SMS will be sent.",
+            "note": "The client's discount and advance balance are applied. Invoices are created in the background and appear in the invoice list shortly.",
+            "invoice_day": "Invoice date {{day}}",
             "no_price": "Package price is 0: no invoice will be created.",
-            "billed_again_later": "Invoice day {{day}} has not come yet: the daily run will bill this client again on that day.",
+            "billed_again_later": "Invoice date {{day}} has not come yet: the daily run will bill this client again on that day.",
             "sms": "Send invoice-due SMS",
             "sms_selected": "SMS to all selected",
             "sms_off": "The SMS after an auto invoice is turned off in SMS settings, so no invoice-due SMS will be sent.",
             "empty": "Every client has an invoice for this month.",
-            "create": "Create invoice ({{count}})",
+            "create": "Create invoice ({{count}}) · {{amount}}",
             "success": "{{count}} invoices are being created.",
             "skipped": "{{count}} clients were skipped: already billed, or nothing to bill.",
-            "confirm": {
-                "title": "Create invoice for {{count}} clients",
-                "description": "Choose how to bill {{month}}.",
-                "note": "The client's discount and advance balance are applied. Invoices are created in the background and appear in the invoice list shortly.",
-                "sms": "{{count}} clients will get the invoice-due SMS.",
-                "submit": "Create invoice"
-            },
             "mode": {
                 "full_month": {
-                    "label": "Invoice for the full month",
+                    "label": "Full month",
                     "hint": "The full package price."
                 },
                 "rest_of_month": {
-                    "label": "Invoice for the rest of the month",
+                    "label": "Rest of month ({{days}} days)",
                     "hint": "{{days}} days left: package price ÷ 30 × {{days}}.",
                     "unavailable": "No billing days are left this month."
                 }

@@ -1,3 +1,14 @@
+## Missing invoice dialog redesign (option A) — 2026-12-01
+
+Frontend only, branch `feat/missing-invoice-redesign`, not committed. Design picked from three canvas mockups (option A: compact table, one step).
+
+- `components/invoices/missing-invoice-dialog.tsx`: one dialog, no second confirm dialog. Search (name, client ID, phone, username) and filter chips with counts (All, Auto, Manual, Needs a look = no price or billed again later). Table rows: client + badge + username/phone + warnings, package, invoice date, amount, SMS tick in its own column (outside the row label, so it never toggles the client). On a phone, package and date move into the detail line. Billing period (full month / rest of month, each with its total) is a segmented radio above the footer; the Create button shows count and total and submits directly. Dialog size 3xl → 4xl.
+- Behaviour change: "Select all" now selects the clients the search/filter shows; hidden selected clients stay selected and the header count includes them. Payload and API unchanged (`client_ids`, `mode`, `sms_client_ids`).
+- Layout stability: list area fixed at 22rem for loading, empty, no-match and loaded; description, SMS-off line and mode hint keep reserved lines.
+- i18n (en + bn): new `search`, `no_match`, `filter.*`, `column.*`, `bill_for`, `sms_count`, `note`; `description` and `create` take `count` / `amount`; `mode.*.label` shortened; removed `confirm.*`. Per user request, "Invoice day" → "Invoice date" in this dialog's strings (`invoice_day`, `column.invoice_day`, `billed_again_later`).
+- Tests: `missing-invoice-dialog.test.tsx` updated for the single step, 3 new (search, needs-a-look filter, select all under a filter). `tests/unit/invoices`: 147 passed. `scripts/ai/typecheck` passed. Full `vitest run`: 12 failed in 8 files (form builder snapshots, reseller client table, column visibility, menu items, client dashboard info, client map rows); the same 12 fail on master without this change.
+- Not checked: browser (light/dark, mobile/desktop, slow load), as required by UI-update.mdc.
+
 ## SMS sent in one job (P2) and wait-time report (P5) — 2026-12-01
 
 Backend only, branch `feat/sms-single-hop`, committed and merged locally into backend `main` (this report into frontend `master`). Not pushed.
