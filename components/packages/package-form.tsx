@@ -63,6 +63,7 @@ const PackageForm: FC<Props> = ({
         schema={PackageFormSchema}
         method={method}
         queryKey="packages"
+        successMessage={mode === "edit" ? "package.updated" : undefined}
       />
     </MyDialog>
   );
