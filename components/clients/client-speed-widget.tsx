@@ -8,6 +8,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { ClientSpeed } from "@/components/clients/client-type";
 
+/** The router reports a one-second rate, so asking more often than this shows nothing new. */
+export const CLIENT_SPEED_REFRESH_MS = 1_000;
+
+// Fixed width and tabular digits: the value changes every second and must not move the row.
+const badgeClass = "min-w-[6.5rem] justify-center gap-1 text-xs tabular-nums";
+
 interface Props {
     clientId?: string;
     url?: string;
@@ -21,7 +27,8 @@ const ClientSpeedWidget: FC<Props> = ({ clientId, url }) => {
         url: speedUrl,
         pagination: false,
         enabled: Boolean(url) || Boolean(clientId),
-        refetchInterval: () => (typeof document !== "undefined" && document.hidden ? false : 15_000),
+        // A hidden tab stops asking; React Query also never starts a new read while one is still out.
+        refetchInterval: () => (typeof document !== "undefined" && document.hidden ? false : CLIENT_SPEED_REFRESH_MS),
         refetchIntervalInBackground: false,
         retry: 0,
     });
@@ -31,19 +38,19 @@ const ClientSpeedWidget: FC<Props> = ({ clientId, url }) => {
     if (isLoading) {
         return (
             <div className="flex gap-2">
-                <Skeleton className="h-5 w-16 rounded-md" />
-                <Skeleton className="h-5 w-16 rounded-md" />
+                <Skeleton className="h-5 w-[6.5rem] rounded-md" />
+                <Skeleton className="h-5 w-[6.5rem] rounded-md" />
             </div>
         );
     }
 
     return (
         <div className="flex gap-2">
-            <Badge variant="secondary" className="gap-1 text-xs" aria-label={t("client.speed.upload")}>
+            <Badge variant="secondary" className={badgeClass} aria-label={t("client.speed.upload")}>
                 <Upload className="h-3 w-3" aria-hidden />
                 {speed?.upload_speed ?? "—"}
             </Badge>
-            <Badge variant="secondary" className="gap-1 text-xs" aria-label={t("client.speed.download")}>
+            <Badge variant="secondary" className={badgeClass} aria-label={t("client.speed.download")}>
                 <Download className="h-3 w-3" aria-hidden />
                 {speed?.download_speed ?? "—"}
             </Badge>
