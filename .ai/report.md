@@ -1,3 +1,18 @@
+## Reseller activation needs a recharge; status toggle split and switch fix — 2026-12-02
+
+Uncommitted on `feat/reseller-activation-recharge` in both repos (`shadcn-client`, `isp-backend`).
+
+- Rule (API): reseller staff switching on an inactive client whose termination date is today or earlier get `422 client_recharge_required`. Sending `recharge: { days }` with the same `PUT /client-status/{client}` recharges from the reseller wallet and activates in one transaction; a router failure or a short wallet saves nothing. An end date still ahead, or no end date, activates freely as before. The user needs a recharge permission (same list as `client-wallet.recharge`), else 403.
+- "Today or earlier" follows the auto-inactive command, which switches clients off on the termination date itself.
+- `components/clients/client-status-toggle.tsx`: now only the switch. It takes the row (`client`) and shows the row's status; a status it saved is kept only until the list brings the row's new one.
+- `components/clients/client-activation-invoice-dialog.tsx`: the company's internet bill dialog, moved out unchanged.
+- `components/clients/client-activation-recharge-dialog.tsx`: the reseller's recharge on activation; wraps `ResellerRechargeDialog`, which gained optional `title`, `description`, `submitLabel`, `successMessage`, `submit`, `onRecharged`.
+- Switch out of step with the row: the switch copied the status once into its own state. Table rows are keyed by position, so after paging, sorting, filtering or a status change made elsewhere (bulk recharge, auto-inactive) the cell kept the old value.
+- `public/lang/en.json`, `public/lang/bn.json`: `client.activation.recharge_title`, `.recharge_description`, `.recharge_submit`, `.recharged`, `.recharge_required`, `.recharge_permission`.
+- Tests: 3 new in `tests/unit/clients/client-activation.test.tsx` (8 passed). Backend: 8 new cases in `tests/Feature/ClientActivationInvoiceTest.php`; that file, `ResellerBulkRechargeTest.php` and `ClientControllerTest.php`: 180 passed.
+- Checks: `scripts/ai/typecheck` passed. Full unit run: 1,768 passed, 12 failed in 8 files; the same 12 fail on the unchanged tree.
+- Not done: browser check. Not covered: other ways a reseller client becomes active (client edit form, bulk recharge with activate) are unchanged.
+
 ## Bulk recharge dialog: sort by termination date, active / inactive filter — 2026-12-02
 
 Committed on `feat/bulk-recharge-sort-status` and merged locally into `master` (not pushed). Backend part: `isp-backend`, same branch name.

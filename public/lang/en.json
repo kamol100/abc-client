@@ -1755,6 +1755,12 @@
             "package_invalid": "Assign a package with a price before activating this client.",
             "type_missing": "Internet bill invoice type is not configured.",
             "failed": "Invoice generation failed. The client was not activated.",
+            "recharge_title": "Recharge to activate",
+            "recharge_description": "This client's end date has passed. Recharge it for any number of days, then it becomes active.",
+            "recharge_submit": "Recharge and activate",
+            "recharged": "Client recharged and activated.",
+            "recharge_required": "Recharge this client before activating it.",
+            "recharge_permission": "You do not have permission to recharge clients.",
             "amount": {
                 "errors": {
                     "required": "Enter the adjust amount.",

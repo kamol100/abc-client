@@ -2,6 +2,7 @@ import { toApiDateString } from "@/lib/helper/helper";
 import { z } from "zod";
 
 export const INTERNET_BILL_REQUIRED = "internet_bill_required";
+export const CLIENT_RECHARGE_REQUIRED = "client_recharge_required";
 
 export type ActivationInvoicePreview = {
     pppoe_username: string | null;
@@ -53,6 +54,12 @@ export function activationPreview(error: unknown): ActivationInvoicePreview | nu
         payment_deadline: paymentDeadline,
         termination_date: textOrNull(row.termination_date),
     };
+}
+
+/** A reseller's expired client: the API switches it on only together with a recharge. */
+export function rechargeRequired(error: unknown): boolean {
+    const body = error as { error?: { code?: unknown } } | null;
+    return body?.error?.code === CLIENT_RECHARGE_REQUIRED;
 }
 
 export function activationAmountsMatch(entered: number, calculated: number): boolean {
