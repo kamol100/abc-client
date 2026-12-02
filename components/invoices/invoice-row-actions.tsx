@@ -118,6 +118,7 @@ const InvoiceRowActions: FC<InvoiceRowActionsProps> = ({ invoice, queryKey = "in
                 <BulkInvoicePayDialog
                     key={invoiceDue.map((item) => item.uuid).join(",")}
                     invoiceDue={invoiceDue}
+                    walletBalance={invoice.wallet_balance}
                     open={payOpen}
                     onOpenChange={setPayOpen}
                 />)}

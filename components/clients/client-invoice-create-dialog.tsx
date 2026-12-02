@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import InvoiceForm from "@/components/invoices/invoice-form";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
+import { toNumber } from "@/lib/helper/helper";
 
 /** Shape of `GET /dropdown-clients?uuid=` (ClientController::dropdownList). */
 type ClientLookup = {
@@ -15,6 +16,8 @@ type ClientLookup = {
     name?: string | null;
     phone?: string | null;
     pppoe_username?: string | null;
+    /** The advance the client holds in the wallet. */
+    wallet_balance?: number | string | null;
 };
 
 interface ClientInvoiceCreateDialogProps {
@@ -110,6 +113,7 @@ const ClientInvoiceCreateDialog: FC<ClientInvoiceCreateDialogProps> = ({
                             key={`${numericClientId}-${formKey}`}
                             mode="create"
                             clientId={numericClientId}
+                            walletBalance={toNumber(lookup?.wallet_balance)}
                             onClose={() => handleOpenChange(false)}
                             onSuccess={handleSuccess}
                         />

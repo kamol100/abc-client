@@ -293,6 +293,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
 
                     <BulkInvoicePayDialog
                         invoiceDue={client.invoiceDue ?? []}
+                        walletBalance={client.wallet?.balance}
                         open={bulkPayOpen}
                         onOpenChange={setBulkPayOpen}
                     />

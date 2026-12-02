@@ -6,6 +6,7 @@ import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import InputField from "@/components/form/input-field";
 import TextareaField from "@/components/form/textarea-field";
+import CheckboxField from "@/components/form/checkbox-field";
 import { Form } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,7 @@ import { FC, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import { parseApiError } from "@/lib/helper/helper";
+import { formatMoney, parseApiError, toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import {
   ClientWalletRechargeFormInput,
@@ -156,9 +157,17 @@ interface WalletClientInfo {
 interface ClientWalletRechargeDialogProps {
   clientUuid: string;
   client: WalletClientInfo | null | undefined;
+  /** What the client still owes on due bills, when the caller knows it. */
+  dueAmount?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+/** `POST /client-wallet-recharge`: what went to due bills and what reached the wallet. */
+type ClientWalletRechargeResult = {
+  due_paid?: number | string | null;
+  wallet_added?: number | string | null;
+};
 
 const ClientInfoItem: FC<{ label: string; value?: string | null; className?: string }> = ({
   label,
@@ -174,6 +183,7 @@ const ClientInfoItem: FC<{ label: string; value?: string | null; className?: str
 export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = ({
   clientUuid,
   client,
+  dueAmount = 0,
   open,
   onOpenChange,
 }) => {
@@ -196,6 +206,7 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
       // The staff member's own fund, when they have one; otherwise empty, so the placeholder shows.
       fund_id: assignedFundId ?? undefined,
       confirmation_sms: 0,
+      clear_dues: true,
       note: "",
     }),
     [clientUuid, assignedFundId]
@@ -223,14 +234,22 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
       if (!result?.success) {
         throw result;
       }
-      return result?.data;
+      return result?.data as ClientWalletRechargeResult | undefined;
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       // The advance also creates an invoice, a payment and a fund deposit.
-      for (const key of ["client-wallets", "clients", "invoices", "payments", "wallet-transactions", "funds"]) {
+      for (const key of ["client-wallets", "clients", "reseller-clients", "invoices", "payments", "wallet-transactions", "funds"]) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
-      toast.success(t("wallet.messages.client_recharge_success"));
+      const duePaid = toNumber(result?.due_paid);
+      toast.success(
+        duePaid > 0
+          ? t("wallet.messages.client_recharge_dues_paid", {
+              due: formatMoney(duePaid),
+              wallet: formatMoney(toNumber(result?.wallet_added)),
+            })
+          : t("wallet.messages.client_recharge_success")
+      );
       onOpenChange(false);
       form.reset(defaultValues);
     },
@@ -247,6 +266,23 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
       form.reset(defaultValues);
     }
   };
+
+  // How the typed amount splits, while "pay due bills first" is ticked.
+  const amount = toNumber(form.watch("balance"));
+  const clearDues = form.watch("clear_dues") !== false;
+  const toDues = clearDues ? Math.min(amount, dueAmount) : 0;
+  const clearDuesHint =
+    dueAmount <= 0
+      ? t("wallet.clear_dues.hint")
+      : !clearDues
+        ? t("wallet.clear_dues.skipped", { due: formatMoney(dueAmount) })
+        : amount > 0
+          ? t("wallet.clear_dues.split", {
+              due: formatMoney(toDues),
+              wallet: formatMoney(amount - toDues),
+              total: formatMoney(dueAmount),
+            })
+          : t("wallet.clear_dues.due", { due: formatMoney(dueAmount) });
 
   //Wallet Transaction Modal
   return (
@@ -303,6 +339,13 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
                   </p>
                 )}
               </div>
+            </div>
+            {/* The hint keeps two lines of room, so its text can change without moving the fields below. */}
+            <div className="space-y-1">
+              <CheckboxField name="clear_dues" single label={{ labelText: "wallet.clear_dues.label" }} />
+              <p className="min-h-8 text-xs text-muted-foreground" aria-live="polite">
+                {clearDuesHint}
+              </p>
             </div>
             <RadioField
               name="confirmation_sms"

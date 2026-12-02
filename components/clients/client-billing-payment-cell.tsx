@@ -63,6 +63,7 @@ const ClientBillingPaymentCell: FC<Props> = ({ client }) => {
             {canPay && (
                 <LazyBulkInvoicePayDialog
                     invoiceDue={client.invoiceDue ?? []}
+                    walletBalance={client.wallet?.balance}
                     open={payOpen}
                     onOpenChange={setPayOpen}
                     onLoadingChange={setPayLoading}
