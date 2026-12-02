@@ -26,6 +26,7 @@ import {
     type InvoicePrintSettings,
 } from "@/components/invoices/invoice-print-config";
 import { InvoiceDetail, type InvoiceLine } from "@/components/invoices/invoice-type";
+import { InvoiceDueItemSchema } from "@/components/clients/client-type";
 import { usePathname } from "next/navigation";
 
 /** GOOJPRT PT-210: 58mm roll, 48mm print head, 203 dpi, 384 dots. */
@@ -357,10 +358,12 @@ const invoicePrintKey = (
     printSettings: InvoicePrintSettings | null,
     language: string,
     settings: Record<string, unknown>,
+    otherDue: number[] = [],
 ) => {
     if (!printSettings || invoiceList.length === 0) return "";
     return JSON.stringify({
         language,
+        otherDue,
         company: companySettingKey(settings),
         printSettings,
         invoices: invoiceList.map((invoice) => ({
@@ -581,9 +584,8 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
     const { t, i18n } = useTranslation();
     const { settings } = useSettings();
     const pathname = usePathname();
-    const settingsUrl = pathname === "/client" || pathname.startsWith("/client/")
-        ? "client-invoice-print-settings"
-        : "invoice-print-settings";
+    const isClientArea = pathname === "/client" || pathname.startsWith("/client/");
+    const settingsUrl = isClientArea ? "client-invoice-print-settings" : "invoice-print-settings";
     const receiptRef = useRef<HTMLDivElement | null>(null);
     const preparedPdfRef = useRef<PreparedPdf | null>(null);
     const savingRef = useRef(false);
@@ -663,9 +665,71 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
         return parsed.success ? parsed.data : null;
     }, [printSettingsResponse]);
 
+    // "Include invoice due on print" is for staff prints. The client's own portal
+    // prints the receipt it always did.
+    const includeDue = !isClientArea && printSettings?.include_invoice_due === true;
+    const receiptSettings = useMemo(
+        () => (printSettings ? { ...printSettings, include_invoice_due: includeDue } : null),
+        [includeDue, printSettings],
+    );
+
+    const printedInvoiceKeys = useMemo(
+        () => invoices.map((invoice) => String(invoice.uuid ?? invoice.id ?? "")).filter((key) => key !== ""),
+        [invoices],
+    );
+    // One invoice per client on the receipt: its due list is that client's.
+    const dueLookupKeys = useMemo(() => {
+        if (!includeDue) return [];
+        const byClient = new Map<string, string>();
+        for (const invoice of invoices) {
+            const client = invoice.client?.uuid ?? invoice.client?.id;
+            const key = invoice.uuid ?? invoice.id;
+            if (client == null || key == null || byClient.has(String(client))) continue;
+            byClient.set(String(client), String(key));
+        }
+        return Array.from(byClient.values());
+    }, [includeDue, invoices]);
+    const needsDue = dueLookupKeys.length > 0;
+
+    const {
+        data: dueItems,
+        isFetching: isDueFetching,
+        isError: isDueError,
+        error: dueError,
+    } = useQuery({
+        queryKey: ["invoices", "due", "print", dueLookupKeys],
+        enabled: open && needsDue,
+        staleTime: 0,
+        queryFn: async () => {
+            const responses = await Promise.all(
+                dueLookupKeys.map((key) => useFetch({ url: `/invoice-due/${key}` })),
+            );
+            return responses.flatMap((response) => {
+                if (!response?.success) {
+                    throw new Error(parseApiError(response) || "common.failed_to_load_data");
+                }
+                const parsed = InvoiceDueItemSchema.array().safeParse(response.data?.invoiceDue ?? []);
+                if (!parsed.success) throw new Error("common.failed_to_load_data");
+                return parsed.data;
+            });
+        },
+    });
+
+    // What is left on the client's unpaid invoices that are not on this receipt.
+    // undefined while it is not known yet: nothing prints until it is.
+    const otherDue = useMemo<number[] | undefined>(() => {
+        if (!needsDue) return [];
+        if (isDueFetching || isDueError || !dueItems) return undefined;
+        const printed = new Set(printedInvoiceKeys);
+        return dueItems
+            .filter((item) => !printed.has(item.uuid))
+            .map((item) => Math.max(item.after_discount_amount - item.amount_paid, 0))
+            .filter((amount) => amount > 0);
+    }, [dueItems, isDueError, isDueFetching, needsDue, printedInvoiceKeys]);
+
     const prepareKey = useMemo(
-        () => invoicePrintKey(invoices, printSettings, i18n.language, settings),
-        [i18n.language, invoices, printSettings, settings],
+        () => invoicePrintKey(invoices, otherDue ? receiptSettings : null, i18n.language, settings, otherDue),
+        [i18n.language, invoices, otherDue, receiptSettings, settings],
     );
 
     const startPrepare = (): PreparedPdf | null => {
@@ -796,7 +860,7 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
                             variant="default"
                             size="default"
                             onClick={handlePrint}
-                            disabled={invoices.length === 0 || isGeneratingPdf || !printSettings}
+                            disabled={invoices.length === 0 || isGeneratingPdf || !printSettings || !otherDue}
                             aria-busy={isGeneratingPdf}
                             title={t("invoice.print.print_button")}
                         >
@@ -812,7 +876,7 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
                 </div>
             )}
         >
-            {((isDetailLoading && normalizedProvidedInvoices.length === 0) || isSettingsLoading) ? (
+            {((isDetailLoading && normalizedProvidedInvoices.length === 0) || isSettingsLoading || (needsDue && isDueFetching)) ? (
                 <div className="space-y-3 py-1">
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-[300px] w-full" />
@@ -833,10 +897,14 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
                 <div className="rounded-md border border-muted p-3 text-sm text-muted-foreground">
                     {t("invoice.no_invoices")}
                 </div>
+            ) : !otherDue || !receiptSettings ? (
+                <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                    {t(parseApiError(dueError) || "common.failed_to_load_data")}
+                </div>
             ) : (
                 <div className="h-full overflow-y-auto pr-1">
                     <div ref={receiptRef} className="bg-white">
-                        <InvoiceReceipt invoices={invoices} printSettings={printSettings} />
+                        <InvoiceReceipt invoices={invoices} printSettings={receiptSettings} otherDue={otherDue} />
                     </div>
                     <p className="mt-3 text-center text-xs text-muted-foreground">
                         {t(printSettings.paper_width === 80 ? "invoice.print.paper_hint_80" : "invoice.print.paper_hint")}

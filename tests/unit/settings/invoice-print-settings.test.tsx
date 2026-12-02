@@ -104,6 +104,31 @@ describe("Invoice print settings page", () => {
         expect(screen.queryByText("settings.invoice_print.original_preview")).not.toBeInTheDocument();
     });
 
+    // "Include invoice due on print" সুইচ basic ও advanced দুই মোডেই থাকে, শুরুতে বন্ধ থাকে, চালু করলে প্রিভিউতে মোট বাকি দেখায় এবং সেভে true যায় কি না যাচাই করি।
+    it("Invoice print settings - Include invoice due on print: is off by default in both modes, and turning it on previews the total due and saves it", async () => {
+        const user = userEvent.setup();
+        render(<InvoicePrintSettingsPage />);
+
+        const dueSwitch = await screen.findByRole("switch", { name: "settings.invoice_print.flags.include_invoice_due" });
+        expect(dueSwitch).not.toBeChecked();
+        expect(basicReceipt()).toHaveTextContent("invoice.receipt.total_bill");
+        expect(basicReceipt()).not.toHaveTextContent("1,600.00");
+
+        await user.click(dueSwitch);
+        expect(basicReceipt()).not.toHaveTextContent("invoice.receipt.total_bill");
+        expect(basicReceipt()).toHaveTextContent("1,600.00");
+        expect(basicReceipt()).toHaveTextContent("1,050.00");
+        expect(originalReceipt()).not.toHaveTextContent("1,600");
+
+        await user.click(screen.getByRole("radio", { name: "settings.invoice_print.modes.advanced" }));
+        expect(screen.getByRole("switch", { name: "settings.invoice_print.flags.include_invoice_due" })).toBeChecked();
+        expect(customReceipt()).toHaveTextContent("invoice.receipt.other_due:800");
+        expect(customReceipt()).toHaveTextContent("invoice.receipt.total_due:1,050");
+
+        await user.click(screen.getByRole("button", { name: "settings.invoice_print.save" }));
+        expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ include_invoice_due: true, mode: "advanced" }));
+    });
+
     // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps the original receipt fixed while the customized preview follows the draft»।
     it("Invoice print settings: keeps the original receipt fixed while the customized preview follows the draft", async () => {
         const user = userEvent.setup();
