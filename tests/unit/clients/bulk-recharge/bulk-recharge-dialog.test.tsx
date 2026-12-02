@@ -34,6 +34,27 @@ vi.mock("@/hooks/use-my-wallet", () => ({
     useMyWallet: () => ({ balance: api.balance, isSuccess: true }),
 }));
 
+// The real select opens a portal that jsdom cannot drive; a plain <select> keeps the same value flow.
+vi.mock("@/components/ui/select", () => ({
+    Select: ({
+        value,
+        onValueChange,
+        children,
+    }: {
+        value: string;
+        onValueChange: (value: string) => void;
+        children: ReactNode;
+    }) => (
+        <select aria-label="client.bulk_recharge.status" value={value} onChange={(event) => onValueChange(event.target.value)}>
+            {children}
+        </select>
+    ),
+    SelectTrigger: () => null,
+    SelectValue: () => null,
+    SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
+    SelectItem: ({ value, children }: { value: string; children: ReactNode }) => <option value={value}>{children}</option>,
+}));
+
 vi.mock("@/components/my-dialog", () => ({
     MyDialog: ({
         children,
@@ -121,6 +142,54 @@ describe("Bulk recharge dialog", () => {
         expect(api.queryOptions).toMatchObject({ url: "reseller-bulk-recharge/clients", params: { filter: "expiring" } });
         expect(screen.getByText("Karim")).toBeInTheDocument();
         expect(submit()).toBeDisabled();
+    });
+
+    // টার্মিনেশন তারিখের শিরোনামে ক্লিক করলে তালিকা উল্টো ক্রমে (পরেরটি আগে) চাওয়া হয়, আবার ক্লিকে আগের ক্রমে ফেরে।
+    it("Bulk recharge: clicking the Termination date heading asks for latest first, then soonest first again", async () => {
+        const user = renderDialog();
+        expect(api.queryOptions).toMatchObject({ params: { filter: "expiring", sort: "asc" } });
+
+        await user.click(screen.getByRole("button", { name: "client.bulk_recharge.sort.asc" }));
+        expect(api.queryOptions).toMatchObject({ params: { filter: "expiring", sort: "desc" } });
+
+        await user.click(screen.getByRole("button", { name: "client.bulk_recharge.sort.desc" }));
+        expect(api.queryOptions).toMatchObject({ params: { sort: "asc" } });
+    });
+
+    // শুরুতে ৭ দিন চাওয়া হয়; মেনু থেকে "আজ" বা ৩ দিন বাছলে সেই দিন পাঠানো হয়, চিপের লেখা বদলায় এবং তালিকা "মেয়াদ শেষ হচ্ছে"-তে ফেরে।
+    it("Bulk recharge: expiring days start at 7, and picking Today or 3 days from the menu asks for that many days", async () => {
+        const user = renderDialog();
+        expect(api.queryOptions).toMatchObject({ params: { filter: "expiring", days: 7 } });
+        expect(screen.getByRole("button", { name: /filters\.expiring_in \{"count":7\} · 2/ })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "client.bulk_recharge.filters.expired · 1" }));
+        expect(api.queryOptions).toMatchObject({ params: { filter: "expired", days: 7 } });
+
+        await user.click(screen.getByRole("button", { name: "client.bulk_recharge.expiring_days" }));
+        expect(screen.getAllByRole("menuitem")).toHaveLength(11);
+        await user.click(screen.getByRole("menuitem", { name: 'client.bulk_recharge.filters.expiring_in {"count":3}' }));
+        expect(api.queryOptions).toMatchObject({ params: { filter: "expiring", days: 3 } });
+        expect(screen.getByRole("button", { name: /filters\.expiring_in \{"count":3\}/ })).toHaveAttribute("aria-pressed", "true");
+
+        await user.click(screen.getByRole("button", { name: "client.bulk_recharge.expiring_days" }));
+        await user.click(screen.getByRole("menuitem", { name: "client.bulk_recharge.filters.expiring_today" }));
+        expect(api.queryOptions).toMatchObject({ params: { filter: "expiring", days: 0 } });
+    });
+
+    // অবস্থা Inactive বাছলে শুধু নিষ্ক্রিয় ক্লায়েন্ট চাওয়া হয়; "Active and inactive"-এ ফিরলে status পাঠানো হয় না।
+    it("Bulk recharge: choosing Inactive asks for inactive clients only, and both statuses sends no status", async () => {
+        const user = renderDialog();
+        const status = screen.getByRole("combobox", { name: "client.bulk_recharge.status" });
+        expect((api.queryOptions?.params as Record<string, unknown>).status).toBeUndefined();
+
+        await user.selectOptions(status, "inactive");
+        expect(api.queryOptions).toMatchObject({ params: { status: "inactive" } });
+
+        await user.selectOptions(status, "active");
+        expect(api.queryOptions).toMatchObject({ params: { status: "active" } });
+
+        await user.selectOptions(status, "all");
+        expect((api.queryOptions?.params as Record<string, unknown>).status).toBeUndefined();
     });
 
     // দুইজন বেছে ৩০ দিন রাখলে মোট খরচ ক্রয়মূল্য অনুযায়ী হয় এবং একসাথে পাঠানো হয়।

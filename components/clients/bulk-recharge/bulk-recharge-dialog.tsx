@@ -5,11 +5,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight, Search, TriangleAlert, Users, Wallet } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Search, TriangleAlert, Users, Wallet } from "lucide-react";
 import { MyDialog } from "@/components/my-dialog";
 import MyButton from "@/components/my-button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
@@ -26,6 +33,9 @@ import {
 } from "@/components/clients/bulk-recharge/bulk-recharge-cost";
 
 export type BulkRechargeFilter = "expiring" | "expired" | "all";
+/** By termination date: "asc" is the soonest first. Clients with no end date are always last. */
+export type BulkRechargeSort = "asc" | "desc";
+export type BulkRechargeStatus = "all" | "active" | "inactive";
 
 export type BulkRechargeClient = {
     uuid: string;
@@ -57,6 +67,10 @@ type BulkRechargePayload = { client_uuids: string[]; days: number };
 
 export const BULK_RECHARGE_KEY = "reseller-bulk-recharge";
 const FILTERS: BulkRechargeFilter[] = ["expiring", "expired", "all"];
+/** How far ahead the "expiring" filter looks: 0 is today only. The API takes 0 to 10. */
+const EXPIRING_DAY_CHOICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const DEFAULT_EXPIRING_DAYS = 7;
+const STATUSES: BulkRechargeStatus[] = ["all", "active", "inactive"];
 const SEARCH_DELAY_MS = 300;
 const SKELETON_ROWS = 6;
 const FALLBACK_MAX = 50;
@@ -79,8 +93,11 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const [filter, setFilter] = useState<BulkRechargeFilter>("expiring");
+    const [expiringDays, setExpiringDays] = useState(DEFAULT_EXPIRING_DAYS);
     const [searchText, setSearchText] = useState("");
     const [search, setSearch] = useState("");
+    const [sort, setSort] = useState<BulkRechargeSort>("asc");
+    const [status, setStatus] = useState<BulkRechargeStatus>("all");
     const [selected, setSelected] = useState<Map<string, BulkRechargeClient>>(new Map());
     const [dayChoice, setDayChoice] = useState<number | "other">(DEFAULT_DAYS);
     const [otherDays, setOtherDays] = useState("");
@@ -90,7 +107,17 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
         return () => window.clearTimeout(timer);
     }, [searchText]);
 
-    const params = useMemo(() => ({ filter, ...(search ? { any: search } : {}) }), [filter, search]);
+    const params = useMemo(
+        () => ({
+            filter,
+            // Sent with every filter: the count on the "expiring" chip uses it too.
+            days: expiringDays,
+            sort,
+            ...(status === "all" ? {} : { status }),
+            ...(search ? { any: search } : {}),
+        }),
+        [filter, expiringDays, sort, status, search],
+    );
     const { data, isLoading, isFetching, isError, setCurrentPage } = useApiQuery<ApiResponse<BulkRechargeList>>({
         queryKey: [BULK_RECHARGE_KEY],
         url: "reseller-bulk-recharge/clients",
@@ -170,9 +197,14 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
     else if (blockedCount > 0) problem = t("client.bulk_recharge.errors.blocked", { count: blockedCount });
     else if (walletLoaded && selected.size > 0 && walletAfter < 0) problem = t("client.bulk_recharge.errors.balance");
 
+    const expiringLabel = (days: number) =>
+        days === 0
+            ? t("client.bulk_recharge.filters.expiring_today")
+            : t("client.bulk_recharge.filters.expiring_in", { count: days });
+
     const filterLabel = (value: BulkRechargeFilter) => {
         const count = value === "all" ? null : list?.counts?.[value];
-        const label = t(`client.bulk_recharge.filters.${value}`);
+        const label = value === "expiring" ? expiringLabel(expiringDays) : t(`client.bulk_recharge.filters.${value}`);
         return count === undefined || count === null ? label : `${label} · ${count}`;
     };
 
@@ -303,18 +335,71 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                             className="pl-9"
                         />
                     </label>
-                    {FILTERS.map((value) => (
-                        <MyButton
-                            key={value}
-                            type="button"
-                            size="sm"
-                            variant={filter === value ? "default" : "outline"}
-                            aria-pressed={filter === value}
-                            onClick={() => setFilter(value)}
-                        >
-                            {filterLabel(value)}
-                        </MyButton>
-                    ))}
+                    {FILTERS.map((value) => {
+                        const chip = (
+                            <MyButton
+                                key={value}
+                                type="button"
+                                size="sm"
+                                variant={filter === value ? "default" : "outline"}
+                                aria-pressed={filter === value}
+                                onClick={() => setFilter(value)}
+                                className={cn(value === "expiring" && "rounded-r-none")}
+                            >
+                                {filterLabel(value)}
+                            </MyButton>
+                        );
+                        if (value !== "expiring") return chip;
+                        // The chip shows the list; the arrow next to it changes how many days ahead it looks.
+                        return (
+                            <div key={value} className="flex">
+                                {chip}
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <MyButton
+                                            type="button"
+                                            size="sm"
+                                            variant={filter === value ? "default" : "outline"}
+                                            aria-label={t("client.bulk_recharge.expiring_days")}
+                                            className="rounded-l-none border-l border-l-border px-1.5"
+                                        >
+                                            <ChevronDown className="h-4 w-4" aria-hidden />
+                                        </MyButton>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        {EXPIRING_DAY_CHOICES.map((days) => (
+                                            <DropdownMenuItem
+                                                key={days}
+                                                onSelect={() => {
+                                                    setExpiringDays(days);
+                                                    setFilter("expiring");
+                                                }}
+                                            >
+                                                <Check
+                                                    className={cn("h-4 w-4", days !== expiringDays && "invisible")}
+                                                    aria-hidden
+                                                />
+                                                {expiringLabel(days)}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                        );
+                    })}
+                    <Select value={status} onValueChange={(value) => setStatus(value as BulkRechargeStatus)}>
+                        {/* A fixed width, so the row does not move when another status is chosen. */}
+                        <SelectTrigger className="h-8 w-32" aria-label={t("client.bulk_recharge.status")}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {STATUSES.map((value) => (
+                                <SelectItem key={value} value={value}>
+                                    {t(`client.bulk_recharge.statuses.${value}`)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
 
                 {/* One line is kept for this note, so the list does not move when the settings arrive. */}
@@ -338,9 +423,20 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                 </span>
                             )}
                         </label>
-                        <span className="w-28 shrink-0 text-xs font-medium text-muted-foreground sm:w-40">
-                            {t("client.bulk_recharge.termination_date")}
-                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setSort(sort === "asc" ? "desc" : "asc")}
+                            aria-label={t(`client.bulk_recharge.sort.${sort}`)}
+                            title={t(`client.bulk_recharge.sort.${sort}`)}
+                            className="flex w-28 shrink-0 items-center gap-1 rounded-sm text-left text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-40"
+                        >
+                            <span className="truncate">{t("client.bulk_recharge.termination_date")}</span>
+                            {sort === "asc" ? (
+                                <ArrowUp className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                            ) : (
+                                <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                            )}
+                        </button>
                         <span className="w-28 shrink-0 text-right text-xs text-muted-foreground">
                             {days ? t("client.bulk_recharge.cost_for", { count: days }) : ""}
                         </span>

@@ -1499,12 +1499,15 @@
     },
     "client": {
         "bulk_recharge": {
+            "expiring_days": "Choose how many days ahead",
             "balance": "Balance",
             "button": "Recharge clients",
             "title": "Recharge clients",
             "search": "Search name, PPPoE, phone, SID",
             "filters": {
-                "expiring": "Expiring in 7 days",
+                "expiring_today": "Expiring today",
+                "expiring_in_one": "Expiring in {{count}} day",
+                "expiring_in_other": "Expiring in {{count}} days",
                 "expired": "Expired",
                 "all": "All"
             },
@@ -1517,6 +1520,16 @@
             "empty": "No clients here.",
             "inactive": "Inactive",
             "termination_date": "Termination date",
+            "status": "Client status",
+            "statuses": {
+                "all": "Active and inactive",
+                "active": "Active",
+                "inactive": "Inactive"
+            },
+            "sort": {
+                "asc": "Termination date: soonest first. Click for latest first.",
+                "desc": "Termination date: latest first. Click for soonest first."
+            },
             "no_end_date": "No end date",
             "today": "Ends today",
             "days_left_one": "{{count}} day left",
