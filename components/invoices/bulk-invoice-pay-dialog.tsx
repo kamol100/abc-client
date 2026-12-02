@@ -13,6 +13,7 @@ import DatePicker from "@/components/form/DatePicker";
 import RadioField from "@/components/form/radio-field";
 import TextareaField from "@/components/form/textarea-field";
 import InputField from "@/components/form/input-field";
+import CheckboxField from "@/components/form/checkbox-field";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { formatMoney, toApiDateString, toNumber } from "@/lib/helper/helper";
 import { InvoiceDueItem } from "@/components/clients/client-type";
@@ -69,24 +70,33 @@ function bulkPayDefaults(
         payment_date: toApiDateString(new Date()) ?? "",
         status: "paid",
         partial_amount: 0,
+        use_wallet: true,
         note: "",
     };
 }
 
 interface BulkInvoicePayDialogProps {
     invoiceDue: InvoiceDueItem[];
+    /**
+     * The advance the client holds in the wallet. When there is any, the dialog offers
+     * to use it first; the payment is then only for what is left.
+     */
+    walletBalance?: number | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
 
 const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     invoiceDue,
+    walletBalance,
     open,
     onOpenChange,
 }) => {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
     const { profile } = useProfile();
+    // Whole taka only, as the API takes it. A reseller's staff do not use a client wallet.
+    const walletAvailable = profile?.reseller ? 0 : Math.floor(Math.max(toNumber(walletBalance), 0));
     const { assignedFundId, lockFund, blockSubmit, showUnassignedWarning } =
         paymentFundAccess({
             staff: profile.staff,
@@ -182,9 +192,18 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
         };
     }, [invoices, selectedIds]);
 
+    // The advance goes first; money is collected only for what is left.
+    const useWallet = walletAvailable > 0 && watch("use_wallet") !== false;
+    const fromWallet = useWallet ? Math.min(walletAvailable, Math.floor(totals.due)) : 0;
+    const cashDue = Math.max(totals.due - fromWallet, 0);
+
     // A part payment above what is due is refused at once, not on submit.
     const partialAmount = Number(watch("partial_amount")) || 0;
-    const partialAboveDue = status === "partial" && partialAmount > totals.due;
+    const partialAboveDue = status === "partial" && partialAmount > cashDue;
+    // Money to receive now. Without any, no fund is needed.
+    const cashToCollect = status === "partial" ? partialAmount : cashDue;
+    const needsFund = cashToCollect > 0;
+    const submitBlocked = (blockSubmit && needsFund) || partialAboveDue;
 
     const handleDiscountOpenChange = useCallback((next: boolean) => {
         if (discountLockTimer.current != null) {
@@ -215,7 +234,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     // component and the print dialog with it, so lists refresh after printing.
     // The reseller client report has its own key; its due column must follow too.
     const refreshLists = useCallback(() => {
-        ["clients", "reseller-clients", "invoices"].forEach((key) =>
+        ["clients", "reseller-clients", "invoices", "client-wallets", "wallet-transactions"].forEach((key) =>
             queryClient.invalidateQueries({ queryKey: [key] }),
         );
     }, [queryClient]);
@@ -256,7 +275,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     };
 
     const onSubmit = (data: BulkInvoicePayInput) => {
-        if (blockSubmit || partialAboveDue) return;
+        if (submitBlocked) return;
         // Only invoices listed in this dialog can be paid from it.
         const listed = new Set(invoices.map((item) => item.uuid));
         const invoiceIds = data.invoice_ids.filter((id) => listed.has(id));
@@ -266,21 +285,23 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
             });
             return;
         }
-        if (data.status === "partial" && data.partial_amount <= 0) {
+        // A part payment of nothing is allowed only when the advance pays something.
+        if (data.status === "partial" && data.partial_amount <= 0 && fromWallet <= 0) {
             setError("partial_amount", {
                 message: t("invoice.bulk_pay.partial_amount.errors.min"),
             });
             return;
         }
-        const fundId = lockFund ? assignedFundId : Number(data.fund_id);
-        if (fundId == null || fundId < 1) {
+        const chosenFund = lockFund ? assignedFundId : Number(data.fund_id);
+        const fundId = chosenFund != null && chosenFund >= 1 ? chosenFund : undefined;
+        if (needsFund && fundId === undefined) {
             setError("fund_id", {
                 message: t("invoice.bulk_pay.fund.errors.required"),
             });
             return;
         }
         submittedIds.current = invoiceIds;
-        submitBulkPay({ ...data, invoice_ids: invoiceIds, fund_id: fundId });
+        submitBulkPay({ ...data, invoice_ids: invoiceIds, fund_id: fundId, use_wallet: fromWallet > 0 });
     };
 
     const hasInvoices = invoices.length > 0;
@@ -310,7 +331,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                                 size="default"
                                 onClick={handleSubmit((data) => onSubmit(data as BulkInvoicePayInput))}
                                 loading={loading}
-                                disabled={blockSubmit || partialAboveDue}
+                                disabled={submitBlocked}
                                 title={t("invoice.bulk_pay.submit")}
                             />
                         </>
@@ -490,6 +511,27 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                                 </div>
                             </div>
 
+                            {/* Advance in the wallet. The balance is known when the dialog opens, so this row never appears late. */}
+                            {walletAvailable > 0 && (
+                                <div className="flex flex-col gap-2 rounded-md border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <CheckboxField
+                                        name="use_wallet"
+                                        single
+                                        label={{
+                                            labelText: t("invoice.bulk_pay.use_wallet.label", {
+                                                amount: formatMoney(walletAvailable),
+                                            }),
+                                        }}
+                                    />
+                                    <p className="text-sm text-muted-foreground" aria-live="polite">
+                                        {t("invoice.bulk_pay.use_wallet.summary", {
+                                            wallet: formatMoney(fromWallet),
+                                            cash: formatMoney(cashDue),
+                                        })}
+                                    </p>
+                                </div>
+                            )}
+
                             {/* Form fields */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="flex flex-col gap-2">
@@ -499,7 +541,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                                             labelText: t(
                                                 "invoice.bulk_pay.fund.label",
                                             ),
-                                            mandatory: true,
+                                            mandatory: needsFund,
                                         }}
                                         placeholder={t(
                                             "invoice.bulk_pay.fund.placeholder",

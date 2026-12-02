@@ -134,6 +134,8 @@ export const ClientWalletRechargeFormSchema = z
         .min(1, { message: "wallet.fund.errors.required" })
     ),
     confirmation_sms: z.coerce.number().int().min(0).max(1).default(0),
+    // Ticked: the client's due bills are paid first, and only the rest goes to the wallet.
+    clear_dues: z.boolean().default(true),
     note: z.string().nullable().optional(),
   })
   .refine(

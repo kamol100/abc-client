@@ -52,6 +52,7 @@ import { useClientViewOpening } from "@/components/clients/view-mode/use-client-
 import dynamic from "next/dynamic";
 import { ResellerRechargeDialog } from "@/components/wallets/reseller-recharge";
 import { ClientWalletRechargeDialog } from "@/components/wallets/wallet-transaction";
+import { clientTotalDue } from "@/components/clients/client-due";
 
 const ClientTicketDialog = dynamic(() => import("@/components/clients/client-ticket"), { ssr: false });
 const ClientAddMapDialog = dynamic(() => import("@/components/clients/client-add-map-dialog"), { ssr: false });
@@ -293,6 +294,7 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
 
             <LazyBulkInvoicePayDialog
                 invoiceDue={client.invoiceDue ?? []}
+                walletBalance={client.wallet?.balance}
                 open={bulkPayOpen}
                 onOpenChange={setBulkPayOpen}
             />
@@ -319,6 +321,7 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
                 <ClientWalletRechargeDialog
                     clientUuid={clientId}
                     client={client}
+                    dueAmount={clientTotalDue(client.invoiceDue)}
                     open={walletRechargeOpen}
                     onOpenChange={setWalletRechargeOpen}
                 />

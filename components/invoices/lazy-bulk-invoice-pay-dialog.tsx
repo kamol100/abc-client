@@ -7,6 +7,8 @@ type PayDialogComponent = typeof import("@/components/invoices/bulk-invoice-pay-
 
 interface LazyBulkInvoicePayDialogProps {
     invoiceDue: InvoiceDueItem[];
+    /** The advance the client holds in the wallet, when the caller knows it. */
+    walletBalance?: number | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onLoadingChange?: (loading: boolean) => void;
@@ -14,6 +16,7 @@ interface LazyBulkInvoicePayDialogProps {
 
 const LazyBulkInvoicePayDialog: FC<LazyBulkInvoicePayDialogProps> = ({
     invoiceDue,
+    walletBalance,
     open,
     onOpenChange,
     onLoadingChange,
@@ -49,6 +52,7 @@ const LazyBulkInvoicePayDialog: FC<LazyBulkInvoicePayDialogProps> = ({
     return (
         <PayDialog
             invoiceDue={invoiceDue}
+            walletBalance={walletBalance}
             open={open}
             onOpenChange={onOpenChange}
         />

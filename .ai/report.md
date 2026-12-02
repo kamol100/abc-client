@@ -1,3 +1,16 @@
+## Advance payment clears dues; wallet option on invoice create and bulk pay — 2026-12-02
+
+Uncommitted on `feat/advance-clears-dues` in both repos (`shadcn-client`, `isp-backend`).
+
+- Advance Payment dialog (`components/wallets/wallet-transaction.tsx`): checkbox "Pay due bills first, keep the rest as advance", ticked by default, sent as `clear_dues`. From the client list the hint shows how the typed amount splits between dues and wallet; the success toast names both amounts. The wallet list page has no due figure, so it shows the general hint.
+- Pay Invoices dialog (`components/invoices/bulk-invoice-pay-dialog.tsx`): new `walletBalance` prop. When the client holds an advance, a ticked "Use advance from wallet" row shows what comes from the wallet and what is left to collect. A part payment is the cash on top of the wallet and may be 0 (wallet only). The fund is asked for only when money is collected. Hidden for reseller staff. Callers pass the balance: client row actions, billing cell, client view, invoice row actions.
+- Invoice form (`components/invoices/invoice-form.tsx`): same ticked checkbox on create, with "From wallet / Left to pay". The client dialog gets the balance from its existing lookup; the full page asks `dropdown-clients?id=` for the chosen client and keeps the row's room so nothing moves when it arrives. `use_wallet` is sent only when ticked, never for a reseller invoice.
+- `BulkInvoicePaySchema.fund_id` now allows empty; the dialog still requires it whenever cash is collected.
+- `public/lang/en.json`, `public/lang/bn.json`: `wallet.clear_dues.*`, `wallet.messages.client_recharge_dues_paid`, `invoice.use_wallet.*`, `invoice.bulk_pay.use_wallet.*`.
+- Tests: new `tests/unit/invoices/bulk-invoice-pay-wallet.test.tsx` (6), one case each in `invoice-bill-to.test.ts` and `advance-payment-form.test.ts`. `tests/unit/invoices` + `tests/unit/wallets`: 198 passed. `scripts/ai/typecheck` passed. `scripts/ai/check`: 12 failures in 8 files (client dashboard info, reseller client filter/table, column visibility, field markup, client form payload, client map rows, menu items); the same 12 fail on master without this change.
+- Not done: browser check at mobile and desktop widths, light and dark. Nothing here was seen in a browser.
+- Known gap: when the wallet covers a whole new invoice and the status is Paid, the form still asks for a fund although no money is recorded in it.
+
 ## Reseller activation needs a recharge; status toggle split and switch fix — 2026-12-02
 
 Uncommitted on `feat/reseller-activation-recharge` in both repos (`shadcn-client`, `isp-backend`).

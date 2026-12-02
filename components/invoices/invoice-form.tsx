@@ -2,7 +2,7 @@
 
 import { FC, ReactNode, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import FormBuilder from "@/components/form-wrapper/form-builder";
 import { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
@@ -12,12 +12,20 @@ import InvoiceFormFieldSchema, { defaultInvoiceLine } from "@/components/invoice
 import { paymentFundAccess, type PaymentFundAccess } from "@/components/invoices/payment-fund-access";
 import { usePermissions, useProfile } from "@/context/app-provider";
 import { InvoiceFormSchema, InvoiceFormState } from "@/components/invoices/invoice-type";
+import CheckboxField from "@/components/form/checkbox-field";
+import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
+import { calculateInvoiceTotals, formatMoney, toNumber } from "@/lib/helper/helper";
 
 type InvoiceFormProps = {
     mode?: "create" | "edit";
     data?: Record<string, unknown>;
     /** Numeric client id. When set, the client dropdown is hidden and the form renders for a dialog. */
     clientId?: number;
+    /**
+     * The advance this client holds in the wallet, when the caller already has it (the
+     * dialog). Left out, the form looks it up for the client chosen in the dropdown.
+     */
+    walletBalance?: number | null;
     onClose?: () => void;
     onSuccess?: () => void;
 };
@@ -29,6 +37,42 @@ type ContentProps = {
     hideClient?: boolean;
     embedded?: boolean;
     fundAccess: PaymentFundAccess;
+    /** Company staff making a new invoice may adjust it with the client's advance. */
+    canUseWallet?: boolean;
+    walletBalance?: number | null;
+};
+
+/** `GET /dropdown-clients?id=`: one client with the advance it holds. */
+type ClientWalletLookup = { wallet_balance?: number | string | null };
+
+/**
+ * "Use the advance in the wallet" for a new invoice. Ticked by default: what the
+ * wallet can cover (whole taka) is taken off the bill, the rest is left to pay.
+ */
+const InvoiceWalletOption: FC<{ available: number }> = ({ available }) => {
+    const { t } = useTranslation();
+    const { control } = useFormContext<InvoiceFormState>();
+    const lines = useWatch({ control, name: "lines" }) ?? [];
+    const discount = useWatch({ control, name: "discount" });
+    const useWallet = useWatch({ control, name: "use_wallet" }) !== false;
+    const payable = Math.max(calculateInvoiceTotals(lines, discount).after_discount_amount, 0);
+    const adjusted = useWallet ? Math.min(available, Math.floor(payable)) : 0;
+
+    return (
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <CheckboxField
+                name="use_wallet"
+                single
+                label={{ labelText: t("invoice.use_wallet.label", { amount: formatMoney(available) }) }}
+            />
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+                {t("invoice.use_wallet.summary", {
+                    wallet: formatMoney(adjusted),
+                    rest: formatMoney(payable - adjusted),
+                })}
+            </p>
+        </div>
+    );
 };
 
 const defaultValues: Record<string, unknown> = {
@@ -44,6 +88,7 @@ const defaultValues: Record<string, unknown> = {
     confirmation_sms: 0,
     note: "",
     lines: [{ ...defaultInvoiceLine }],
+    use_wallet: true,
 };
 
 const InvoiceFormContent: FC<ContentProps> = ({
@@ -53,6 +98,8 @@ const InvoiceFormContent: FC<ContentProps> = ({
     hideClient = false,
     embedded = false,
     fundAccess,
+    canUseWallet = false,
+    walletBalance,
 }) => {
     const { t } = useTranslation();
     const { watch, setValue } = useFormContext<InvoiceFormState>();
@@ -60,6 +107,24 @@ const InvoiceFormContent: FC<ContentProps> = ({
     const status = watch("status");
     const fundId = watch("fund_id");
     const forReseller = watch("bill_to_type") === "reseller";
+    const chosenClientId = toNumber(watch("client_id"));
+    const walletOffered = canUseWallet && mode === "create" && !forReseller;
+    // The dialog already knows its client's advance; the full page asks for the chosen client's.
+    const { data: walletLookup } = useApiQuery<ApiResponse<ClientWalletLookup | null>>({
+        queryKey: ["clients", "invoice-wallet", chosenClientId],
+        url: "dropdown-clients",
+        params: { id: chosenClientId },
+        pagination: false,
+        enabled: walletOffered && walletBalance === undefined && chosenClientId > 0,
+        staleTime: 60 * 1000,
+    });
+    // Whole taka only, as the API takes it.
+    const walletAvailable = walletOffered && chosenClientId > 0
+        ? Math.floor(Math.max(toNumber(walletBalance ?? walletLookup?.data?.wallet_balance), 0))
+        : 0;
+    // The dialog knows the balance before the form mounts. On the full page it arrives
+    // after a client is chosen, so the row keeps its room and nothing below it moves.
+    const walletRow = walletOffered && (walletAvailable > 0 || !embedded);
     // The payer is chosen when the invoice is made, on the full page only: the
     // dialog is opened for one client, and a saved invoice keeps its payer.
     const canChoosePayer = mode === "create" && !hideClient;
@@ -133,6 +198,12 @@ const InvoiceFormContent: FC<ContentProps> = ({
                     )}
                 </div>
 
+                {walletRow && (
+                    <div className="min-h-12 sm:min-h-6">
+                        {walletAvailable > 0 && <InvoiceWalletOption available={walletAvailable} />}
+                    </div>
+                )}
+
                 {field("lines")}
 
                 <div className={cn("grid grid-cols-1 gap-4", embedded ? "lg:grid-cols-3" : "xl:grid-cols-3")}>
@@ -154,6 +225,7 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
     mode = "create",
     data,
     clientId,
+    walletBalance,
     onClose,
     onSuccess,
 }) => {
@@ -170,6 +242,8 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
         resellerLocked: mode === "edit",
     });
     const embedded = clientId !== undefined;
+    // A reseller's staff do not use a client wallet (the API ignores the option for them).
+    const canUseWallet = !profile?.reseller;
     const formData = useMemo(() => {
         if (mode === "edit") return data;
         return embedded ? { ...defaultValues, client_id: clientId } : defaultValues;
@@ -198,6 +272,8 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
                         hideClient
                         embedded
                         fundAccess={fundAccess}
+                        canUseWallet={canUseWallet}
+                        walletBalance={walletBalance ?? 0}
                     />
                 )}
             </FormBuilder>
@@ -226,6 +302,7 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
                             renderField={renderField}
                             mode={mode}
                             fundAccess={fundAccess}
+                            canUseWallet={canUseWallet}
                         />
                     )}
                 </FormBuilder>

@@ -34,6 +34,22 @@ describe("invoice payer (bill to)", () => {
         }
     });
 
+    // ওয়ালেটের অগ্রিম ব্যবহার টিক থাকলে তবেই use_wallet পাঠানো হয়, রিসেলারের ইনভয়েসে কখনো নয় — তা যাচাই করি।
+    it("Invoice form - Use advance from wallet: sent only when ticked, and never for a reseller invoice", () => {
+        const ticked = InvoiceFormSchema.parse({ ...baseInvoice, client_id: 7, use_wallet: true });
+        const unticked = InvoiceFormSchema.parse({ ...baseInvoice, client_id: 7, use_wallet: false });
+        const reseller = InvoiceFormSchema.parse({
+            ...baseInvoice,
+            bill_to_type: "reseller",
+            bill_to_id: 12,
+            use_wallet: true,
+        });
+
+        expect(ticked).toMatchObject({ use_wallet: true });
+        expect(unticked).not.toHaveProperty("use_wallet");
+        expect(reseller).not.toHaveProperty("use_wallet");
+    });
+
     // ক্লায়েন্ট payer হলে ক্লায়েন্ট বাছাই বাধ্যতামূলক থাকে — তা যাচাই করি।
     it("Invoice form - Client payer: reports the client as required when none is chosen", () => {
         expect(issuePaths({ ...baseInvoice, client_id: 0 })).toEqual(["client_id"]);

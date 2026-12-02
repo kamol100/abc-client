@@ -181,6 +181,8 @@ const InvoiceFormSchemaBase = z.object({
     lines: z.array(InvoiceLineSchema).min(1, {
         message: "invoice.lines.errors.required",
     }),
+    // Create only: take what the client's advance (wallet) can cover off the new bill.
+    use_wallet: z.boolean().optional(),
 });
 
 export const InvoiceFormSchema = InvoiceFormSchemaBase
@@ -265,6 +267,8 @@ export const InvoiceFormSchema = InvoiceFormSchemaBase
                     : null,
             // The confirmation SMS goes to a client; a reseller invoice has none.
             confirmation_sms: forReseller ? 0 : toNumber(values.confirmation_sms),
+            // Sent only when ticked: a client's advance pays a client's bill only.
+            ...(!forReseller && values.use_wallet === true ? { use_wallet: true } : {}),
             note: values.note ?? "",
             lines: normalizedLines,
             total_amount: totals.sub_total,
@@ -411,9 +415,17 @@ const bulkPayPaymentDateSchema = z.preprocess(
 
 export const BulkInvoicePaySchema = z.object({
     invoice_ids: z.array(z.string()).min(1),
-    fund_id: z.coerce
-        .number({ invalid_type_error: "invoice.bulk_pay.fund.errors.required" })
-        .min(1, { message: "invoice.bulk_pay.fund.errors.required" }),
+    // Empty is allowed here: no fund is needed when the client's advance covers the
+    // bills. The dialog asks for one whenever money is collected.
+    fund_id: z.preprocess(
+        (value) => (value === "" || value == null ? undefined : value),
+        z.coerce
+            .number({ invalid_type_error: "invoice.bulk_pay.fund.errors.required" })
+            .min(1, { message: "invoice.bulk_pay.fund.errors.required" })
+            .optional(),
+    ),
+    // Take what the client's advance (wallet) can cover first; the payment is for the rest.
+    use_wallet: z.boolean().optional(),
     payment_date: bulkPayPaymentDateSchema,
     status: z.enum(["paid", "partial"]),
     partial_amount: z.coerce.number().min(0),
