@@ -80,15 +80,7 @@ export function useClientColumns(): ColumnDef<ClientRow>[] {
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="client.status.label" />
             ),
-            cell: ({ row }) => {
-                const statusValue = Number(row.original.status ?? 0) as 0 | 1;
-                return (
-                    <ClientStatusToggle
-                        clientId={getClientId(row.original) ?? ""}
-                        initialStatus={statusValue}
-                    />
-                );
-            },
+            cell: ({ row }) => <ClientStatusToggle client={row.original} />,
             filterFn: (row, id, value) => value.includes(row.getValue(id)),
         },
         {

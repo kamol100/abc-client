@@ -30,10 +30,19 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 const pad2 = (value: number): string => value.toString().padStart(2, "0");
 
+type RechargeResult = { success?: boolean; data?: unknown } | null | undefined;
+
 interface ResellerRechargeDialogProps {
   client: ClientRow;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  title?: string;
+  description?: string;
+  submitLabel?: string;
+  successMessage?: string;
+  /** Sends the recharge somewhere other than the wallet recharge endpoint. */
+  submit?: (payload: ResellerClientRechargePayload) => Promise<RechargeResult>;
+  onRecharged?: () => void;
 }
 
 type SummaryItemProps = {
@@ -90,6 +99,12 @@ export const ResellerRechargeDialog: FC<ResellerRechargeDialogProps> = ({
   client,
   open,
   onOpenChange,
+  title = "wallet.client_recharge_title",
+  description,
+  submitLabel = "common.save",
+  successMessage = "wallet.messages.client_recharge_success",
+  submit,
+  onRecharged,
 }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -150,11 +165,13 @@ export const ResellerRechargeDialog: FC<ResellerRechargeDialogProps> = ({
 
   const rechargeMutation = useMutation({
     mutationFn: async (payload: ResellerClientRechargePayload) => {
-      const result = await useFetch({
-        url: "/client-wallet-recharge",
-        method: "POST",
-        data: payload,
-      });
+      const result = submit
+        ? await submit(payload)
+        : await useFetch({
+            url: "/client-wallet-recharge",
+            method: "POST",
+            data: payload,
+          });
       if (!result?.success) {
         throw result;
       }
@@ -164,9 +181,10 @@ export const ResellerRechargeDialog: FC<ResellerRechargeDialogProps> = ({
       queryClient.invalidateQueries({ queryKey: ["client-wallets"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       queryClient.invalidateQueries({ queryKey: ["my-wallet"] });
-      toast.success(t("wallet.messages.client_recharge_success"));
+      toast.success(t(successMessage));
       onOpenChange(false);
       form.reset(defaultValues);
+      onRecharged?.();
     },
     onError: (error) => {
       toast.error(
@@ -222,7 +240,8 @@ export const ResellerRechargeDialog: FC<ResellerRechargeDialogProps> = ({
       open={open}
       onOpenChange={handleOpenChange}
       size="2xl"
-      title="wallet.client_recharge_title"
+      title={title}
+      description={description}
       footer={({ close }) => (
         <>
           <MyButton type="button" variant="outline" onClick={close}>
@@ -236,7 +255,7 @@ export const ResellerRechargeDialog: FC<ResellerRechargeDialogProps> = ({
             loading={rechargeMutation.isPending}
             disabled={!canSubmit}
           >
-            {t("common.save")}
+            {t(submitLabel)}
           </MyButton>
         </>
       )}
