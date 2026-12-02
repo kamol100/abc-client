@@ -3,6 +3,18 @@ import { ClientFormFieldSchema } from "@/components/clients/client-form-schema";
 import { applyFormFieldDefaults } from "@/components/form-wrapper/form-field-defaults";
 
 describe("ClientFormFieldSchema", () => {
+  // টার্মিনেশন তারিখ পরিবর্তনের অনুমতি না থাকলে ফিল্ডটি লুকানো থাকে, অনুমতি থাকলে দেখানো হয় কিনা যাচাই করি।
+  it("Client form schema: hides the termination date without the termination date permission", () => {
+    const terminationOf = (canEditTerminationDate?: boolean) =>
+      ClientFormFieldSchema({ mode: "edit", canEditTerminationDate })
+        .flatMap((section) => section.form)
+        .find((field) => field.name === "termination_date");
+
+    expect(terminationOf(true)?.permission).toBe(true);
+    expect(terminationOf(false)?.permission).toBe(false);
+    expect(terminationOf(undefined)?.permission).toBe(false);
+  });
+
   // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows the next sid on the create pppoe label»।
   it("Client form schema: shows the next sid on the create pppoe label", () => {
     const sections = ClientFormFieldSchema({ mode: "create", nextSid: 8 });

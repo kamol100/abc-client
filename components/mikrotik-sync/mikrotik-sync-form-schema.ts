@@ -28,7 +28,9 @@ export function MikrotikSyncImportFieldSchema({
   mode = "create",
   paymentDeadline,
 }: Props): AccordionSection[] {
-  const sections = ClientFormFieldSchema({ mode, paymentDeadline });
+  // The import keeps the termination date field; the "clients.update-termination-date"
+  // permission is for the client create/edit form only.
+  const sections = ClientFormFieldSchema({ mode, paymentDeadline, canEditTerminationDate: true });
   const profileField: FormFieldConfig = {
     type: "text",
     name: "mikrotik_profile",
