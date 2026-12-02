@@ -1,3 +1,16 @@
+## Bulk recharge dialog: sort by termination date, active / inactive filter — 2026-12-02
+
+Committed on `feat/bulk-recharge-sort-status` and merged locally into `master` (not pushed). Backend part: `isp-backend`, same branch name.
+
+- `components/clients/bulk-recharge/bulk-recharge-dialog.tsx`: the "Termination date" column heading is a button with an arrow; a click switches between soonest first and latest first. A status select (Active and inactive / Active / Inactive) sits after the filter chips. Both are sent to the API as `sort` and `status`; the list is paged on the server, so it cannot be sorted in the browser.
+- The select has a fixed width and the heading button keeps the width of the old heading, so nothing in the row moves when either changes.
+- `public/lang/en.json`, `public/lang/bn.json`: `client.bulk_recharge.status`, `.statuses.*`, `.sort.*`.
+- Added after the first version: the "Expiring" chip has an arrow that opens a menu: Expiring today, in 1 day … in 10 days; 7 is the default. Picking one shows that list and its count. Sent as `days` (0 = today only) with every request, because the chip count uses it. "In N days" means from today up to N days ahead, as the 7-day list did. Keys: `client.bulk_recharge.expiring_days`, `.filters.expiring_today`, `.filters.expiring_in_one/_other`; `.filters.expiring` is removed.
+- Assumption: "ascending / descending" means the termination date, the order the list already had. Clients with no end date stay last in both orders.
+- Tests: 3 new in `tests/unit/clients/bulk-recharge/bulk-recharge-dialog.test.tsx`; the folder: 14 passed.
+- Checks: `scripts/ai/typecheck` passed. Full unit run: 1,765 passed, 12 failed in 8 files; the same 12 fail without this change (none is in a file this change touches).
+- Not checked: the browser (no reseller login in `.env.e2e.tenants.local`): the layout at mobile and desktop width, dark theme, Bengali.
+
 ## Include invoice due on print — 2026-12-02
 
 Frontend `master` and backend `main`, working tree only, not committed.
