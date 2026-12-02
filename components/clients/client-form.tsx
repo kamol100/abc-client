@@ -63,6 +63,7 @@ const ClientForm: FC<Props> = ({
         // Only the number: the "client SID prefix" is not shown here.
         nextSid,
         paymentDeadline: settings.payment_deadline,
+        canEditTerminationDate: hasPermission("clients.update-termination-date"),
       })}
       grids={2}
       data={data}

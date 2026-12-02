@@ -29,6 +29,8 @@ type Props = {
   mode?: "create" | "edit";
   nextSid?: number;
   paymentDeadline?: unknown;
+  /** "clients.update-termination-date": without it the field is hidden (the API ignores it too). */
+  canEditTerminationDate?: boolean;
 };
 
 const paymentTermOptions = Array.from({ length: 12 }, (_, i) => ({
@@ -47,7 +49,12 @@ const paymentDeadlineOptions = Array.from({ length: 32 }, (_, i) => {
   return { value: String(i), label };
 });
 
-export const ClientFormFieldSchema = ({ mode = "create", nextSid, paymentDeadline }: Props): AccordionSection[] => {
+export const ClientFormFieldSchema = ({
+  mode = "create",
+  nextSid,
+  paymentDeadline,
+  canEditTerminationDate = false,
+}: Props): AccordionSection[] => {
   return [
     {
       name: "common.basic_information",
@@ -305,6 +312,7 @@ export const ClientFormFieldSchema = ({ mode = "create", nextSid, paymentDeadlin
           name: "termination_date",
           label: { labelText: "client.termination_date.label" },
           placeholder: "client.termination_date.placeholder",
+          permission: canEditTerminationDate,
         },
       ],
     },
