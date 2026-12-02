@@ -26,6 +26,8 @@ const CommunicationLogTable: FC = () => {
       queryKey: ["communicationLogs"],
       url: "communication-logs",
       params,
+      // New sends and status changes show up without a reload.
+      refetchInterval: 60_000,
     });
 
   const logs = data?.data?.data ?? [];

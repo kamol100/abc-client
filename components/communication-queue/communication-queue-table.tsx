@@ -30,6 +30,8 @@ const CommunicationQueueTable: FC = () => {
       queryKey: ["communicationQueue"],
       url: "communication-queue",
       params,
+      // Queued items move on (sent, failed) without a reload.
+      refetchInterval: 60_000,
     });
 
   const items = data?.data?.data ?? [];
