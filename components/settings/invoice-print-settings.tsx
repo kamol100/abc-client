@@ -82,6 +82,9 @@ const previewInvoice = {
     ],
 } as InvoiceDetail;
 
+/** What the sample client owes on two other unpaid invoices, for the "include invoice due" preview. */
+const previewOtherDue = [600, 200];
+
 const sameSettings = (left: InvoicePrintSettings, right: InvoicePrintSettings) =>
     JSON.stringify(left) === JSON.stringify(right);
 
@@ -256,6 +259,7 @@ function ReceiptPreview({
                     invoices={[previewInvoice]}
                     printSettings={printSettings}
                     printedAt={previewPrintedAt}
+                    otherDue={printSettings?.include_invoice_due ? previewOtherDue : undefined}
                 />
             </div>
         </section>
@@ -452,7 +456,14 @@ export function InvoicePrintSettingsPage() {
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     {(draft.mode === "basic" ? INVOICE_PRINT_BASIC_FLAG_KEYS : INVOICE_PRINT_FLAG_KEYS).map((key) => (
                         <div key={key} className="flex items-center justify-between gap-3">
-                            <Label htmlFor={key}>{t(`settings.invoice_print.flags.${key}`)}</Label>
+                            <div className="flex min-w-0 flex-col gap-1">
+                                <Label htmlFor={key}>{t(`settings.invoice_print.flags.${key}`)}</Label>
+                                {key === "include_invoice_due" && (
+                                    <p className="text-xs text-muted-foreground">
+                                        {t("settings.invoice_print.include_invoice_due_hint")}
+                                    </p>
+                                )}
+                            </div>
                             <Switch
                                 id={key}
                                 checked={draft[key]}

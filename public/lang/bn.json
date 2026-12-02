@@ -2326,6 +2326,7 @@
             "total_bill": "মোট বিল",
             "paid_and_discount": "পেইড ও ডিসকাউন্ট",
             "total_due": "মোট বাকি",
+            "other_due": "অন্যান্য বাকি",
             "advance_in_hand": "অগ্রিম জমা আছে",
             "previous_paid": "আগে পরিশোধিত",
             "taka": "টাকা",
@@ -5735,6 +5736,7 @@
             "feed_lines_count_one": "{{count}} লাইন",
             "feed_lines_count_other": "{{count}} লাইন",
             "feed_lines_hint": "শেষ লাইন প্রিন্টারের ভেতরে থেকে গেলে বাড়ান।",
+            "include_invoice_due_hint": "স্টাফ প্রিন্টে ক্লায়েন্টের অন্য অপরিশোধিত ইনভয়েসের বাকিও মোট বাকি হিসেবে দেখাবে।",
             "flags": {
                 "show_company_name": "কোম্পানির নাম দেখান",
                 "show_company_address": "কোম্পানির ঠিকানা দেখান",
@@ -5747,7 +5749,8 @@
                 "show_item_amount_header": "আইটেম ও এমাউন্ট হেডার দেখান",
                 "show_total_amount_in_words": "মোট এমাউন্ট কথায় দেখান",
                 "show_thank_you": "থ্যাঙ্ক-ইউ মেসেজ দেখান",
-                "show_company_support_number": "কোম্পানির সাপোর্ট নম্বর দেখান"
+                "show_company_support_number": "কোম্পানির সাপোর্ট নম্বর দেখান",
+                "include_invoice_due": "প্রিন্টে ইনভয়েসের বাকি যোগ করুন"
             }
         },
         "actions": {

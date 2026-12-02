@@ -1,3 +1,20 @@
+## Include invoice due on print — 2026-12-02
+
+Frontend `master` and backend `main`, working tree only, not committed.
+
+- New print setting `include_invoice_due` ("Include invoice due on print"), a switch in Receipt details in both basic and advanced mode. Off by default. With it off nothing changes: same receipt, no extra API call.
+- Backend: `InvoicePrintSettings::DESIGN` has `include_invoice_due` (bool, default false); the request accepts it as `sometimes|boolean`, so an older app that saves without it keeps the saved value. No migration (stored in the company meta), no new endpoint, no new permission.
+- Frontend, staff prints (invoice list print button and the receipt after a payment): with the setting on, the print dialog reads the client's unpaid invoices from the existing `/invoice-due/{uuid}` and passes what is left on the ones that are not on the receipt to `InvoiceReceipt` (`otherDue`). The dialog shows its skeleton while that loads and an error instead of a receipt when it fails.
+  - Basic: first row becomes `Total Due 2,000.00`, then `Paid & Discount 500.00`, then `Total Due 1,500.00`. The list of invoice amounts ("(3 invoices: 1,000 + 800 + 200)") was removed at the user's request.
+  - Advanced: under the invoice's own `Due` row, `Other Due` and `Total Due`, also without the list.
+  - A client with no other unpaid invoice gets the receipt as before ("Total Bill").
+- Client portal print ignores the setting and stays as it was.
+- The settings page preview shows the new layout with two sample unpaid invoices (600 and 200) when the switch is on.
+- New keys in en and bn: `invoice.receipt.other_due`, `settings.invoice_print.flags.include_invoice_due`, `settings.invoice_print.include_invoice_due_hint`.
+- Tests: backend `InvoicePrintSettingsTest` 19 passed (1 new), Pint clean. Frontend: new `invoice-receipt-client-due.test.tsx` (7) and `invoice-print-dialog-client-due.test.tsx` (4), 1 new in `invoice-print-settings.test.tsx`; `tests/unit/invoices` + the settings test: 167 passed. `scripts/ai/typecheck` passed. Full `vitest run`: 12 failed, the same set as on master without this change.
+- Browser (local stack, cp tenant, light theme): the switch at 1440px and 390px, no movement of the switch on toggle; setting saved on, invoice `CP-cp-01-202610` printed from the invoice list showed (before the invoice list was removed from the label) `Total Due (2 invoices: 500 + 400) 900.00 / Paid & Discount 500.00 / Total Due 400.00`; setting saved off again, the same invoice showed `Total Bill 500.00 / Total Due 0.00`. The local setting is back to off.
+- Not checked: dark theme, advanced mode and the receipt after a payment in the browser (unit tests only), a real thermal printer, the mobile app (it does not know the new key; the backend keeps the value when the app saves).
+
 ## Router name on the client view — 2026-12-01
 
 Branch `feat/client-router-name` in both repos, not committed.

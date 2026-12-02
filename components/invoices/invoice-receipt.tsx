@@ -24,6 +24,11 @@ type InvoiceReceiptProps = {
     className?: string;
     printSettings?: InvoicePrintSettings;
     printedAt?: Date;
+    /**
+     * What the client still owes on each unpaid invoice that is not on this receipt.
+     * Read only when the print settings include the invoice due.
+     */
+    otherDue?: number[];
 };
 
 type ReceiptItem = {
@@ -210,6 +215,7 @@ const BasicInvoiceReceipt = ({
     clientNames,
     clientPppoeUsernames,
     clientContacts,
+    totalBillLabel,
     totalBill,
     paidAndDiscount,
     totalDue,
@@ -235,6 +241,8 @@ const BasicInvoiceReceipt = ({
     clientNames: string[];
     clientPppoeUsernames: string[];
     clientContacts: string[];
+    /** "Total bill", or "Total due" when the client's whole due is printed. */
+    totalBillLabel: string;
     totalBill: number;
     paidAndDiscount: number;
     totalDue: number;
@@ -328,7 +336,7 @@ const BasicInvoiceReceipt = ({
 
                 <div className={cn("mt-[1.7em] space-y-[0.42em]", inkClassName)} data-receipt-summary>
                     <BasicMoneyRow
-                        label={t("invoice.receipt.total_bill")}
+                        label={totalBillLabel}
                         value={formatMoney(totalBill, 2)}
                         labelStyle={labelStyle}
                         valueStyle={amountStyle}
@@ -467,6 +475,7 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
     className,
     printSettings,
     printedAt,
+    otherDue,
 }) => {
     const { t: appT, i18n } = useTranslation();
     const { settings } = useSettings();
@@ -614,6 +623,18 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
         return Array.from(byClient.values()).reduce((sum, balance) => sum + balance, 0);
     }, [safeInvoices]);
 
+    // The client's other unpaid invoices, printed only when the company turned that on
+    // and there are any. Without them the receipt is the one it always was.
+    const includeDue = configured && printSettings.include_invoice_due;
+    const otherDueAmounts = useMemo(
+        () => (includeDue ? (otherDue ?? []).map((amount) => toNumber(amount)).filter((amount) => amount > 0) : []),
+        [includeDue, otherDue],
+    );
+    const otherDueTotal = otherDueAmounts.reduce((sum, amount) => sum + amount, 0);
+    const showClientDue = otherDueAmounts.length > 0;
+    // Basic layout: the first row becomes everything that was to pay before this
+    // receipt's payment, the invoices on the receipt and the other unpaid ones.
+
     // Receipt design. Each value at its default leaves the receipt as it always printed.
     const divider = configured ? printSettings.divider : "solid";
     const accent = configured ? receiptColor(printSettings.accent_color) : null;
@@ -707,9 +728,10 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                 clientNames={clientNames}
                 clientPppoeUsernames={clientPppoeUsernames}
                 clientContacts={clientContacts}
-                totalBill={totals.currentBill}
+                totalBillLabel={t(showClientDue ? "invoice.receipt.total_due" : "invoice.receipt.total_bill")}
+                totalBill={totals.currentBill + otherDueTotal}
                 paidAndDiscount={paidAndDiscount}
-                totalDue={totals.amountDue}
+                totalDue={totals.amountDue + otherDueTotal}
                 advanceInHand={advanceInHand}
                 showAmountInWords={showAmountInWords}
                 showThankYou={showThankYou}
@@ -924,6 +946,24 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                         inkClassName={inkClassName}
                         style={totalsStyle}
                     />
+                )}
+                {showClientDue && (
+                    <>
+                        <ReceiptPair
+                            label={t("invoice.receipt.other_due")}
+                            value={formatMoney(otherDueTotal)}
+                            className={bodyText}
+                            inkClassName={inkClassName}
+                            style={totalsStyle}
+                        />
+                        <ReceiptPair
+                            label={t("invoice.receipt.total_due")}
+                            value={formatMoney(totals.amountDue + otherDueTotal)}
+                            className={titleText}
+                            inkClassName={inkClassName}
+                            style={withColor(totalsStyle, accent)}
+                        />
+                    </>
                 )}
                 {advanceInHand > 0 && (
                     <ReceiptPair

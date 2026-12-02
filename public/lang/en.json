@@ -2326,6 +2326,7 @@
             "total_bill": "Total Bill",
             "paid_and_discount": "Paid & Discount",
             "total_due": "Total Due",
+            "other_due": "Other Due",
             "advance_in_hand": "Advance in Hand",
             "previous_paid": "Previous Paid",
             "taka": "Taka",
@@ -5735,6 +5736,7 @@
             "feed_lines_count_one": "{{count}} line",
             "feed_lines_count_other": "{{count}} lines",
             "feed_lines_hint": "Raise it if the last line stays inside the printer.",
+            "include_invoice_due_hint": "Staff prints also show what the client owes on other unpaid invoices, as the total due.",
             "flags": {
                 "show_company_name": "Show company name",
                 "show_company_address": "Show company address",
@@ -5747,7 +5749,8 @@
                 "show_item_amount_header": "Show item and amount header",
                 "show_total_amount_in_words": "Show total amount in words",
                 "show_thank_you": "Show thank-you message",
-                "show_company_support_number": "Show company support number"
+                "show_company_support_number": "Show company support number",
+                "include_invoice_due": "Include invoice due on print"
             }
         },
         "actions": {

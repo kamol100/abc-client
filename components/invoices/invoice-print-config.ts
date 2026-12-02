@@ -39,6 +39,7 @@ export const INVOICE_PRINT_FLAG_KEYS = [
     "show_total_amount_in_words",
     "show_thank_you",
     "show_company_support_number",
+    "include_invoice_due",
 ] as const;
 
 export type InvoicePrintFlagKey = (typeof INVOICE_PRINT_FLAG_KEYS)[number];
@@ -47,6 +48,7 @@ export const INVOICE_PRINT_BASIC_FLAG_KEYS = [
     "show_thank_you",
     "show_total_amount_in_words",
     "show_company_support_number",
+    "include_invoice_due",
 ] as const satisfies readonly InvoicePrintFlagKey[];
 
 /*
@@ -176,6 +178,8 @@ export const InvoicePrintSettingsSchema: z.ZodType<InvoicePrintSettings, z.ZodTy
     show_total_amount_in_words: flagSchema,
     show_thank_you: flagSchema,
     show_company_support_number: flagSchema,
+    // Off unless the company turned it on; an older payload has no such key.
+    include_invoice_due: flagSchema.default(false),
     font_size: z.number().int().min(INVOICE_PRINT_FONT_SIZE.min).max(INVOICE_PRINT_FONT_SIZE.max),
     font_weight: z.union([
         z.literal(400),
@@ -230,6 +234,7 @@ export const DEFAULT_INVOICE_PRINT_SETTINGS: InvoicePrintSettings = {
     show_total_amount_in_words: true,
     show_thank_you: true,
     show_company_support_number: true,
+    include_invoice_due: false,
     font_size: INVOICE_PRINT_FONT_SIZE.default,
     font_weight: 700,
     content_spacing: "standard",
