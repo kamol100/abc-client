@@ -1516,6 +1516,7 @@
             "cost_for_other": "{{count}} দিনের খরচ",
             "empty": "এখানে কোনো ক্লায়েন্ট নেই।",
             "inactive": "নিষ্ক্রিয়",
+            "termination_date": "টার্মিনেশন তারিখ",
             "no_end_date": "শেষ তারিখ নেই",
             "today": "আজ শেষ",
             "days_left_one": "{{count}} দিন বাকি",

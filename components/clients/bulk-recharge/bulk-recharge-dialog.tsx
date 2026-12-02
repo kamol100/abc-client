@@ -323,23 +323,28 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                 </p>
 
                 <div className="rounded-md border">
-                    <label className="flex items-center gap-3 border-b bg-muted/50 px-3 py-2">
-                        <Checkbox
-                            checked={allVisibleSelected}
-                            disabled={visibleSelectable.length === 0 || (full && !allVisibleSelected)}
-                            onCheckedChange={(checked) => toggleVisible(checked === true)}
-                            aria-label={t("client.bulk_recharge.select_page")}
-                        />
-                        <span className="text-sm font-medium">{t("client.bulk_recharge.select_page")}</span>
-                        {full && (
-                            <span className="text-xs text-muted-foreground">
-                                {t("client.bulk_recharge.max_reached", { max: maxClients })}
-                            </span>
-                        )}
-                        <span className="ml-auto text-xs text-muted-foreground">
+                    <div className="flex items-center gap-3 border-b bg-muted/50 px-3 py-2">
+                        <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                            <Checkbox
+                                checked={allVisibleSelected}
+                                disabled={visibleSelectable.length === 0 || (full && !allVisibleSelected)}
+                                onCheckedChange={(checked) => toggleVisible(checked === true)}
+                                aria-label={t("client.bulk_recharge.select_page")}
+                            />
+                            <span className="truncate text-sm font-medium">{t("client.bulk_recharge.select_page")}</span>
+                            {full && (
+                                <span className="truncate text-xs text-muted-foreground">
+                                    {t("client.bulk_recharge.max_reached", { max: maxClients })}
+                                </span>
+                            )}
+                        </label>
+                        <span className="w-28 shrink-0 text-xs font-medium text-muted-foreground sm:w-40">
+                            {t("client.bulk_recharge.termination_date")}
+                        </span>
+                        <span className="w-28 shrink-0 text-right text-xs text-muted-foreground">
                             {days ? t("client.bulk_recharge.cost_for", { count: days }) : ""}
                         </span>
-                    </label>
+                    </div>
 
                     {/* Fixed height: loading, empty and loaded lists take the same room. */}
                     <div className={cn("h-80 divide-y overflow-y-auto", isFetching && !isLoading && "opacity-70")}>
@@ -351,7 +356,13 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                         <Skeleton className="h-4 w-40" />
                                         <Skeleton className="h-3 w-56" />
                                     </div>
-                                    <Skeleton className="h-4 w-16 shrink-0" />
+                                    <div className="w-28 shrink-0 space-y-1.5 sm:w-40">
+                                        <Skeleton className="h-4 w-20" />
+                                        <Skeleton className="h-3 w-16" />
+                                    </div>
+                                    <div className="flex w-28 shrink-0 justify-end">
+                                        <Skeleton className="h-4 w-16" />
+                                    </div>
                                 </div>
                             ))
                         ) : clients.length === 0 ? (
@@ -402,7 +413,7 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                                 </p>
                                             )}
                                         </div>
-                                        <div className="hidden w-40 shrink-0 text-xs sm:block">
+                                        <div className="w-28 shrink-0 text-xs sm:w-40">
                                             {client.termination_date ? (
                                                 <div className="flex flex-col items-start gap-0.5">
                                                     <span className="tabular-nums">{showDate(client.termination_date)}</span>

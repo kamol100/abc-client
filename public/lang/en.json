@@ -1516,6 +1516,7 @@
             "cost_for_other": "Cost for {{count}} days",
             "empty": "No clients here.",
             "inactive": "Inactive",
+            "termination_date": "Termination date",
             "no_end_date": "No end date",
             "today": "Ends today",
             "days_left_one": "{{count}} day left",
