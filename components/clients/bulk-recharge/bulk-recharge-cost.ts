@@ -1,7 +1,7 @@
 /** Same rule as the API (ResellerClientRecharge): a month is 30 days, money is rounded to 2 decimals. */
 export const DAYS_PER_MONTH = 30;
-export const DAY_CHOICES = [7, 15, 30] as const;
-export const DEFAULT_DAYS = 30;
+export const DAY_CHOICES = [1, 7, 15, 30] as const;
+export const DEFAULT_DAYS = 1;
 export const MAX_DAYS = 3650;
 
 const round = (value: number): number => Math.round(value * 100) / 100;
