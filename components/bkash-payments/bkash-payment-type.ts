@@ -43,6 +43,21 @@ export const BkashPaymentRowSchema = z
 export type BkashPaymentRow = z.infer<typeof BkashPaymentRowSchema>;
 export type BkashPaymentStatus = BkashPaymentRow["status"];
 
+/** Amount per status for the filtered list (all pages), from `GET bkash-payments` as `data.reports`. */
+export const BkashPaymentReportsSchema = z.object(
+  Object.fromEntries(BKASH_PAYMENT_STATUSES.map((status) => [status, z.coerce.number().default(0)])) as Record<
+    BkashPaymentStatus,
+    z.ZodDefault<z.ZodNumber>
+  >,
+);
+
+export type BkashPaymentReports = z.infer<typeof BkashPaymentReportsSchema>;
+
+/** bKash dropped the payment ID after 24 hours and no money moved: staff may delete it. */
+export function canDeleteBkashPayment(row: Pick<BkashPaymentRow, "status">): boolean {
+  return row.status === "expired";
+}
+
 /** bKash holds the money but the books do not show it yet: staff can record it again. */
 export function canRetryBkashPayment(row: Pick<BkashPaymentRow, "status">): boolean {
   return row.status === "needs_review" || row.status === "completed";

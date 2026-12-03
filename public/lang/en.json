@@ -5373,7 +5373,9 @@
         "created_at": "Started at",
         "retry": "Record again",
         "retry_success": "The payment has been recorded.",
-        "search": "Search by payment ID, transaction ID or invoice"
+        "search": "Search by payment ID, transaction ID or invoice",
+        "delete_confirmation": "Delete this expired bKash payment? No money was received for it.",
+        "delete_success": "Expired bKash payment deleted."
     },
     "menu": {
         "dashboard": {
