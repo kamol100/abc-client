@@ -5,13 +5,14 @@ Generated from static source inspection on 2026-11-12. Literal references can in
 ## Frontend files
 
 - `app/(dashboard)/reseller-packages/page.tsx`
-- `components/packages/package-column.tsx`
-- `components/packages/package-form-schema.ts`
-- `components/packages/package-form.tsx`
-- `components/packages/package-row-actions.tsx`
-- `components/packages/package-table.tsx`
-- `components/packages/package-type.ts`
-- `components/packages/package-view.tsx`
+- `app/(dashboard)/reseller-packages/view/[id]/page.tsx`
+- `components/reseller-packages/reseller-package-column.tsx`
+- `components/reseller-packages/reseller-package-form-schema.ts`
+- `components/reseller-packages/reseller-package-form.tsx`
+- `components/reseller-packages/reseller-package-row-actions.tsx`
+- `components/reseller-packages/reseller-package-table.tsx`
+- `components/reseller-packages/reseller-package-type.ts`
+- `components/reseller-packages/reseller-package-view.tsx`
 
 ## Observed permission checks
 

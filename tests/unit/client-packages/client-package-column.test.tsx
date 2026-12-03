@@ -2,8 +2,8 @@ import { render, renderHook, screen } from "@testing-library/react";
 import { ReactNode } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { usePackageColumns } from "@/components/packages/package-column";
-import { PackageRow } from "@/components/packages/package-type";
+import { useClientPackageColumns } from "@/components/client-packages/client-package-column";
+import { ClientPackageRow } from "@/components/client-packages/client-package-type";
 
 const { profileState } = vi.hoisted(() => ({
   profileState: {
@@ -19,25 +19,25 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock("@/components/packages/package-row-actions", () => ({
+vi.mock("@/components/client-packages/client-package-row-actions", () => ({
   default: () => null,
 }));
 
-const accessorKeys = (columns: ColumnDef<PackageRow>[]) =>
+const accessorKeys = (columns: ColumnDef<ClientPackageRow>[]) =>
   columns.flatMap((column) =>
     "accessorKey" in column && column.accessorKey
       ? [String(column.accessorKey)]
       : []
   );
 
-describe("usePackageColumns", () => {
+describe("useClientPackageColumns", () => {
   beforeEach(() => {
     profileState.reseller = null;
   });
 
   // প্যাকেজের তথ্য যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides buying_price when the signed-in user is not a reseller»।
   it("Package column: hides buying_price when the signed-in user is not a reseller", () => {
-    const { result } = renderHook(() => usePackageColumns("client"));
+    const { result } = renderHook(() => useClientPackageColumns());
 
     expect(accessorKeys(result.current)).not.toContain("buying_price");
     expect(accessorKeys(result.current)).toContain("price");
@@ -47,17 +47,17 @@ describe("usePackageColumns", () => {
   it("Package column: shows buying_price when the signed-in user is a reseller", () => {
     profileState.reseller = { uuid: "reseller-1", name: "North Reseller" };
 
-    const { result } = renderHook(() => usePackageColumns("client"));
+    const { result } = renderHook(() => useClientPackageColumns());
 
     expect(accessorKeys(result.current)).toContain("buying_price");
   });
 
   // প্যাকেজ তালিকার Clients কলামে মোট, সক্রিয় ও নিষ্ক্রিয় ক্লায়েন্ট সংখ্যা আলাদা করে দেখায় কি না যাচাই করি।
   it("Package column - Clients: shows the total, the active count and the inactive count", () => {
-    const { result } = renderHook(() => usePackageColumns("client"));
+    const { result } = renderHook(() => useClientPackageColumns());
     const column = result.current.find((item) => item.id === "clients");
     const cell = column?.cell as (context: {
-      row: { original: Partial<PackageRow> };
+      row: { original: Partial<ClientPackageRow> };
     }) => ReactNode;
 
     render(<>{cell({ row: { original: { active_clients: 7, inactive_clients: 2 } } })}</>);

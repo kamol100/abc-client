@@ -1,5 +1,5 @@
 import { AccordionSection } from "@/components/form-wrapper/form-builder-type";
-import { packageOptionLabel } from "@/components/packages/package-option-label";
+import { clientPackageOptionLabel } from "@/components/client-packages/client-package-option-label";
 import { paymentDeadlineSetting } from "@/components/settings/core/values";
 
 export const clientImageFields = [
@@ -196,7 +196,7 @@ export const ClientFormFieldSchema = ({
           placeholder: "client.package.placeholder",
           api: "/dropdown-network-packages",
           valueKey: "package",
-          valueMapping: { idKey: "id", labelKey: "name", formatLabel: packageOptionLabel },
+          valueMapping: { idKey: "id", labelKey: "name", formatLabel: clientPackageOptionLabel },
         },
         {
           type: "dropdown",

@@ -1,3 +1,15 @@
+## Split package components into client and reseller folders — 2026-12-03
+
+Uncommitted (staged) on `refactor/split-package-folders` from `master`. Frontend only, no API change. `components/packages/` is removed; nothing is shared between the two package types (user's choice).
+
+- `components/client-packages/`: `client-package-table`, `-column`, `-row-actions`, `-form`, `-form-schema`, `-type` (`ClientPackageRow`, `ClientPackageFormSchema`), `-view`, `-option-label` (`clientPackageOptionLabel`, used by the client form and change-package dialog). Lists `GET /packages`, the form writes `price`, create sends `is_reseller_package: 0`.
+- `components/reseller-packages/`: table, column, row-actions, form, form-schema, type (`ResellerPackageRow`, `ResellerPackageFormSchema`), view. Lists `GET /packages?type=1`, the form writes `buying_price` (a reseller user editing: only `price`), create sends `is_reseller_package: 1`. The "Price" column still shows `buying_price`, as before.
+- One route change: a reseller package now opens at `/reseller-packages/view/[id]` (new page) instead of `/client-packages/view/[id]?type=reseller-packages`. Both views go back to their own list. The client view no longer reads `?type`, so an old reseller link under `/client-packages/view/` still opens the package but goes back to the client list.
+- Same names elsewhere: `components/resellers/reseller-package-table.tsx` / `-column.tsx` (package tab on the reseller view) are different components.
+- Tests in `tests/unit/client-packages/` and `tests/unit/reseller-packages/`, titles kept; new: reseller columns (2), view back/delete target (1 per type). Package tests: 17 passed. `scripts/ai/typecheck` passed. Full `vitest run` earlier on this branch: 12 failures in 8 unrelated files (client dashboard info, reseller client filter/table, column visibility, field markup, client form payload snapshot, client map rows, menu items); the same 12 fail on `master`.
+- e2e `source-evidence.md` file lists updated for both features.
+- Not done: browser check.
+
 ## Wallet recharge receipt prints no "Advance in Hand" — 2026-12-03
 
 Uncommitted on `feat/recharge-receipt-no-advance` in both repos (from `master` / `main`).

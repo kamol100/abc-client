@@ -6,13 +6,13 @@ Generated from static source inspection on 2026-11-12. Literal references can in
 
 - `app/(dashboard)/client-packages/page.tsx`
 - `app/(dashboard)/client-packages/view/[id]/page.tsx`
-- `components/packages/package-column.tsx`
-- `components/packages/package-form-schema.ts`
-- `components/packages/package-form.tsx`
-- `components/packages/package-row-actions.tsx`
-- `components/packages/package-table.tsx`
-- `components/packages/package-type.ts`
-- `components/packages/package-view.tsx`
+- `components/client-packages/client-package-column.tsx`
+- `components/client-packages/client-package-form-schema.ts`
+- `components/client-packages/client-package-form.tsx`
+- `components/client-packages/client-package-row-actions.tsx`
+- `components/client-packages/client-package-table.tsx`
+- `components/client-packages/client-package-type.ts`
+- `components/client-packages/client-package-view.tsx`
 
 ## Observed permission checks
 
