@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { toNumber } from "@/lib/helper/helper";
-import { Ban, Wifi, WifiOff } from "lucide-react";
+import { Ban, Wifi, WifiOff, X } from "lucide-react";
 
 const DEFAULT_ACTIVITY: ClientActivity = {
     total: 0,
@@ -20,13 +20,20 @@ const DEFAULT_ACTIVITY: ClientActivity = {
     disabled: 0,
 };
 
+export type ClientActivityFilter = "online" | "offline" | "disabled";
+
 interface ActivityItemProps {
     label: string;
     icon: ReactNode;
     value: number;
     valueClassName?: string;
     pending: boolean;
+    active: boolean;
+    onSelect?: () => void;
 }
+
+// Text decoration does not reach inline-flex children, so each text part underlines itself.
+const HOVER_UNDERLINE = "underline-offset-4 group-hover:underline group-focus-visible:underline";
 
 function CountValue({
     amount,
@@ -51,20 +58,63 @@ function CountValue({
     );
 }
 
-function ActivityItem({ label, icon, value, valueClassName, pending }: ActivityItemProps) {
+function ActivityItem({
+    label,
+    icon,
+    value,
+    valueClassName,
+    pending,
+    active,
+    onSelect,
+}: ActivityItemProps) {
+    const underline = cn(HOVER_UNDERLINE, active && "underline");
+
+    if (!onSelect) {
+        return (
+            <div className="flex h-5 shrink-0 items-center gap-1.5 text-sm" title={label}>
+                <span className="inline-flex shrink-0 md:hidden" aria-label={label}>
+                    {icon}
+                </span>
+                <span className="hidden text-muted-foreground md:inline">{label}</span>
+                <CountValue amount={value} className={valueClassName} pending={pending} />
+            </div>
+        );
+    }
+
     return (
-        <div className="flex h-5 shrink-0 items-center gap-1.5 text-sm" title={label}>
-            <span className="inline-flex shrink-0 md:hidden" aria-label={label}>
-                {icon}
+        <button
+            type="button"
+            className="group flex h-5 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            title={label}
+            aria-label={label}
+            aria-pressed={active}
+            onClick={onSelect}
+        >
+            <span className="inline-flex shrink-0 md:hidden">{icon}</span>
+            <span
+                className={cn(
+                    "hidden md:inline",
+                    active ? "text-foreground" : "text-muted-foreground",
+                    underline,
+                )}
+            >
+                {label}
             </span>
-            <span className="hidden text-muted-foreground md:inline">{label}</span>
-            <CountValue amount={value} className={valueClassName} pending={pending} />
-        </div>
+            <CountValue amount={value} className={cn(valueClassName, underline)} pending={pending} />
+        </button>
     );
 }
 
-export default function ClientCount() {
+interface ClientCountProps {
+    /** The selected count filter. Clicking it again clears it. */
+    selected?: ClientActivityFilter | null;
+    onSelect?: (filter: ClientActivityFilter | null) => void;
+}
+
+export default function ClientCount({ selected = null, onSelect }: ClientCountProps) {
     const { t } = useTranslation();
+    const selectHandler = (filter: ClientActivityFilter) =>
+        onSelect ? () => onSelect(selected === filter ? null : filter) : undefined;
 
     const { data, isLoading, isFetching, isError } = useApiQuery<ApiResponse<unknown>>({
         queryKey: ["client-activity"],
@@ -104,6 +154,8 @@ export default function ClientCount() {
                 value={counts.online}
                 valueClassName="theme-tone-success"
                 pending={pending}
+                active={selected === "online"}
+                onSelect={selectHandler("online")}
             />
             <ActivityItem
                 label={t("client.activity.offline")}
@@ -111,6 +163,8 @@ export default function ClientCount() {
                 value={offlineCount}
                 valueClassName="text-destructive"
                 pending={pending}
+                active={selected === "offline"}
+                onSelect={selectHandler("offline")}
             />
             <ActivityItem
                 label={t("client.activity.disabled")}
@@ -118,7 +172,26 @@ export default function ClientCount() {
                 value={counts.disabled}
                 valueClassName="text-muted-foreground"
                 pending={pending}
+                active={selected === "disabled"}
+                onSelect={selectHandler("disabled")}
             />
+            {onSelect && (
+                // Always rendered so the row keeps its width; only shown while a filter is on.
+                <button
+                    type="button"
+                    className={cn(
+                        "-ml-2 inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                        !selected && "invisible",
+                    )}
+                    title={t("common.clear")}
+                    aria-label={t("common.clear")}
+                    aria-hidden={!selected}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => onSelect(null)}
+                >
+                    <X className="h-3.5 w-3.5" />
+                </button>
+            )}
         </div>
     );
 }

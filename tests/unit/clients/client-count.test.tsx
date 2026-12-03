@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ClientCount from "@/components/clients/client-count";
 
@@ -59,5 +59,59 @@ describe("ClientCount layout", () => {
 
         expect(activityRow().querySelectorAll(".animate-pulse")).toHaveLength(0);
         expect(visibleNumbers()).toEqual(["10", "6", "3", "1"]);
+    });
+
+    // অনলাইন, অফলাইন ও ডিসেবল সংখ্যায় ক্লিক করলে সেই ফিল্টার বাছাই হয় এবং আবার ক্লিকে মুছে যায় কিনা যাচাই করে
+    it("Client count filter: selects online, offline and disabled on click and clears the selected one on a second click", () => {
+        activityQuery.data = { data: { total: 10, online: 6, offline: 0, disabled: 1 } };
+        activityQuery.isLoading = false;
+        activityQuery.isFetching = false;
+        const onSelect = vi.fn();
+
+        const { rerender } = render(<ClientCount selected={null} onSelect={onSelect} />);
+
+        fireEvent.click(screen.getByRole("button", { name: "client.activity.online" }));
+        fireEvent.click(screen.getByRole("button", { name: "client.activity.offline" }));
+        fireEvent.click(screen.getByRole("button", { name: "client.activity.disabled" }));
+        expect(onSelect.mock.calls).toEqual([["online"], ["offline"], ["disabled"]]);
+
+        rerender(<ClientCount selected="offline" onSelect={onSelect} />);
+        const offline = screen.getByRole("button", { name: "client.activity.offline" });
+        expect(offline).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("button", { name: "client.activity.online" })).toHaveAttribute("aria-pressed", "false");
+
+        fireEvent.click(offline);
+        expect(onSelect).toHaveBeenLastCalledWith(null);
+    });
+
+    // হোভার করলে প্রতিটি আইটেমের লেখায় আন্ডারলাইন ক্লাস আছে কিনা যাচাই করে
+    it("Client count filter: underlines each item label on hover", () => {
+        activityQuery.data = { data: { total: 10, online: 6, offline: 0, disabled: 1 } };
+        activityQuery.isLoading = false;
+        activityQuery.isFetching = false;
+
+        render(<ClientCount onSelect={vi.fn()} />);
+
+        for (const key of ["online", "offline", "disabled"]) {
+            expect(screen.getByText(`client.activity.${key}`)).toHaveClass("group-hover:underline");
+        }
+    });
+
+    // ফিল্টার চালু থাকলে শেষে ক্রস বোতাম দেখায় এবং ক্লিকে ফিল্টার মুছে যায় কিনা যাচাই করে
+    it("Client count filter: shows a clear button after the counts while a filter is on and clears it on click", () => {
+        activityQuery.data = { data: { total: 10, online: 6, offline: 0, disabled: 1 } };
+        activityQuery.isLoading = false;
+        activityQuery.isFetching = false;
+        const onSelect = vi.fn();
+
+        const { rerender } = render(<ClientCount selected={null} onSelect={onSelect} />);
+        expect(screen.queryByRole("button", { name: "common.clear" })).not.toBeInTheDocument();
+
+        rerender(<ClientCount selected="disabled" onSelect={onSelect} />);
+        const clear = screen.getByRole("button", { name: "common.clear" });
+        expect(clear).not.toHaveClass("invisible");
+
+        fireEvent.click(clear);
+        expect(onSelect).toHaveBeenLastCalledWith(null);
     });
 });

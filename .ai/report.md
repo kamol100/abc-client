@@ -1,3 +1,13 @@
+## Clickable online / offline / disabled counts on the client list — 2026-12-03
+
+Uncommitted on `feat/client-connection-filter` in both repos (from frontend `master`, backend `main`).
+
+- Frontend: `components/clients/client-count.tsx` items are now buttons. Hover (and keyboard focus) underlines the label and the number; the selected one stays underlined with `aria-pressed`. Clicking a selected item again clears it. Same height as before, so no layout shift. `client-table.tsx` keeps the selection in state and adds it to the list query: online → `connection=online`, offline → `connection=offline`, disabled → `status=0` (overrides the filter form's status). Not shown on the reseller-clients report.
+- Backend: `GET /clients` accepts `connection=online|offline`, same rules as `/client-activity` (online = status 1 with a live PPPoE session on its router; offline = status 1 without one). These requests skip the 30 minute list cache because the state is live.
+- Tests: 2 new unit tests in `tests/unit/clients/client-count.test.tsx`; 2 new Pest tests in `ClientControllerTest.php`. `ClientControllerTest` + `ClientListSortTest`: 140 passed; pint passed. `scripts/ai/typecheck` passed. Full `vitest run`: 12 failures in 8 files, the same 12 fail on `master` without this change.
+- Clear button: a small X after the Disabled count clears the filter. It is always rendered (invisible, not focusable, hidden from screen readers when no filter is on) so the row width never changes. Unit test added (4 passed in the file).
+- Not done: browser check. No other working-tree changes.
+
 ## Split package components into client and reseller folders — 2026-12-03
 
 Uncommitted (staged) on `refactor/split-package-folders` from `master`. Frontend only, no API change. `components/packages/` is removed; nothing is shared between the two package types (user's choice).
