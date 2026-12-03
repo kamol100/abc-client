@@ -27,6 +27,26 @@ export function useResellerPackageColumns(): ColumnDef<ResellerPackageRow>[] {
       enableSorting: false,
       enableHiding: false,
     },
+    // A reseller only sees its own packages, so the column is for the company's view.
+    ...(isReseller
+      ? []
+      : [
+        {
+          id: "reseller",
+          header: ({ column }) => (
+            <DataTableColumnHeader
+              column={column}
+              title="package.table.reseller"
+            />
+          ),
+          cell: ({ row }) => (
+            <div className="whitespace-nowrap">
+              {row.original.reseller?.name || "-"}
+            </div>
+          ),
+          enableSorting: false,
+        } satisfies ColumnDef<ResellerPackageRow>,
+      ]),
     {
       accessorKey: "mikrotik_profile",
       header: ({ column }) => (

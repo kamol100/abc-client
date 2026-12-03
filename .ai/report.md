@@ -1,3 +1,12 @@
+## Reseller packages list: Reseller column — 2026-12-03
+
+Not committed (working tree on `master`; backend part on `main` in `isp-backend`). Deploy the backend first, or the column shows a dash on every row.
+
+- `components/reseller-packages/reseller-package-column.tsx`: new "Reseller" column after the package name. It shows the reseller's name, or "-" when the package has no reseller. Company view only: a reseller sees only its own packages, so the column is left out there.
+- `public/lang/en.json`, `bn.json`: `package.table.reseller`.
+- Tests: three cases added to `tests/unit/reseller-packages/reseller-package-column.test.tsx`.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/reseller-packages`: 8 passed. Not checked in the browser (column width, light/dark, 390px).
+
 ## bKash payments: status chips, delete expired, filter setting — 2026-12-03
 
 Uncommitted on `feat/bkash-payments-chips-delete` in both repos (from frontend `master`, backend `main`).
