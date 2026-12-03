@@ -4988,7 +4988,8 @@
             "buying_price": "কস্ট",
             "reseller_price": "রিসেলার প্রাইস",
             "cost": "কস্ট",
-            "clients": "ক্লায়েন্ট"
+            "clients": "ক্লায়েন্ট",
+            "reseller": "রিসেলার"
         },
         "view": {
             "title": "প্যাকেজ ডিটেইলস",

@@ -4988,7 +4988,8 @@
             "buying_price": "Cost",
             "reseller_price": "Reseller Price",
             "cost": "Cost",
-            "clients": "Clients"
+            "clients": "Clients",
+            "reseller": "Reseller"
         },
         "view": {
             "title": "Package Details",

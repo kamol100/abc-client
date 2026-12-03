@@ -65,4 +65,26 @@ describe("useResellerPackageColumns", () => {
 
     expect(accessorKeys(result.current)).toContain("buying_price");
   });
+
+  // কোম্পানি ইউজারের তালিকায় Reseller কলামে প্যাকেজের রিসেলারের নাম দেখায়, রিসেলার না থাকলে ড্যাশ দেখায় কি না যাচাই করি।
+  it.each([
+    ["shows the reseller name when the package has a reseller", { name: "North Reseller" }, "North Reseller"],
+    ["shows a dash when the package has no reseller", null, "-"],
+  ])("Reseller package column - Reseller: %s", (_title, reseller, expected) => {
+    const { result } = renderHook(() => useResellerPackageColumns());
+    const resellerColumn = result.current.find((column) => column.id === "reseller");
+
+    renderCell(resellerColumn, { reseller });
+
+    expect(screen.getByText(expected)).toBeTruthy();
+  });
+
+  // রিসেলার ইউজার শুধু নিজের প্যাকেজ দেখে, তাই তার তালিকায় Reseller কলাম থাকে না কি না যাচাই করি।
+  it("Reseller package column - Reseller: is hidden when the signed-in user is a reseller", () => {
+    profileState.reseller = { uuid: "reseller-1", name: "North Reseller" };
+
+    const { result } = renderHook(() => useResellerPackageColumns());
+
+    expect(result.current.some((column) => column.id === "reseller")).toBe(false);
+  });
 });
