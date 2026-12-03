@@ -13,6 +13,7 @@ import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { SupportRuntime } from "@/components/platform-support/support-launcher";
 import { ThemeAccountSync } from "@/components/themes/theme-account-sync";
 import ClientViewOverlayHost from "@/components/clients/view-mode/client-view-overlay-host";
+import { BrowserCloseLogout } from "@/components/login/browser-close-logout";
 
 export default async function DashboardLayout({ children }: PropsWithChildren) {
   const res = await useFetch({ url: "/user-settings" });
@@ -23,6 +24,7 @@ export default async function DashboardLayout({ children }: PropsWithChildren) {
   return (
     <AppProvider initialData={initialData}>
       <ThemeAccountSync />
+      <BrowserCloseLogout />
       <TableLayoutProvider>
         <SidebarProvider>
           <AppSidebar />

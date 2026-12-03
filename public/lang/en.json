@@ -5857,6 +5857,7 @@
         },
         "groups": {
             "filter": "Filter",
+            "security": "Security",
             "id_prefixes": "ID prefixes",
             "books": "Books",
             "clients": "Clients",
@@ -6033,6 +6034,10 @@
             },
             "client_view_open_mode": {
                 "label": "Open client view in"
+            },
+            "logout_on_browser_close": {
+                "label": "Log out automatically when the browser is closed",
+                "description": "Staff are logged out once every tab and window of this application is closed."
             },
             "client_edit_open_on_new_tab": {
                 "label": "Client edit open on new tab"
