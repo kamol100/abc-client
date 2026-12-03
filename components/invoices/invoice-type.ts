@@ -47,7 +47,25 @@ const ZoneRefSchema = z.object({
 export const InvoiceTypeRefSchema = z.object({
     id: z.coerce.number(),
     name: z.string().nullable().optional(),
+    /** System id of the type; stays the same when the company renames it. */
+    sid: z.coerce.number().nullable().optional(),
 });
+
+/** System id and default name of the "Wallet recharge" invoice type (backend ClientWalletLedger). */
+export const WALLET_RECHARGE_INVOICE_TYPE_SID = 3;
+const WALLET_RECHARGE_INVOICE_TYPE_NAME = "wallet recharge";
+
+/** An advance payment receipt: the money that went into the client's wallet. */
+export function isWalletRechargeInvoice(invoice: {
+    invoice_type?: { sid?: number | null; name?: string | null } | null;
+}): boolean {
+    const type = invoice.invoice_type;
+    if (!type) return false;
+    if (type.sid != null) return Number(type.sid) === WALLET_RECHARGE_INVOICE_TYPE_SID;
+
+    // Older API answers have no sid: fall back to the default name.
+    return type.name?.trim().toLowerCase() === WALLET_RECHARGE_INVOICE_TYPE_NAME;
+}
 
 const FundRefSchema = z.object({
     id: z.coerce.number(),

@@ -131,6 +131,32 @@ describe("Invoice receipt with an advance", () => {
         expect(bn.invoice.receipt.paid_advance).toBeTruthy();
     });
 
+    // Wallet recharge (অগ্রিম জমার) রসিদে হাতে থাকা অগ্রিম ছাপে না, নাম বদলালেও sid দিয়ে চেনা যায়, যাচাই করি।
+    it("Wallet recharge receipt, 600 in the wallet: prints no advance in hand, by sid or by the default name", () => {
+        const recharge = (invoice_type: InvoiceDetail["invoice_type"]) => ({
+            id: 40,
+            trackID: "INV-40",
+            total_amount: 600,
+            after_discount_amount: 600,
+            amount_paid: 600,
+            amount_due: 0,
+            wallet_balance: 600,
+            invoice_type,
+            client,
+            lines: [{ description: "Advance payment", amount: 600, quantity: 1, total_amount: 600, discount: 0 }],
+        }) as InvoiceDetail;
+
+        const { unmount } = render(
+            <InvoiceReceipt invoices={[recharge({ id: 3, name: "Advance", sid: 3 })]} printSettings={basic} />,
+        );
+        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("600.00");
+        expect(screen.queryByText("invoice.receipt.advance_in_hand")).not.toBeInTheDocument();
+        unmount();
+
+        render(<InvoiceReceipt invoices={[recharge({ id: 3, name: "Wallet recharge" })]} printSettings={advanced} />);
+        expect(screen.queryByText("invoice.receipt.advance_in_hand:")).not.toBeInTheDocument();
+    });
+
     // হাতে থাকা অগ্রিমের লেখা ইংরেজি ও বাংলা দুই ফাইলেই আছে কি না যাচাই করি।
     it("Advance in hand label: exists in both English and Bangla", () => {
         expect(en.invoice.receipt.advance_in_hand).toBeTruthy();

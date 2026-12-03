@@ -17,7 +17,7 @@ import {
     type InvoicePrintDivider,
     type InvoicePrintSettings,
 } from "@/components/invoices/invoice-print-config";
-import { InvoiceDetail, type InvoiceLine } from "@/components/invoices/invoice-type";
+import { InvoiceDetail, isWalletRechargeInvoice, type InvoiceLine } from "@/components/invoices/invoice-type";
 
 type InvoiceReceiptProps = {
     invoices: InvoiceDetail[];
@@ -622,10 +622,12 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
     const paidFromAdvance = totals.currentAdvance > 0;
 
     // What the clients on this receipt still hold as advance. One wallet per client,
-    // so a client with several invoices here is counted once.
+    // so a client with several invoices here is counted once. A wallet recharge
+    // receipt is the advance itself, so it does not print the advance in hand.
     const advanceInHand = useMemo(() => {
         const byClient = new Map<string, number>();
         safeInvoices.forEach((invoice, index) => {
+            if (isWalletRechargeInvoice(invoice)) return;
             const client = invoice.client?.uuid ?? invoice.client?.id ?? `invoice-${index}`;
             byClient.set(String(client), Math.max(toNumber(invoice.wallet_balance), 0));
         });

@@ -1,3 +1,13 @@
+## Wallet recharge receipt prints no "Advance in Hand" — 2026-12-03
+
+Uncommitted on `feat/recharge-receipt-no-advance` in both repos (from `master` / `main`).
+
+- Backend `app/Http/Resources/InvoiceResource.php`: `invoice_type` now also has `sid`, the type's system id, which stays the same when a company renames the type. The recharge type is `sid` 3 (`ClientWalletLedger::INVOICE_TYPE_SID`).
+- Frontend `components/invoices/invoice-type.ts`: `InvoiceTypeRefSchema.sid`, `isWalletRechargeInvoice()` (by `sid`, or by the default name "Wallet recharge" when an older answer has no `sid`).
+- `components/invoices/invoice-receipt.tsx`: a wallet recharge invoice does not count towards "Advance in Hand", so its receipt (basic and advanced) has no such row. Other invoices of the same client on the same receipt still show it.
+- Tests: backend 1 new in `tests/Feature/WalletMoneyFlowsTest.php` (81 passed). Frontend 1 new in `tests/unit/invoices/invoice-receipt-advance.test.tsx`; `tests/unit/invoices` + client portal row actions: 172 passed. `scripts/ai/typecheck` passed.
+- Not done: browser check.
+
 ## Advance payment goes to the wallet first, then pays the due bills — 2026-12-03
 
 Committed and merged locally (not pushed): backend `feat/advance-wallet-first` into `main`, frontend `feat/advance-receipt-print` into `master`.
