@@ -17,8 +17,16 @@ import MissingInvoiceButton from "@/components/invoices/missing-invoice-button";
 import BulkRechargeButton, { useCanBulkRecharge } from "@/components/clients/bulk-recharge/bulk-recharge-button";
 import { ClientOnlineStatusProvider } from "@/components/clients/client-online-status-cell";
 import dynamic from "next/dynamic";
+import type { ClientActivityFilter } from "@/components/clients/client-count";
 
 const ClientCount = dynamic(() => import("@/components/clients/client-count"), { ssr: false });
+
+// Online/offline are live router states on the API; disabled is an inactive client.
+const ACTIVITY_PARAMS: Record<ClientActivityFilter, Record<string, string>> = {
+    online: { connection: "online" },
+    offline: { connection: "offline" },
+    disabled: { status: "0" },
+};
 
 const NEW_CLIENTS_THIS_MONTH = "this_month";
 
@@ -62,6 +70,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
     const titleKey = isResellerReport ? "menu.reports.reseller_clients.title" : "client.title_plural";
 
     const [filterValue, setFilter] = useState<string | null>(null);
+    const [activityFilter, setActivityFilter] = useState<ClientActivityFilter | null>(null);
     const params = useMemo(() => {
         const queryParams: Record<string, string> = filterValue
             ? (Object.fromEntries(new URLSearchParams(filterValue)) as Record<string, string>)
@@ -71,8 +80,12 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
             queryParams.created_at = NEW_CLIENTS_THIS_MONTH;
         }
 
+        if (activityFilter && !isResellerReport) {
+            Object.assign(queryParams, ACTIVITY_PARAMS[activityFilter]);
+        }
+
         return Object.keys(queryParams).length > 0 ? queryParams : undefined;
-    }, [filterValue, showNewClientsThisMonth]);
+    }, [filterValue, showNewClientsThisMonth, activityFilter, isResellerReport]);
 
     const { data, isLoading, isFetching, setCurrentPage } =
         useApiQuery<PaginatedApiResponse<ClientRow>>({
@@ -107,7 +120,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
         start: [
-            { key: "activity", node: <ClientCount />, show: !isResellerReport, mobile: "row" },
+            { key: "activity", node: <ClientCount selected={activityFilter} onSelect={setActivityFilter} />, show: !isResellerReport, mobile: "row" },
         ],
         beforeFilter: [
             { key: "bulk-recharge", node: <BulkRechargeButton />, show: canBulkRecharge },
