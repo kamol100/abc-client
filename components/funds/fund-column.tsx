@@ -53,7 +53,7 @@ const FundActionsCell: FC<{ fund: FundRow }> = ({ fund }) => {
           <MyDialog
             open={openTransactions}
             onOpenChange={setOpenTransactions}
-            size="4xl"
+            size="5xl"
             title="fund_transaction.title_plural"
           >
             <FundTransactionTable
