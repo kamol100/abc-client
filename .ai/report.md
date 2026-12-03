@@ -1,3 +1,13 @@
+## Reseller permissions page: reseller dropdown in the header — 2026-12-03
+
+Committed on `feat/permission-reseller-switch` and merged locally into frontend `master` / backend `main`, not pushed. Deploy the backend first, or the dropdown has no options.
+
+- `components/permissions/permission-entity-form.tsx`: with `?type=reseller` the header shows a reseller dropdown (`SelectInput`, `/dropdown-resellers/company`, value = uuid) in place of the "Reseller : name" badge. The current reseller is selected; picking another opens `/permissions/{uuid}?type=reseller`. Fixed width (`w-56`), not clearable. The user page (`?type=user`) keeps the badge.
+- Backend `GET /dropdown-resellers/{id?}`: each row now also has `uuid` (was `id`, `name`).
+- `public/lang/en.json`, `bn.json`: `permission.reseller.placeholder`.
+- Tests: 1 new case in `tests/unit/permissions/permission-entity-form.test.tsx` (folder: 26 passed); 1 new Pest case in `ResellerControllerTest` (34 passed). `scripts/ai/typecheck` passed.
+- Browser (headless Chromium, vp tenant, light theme): 1280px and 390px. Current reseller preselected, list shows both resellers, picking the other changes the URL and the permissions, title stays at the same position, no horizontal scroll at 390px. Not checked: dark theme, slow network.
+
 ## Reseller packages: MikroTik profile unique per reseller (option A) — 2026-12-03
 
 Committed on `fix/reseller-package-profile-per-reseller` and merged locally into frontend `master` / backend `main`, not pushed.

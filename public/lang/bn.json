@@ -3832,6 +3832,9 @@
         }
     },
     "permission": {
+        "reseller": {
+            "placeholder": "রিসেলার নির্বাচন করুন"
+        },
         "whole_group": "পুরো গ্রুপ",
         "back": "ফিরে যান",
         "groups": "পারমিশন গ্রুপ",
