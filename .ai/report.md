@@ -1,3 +1,28 @@
+## Advance payment goes to the wallet first, then pays the due bills — 2026-12-03
+
+Backend `feat/advance-wallet-first` (`isp-backend`), frontend on `feat/advance-receipt-print`; uncommitted in both.
+
+- Backend `app/Services/Wallet/ClientAdvancePayment.php`: with `clear_dues` the whole amount is recharged into the wallet (one paid "Wallet recharge" invoice, one payment, one fund deposit, one `wallet_recharge` SMS when asked). Then the client's due and partial bills, oldest due date first, are taken from the wallet with `ClientWalletLedger::adjustInvoice`: a minus line, `advance_amount`, a wallet deduction linked to the bill, no payment row. This is the same booking as an auto-generated bill that uses the advance.
+- `WalletsController::clientWalletRecharge`: `due_paid` is what the bills took from the wallet; `wallet_added` is what this payment leaves in the wallet. `paid_invoices` lists the bills reached.
+- Whole taka only, like every wallet adjustment: paisa of a bill stay due and paisa of the payment stay in the wallet.
+- Not sent any more on this path: a payment SMS or Telegram notice per bill. The user chose one wallet SMS for the whole amount.
+- Frontend `components/wallets/wallet-transaction.tsx`: the split hint now names the whole amount (`amount`) going to the wallet. The stray `ddd` after the checkbox was removed (user approved). The user's indentation edits in that file are kept.
+- `public/lang/en.json`, `public/lang/bn.json`: `wallet.clear_dues.label` "Pay due bills, keep the rest in wallet", `.due` "Due bills: ৳{{due}}. They are paid.", `.hint`, `.split`, `wallet.messages.client_recharge_dues_paid` reworded.
+- Tests: backend `tests/Feature/WalletMoneyFlowsTest.php`, the two clear-dues cases rewritten (whole amount in the wallet, bills taken from it, one fund deposit; part of the last bill when short). Pint also sorted one import in that file. Wallet test files: 201 passed. Frontend `tests/unit/wallets`, `tests/unit/invoices`, client portal row actions: 204 passed. `scripts/ai/typecheck` passed.
+- Not done: browser check, real SMS check.
+
+## Print a receipt for a bill paid from the advance — 2026-12-03
+
+Uncommitted on `feat/advance-receipt-print` (frontend only, no API change).
+
+- `components/invoices/invoice-row-actions.tsx`: the print button also shows when the bill used the client's advance (`advance_amount > 0`), even while its status is Due (e.g. INV29). Plain due bills still have no print button.
+- `components/invoices/invoice-receipt.tsx`: `getInvoiceTotals` returns `currentAdvance`, the part of this receipt's payment taken from the wallet (the advance, when no cash was paid after it). When above 0 the paid row reads "Paid & Discount (Adv.)" (basic) or "Paid (Advance)" (advanced). The figures were already right: bill 1000, advance 200 prints Total Bill 1000 / Paid & Discount (Adv.) 200 / Total Due 800. After a later cash payment the receipt is about the cash and the label is plain.
+- `public/lang/en.json`, `public/lang/bn.json`: `invoice.receipt.paid_and_discount_advance`, `invoice.receipt.paid_advance`.
+- Tests: `invoice-receipt-advance.test.tsx` (labels updated, 2 new), `invoice-row-actions-view.test.tsx` (1 new). `tests/unit/invoices`: 168 passed. `scripts/ai/typecheck` passed. `tests/unit/client-area`: 1 failure (client dashboard info), also failing without this change.
+- Left alone: the earlier uncommitted `capitalize` on the invoice type cell in `components/invoices/invoice-column.tsx`.
+- Client portal (`components/client-area/invoices/client-invoice-row-actions.tsx`): same rule, print shows on a due bill that used the advance. The portal invoice API already returns `advance_amount`. 1 new test in `tests/unit/client-area/client-invoice-row-actions.test.tsx`; with `tests/unit/invoices`: 171 passed.
+- Not done: browser check.
+
 ## Advance payment clears dues; wallet option on invoice create and bulk pay — 2026-12-02
 
 Uncommitted on `feat/advance-clears-dues` in both repos (`shadcn-client`, `isp-backend`).

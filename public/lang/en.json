@@ -2344,6 +2344,8 @@
             "only": "Only",
             "total_bill": "Total Bill",
             "paid_and_discount": "Paid & Discount",
+            "paid_and_discount_advance": "Paid & Discount (Adv.)",
+            "paid_advance": "Paid (Advance)",
             "total_due": "Total Due",
             "other_due": "Other Due",
             "advance_in_hand": "Advance in Hand",
@@ -3690,10 +3692,10 @@
         "client_recharge_title": "Recharge Client Wallet",
         "advance_payment_title": "Advance Payment",
         "clear_dues": {
-            "label": "Pay due bills first, keep the rest as advance",
-            "hint": "If the client has due bills, they are paid first. The rest stays in the wallet as advance.",
-            "due": "Due bills: ৳{{due}}. They are paid first.",
-            "split": "৳{{due}} goes to due bills (total due ৳{{total}}), ৳{{wallet}} to the wallet.",
+            "label": "Pay due bills, keep the rest in wallet",
+            "hint": "The whole amount goes to the wallet. If the client has due bills, they are paid from the wallet. The rest stays in the wallet.",
+            "due": "Due bills: ৳{{due}}. They are paid.",
+            "split": "৳{{amount}} goes to the wallet; ৳{{due}} of it pays the due bills (total due ৳{{total}}), ৳{{wallet}} stays in the wallet.",
             "skipped": "Due bills of ৳{{due}} stay unpaid. The whole amount goes to the wallet."
         },
         "fund": {
@@ -3793,7 +3795,7 @@
             "recharge_failed": "Wallet recharge failed.",
             "redirecting_to_payment": "Redirecting to payment gateway...",
             "client_recharge_success": "Advance payment received. The invoice and payment were created.",
-            "client_recharge_dues_paid": "Payment received. ৳{{due}} paid to due bills, ৳{{wallet}} added to the wallet.",
+            "client_recharge_dues_paid": "Payment received. ৳{{due}} paid to due bills from the wallet, ৳{{wallet}} stays in the wallet.",
             "client_recharge_failed": "Advance payment failed.",
             "insufficient_balance": "Wallet balance is insufficient for this recharge.",
             "wallet_unavailable": "Wallet balance could not be loaded."

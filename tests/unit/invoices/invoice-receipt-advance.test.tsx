@@ -49,7 +49,7 @@ describe("Invoice receipt with an advance", () => {
         render(<InvoiceReceipt invoices={[adjusted]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,400.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("1,400.00");
+        expect(rowValue("invoice.receipt.paid_and_discount_advance")).toBe("1,400.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("0.00");
         expect(rowValue("invoice.receipt.advance_in_hand")).toBe("600.00");
     });
@@ -60,7 +60,7 @@ describe("Invoice receipt with an advance", () => {
 
         expect(rowValue("invoice.receipt.sub_total:")).toBe("1,400");
         expect(rowValue("invoice.receipt.total:")).toBe("1,400");
-        expect(rowValue("invoice.receipt.paid:")).toBe("1,400");
+        expect(rowValue("invoice.receipt.paid_advance:")).toBe("1,400");
         expect(screen.queryByText("invoice.receipt.due:")).not.toBeInTheDocument();
         expect(rowValue("invoice.receipt.advance_in_hand:")).toBe("600");
         expect(screen.getByText("INV-20: Internet bill 1x1,400")).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe("Invoice receipt with an advance", () => {
         render(<InvoiceReceipt invoices={[partly]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,400.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("500.00");
+        expect(rowValue("invoice.receipt.paid_and_discount_advance")).toBe("500.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("900.00");
         expect(screen.queryByText("invoice.receipt.advance_in_hand")).not.toBeInTheDocument();
     });
@@ -102,6 +102,33 @@ describe("Invoice receipt with an advance", () => {
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
         expect(rowValue("invoice.receipt.advance_in_hand")).toBe("300.00");
+    });
+
+    // অগ্রিম দিয়ে বিল কাটার পরে নগদ পেমেন্ট হলে রসিদ নগদ পেমেন্টের, তাই "(Advance)" লেখা থাকে না, যাচাই করি।
+    it("Basic print, 200 cash paid after a 500 advance: shows paid 200 without the advance label", () => {
+        const cashAfter = {
+            ...adjusted,
+            total_amount: 900,
+            after_discount_amount: 900,
+            amount_paid: 200,
+            amount_due: 700,
+            advance_amount: 500,
+            last_payment_amount: 200,
+            wallet_balance: 0,
+        } as InvoiceDetail;
+        render(<InvoiceReceipt invoices={[cashAfter]} printSettings={basic} />);
+
+        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("200.00");
+        expect(screen.queryByText("invoice.receipt.paid_and_discount_advance")).not.toBeInTheDocument();
+        expect(rowValue("invoice.receipt.total_due")).toBe("700.00");
+    });
+
+    // অগ্রিম থেকে পরিশোধের লেখা ইংরেজি ও বাংলা দুই ফাইলেই আছে কি না যাচাই করি।
+    it("Paid from advance labels: exist in both English and Bangla", () => {
+        expect(en.invoice.receipt.paid_and_discount_advance).toBeTruthy();
+        expect(bn.invoice.receipt.paid_and_discount_advance).toBeTruthy();
+        expect(en.invoice.receipt.paid_advance).toBeTruthy();
+        expect(bn.invoice.receipt.paid_advance).toBeTruthy();
     });
 
     // হাতে থাকা অগ্রিমের লেখা ইংরেজি ও বাংলা দুই ফাইলেই আছে কি না যাচাই করি।

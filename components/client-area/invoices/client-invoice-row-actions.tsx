@@ -11,6 +11,7 @@ import type {
   InvoiceDetail,
   InvoiceRow,
 } from "@/components/invoices/invoice-type";
+import { toNumber } from "@/lib/helper/helper";
 
 interface Props {
   invoice: InvoiceRow;
@@ -25,8 +26,10 @@ const ClientInvoiceRowActions: FC<Props> = ({ invoice }) => {
   const normalizedStatus =
     invoice.status === "partial_paid" ? "partial" : invoice.status;
   const canPay = normalizedStatus === "due" || normalizedStatus === "partial";
+  // A bill that used the client's advance has a payment to show even while it is due.
+  const usedAdvance = toNumber(invoice.advance_amount) > 0;
   const canPrint =
-    normalizedStatus === "paid" || normalizedStatus === "partial";
+    normalizedStatus === "paid" || normalizedStatus === "partial" || usedAdvance;
 
   if (!canPay && !canPrint) {
     return <div className="text-right text-muted-foreground mr-2">-</div>;

@@ -66,4 +66,14 @@ describe("InvoiceRowActions view", () => {
         expect(screen.getByRole("button", { name: "invoice.actions.print" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "invoice.actions.pay" })).not.toBeInTheDocument();
     });
+
+    // অগ্রিম (wallet) থেকে আংশিক কাটা বিল due থাকলেও print বোতাম দেখায়, আর অগ্রিম ছাড়া due বিলে দেখায় না, যাচাই করি।
+    it("Invoice row actions print: shows print on a due bill that used the advance, hides it on a plain due bill", () => {
+        const { unmount } = render(<InvoiceRowActions invoice={{ ...dueInvoice, advance_amount: 200 }} />);
+        expect(screen.getByRole("button", { name: "invoice.actions.print" })).toBeInTheDocument();
+        unmount();
+
+        render(<InvoiceRowActions invoice={dueInvoice} />);
+        expect(screen.queryByRole("button", { name: "invoice.actions.print" })).not.toBeInTheDocument();
+    });
 });

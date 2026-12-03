@@ -217,6 +217,7 @@ const BasicInvoiceReceipt = ({
     clientContacts,
     totalBillLabel,
     totalBill,
+    paidAndDiscountLabel,
     paidAndDiscount,
     totalDue,
     advanceInHand,
@@ -244,6 +245,8 @@ const BasicInvoiceReceipt = ({
     /** "Total bill", or "Total due" when the client's whole due is printed. */
     totalBillLabel: string;
     totalBill: number;
+    /** "Paid & Discount", with "(Advance)" when the payment came from the wallet. */
+    paidAndDiscountLabel: string;
     paidAndDiscount: number;
     totalDue: number;
     /** What the client still holds in the wallet. The row shows only above 0. */
@@ -343,7 +346,7 @@ const BasicInvoiceReceipt = ({
                         inkClassName={inkClassName}
                     />
                     <BasicMoneyRow
-                        label={t("invoice.receipt.paid_and_discount")}
+                        label={paidAndDiscountLabel}
                         value={formatMoney(paidAndDiscount, 2)}
                         labelStyle={{ ...labelStyle, fontWeight: 700 }}
                         valueStyle={amountStyle}
@@ -456,6 +459,8 @@ export const getInvoiceTotals = (invoice: InvoiceDetail) => {
     const currentPaid = lastPayment > 0 ? lastPayment : amountPaid;
     const previousPaid = Math.max(amountPaid - currentPaid, 0);
     const firstReceipt = previousPaid <= 0;
+    // The part of this receipt's payment that came from the client's wallet.
+    const currentAdvance = lastPayment > 0 ? 0 : advance;
 
     return {
         subTotal,
@@ -466,6 +471,7 @@ export const getInvoiceTotals = (invoice: InvoiceDetail) => {
         previousPaid,
         currentBill: firstReceipt ? subTotal : Math.max(totalAmount - previousPaid, 0),
         currentPaid,
+        currentAdvance,
         currentDiscount: firstReceipt ? totalDiscount : 0,
     };
 };
@@ -599,6 +605,7 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
             previousPaid: 0,
             currentBill: 0,
             currentPaid: 0,
+            currentAdvance: 0,
             currentDiscount: 0,
         };
         for (const invoice of safeInvoices) {
@@ -611,6 +618,8 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
     }, [safeInvoices]);
     // "Paid & Discount": what this receipt settles. The amount in words says the same.
     const paidAndDiscount = totals.currentPaid + totals.currentDiscount;
+    // Paid from the wallet: the paid rows say "(Advance)".
+    const paidFromAdvance = totals.currentAdvance > 0;
 
     // What the clients on this receipt still hold as advance. One wallet per client,
     // so a client with several invoices here is counted once.
@@ -730,6 +739,9 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                 clientContacts={clientContacts}
                 totalBillLabel={t(showClientDue ? "invoice.receipt.total_due" : "invoice.receipt.total_bill")}
                 totalBill={totals.currentBill + otherDueTotal}
+                paidAndDiscountLabel={t(
+                    paidFromAdvance ? "invoice.receipt.paid_and_discount_advance" : "invoice.receipt.paid_and_discount",
+                )}
                 paidAndDiscount={paidAndDiscount}
                 totalDue={totals.amountDue + otherDueTotal}
                 advanceInHand={advanceInHand}
@@ -932,7 +944,7 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                     style={withColor(totalsStyle, accent)}
                 />
                 <ReceiptPair
-                    label={t("invoice.receipt.paid")}
+                    label={t(paidFromAdvance ? "invoice.receipt.paid_advance" : "invoice.receipt.paid")}
                     value={formatMoney(totals.currentPaid)}
                     className={bodyText}
                     inkClassName={inkClassName}
