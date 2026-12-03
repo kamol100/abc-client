@@ -14,6 +14,7 @@ export const LIST_PAGES = {
   agent_transactions: "agent_transaction.title_plural",
   agents: "agent.title_plural",
   archived_clients: "archived_client.title_plural",
+  bkash_payments: "bkash_payment.title_plural",
   client_invoices: "invoice.client_history.title",
   clients: "client.title_plural",
   communication_logs: "communication_log.title_plural",

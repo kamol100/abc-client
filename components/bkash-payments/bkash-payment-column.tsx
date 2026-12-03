@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { BkashPaymentRetry } from "@/components/bkash-payments/bkash-payment-retry";
+import { DeleteModal } from "@/components/delete-modal";
 import {
+  canDeleteBkashPayment,
   canRetryBkashPayment,
   type BkashPaymentRow,
   type BkashPaymentStatus,
@@ -39,7 +41,7 @@ function formatDateTime(value: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 
-export const BkashPaymentColumns = (canRetry: boolean): ColumnDef<BkashPaymentRow>[] => [
+export const BkashPaymentColumns = (canRetry: boolean, canDelete = false): ColumnDef<BkashPaymentRow>[] => [
   {
     accessorKey: "payment_id",
     header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.payment_id" />,
@@ -112,6 +114,14 @@ export const BkashPaymentColumns = (canRetry: boolean): ColumnDef<BkashPaymentRo
       // The cell keeps its width whether or not the button shows, so rows do not shift.
       <div className="mr-3 flex min-h-8 min-w-32 items-center justify-end">
         {canRetry && canRetryBkashPayment(row.original) ? <BkashPaymentRetry id={row.original.id} /> : null}
+        {canDelete && canDeleteBkashPayment(row.original) ? (
+          <DeleteModal
+            api_url={`/bkash-payments/${row.original.id}`}
+            keys="bkash-payments"
+            confirmMessage="bkash_payment.delete_confirmation"
+            message="bkash_payment.delete_success"
+          />
+        ) : null}
       </div>
     ),
   },

@@ -1,3 +1,14 @@
+## bKash payments: status chips, delete expired, filter setting — 2026-12-03
+
+Uncommitted on `feat/bkash-payments-chips-delete` in both repos (from frontend `master`, backend `main`).
+
+- Backend `GET /bkash-payments`: `data.reports` = amount per status for the filtered list (all pages); `paid_amount` when set, else `amount`; paisa / 100. New `DELETE /bkash-payments/{uuid}` (`bkash-payments.delete`): only `expired` (422 otherwise), same visibility as the list (404 for another company). Expired is terminal (`bkash:reconcile` sets it 24.5 h after creation, bKash dropped the payment ID, no money moved). Permission added to PermissionSeeder, ResellerConfigJob and UpdatePermission (feature + reseller Admin), like `bkash-payments.retry`. 2 new Pest tests + permission-list test extended; `BkashCheckoutTest` 21 passed; permission/route suites 55 passed; pint passed.
+- Frontend: `bkash-payment-reports.tsx` chips (StatChips + `useStatChipsToolbar`), one per status with an amount above zero (recorded, completed, needs review, started, failed, cancelled, expired), theme tones; chips hide while an inline filter is open. Delete button (DeleteModal) in the actions cell for expired rows with `bkash-payments.delete`. List page `bkash_payments`: ⚙ filter position setting (settings fixture updated). i18n `bkash_payment.delete_confirmation` / `delete_success` (en + bn).
+- Tests: `tests/unit/bkash-payment/bkash-payment-list.test.tsx` (3). `scripts/ai/typecheck` passed; full `vitest run` 12 failures, the same 12 as `master`.
+- Deploy needs `php artisan update:permission` (user approval) so existing Admin roles get `bkash-payments.delete`.
+- Left alone: user's uncommitted edit in `components/wallets/wallet-transaction-filter-schema.ts`.
+- Not done: browser check.
+
 ## All totals chips on StatChips — 2026-12-03
 
 Uncommitted on `refactor/stat-chips-everywhere` from `master`. Frontend only.
