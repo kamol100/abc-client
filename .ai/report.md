@@ -1,3 +1,14 @@
+## Reseller's new client starts inactive, expired today — 2026-12-03
+
+Uncommitted on `feat/reseller-new-client-inactive` in both repos (from frontend `master`, backend `main`).
+
+- Backend `ClientService::createClient`: when the signed-in user is reseller staff, the client is saved with `status = 0`, `termination_date` = today (ISP clock, `OverdueInternetBills::today()`), `termination_option = auto`, whatever the form sent (user confirmed, including a future date from a permitted user). The PPPoE secret is created disabled in the same router call. Chosen over dispatching `ClientAutoInactive` after create (user approved): a queued job could disable a client recharged in the meantime, and the client would be enabled on the router until it ran.
+- Activation goes through the existing reseller recharge popup (termination date today = expired).
+- Side effect: the new-client prorated internet bill already skips inactive clients, so a reseller's new client gets no bill even with the reseller's `create_invoice_billing_type_auto` on. Test `NewClientInternetBillTest` "uses the reseller setting and reseller internet bill type for a reseller user" renamed to "does not bill a reseller new client even with the reseller setting on because it starts inactive".
+- Frontend: reseller staff create form hides Status and shows a notice (`client.reseller_create_notice`, en + bn). Company form unchanged.
+- Tests: 2 new Pest tests + updated reseller create expectation (`disabled = yes`). All test files that post `clients.create` + `ClientObserverTest`: 337 passed; pint passed. Frontend: 1 new schema test; `scripts/ai/typecheck` passed; full `vitest run` 12 failures, the same 12 as `master`.
+- Not done: browser check.
+
 ## Clickable online / offline / disabled counts on the client list — 2026-12-03
 
 Uncommitted on `feat/client-connection-filter` in both repos (from frontend `master`, backend `main`).

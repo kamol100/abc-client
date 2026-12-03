@@ -7,7 +7,7 @@ import AccordionFormBuilder from "@/components/form-wrapper/accordion-form-build
 import ClientImageFields from "@/components/clients/client-image-fields";
 import ClientFormFieldSchema from "@/components/clients/client-form-schema";
 import { ClientFormSchema, type ClientRow } from "@/components/clients/client-type";
-import { usePermissions, useSettings } from "@/context/app-provider";
+import { usePermissions, useProfile, useSettings } from "@/context/app-provider";
 import { useTranslation } from "react-i18next";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 
@@ -38,6 +38,9 @@ const ClientForm: FC<Props> = ({
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const { settings, updateSettings } = useSettings();
+  const { profile } = useProfile();
+  const isResellerUser = Boolean(profile?.reseller);
+  const showNotRechargedNotice = mode === "create" && isResellerUser;
   const denied = mode === "create" ? !hasPermission("clients.create") : !hasPermission("clients.edit");
   // The "client next ID" setting; null while that setting is not set.
   const { data: nextSidResponse } = useApiQuery<ApiResponse<{ sid: number | null }>>({
@@ -56,7 +59,7 @@ const ClientForm: FC<Props> = ({
     );
   }
 
-  return (
+  const form = (
     <AccordionFormBuilder
       formSchema={ClientFormFieldSchema({
         mode,
@@ -64,6 +67,7 @@ const ClientForm: FC<Props> = ({
         nextSid,
         paymentDeadline: settings.payment_deadline,
         canEditTerminationDate: hasPermission("clients.update-termination-date"),
+        isResellerUser,
       })}
       grids={2}
       data={data}
@@ -84,6 +88,20 @@ const ClientForm: FC<Props> = ({
       }}
       onClose={() => router.push("/clients")}
     />
+  );
+
+  if (!showNotRechargedNotice) return form;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p
+        role="note"
+        className="rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-foreground"
+      >
+        {t("client.reseller_create_notice")}
+      </p>
+      {form}
+    </div>
   );
 };
 
