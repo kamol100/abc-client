@@ -245,9 +245,9 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
       toast.success(
         duePaid > 0
           ? t("wallet.messages.client_recharge_dues_paid", {
-              due: formatMoney(duePaid),
-              wallet: formatMoney(toNumber(result?.wallet_added)),
-            })
+            due: formatMoney(duePaid),
+            wallet: formatMoney(toNumber(result?.wallet_added)),
+          })
           : t("wallet.messages.client_recharge_success")
       );
       onOpenChange(false);
@@ -267,7 +267,8 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
     }
   };
 
-  // How the typed amount splits, while "pay due bills first" is ticked.
+  // How the typed amount splits, while "pay due bills" is ticked: all of it goes to the
+  // wallet, then the due bills are taken from the wallet.
   const amount = toNumber(form.watch("balance"));
   const clearDues = form.watch("clear_dues") !== false;
   const toDues = clearDues ? Math.min(amount, dueAmount) : 0;
@@ -278,10 +279,11 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
         ? t("wallet.clear_dues.skipped", { due: formatMoney(dueAmount) })
         : amount > 0
           ? t("wallet.clear_dues.split", {
-              due: formatMoney(toDues),
-              wallet: formatMoney(amount - toDues),
-              total: formatMoney(dueAmount),
-            })
+            amount: formatMoney(amount),
+            due: formatMoney(toDues),
+            wallet: formatMoney(amount - toDues),
+            total: formatMoney(dueAmount),
+          })
           : t("wallet.clear_dues.due", { due: formatMoney(dueAmount) });
 
   //Wallet Transaction Modal

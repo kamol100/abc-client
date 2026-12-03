@@ -48,7 +48,7 @@ describe("Advance payment form", () => {
     });
 
     // "আগে বকেয়া বিল পরিশোধ" ডিফল্টভাবে চালু থাকে এবং টিক তুললে বন্ধ পাঠানো হয় কি না যাচাই করি।
-    it("Advance payment form - pay due bills first: on by default, off when unticked", () => {
+    it("Advance payment form - pay due bills: on by default, off when unticked", () => {
         expect(ClientWalletRechargeFormSchema.parse(valid).clear_dues).toBe(true);
         expect(ClientWalletRechargeFormSchema.parse({ ...valid, clear_dues: false }).clear_dues).toBe(false);
     });

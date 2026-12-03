@@ -13,6 +13,7 @@ import dynamic from "next/dynamic";
 const BulkInvoicePayDialog = dynamic(() => import("./bulk-invoice-pay-dialog"), { ssr: false });
 import { InvoiceDueItem } from "../clients/client-type";
 import { useFetch } from "@/app/actions";
+import { toNumber } from "@/lib/helper/helper";
 
 type InvoiceRowActionsProps = {
     invoice: InvoiceRow;
@@ -35,9 +36,11 @@ const InvoiceRowActions: FC<InvoiceRowActionsProps> = ({ invoice, queryKey = "in
     const canPay =
         hasPermission("invoices.pay") &&
         (normalizedStatus === "due" || normalizedStatus === "partial");
+    // A bill that used the client's advance has a payment to show even while it is due.
+    const usedAdvance = toNumber(invoice.advance_amount) > 0;
     const canPrint =
         hasPermission("invoices.show") &&
-        (normalizedStatus === "paid" || normalizedStatus === "partial");
+        (normalizedStatus === "paid" || normalizedStatus === "partial" || usedAdvance);
     const canView = hasPermission("invoices.show");
     const canDelete = hasPermission("invoices.delete");
     const hasActions = canEdit || canPay || canPrint || canView || canDelete;
