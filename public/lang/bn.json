@@ -1500,6 +1500,7 @@
     "client": {
         "bulk_recharge": {
             "expiring_days": "কত দিনের মধ্যে তা বেছে নিন",
+            "buying_price": "ক্রয় মূল্য",
             "balance": "ব্যালেন্স",
             "button": "ক্লায়েন্ট রিচার্জ",
             "title": "ক্লায়েন্ট রিচার্জ",

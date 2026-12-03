@@ -1,3 +1,13 @@
+## Bulk recharge: buying price column — 2026-12-03
+
+Committed on `feat/bulk-recharge-buying-price-column` (with the user's commit `c995cdc` "day one default") and merged locally into `master`, not pushed.
+
+- `components/clients/bulk-recharge/bulk-recharge-dialog.tsx`: "Buying price" column (`w-24`, right aligned) between termination date and cost, with each client's package `buying_price`; skeleton cell of the same width. Below `sm` the column is hidden and the buying price is appended to the client's second line.
+- `public/lang/en.json`, `bn.json`: `client.bulk_recharge.buying_price`.
+- Tests: 1 new case; the wallet-balance and select-all cases now use `DEFAULT_DAYS` (they assumed 30 days and failed after the 1-day default). Bulk recharge folder 16 passed; `scripts/ai/typecheck` passed.
+- Incident: a `git stash push <file>` / `git stash pop` pair applied the user's old `stash@{0}` ("reseller count") with conflicts. Resolved by keeping the committed side; `.ai/report.md` and the three `components/resellers/` files are byte-identical to HEAD again (CRLF kept). The stash is still in the list, untouched.
+- Not done: browser check (the reseller used before has no clients, so no rows to see).
+
 ## Bulk recharge: active / inactive badge on each client — 2026-12-03
 
 Committed on `feat/bulk-recharge-status-badge` (frontend) and `feat/bulk-recharge-termination-filter` (backend), merged locally into `master` / `main`, not pushed.
