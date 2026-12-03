@@ -21,7 +21,7 @@ import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/components/monitoring/monitoring-format";
 import NotAnsweringBadge from "@/components/monitoring/not-answering-badge";
-import { staleNoteText } from "@/components/onu/onu-freshness";
+import { staleNoteText, staleReason } from "@/components/onu/onu-freshness";
 import OnuTable from "@/components/onu/onu-table";
 import OltAccessPanel from "./olt-access";
 import OltAccessAlert from "./olt-access-alert";
@@ -331,6 +331,8 @@ const OltView: FC<Props> = ({ oltId, autoTest = false }) => {
                 ponPorts={detail.pon_ports}
                 uplinkPorts={detail.uplink_ports ?? []}
                 staleNote={staleNote}
+                stale={staleReason(detail.onu_data)}
+                oltDownSince={olt.state_changed_at}
                 canListOnus={canListOnus}
             />
 

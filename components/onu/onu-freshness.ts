@@ -26,6 +26,11 @@ export function isStale(data: Pick<OnuDataFreshness, "fresh"> | null | undefined
     return data?.fresh === false;
 }
 
+/** Why the data is old, or null when it is current. */
+export function staleReason(data: Pick<OnuDataFreshness, "fresh" | "reason"> | null | undefined): OnuDataReason | null {
+    return isStale(data) ? (data?.reason ?? "stale") : null;
+}
+
 /**
  * Why an ONU / client status is unknown, for a tooltip: "OLT is down — status from the last poll {time}",
  * "Not polled since {time}", "Never polled".
