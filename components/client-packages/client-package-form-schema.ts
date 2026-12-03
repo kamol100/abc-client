@@ -1,21 +1,14 @@
 import { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
-export type PackageFormType = "client" | "reseller";
-
 type Props = {
-  packageType?: PackageFormType;
+  /** A reseller user edits only the price; every other field is shown but disabled. */
   lockExceptPrice?: boolean;
 };
 
-export const PackageFormFieldSchema = ({
-  packageType = "client",
+/** A client package always writes `price`, the amount the client pays. */
+export const ClientPackageFormFieldSchema = ({
   lockExceptPrice = false,
 }: Props = {}): FieldConfig[] => {
-  const isReseller = packageType === "reseller";
-  // A reseller user (locked form) edits only its own selling price. buying_price is what the company
-  // charges the reseller, and the API ignores it from reseller staff.
-  const priceFieldName = isReseller && !lockExceptPrice ? "buying_price" : "price";
-
   const fields: FieldConfig[] = [
     {
       type: "dropdown",
@@ -52,12 +45,9 @@ export const PackageFormFieldSchema = ({
     },
     {
       type: "number",
-      name: priceFieldName,
-      label: {
-        labelText: "package.price.label",
-      },
-      placeholder:
-        "package.price.placeholder",
+      name: "price",
+      label: { labelText: "package.price.label" },
+      placeholder: "package.price.placeholder",
     },
     {
       type: "textarea",
@@ -71,8 +61,8 @@ export const PackageFormFieldSchema = ({
   if (!lockExceptPrice) return fields;
 
   return fields.map((field) =>
-    field.name === priceFieldName ? field : { ...field, disabled: true }
+    field.name === "price" ? field : { ...field, disabled: true }
   );
 };
 
-export default PackageFormFieldSchema;
+export default ClientPackageFormFieldSchema;

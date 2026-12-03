@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import PackageForm from "@/components/packages/package-form";
+import ClientPackageForm from "@/components/client-packages/client-package-form";
 
 const formBuilderProps = vi.fn();
 
@@ -24,14 +24,14 @@ describe("PackageForm success toast", () => {
 
   // প্যাকেজ আপডেট সফল হলে অনুবাদ করা সাকসেস টোস্ট দেখানো হয় কিনা যাচাই করি। প্রত্যাশা: «shows the package updated toast after an edit is saved»।
   it("Package form: shows the package updated toast after an edit is saved", () => {
-    render(<PackageForm mode="edit" method="PUT" data={{ id: 1 }} />);
+    render(<ClientPackageForm mode="edit" method="PUT" data={{ id: 1 }} />);
 
     expect(lastSuccessMessage()).toBe("package.updated");
   });
 
   // নতুন প্যাকেজ তৈরিতে সার্ভারের মেসেজই টোস্টে থাকে কিনা যাচাই করি। প্রত্যাশা: «leaves the create toast to the server message»।
   it("Package form: leaves the create toast to the server message", () => {
-    render(<PackageForm mode="create" />);
+    render(<ClientPackageForm mode="create" />);
 
     expect(lastSuccessMessage()).toBeUndefined();
   });

@@ -28,8 +28,8 @@ import { DeviceFormFieldSchema } from "@/components/device/device-form-schema";
 import { DeviceFormSchema } from "@/components/device/device-type";
 import { ExpenseFormFieldSchema } from "@/components/expenses/expense-form-schema";
 import { ExpenseFormSchema } from "@/components/expenses/expense-type";
-import { PackageFormFieldSchema } from "@/components/packages/package-form-schema";
-import { PackageFormSchema } from "@/components/packages/package-type";
+import { ClientPackageFormFieldSchema } from "@/components/client-packages/client-package-form-schema";
+import { ClientPackageFormSchema } from "@/components/client-packages/client-package-type";
 import { ResellerFormFieldSchema } from "@/components/resellers/reseller-form-schema";
 import { getResellerFormSchema } from "@/components/resellers/reseller-type";
 import { SalaryFormFieldSchema } from "@/components/salaries/salary-form-schema";
@@ -107,8 +107,8 @@ const cases: FormCase[] = [
     {
         name: "package",
         api: "/packages",
-        fields: () => PackageFormFieldSchema(),
-        zod: () => PackageFormSchema,
+        fields: () => ClientPackageFormFieldSchema(),
+        zod: () => ClientPackageFormSchema,
         recordOverrides: { mikrotik_profile: "10M-Profile" },
     },
     {
