@@ -11,6 +11,14 @@ const useFetch = vi.hoisted(() => vi.fn());
 
 vi.mock("@/app/actions", () => ({ useFetch }));
 
+// The loading skeleton of the view counts the header buttons from the user's permissions.
+vi.mock("@/context/app-provider", async (original) => ({
+    ...(await original<typeof import("@/context/app-provider")>()),
+    usePermissions: () => ({ hasPermission: () => true }),
+    useProfile: () => ({ profile: {} }),
+    useSettings: () => ({ settings: {} }),
+}));
+
 vi.mock("react-i18next", () => ({
     useTranslation: () => ({
         t: (key: string, values?: { current?: number; total?: number }) =>

@@ -17,12 +17,15 @@ export interface DataTableSkeletonProps {
   columns: number;
   /** Number of button-shaped skeletons in the last column (e.g. Edit, Delete). Default 3. */
   actionButtonCount?: number;
+  /** Height of each row in px, for a list whose rows box has a fixed height. Default: as high as its content. */
+  rowHeight?: number;
 }
 
 export function DataTableSkeleton({
   rows,
   columns,
   actionButtonCount = DEFAULT_ACTION_BUTTON_COUNT,
+  rowHeight,
 }: DataTableSkeletonProps) {
   const actionCount = Math.min(
     Math.max(1, actionButtonCount),
@@ -55,7 +58,8 @@ export function DataTableSkeleton({
       </TableHeader>
       <TableBody>
         {Array.from({ length: rows }).map((_, rowIndex) => (
-          <TableRow key={rowIndex}>
+          // The height comes from a prop; a Tailwind class cannot hold it.
+          <TableRow key={rowIndex} style={rowHeight ? { height: rowHeight } : undefined}>
             {Array.from({ length: columns }).map((_, colIndex) => {
               const isLastColumn = hasActionColumn && colIndex === columns - 1;
               return (

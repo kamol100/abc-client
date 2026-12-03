@@ -29,7 +29,8 @@ type ClientDetail = ClientRow & {
 };
 
 interface Props {
-    client: ClientDetail;
+    /** Missing while the client is loading: the cards and their rows show, every value is a placeholder. */
+    client?: ClientDetail;
     /** The client is a list row: fields only the detail returns show a placeholder, not "—" or 0. */
     summaryOnly?: boolean;
 }
@@ -75,6 +76,12 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
         }
     };
 
+    const loading = !client;
+    /** A field the list row has too. */
+    const value = (content: React.ReactNode) => (loading ? <ValuePlaceholder /> : content);
+    /** A field only the detail returns. */
+    const detailValue = (content: React.ReactNode) => (loading || summaryOnly ? <ValuePlaceholder /> : content);
+
     const balance = client?.wallet?.balance ?? 0;
     const packagePrice = client?.package && "price" in client.package ? client.package.price : undefined;
 
@@ -88,7 +95,7 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                     <button
                         type="button"
                         onClick={handleCopy}
-                        disabled={summaryOnly}
+                        disabled={loading || summaryOnly}
                         className={cn(
                             "rounded p-1.5 transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50",
                             copied && "text-primary",
@@ -99,10 +106,15 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                     </button>
                 </div>
                 <div className="space-y-0 px-3 py-3">
-                    <InfoRow label={t("common.name")}>{client?.name ?? "—"}</InfoRow>
+                    <InfoRow label={t("common.name")}>{value(client?.name ?? "—")}</InfoRow>
                     <InfoRow label={t("common.phone")}>
-                        {client?.phone ? (
-                            <span className="inline-flex items-center gap-2">
+                        {/* As high as the copy button in every state, so the rows below stay put. */}
+                        {loading ? (
+                            <span className="flex h-[22px] items-center">
+                                <ValuePlaceholder />
+                            </span>
+                        ) : client.phone ? (
+                            <span className="flex h-[22px] items-center gap-2">
                                 <a
                                     href={`tel:${client.phone}`}
                                     className="inline-flex items-center gap-1 text-primary hover:underline"
@@ -114,18 +126,18 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                                 <ClientCopyPhoneButton phone={client.phone} />
                             </span>
                         ) : (
-                            "—"
+                            <span className="flex h-[22px] items-center">—</span>
                         )}
                     </InfoRow>
-                    <InfoRow label={t("client.basic_view.username")}>{client?.pppoe_username ?? "—"}</InfoRow>
+                    <InfoRow label={t("client.basic_view.username")}>{value(client?.pppoe_username ?? "—")}</InfoRow>
                     <InfoRow label={t("common.password")}>
-                        {summaryOnly ? <ValuePlaceholder /> : client?.pppoe_password ?? "—"}
+                        {detailValue(client?.pppoe_password ?? "—")}
                     </InfoRow>
-                    <InfoRow label={t("client.zone.label")}>{client?.zone?.name ?? "—"}</InfoRow>
-                    <InfoRow label={t("client.basic_view.address")}>{client?.current_address ?? "—"}</InfoRow>
-                    <InfoRow label={t("common.email")}>{client?.email ?? "—"}</InfoRow>
+                    <InfoRow label={t("client.zone.label")}>{value(client?.zone?.name ?? "—")}</InfoRow>
+                    <InfoRow label={t("client.basic_view.address")}>{value(client?.current_address ?? "—")}</InfoRow>
+                    <InfoRow label={t("common.email")}>{value(client?.email ?? "—")}</InfoRow>
                     <InfoRow label={t("client.basic_view.balance")}>
-                        {summaryOnly ? <ValuePlaceholder /> : <>৳{formatMoney(balance)}/- {t("client.basic_view.tk")}</>}
+                        {detailValue(<>৳{formatMoney(balance)}/- {t("client.basic_view.tk")}</>)}
                     </InfoRow>
                 </div>
             </Card>
@@ -141,28 +153,28 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                         PPPOE
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.package.label")}>
-                        {client?.package?.name ?? "—"}
+                        {value(client?.package?.name ?? "—")}
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.basic_view.price")}>
-                        {packagePrice != null ? `৳${formatMoney(packagePrice)}/- ${t("client.basic_view.tk")}` : "—"}
+                        {value(packagePrice != null ? `৳${formatMoney(packagePrice)}/- ${t("client.basic_view.tk")}` : "—")}
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.basic_view.billing_deadline")}>
-                        {client?.payment_deadline ?? "—"}
+                        {value(client?.payment_deadline ?? "—")}
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.basic_view.billing_term")}>
-                        {client?.billing_term ? t(`common.${client.billing_term}`) : t("common.monthly")}
+                        {value(client?.billing_term ? t(`common.${client.billing_term}`) : t("common.monthly"))}
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.basic_view.invoice_date")}>
-                        {summaryOnly ? <ValuePlaceholder /> : client?.invoice_day ?? "—"}
+                        {detailValue(client?.invoice_day ?? "—")}
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.basic_view.billing_type")}>
-                        {client?.billing_type ?? "—"}
+                        {value(client?.billing_type ?? "—")}
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.discount.label")}>
-                        {summaryOnly ? <ValuePlaceholder /> : client?.discount ?? "—"}
+                        {detailValue(client?.discount ?? "—")}
                     </InfoRow>
                     <InfoRow labelWidth="w-36" label={t("client.sms_status.label")}>
-                        <ClientSmsStatus clientId={getClientId(client)} />
+                        <ClientSmsStatus clientId={client ? getClientId(client) : undefined} />
                     </InfoRow>
                 </div>
             </Card>

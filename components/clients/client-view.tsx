@@ -22,8 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import ClientHistory from "@/components/clients/client-history";
 import ClientLockDialog, { useCanLockClients } from "@/components/clients/client-lock-dialog";
 import ClientBasicView from "@/components/clients/basic-view";
-import ClientViewSkeleton from "@/components/clients/client-view-skeleton";
-import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import useInView from "@/hooks/use-in-view";
 import BulkInvoicePayDialog from "@/components/invoices/bulk-invoice-pay-dialog";
 import ClientChangePackageDialog from "@/components/clients/client-change-package-dialog";
@@ -53,12 +52,36 @@ interface Props {
 /** Lists in the details view show the latest rows (the API sends newest first); the rest scroll. */
 const DETAIL_LIST_ROWS = 5;
 
-function DeferredSection({ children, scrollRoot }: { children: ReactNode; scrollRoot?: Element | null }) {
+/**
+ * A list further down the view asks the API only when it comes near the screen. The list is
+ * rendered from the start, in its own loading state, so nothing changes size when it starts.
+ */
+function DeferredSection({
+    children,
+    scrollRoot,
+}: {
+    children: (enabled: boolean) => ReactNode;
+    scrollRoot?: Element | null;
+}) {
     const { ref, inView } = useInView({ root: scrollRoot ?? null, rootMargin: "640px", triggerOnce: true });
 
+    return <div ref={ref}>{children(inView)}</div>;
+}
+
+/** Stands in for the ONU block while only the list row is known (it says how many ONUs there are). */
+function ClientOnuSkeleton({ count }: { count: number }) {
     return (
-        <div ref={ref}>
-            {inView ? children : <DataTableSkeleton rows={DETAIL_LIST_ROWS} columns={5} />}
+        <div className="border-t pt-4" aria-busy="true" data-client-onu-skeleton>
+            <Skeleton className="mb-2 h-6 w-24" />
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {Array.from({ length: count }).map((_, index) => (
+                    <li key={index} className="flex flex-col gap-3 rounded-lg border p-3">
+                        <Skeleton className="h-10 w-40" />
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-5 w-48" />
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 }
@@ -86,6 +109,10 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
     const client = data?.data;
     // The list row lacks detail-only fields; actions wait for the full record.
     const isSummary = isPlaceholderData;
+    const viewId = (client && getClientId(client)) ?? clientId;
+    const canSeeOnus = hasPermission("onus.access");
+    // The list row carries only the number of ONUs; the ONUs themselves come with the full record.
+    const onuCount = client?.onus?.length ?? (isSummary ? Number((client as { onus_count?: unknown } | undefined)?.onus_count) || 0 : 0);
 
     if (!isLoading && !client) return null;
 
@@ -97,137 +124,158 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
 
     return (
         <div className={cn("space-y-6", variant === "page" && "overflow-auto pr-3")}>
-            {!client ? <ClientViewSkeleton showTables={false} variant={variant} /> : (
-                <>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                        <div className="flex items-center gap-3">
-                            {variant === "page" && (
-                                <MyButton variant="default" size="icon" url="/clients">
-                                    <ArrowLeft className="h-4 w-4" />
-                                </MyButton>
-                            )}
-                            <h1 className="text-lg font-semibold">{t("client.view_title")}</h1>
-                            <Badge variant={isActive ? "default" : "destructive"}>
-                                {isActive ? t("common.active") : t("common.inactive")}
-                            </Badge>
-                        </div>
-                        <fieldset
-                            disabled={isSummary}
-                            aria-busy={isSummary}
-                            className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto"
+            {/* The header and the cards are the same elements while loading: only the values are placeholders. */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex items-center gap-3">
+                    {variant === "page" && (
+                        <MyButton variant="default" size="icon" url="/clients">
+                            <ArrowLeft className="h-4 w-4" />
+                        </MyButton>
+                    )}
+                    <h1 className="text-lg font-semibold">{t("client.view_title")}</h1>
+                    {client ? (
+                        <Badge variant={isActive ? "default" : "destructive"}>
+                            {isActive ? t("common.active") : t("common.inactive")}
+                        </Badge>
+                    ) : (
+                        <Skeleton className="h-[22px] w-14 rounded-full" />
+                    )}
+                </div>
+                <fieldset
+                    disabled={!client || isSummary}
+                    aria-busy={!client || isSummary}
+                    className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto"
+                >
+                    {hasPermission("invoices.pay") && (
+                        <MyButton
+                            action="edit"
+                            icon={false}
+                            size="icon"
+                            onClick={() => setBulkPayOpen(true)}
+                            tooltip="client.actions.pay"
+                            aria-label={t("client.actions.pay")}
                         >
-                            {hasPermission("invoices.pay") && (
-                                <MyButton
-                                    action="edit"
-                                    icon={false}
-                                    size="icon"
-                                    onClick={() => setBulkPayOpen(true)}
-                                    tooltip="client.actions.pay"
-                                    aria-label={t("client.actions.pay")}
-                                >
-                                    <CreditCard className="h-4 w-4" />
-                                </MyButton>
-                            )}
-                            {hasPermission("clients.edit") && (
-                                <MyButton
-                                    action="edit"
-                                    size="icon"
-                                    url={`/clients/edit/${getClientId(client) ?? clientId}`}
-                                    tooltip="client.actions.edit"
-                                    aria-label={t("client.actions.edit")}
-                                />
-                            )}
-                            {canSwitchClient && (
-                                <MyButton
-                                    action="move"
-                                    size="icon"
-                                    onClick={() => setSwitchOpen(true)}
-                                    tooltip="client.actions.client_switch"
-                                    aria-label={t("client.actions.client_switch")}
-                                />
-                            )}
-                            <MyButton
-                                action="edit"
-                                icon={false}
-                                size="icon"
-                                onClick={() => setResetOpen(true)}
-                                tooltip="client.actions.reset_session"
-                                aria-label={t("client.actions.reset_session")}
-                            >
-                                <RotateCcw className="h-4 w-4" />
-                            </MyButton>
-                            <MyButton
-                                action="edit"
-                                icon={false}
-                                size="icon"
-                                onClick={() => setChangePackageOpen(true)}
-                                tooltip="client.actions.change_package"
-                                aria-label={t("client.actions.change_package")}
-                            >
-                                <Package className="h-4 w-4" />
-                            </MyButton>
-                            {canAddMap && (
-                                <MyButton
-                                    action="edit"
-                                    icon={false}
-                                    size="icon"
-                                    onClick={() => setMapOpen(true)}
-                                    tooltip="client.actions.add_map"
-                                    aria-label={t("client.actions.add_map")}
-                                >
-                                    <MapPin className="h-4 w-4" />
-                                </MyButton>
-                            )}
-                            {hasPermission("tickets.create") && (
-                                <MyButton
-                                    action="edit"
-                                    icon={false}
-                                    size="icon"
-                                    onClick={() => setTicketOpen(true)}
-                                    tooltip="client.actions.tickets"
-                                    aria-label={t("client.actions.tickets")}
-                                >
-                                    <Ticket className="h-4 w-4" />
-                                </MyButton>
-                            )}
-                            {canCreateInvoice && (
-                                <MyButton
-                                    action="edit"
-                                    icon={false}
-                                    size="icon"
-                                    onClick={() => setCreateInvoiceOpen(true)}
-                                    tooltip="client.actions.create_invoice"
-                                    aria-label={t("client.actions.create_invoice")}
-                                >
-                                    <FilePlus className="h-4 w-4" />
-                                </MyButton>
-                            )}
-                            {hasPermission("sms-send.access") && client.phone && (
-                                <MyButton
-                                    action="edit"
-                                    icon={false}
-                                    size="icon"
-                                    onClick={() => setSmsOpen(true)}
-                                    tooltip="client.actions.sms"
-                                    aria-label={t("client.actions.sms")}
-                                >
-                                    <MessageSquare className="h-4 w-4" />
-                                </MyButton>
-                            )}
-                            {canLockClients && (
-                                <MyButton
-                                    action={isLocked ? "unlock" : "lock"}
-                                    size="icon"
-                                    onClick={() => setLockOpen(true)}
-                                    tooltip={isLocked ? "client.actions.unlock" : "client.actions.lock"}
-                                    aria-label={t(isLocked ? "client.actions.unlock" : "client.actions.lock")}
-                                />
-                            )}
-                            <ClientIpPingButton clientId={getClientId(client) ?? clientId} />
-                        </fieldset>
-                    </div>
+                            <CreditCard className="h-4 w-4" />
+                        </MyButton>
+                    )}
+                    {hasPermission("clients.edit") && (
+                        <MyButton
+                            action="edit"
+                            size="icon"
+                            url={`/clients/edit/${viewId}`}
+                            tooltip="client.actions.edit"
+                            aria-label={t("client.actions.edit")}
+                        />
+                    )}
+                    {canSwitchClient && (
+                        <MyButton
+                            action="move"
+                            size="icon"
+                            onClick={() => setSwitchOpen(true)}
+                            tooltip="client.actions.client_switch"
+                            aria-label={t("client.actions.client_switch")}
+                        />
+                    )}
+                    <MyButton
+                        action="edit"
+                        icon={false}
+                        size="icon"
+                        onClick={() => setResetOpen(true)}
+                        tooltip="client.actions.reset_session"
+                        aria-label={t("client.actions.reset_session")}
+                    >
+                        <RotateCcw className="h-4 w-4" />
+                    </MyButton>
+                    <MyButton
+                        action="edit"
+                        icon={false}
+                        size="icon"
+                        onClick={() => setChangePackageOpen(true)}
+                        tooltip="client.actions.change_package"
+                        aria-label={t("client.actions.change_package")}
+                    >
+                        <Package className="h-4 w-4" />
+                    </MyButton>
+                    {canAddMap && (
+                        <MyButton
+                            action="edit"
+                            icon={false}
+                            size="icon"
+                            onClick={() => setMapOpen(true)}
+                            tooltip="client.actions.add_map"
+                            aria-label={t("client.actions.add_map")}
+                        >
+                            <MapPin className="h-4 w-4" />
+                        </MyButton>
+                    )}
+                    {hasPermission("tickets.create") && (
+                        <MyButton
+                            action="edit"
+                            icon={false}
+                            size="icon"
+                            onClick={() => setTicketOpen(true)}
+                            tooltip="client.actions.tickets"
+                            aria-label={t("client.actions.tickets")}
+                        >
+                            <Ticket className="h-4 w-4" />
+                        </MyButton>
+                    )}
+                    {canCreateInvoice && (
+                        <MyButton
+                            action="edit"
+                            icon={false}
+                            size="icon"
+                            onClick={() => setCreateInvoiceOpen(true)}
+                            tooltip="client.actions.create_invoice"
+                            aria-label={t("client.actions.create_invoice")}
+                        >
+                            <FilePlus className="h-4 w-4" />
+                        </MyButton>
+                    )}
+                    {hasPermission("sms-send.access") && (
+                        <MyButton
+                            action="edit"
+                            icon={false}
+                            size="icon"
+                            // Always in the row (off without a phone), so the other buttons keep their place.
+                            disabled={!client?.phone}
+                            onClick={() => setSmsOpen(true)}
+                            tooltip="client.actions.sms"
+                            aria-label={t("client.actions.sms")}
+                        >
+                            <MessageSquare className="h-4 w-4" />
+                        </MyButton>
+                    )}
+                    {canLockClients && (
+                        <MyButton
+                            action={isLocked ? "unlock" : "lock"}
+                            size="icon"
+                            onClick={() => setLockOpen(true)}
+                            tooltip={isLocked ? "client.actions.unlock" : "client.actions.lock"}
+                            aria-label={t(isLocked ? "client.actions.unlock" : "client.actions.lock")}
+                        />
+                    )}
+                    <ClientIpPingButton clientId={viewId} />
+                </fieldset>
+            </div>
+
+            <div className="w-full">
+                <ClientBasicView
+                    client={client as ClientRow | undefined}
+                    summaryOnly={isSummary}
+                />
+            </div>
+            {canSeeOnus && client && (client.onus?.length ?? 0) > 0 && (
+                <ClientOnuSection
+                    onus={(client.onus ?? []) as unknown as OnuSummary[]}
+                    client={{ id: viewId, name: client.name }}
+                />
+            )}
+            {canSeeOnus && !client?.onus && onuCount > 0 && <ClientOnuSkeleton count={onuCount} />}
+            {client && (
+                <>
                     <ClientSessionResetDialog
-                        clientId={getClientId(client) ?? clientId}
+                        clientId={viewId}
                         open={resetOpen}
                         onOpenChange={setResetOpen}
                     />
@@ -238,7 +286,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
                     />
                     {canLockClients && (
                         <ClientLockDialog
-                            clientId={getClientId(client) ?? clientId}
+                            clientId={viewId}
                             isLocked={isLocked}
                             open={lockOpen}
                             onOpenChange={setLockOpen}
@@ -257,20 +305,6 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
                             onOpenChange={setCreateInvoiceOpen}
                         />
                     )}
-
-                    <div className="w-full">
-                        <ClientBasicView
-                            client={client as ClientRow}
-                            summaryOnly={isSummary}
-                        />
-                    </div>
-                    {hasPermission("onus.access") && (client.onus?.length ?? 0) > 0 && (
-                        <ClientOnuSection
-                            onus={(client.onus ?? []) as unknown as OnuSummary[]}
-                            client={{ id: getClientId(client) ?? clientId, name: client.name }}
-                        />
-                    )}
-
                     <ClientChangePackageDialog
                         client={client}
                         open={changePackageOpen}
@@ -285,7 +319,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
                     )}
                     {canAddMap && (
                         <ClientAddMapDialog
-                            clientId={getClientId(client) ?? clientId}
+                            clientId={viewId}
                             open={mapOpen}
                             onOpenChange={setMapOpen}
                         />
@@ -302,47 +336,63 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
             <div className="border-t pt-4">
                 <div className="text-md font-semibold mb-2">{t('invoice.title_plural')}:</div>
                 <DeferredSection scrollRoot={scrollRoot}>
-                    <InvoiceTable
-                        filterValue={`client_uuid=${clientId}`}
-                        tableToolBar={false}
-                        reportsToolbar={true}
-                        advancePayment={walletBalance}
-                        maxVisibleRows={DETAIL_LIST_ROWS}
-                    />
+                    {(enabled) => (
+                        <InvoiceTable
+                            key={clientId}
+                            enabled={enabled}
+                            filterValue={`client_uuid=${clientId}`}
+                            tableToolBar={false}
+                            reportsToolbar={true}
+                            advancePayment={walletBalance}
+                            maxVisibleRows={DETAIL_LIST_ROWS}
+                        />
+                    )}
                 </DeferredSection>
             </div>
             <div className="border-t pt-4">
                 <div className="text-md font-semibold mb-2">{t('payment.title_plural')}:</div>
                 <DeferredSection scrollRoot={scrollRoot}>
-                    <PaymentTable
-                        filterValue={`client_uuid=${clientId}`}
-                        tableToolBar={false}
-                        maxVisibleRows={DETAIL_LIST_ROWS}
-                    />
+                    {(enabled) => (
+                        <PaymentTable
+                            key={clientId}
+                            enabled={enabled}
+                            filterValue={`client_uuid=${clientId}`}
+                            tableToolBar={false}
+                            maxVisibleRows={DETAIL_LIST_ROWS}
+                        />
+                    )}
                 </DeferredSection>
             </div>
             {hasPermission("products-out.report") && (
                 <div className="border-t pt-4">
                     <div className="text-md font-semibold mb-2">{t('client.products.title')}:</div>
                     <DeferredSection scrollRoot={scrollRoot}>
-                        <ClientProductTable clientUuid={clientId} maxVisibleRows={DETAIL_LIST_ROWS} />
+                        {(enabled) => (
+                            <ClientProductTable key={clientId} enabled={enabled} clientUuid={clientId} maxVisibleRows={DETAIL_LIST_ROWS} />
+                        )}
                     </DeferredSection>
                 </div>
             )}
             <div className="border-t pt-4">
                 <div className="text-md font-semibold mb-2">{t('ticket.title_plural')}:</div>
                 <DeferredSection scrollRoot={scrollRoot}>
-                    <TicketTable
-                        filterValue={`client_uuid=${clientId}`}
-                        tableToolBar={false}
-                        maxVisibleRows={DETAIL_LIST_ROWS}
-                    />
+                    {(enabled) => (
+                        <TicketTable
+                            key={clientId}
+                            enabled={enabled}
+                            filterValue={`client_uuid=${clientId}`}
+                            tableToolBar={false}
+                            maxVisibleRows={DETAIL_LIST_ROWS}
+                        />
+                    )}
                 </DeferredSection>
             </div>
             <div className="border-t pt-4">
                 <div className="text-md font-semibold mb-2">{t('client.history.title')}:</div>
                 <DeferredSection scrollRoot={scrollRoot}>
-                    <ClientHistory clientId={clientId} maxVisibleRows={DETAIL_LIST_ROWS} />
+                    {(enabled) => (
+                        <ClientHistory key={clientId} enabled={enabled} clientId={clientId} maxVisibleRows={DETAIL_LIST_ROWS} />
+                    )}
                 </DeferredSection>
             </div>
         </div>

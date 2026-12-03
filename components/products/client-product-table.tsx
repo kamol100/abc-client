@@ -132,9 +132,11 @@ type ClientProductTableProps = {
     clientUuid: string;
     /** Details view: show this many rows; the rest of the page scrolls inside the table. */
     maxVisibleRows?: number;
+    /** Details view: false holds the request back (the list is far down the page); it shows as loading. */
+    enabled?: boolean;
 };
 
-const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibleRows }) => {
+const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibleRows, enabled = true }) => {
     const { hasPermission } = usePermissions();
     const allowed = hasPermission("products-out.report");
     const [, setFilter] = useState<string | null>(null);
@@ -142,12 +144,14 @@ const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibl
     const params = useMemo(() => ({ client_uuid: clientUuid }), [clientUuid]);
 
     // Same key root as the stock-out report, so deleting a row refreshes this table too.
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<ProductReportsApiResponse>({
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage } = useApiQuery<ProductReportsApiResponse>({
         queryKey: ["products-out-reports", "client", clientUuid],
         url: "products-out/reports",
         params,
-        enabled: allowed,
+        enabled: allowed && enabled,
     });
+    // Held back: the same look as loading, so nothing changes size when the request starts.
+    const isLoading = queryLoading || !enabled;
 
     if (!allowed) return null;
 

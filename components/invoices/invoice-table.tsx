@@ -24,6 +24,8 @@ type InvoiceTableProps = {
     advancePayment?: number | string | null;
     /** Details view: show this many rows; the rest of the page scrolls inside the table. */
     maxVisibleRows?: number;
+    /** Details view: false holds the request back (the list is far down the page); it shows as loading. */
+    enabled?: boolean;
 };
 
 const InvoiceTable: FC<InvoiceTableProps> = ({
@@ -34,6 +36,7 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
     reportsToolbar = true,
     advancePayment,
     maxVisibleRows,
+    enabled = true,
 }) => {
     const { t } = useTranslation();
     const { isMobile } = useSidebar();
@@ -61,11 +64,14 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
         [filter, reportsToolbar],
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<InvoiceListApiResponse>({
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage } = useApiQuery<InvoiceListApiResponse>({
         queryKey: ["invoices"],
         url: "invoices",
         params,
+        enabled,
     });
+    // Held back: the same look as loading, so nothing changes size when the request starts.
+    const isLoading = queryLoading || !enabled;
 
     const invoices = data?.data?.data ?? [];
     const pagination = data?.data?.pagination;

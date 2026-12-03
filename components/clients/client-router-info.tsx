@@ -27,8 +27,14 @@ import { MyDialog, useMyDialogClose } from "@/components/my-dialog";
 type ClientWithRouter = Pick<ClientRow, "id" | "router_info" | "network">;
 
 interface Props {
-    client: ClientWithRouter;
+    /** Missing while the client itself is still loading: every row shows a placeholder. */
+    client?: ClientWithRouter;
 }
+
+/** As high as one line of value text, so a row keeps its height when the value arrives. */
+const ValuePlaceholder: FC<{ className?: string }> = ({ className }) => (
+    <Skeleton className={cn("inline-block h-4 w-24 align-middle", className)} />
+);
 
 const InfoRow: FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
     <div className="flex items-start gap-2 py-1.5 text-sm">
@@ -38,7 +44,6 @@ const InfoRow: FC<{ label: string; children: React.ReactNode }> = ({ label, chil
     </div>
 );
 
-const ROUTER_INFO_ROW_COUNT = 7;
 const ROUTER_INFO_STALE_MS = 30_000;
 const CLIENT_USAGE_STALE_MS = 60_000;
 const CLIENT_DEVICE_PORT = 80;
@@ -454,17 +459,23 @@ export function ClientIpPingButton({
     const resolvedIp = hasLocalIp ? ipAddress : data?.data?.ip_address;
     const showLoading = !hasLocalIp && clientId.length > 0 && isLoading && !isError;
 
+    // Both buttons while loading, as when loaded: the buttons next to them keep their place.
     if (showLoading) {
         return (
-            <MyButton
-                type="button"
-                variant={buttonVariant}
-                size="icon"
-                loading
-                aria-busy
-                aria-label={t("client.basic_view.ping")}
-                tooltip="client.basic_view.ping"
-            />
+            <div className="flex items-center gap-2">
+                <MyButton
+                    type="button"
+                    variant={buttonVariant}
+                    size="icon"
+                    loading
+                    aria-busy
+                    aria-label={t("client.basic_view.ping")}
+                    tooltip="client.basic_view.ping"
+                />
+                <MyButton type="button" variant={buttonVariant} size="icon" disabled aria-hidden tabIndex={-1}>
+                    <LogIn className="h-4 w-4" />
+                </MyButton>
+            </div>
         );
     }
 
@@ -532,42 +543,26 @@ function ClientDataUsage({ clientId }: { clientId: string }) {
         && [usage.today, usage.this_month, usage.last_month].some((period) => period?.available)
     );
 
-    if (!showLoading && !hasVisibleUsage) {
-        return null;
-    }
-
+    // The row is always there ("—" without usage): a row that comes and goes moves the rows under it.
     return (
         <InfoRow label={t("client.basic_view.data_usage")}>
-            {showLoading ? (
-                <span className="inline-flex flex-wrap gap-1" aria-busy="true">
-                    <Skeleton className="h-5 w-14" />
-                    <Skeleton className="h-5 w-16" />
-                    <Skeleton className="h-5 w-16" />
-                </span>
-            ) : usage ? (
-                <ClientUsageFigures usage={usage} />
-            ) : null}
+            {/* As high as the usage badges in every state. */}
+            <span className="flex min-h-[22px] items-center" aria-busy={showLoading}>
+                {showLoading || clientId.length === 0 ? (
+                    <ValuePlaceholder />
+                ) : hasVisibleUsage && usage ? (
+                    <ClientUsageFigures usage={usage} />
+                ) : (
+                    "—"
+                )}
+            </span>
         </InfoRow>
-    );
-}
-
-function ClientRouterInfoSkeleton() {
-    return (
-        <div className="space-y-0 px-3 py-3">
-            {Array.from({ length: ROUTER_INFO_ROW_COUNT }).map((_, i) => (
-                <div key={i} className="flex items-center gap-2 py-1.5">
-                    <Skeleton className="h-4 w-28 shrink-0" />
-                    <Skeleton className="h-4 w-3 shrink-0" />
-                    <Skeleton className="h-4 min-w-[80px] max-w-48 flex-1" />
-                </div>
-            ))}
-        </div>
     );
 }
 
 const ClientRouterInfo: FC<Props> = ({ client }) => {
     const { t } = useTranslation();
-    const clientId = getClientId(client) ?? "";
+    const clientId = (client && getClientId(client)) ?? "";
     const {
         data: routerInfo,
         isLoading: isRouterInfoLoading,
@@ -575,7 +570,9 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
     } = useClientRouterInfo(clientId);
 
     const routerData: RouterInfo = routerInfo?.data ?? {};
-    const showRouterInfoLoading = clientId.length > 0 && isRouterInfoLoading && !isRouterInfoError;
+    // The rows stay in place while loading; only their values are placeholders.
+    const loading = clientId.length === 0 || (isRouterInfoLoading && !isRouterInfoError);
+    const value = (content: React.ReactNode) => (loading ? <ValuePlaceholder /> : content);
 
     return (
         <div className="space-y-0 px-3 py-3">
@@ -583,34 +580,33 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
                 <ClientSpeedWidget clientId={clientId} />
             </InfoRow>
             <ClientDataUsage clientId={clientId} />
-            {showRouterInfoLoading ? <ClientRouterInfoSkeleton /> : (
-                <>
-                    <InfoRow label={t("client.ip_address.label")}>
-                        {routerData?.ip_address?.trim() ? routerData.ip_address : "—"}
-                    </InfoRow>
-                    <InfoRow label={t("client.basic_view.router_mac")}>
-                        {routerData?.user_mac_address ?? "—"}
-                    </InfoRow>
-                    <InfoRow label={t("client.basic_view.uptime")}>{routerData?.uptime ?? "—"}</InfoRow>
-                    <InfoRow label={t("client.basic_view.last_logout")}>
-                        {routerData?.last_logout ?? "—"}
-                    </InfoRow>
-                    <InfoRow label={t("client.basic_view.is_online")}>
-                        {routerData?.is_online ? (
-                            <Badge variant="default" className="theme-badge-success-solid gap-1">
-                                <Network className="h-3.5 w-3.5" />
-                                {t("client.basic_view.online")}
-                            </Badge>
-                        ) : (
-                            <Badge variant="destructive">{t("client.basic_view.offline")}</Badge>
-                        )}
-                    </InfoRow>
-                    <InfoRow label={t("client.basic_view.router_name")}>
-                        {routerData?.router_name?.trim() ? routerData.router_name : "—"}
-                    </InfoRow>
-                </>
-            )}
-            <InfoRow label={t("client.network.label")}>{client?.network?.name ?? "—"}</InfoRow>
+            <InfoRow label={t("client.ip_address.label")}>
+                {value(routerData?.ip_address?.trim() ? routerData.ip_address : "—")}
+            </InfoRow>
+            <InfoRow label={t("client.basic_view.router_mac")}>
+                {value(routerData?.user_mac_address ?? "—")}
+            </InfoRow>
+            <InfoRow label={t("client.basic_view.uptime")}>{value(routerData?.uptime ?? "—")}</InfoRow>
+            <InfoRow label={t("client.basic_view.last_logout")}>
+                {value(routerData?.last_logout ?? "—")}
+            </InfoRow>
+            <InfoRow label={t("client.basic_view.is_online")}>
+                {loading ? (
+                    // The badge itself, empty: the row is as high as with "Online" / "Offline".
+                    <Badge variant="secondary" className="w-16 animate-pulse" aria-hidden>&nbsp;</Badge>
+                ) : routerData?.is_online ? (
+                    <Badge variant="default" className="theme-badge-success-solid gap-1">
+                        <Network className="h-3.5 w-3.5" />
+                        {t("client.basic_view.online")}
+                    </Badge>
+                ) : (
+                    <Badge variant="destructive">{t("client.basic_view.offline")}</Badge>
+                )}
+            </InfoRow>
+            <InfoRow label={t("client.basic_view.router_name")}>
+                {value(routerData?.router_name?.trim() ? routerData.router_name : "—")}
+            </InfoRow>
+            <InfoRow label={t("client.network.label")}>{client ? client.network?.name ?? "—" : <ValuePlaceholder />}</InfoRow>
         </div>
     );
 };

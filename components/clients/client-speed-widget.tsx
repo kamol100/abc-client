@@ -4,9 +4,9 @@ import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Upload, Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { ClientSpeed } from "@/components/clients/client-type";
+import { cn } from "@/lib/utils";
 
 /** The router reports a one-second rate, so asking more often than this shows nothing new. */
 export const CLIENT_SPEED_REFRESH_MS = 1_000;
@@ -35,11 +35,12 @@ const ClientSpeedWidget: FC<Props> = ({ clientId, url }) => {
 
     const speed = data?.data;
 
+    // The same badges while loading, so the row keeps its height when the first reading arrives.
     if (isLoading) {
         return (
-            <div className="flex gap-2">
-                <Skeleton className="h-5 w-[7.5rem] rounded-md" />
-                <Skeleton className="h-5 w-[7.5rem] rounded-md" />
+            <div className="flex gap-2" aria-busy="true">
+                <Badge variant="secondary" className={cn(badgeClass, "animate-pulse")} aria-hidden>&nbsp;</Badge>
+                <Badge variant="secondary" className={cn(badgeClass, "animate-pulse")} aria-hidden>&nbsp;</Badge>
             </div>
         );
     }
