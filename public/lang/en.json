@@ -8016,6 +8016,7 @@
             "title": "PON ports",
             "empty": "No PON ports polled yet.",
             "online": "{{online}}/{{total}} online",
+            "online_last_poll": "{{online}}/{{total}} at last poll",
             "link_down": "Link down",
             "no_onus": "no ONUs",
             "admin_down": "Disabled",
@@ -8032,12 +8033,14 @@
                 "up": "Up",
                 "link_down": "Link down",
                 "disabled": "Disabled",
+                "olt_down": "OLT down",
                 "unknown": "Unknown"
             },
             "summary": {
                 "up": "{{count}} up",
                 "link_down": "{{count}} link down",
                 "disabled": "{{count}} disabled",
+                "olt_down": "{{count}} ports · OLT down",
                 "unknown": "{{count}} unknown"
             },
             "columns": {
