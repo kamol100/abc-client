@@ -17,10 +17,12 @@ import { PortStatusBadge } from "./olt-port-status-badge";
 import {
     PortSort,
     PortSortKey,
+    PortsStale,
     formatBps,
     formatSpeed,
     formatTemp,
     isProblemPort,
+    isProblemRow,
     nextSort,
     pctOfSpeed,
     portStatus,
@@ -37,6 +39,10 @@ interface Props {
     uplinkPorts: OltUplinkPort[];
     /** "As of {time} — OLT down": the port numbers are from the last successful poll. */
     staleNote: string | null;
+    /** Why the port states are old (OLT down, no recent poll), or null: old states are never shown as "Up". */
+    stale?: PortsStale;
+    /** When the OLT went down (`olt.state_changed_at`): every port's "down since" while the OLT is down. */
+    oltDownSince?: string | null;
     canListOnus: boolean;
 }
 
@@ -70,7 +76,7 @@ function SortHead({
 }
 
 /** Full-width Ports card on the OLT page: PON and uplink tables, problem filter, per-port history. */
-export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNote, canListOnus }: Props) {
+export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNote, stale = null, oltDownSince = null, canListOnus }: Props) {
     const { t } = useTranslation();
     const { relative } = useMonitoringFormat();
     const [tab, setTab] = useState<Tab>("pon");
@@ -79,7 +85,7 @@ export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNot
     const [history, setHistory] = useState<HistoryPort | null>(null);
 
     const ports: (OltPonPort | OltUplinkPort)[] = tab === "pon" ? ponPorts : uplinkPorts;
-    const summary = portSummaryParts(ports)
+    const summary = portSummaryParts(ports, stale)
         .map((part) => t(`olt.ports.summary.${part.status}`, { count: part.count }))
         .join(" · ");
     const onSort = (key: PortSortKey) => setSort((current) => nextSort(current, key));
@@ -101,10 +107,17 @@ export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNot
         );
 
     const changed = (port: OltPonPort | OltUplinkPort) => {
+        if (stale === "olt_down" && oltDownSince) {
+            return (
+                <span className="font-medium text-destructive" title={formatDateTime(oltDownSince)}>
+                    {relative(oltDownSince)}
+                </span>
+            );
+        }
         if (isProblemPort(port) && port.down_since) {
             return (
                 <span
-                    className={cn("font-medium", portStatus(port) === "link_down" ? "text-destructive" : "text-muted-foreground")}
+                    className={cn("font-medium", portStatus(port, stale) === "link_down" ? "text-destructive" : "text-muted-foreground")}
                     title={formatDateTime(port.down_since)}
                 >
                     {relative(port.down_since)}
@@ -124,7 +137,7 @@ export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNot
         const inPct = withPct ? pctOfSpeed(port.in_bps, port.speed_mbps) : null;
         const outPct = withPct ? pctOfSpeed(port.out_bps, port.speed_mbps) : null;
         return (
-            <div className="flex flex-col whitespace-nowrap">
+            <div className={cn("flex flex-col whitespace-nowrap", stale && "text-muted-foreground")}>
                 <span>{`${formatBps(port.in_bps)} / ${formatBps(port.out_bps)}`}</span>
                 {(inPct != null || outPct != null) && (
                     <span className="text-xs text-muted-foreground">
@@ -149,7 +162,7 @@ export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNot
         </MyButton>
     );
 
-    const rows = sortPorts(problemsOnly ? ports.filter(isProblemPort) : ports, sort);
+    const rows = sortPorts(problemsOnly ? ports.filter((port) => isProblemRow(port, stale)) : ports, sort, stale);
     const columnCount = tab === "pon" ? 9 : 6;
 
     const body = () => {
@@ -239,12 +252,16 @@ export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNot
                         </TableRow>
                     ) : (
                         rows.map((port) => {
-                            const status = portStatus(port);
+                            const status = portStatus(port, stale);
                             const pon = tab === "pon" ? (port as OltPonPort) : null;
                             const pct = pon?.onu_total ? Math.round((pon.onu_online / pon.onu_total) * 100) : 0;
                             const online = pon
                                 ? pon.onu_total
-                                    ? t("olt.pon_ports.online", { online: pon.onu_online, total: pon.onu_total })
+                                    ? // Old counts are not "online" now.
+                                      t(stale ? "olt.pon_ports.online_last_poll" : "olt.pon_ports.online", {
+                                          online: pon.onu_online,
+                                          total: pon.onu_total,
+                                      })
                                     : t("olt.pon_ports.no_onus")
                                 : "";
                             return (
@@ -258,7 +275,9 @@ export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNot
                                         <>
                                             <TableCell className="min-w-36">
                                                 <div className="flex flex-col gap-1">
-                                                    <span className="whitespace-nowrap tabular-nums">{online}</span>
+                                                    <span className={cn("whitespace-nowrap tabular-nums", stale && "text-muted-foreground")}>
+                                                        {online}
+                                                    </span>
                                                     <div
                                                         role="progressbar"
                                                         aria-label={`${port.name}: ${online}`}
@@ -267,7 +286,10 @@ export default function OltPortsSection({ oltId, ponPorts, uplinkPorts, staleNot
                                                         aria-valuenow={pct}
                                                         className="h-1.5 overflow-hidden rounded-full bg-muted"
                                                     >
-                                                        <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                                                        <div
+                                                            className={cn("h-full", stale ? "bg-muted-foreground/40" : "bg-primary")}
+                                                            style={{ width: `${pct}%` }}
+                                                        />
                                                     </div>
                                                 </div>
                                             </TableCell>

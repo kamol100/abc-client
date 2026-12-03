@@ -1,12 +1,21 @@
 // Pure helpers for the OLT page's Ports section (PON + uplink tables) and the port history drawer.
 
 import { toDate } from "@/components/monitoring/monitoring-format";
+import type { OnuDataReason } from "@/components/onu/onu-freshness";
 import type { OltPonPort, OltUplinkPort } from "./olt-type";
 
-export type PortStatus = "up" | "link_down" | "disabled" | "unknown";
+export type PortStatus = "up" | "link_down" | "disabled" | "olt_down" | "unknown";
 
-/** Disabled by the operator wins over the link state. */
-export function portStatus(port: Pick<OltPonPort, "admin_state" | "oper_state">): PortStatus {
+/** Why the port states are old (staleReason of the OLT's `onu_data`), or null when they are current. */
+export type PortsStale = OnuDataReason | null;
+
+/**
+ * Disabled by the operator wins over the link state. The stored states are from the last successful poll: while
+ * the OLT is down every port is "olt_down", and without a recent poll every port is "unknown", never "up".
+ */
+export function portStatus(port: Pick<OltPonPort, "admin_state" | "oper_state">, stale: PortsStale = null): PortStatus {
+    if (stale === "olt_down") return "olt_down";
+    if (stale) return "unknown";
     if (port.admin_state === "down") return "disabled";
     if (port.oper_state === "down") return "link_down";
     if (port.oper_state === "up") return "up";
@@ -16,18 +25,25 @@ export function portStatus(port: Pick<OltPonPort, "admin_state" | "oper_state">)
 export const isProblemPort = (port: Pick<OltPonPort, "admin_state" | "oper_state">): boolean =>
     portStatus(port) === "link_down" || portStatus(port) === "disabled";
 
+/** The "problems only" filter: the last known problems, or every port while the OLT is down. */
+export const isProblemRow = (port: Pick<OltPonPort, "admin_state" | "oper_state">, stale: PortsStale): boolean =>
+    stale ? stale === "olt_down" : isProblemPort(port);
+
 /** Counts per status, for "14 up · 1 link down · 1 disabled". */
-export function portCounts(ports: Pick<OltPonPort, "admin_state" | "oper_state">[]): Record<PortStatus, number> {
-    const counts: Record<PortStatus, number> = { up: 0, link_down: 0, disabled: 0, unknown: 0 };
-    ports.forEach((port) => counts[portStatus(port)]++);
+export function portCounts(ports: Pick<OltPonPort, "admin_state" | "oper_state">[], stale: PortsStale = null): Record<PortStatus, number> {
+    const counts: Record<PortStatus, number> = { up: 0, link_down: 0, disabled: 0, olt_down: 0, unknown: 0 };
+    ports.forEach((port) => counts[portStatus(port, stale)]++);
     return counts;
 }
 
-const STATUS_ORDER: PortStatus[] = ["up", "link_down", "disabled", "unknown"];
+const STATUS_ORDER: PortStatus[] = ["up", "link_down", "disabled", "olt_down", "unknown"];
 
 /** The non-zero counts in a fixed order (empty for no ports). */
-export function portSummaryParts(ports: Pick<OltPonPort, "admin_state" | "oper_state">[]): { status: PortStatus; count: number }[] {
-    const counts = portCounts(ports);
+export function portSummaryParts(
+    ports: Pick<OltPonPort, "admin_state" | "oper_state">[],
+    stale: PortsStale = null
+): { status: PortStatus; count: number }[] {
+    const counts = portCounts(ports, stale);
     return STATUS_ORDER.filter((status) => counts[status] > 0).map((status) => ({ status, count: counts[status] }));
 }
 
@@ -66,13 +82,13 @@ type SortablePort = (OltPonPort | OltUplinkPort) & Partial<Pick<OltPonPort, "onu
 
 const nameCollator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-function sortValue(port: SortablePort, key: PortSortKey): number | string | null {
+function sortValue(port: SortablePort, key: PortSortKey, stale: PortsStale): number | string | null {
     switch (key) {
         case "name":
             return port.port_index ?? port.name;
         case "status":
             // Problems first when ascending.
-            return ["link_down", "disabled", "unknown", "up"].indexOf(portStatus(port));
+            return ["link_down", "disabled", "olt_down", "unknown", "up"].indexOf(portStatus(port, stale));
         case "down_since": {
             // Longest down (oldest time) first when ascending; ports that are up have none.
             const date = isProblemPort(port) ? toDate(port.down_since) : null;
@@ -88,11 +104,11 @@ function sortValue(port: SortablePort, key: PortSortKey): number | string | null
 }
 
 /** A sorted copy; ports without a value stay last in both directions. `null` sort keeps the API order. */
-export function sortPorts<T extends SortablePort>(ports: T[], sort: PortSort | null): T[] {
+export function sortPorts<T extends SortablePort>(ports: T[], sort: PortSort | null, stale: PortsStale = null): T[] {
     if (!sort) return ports;
     return [...ports].sort((a, b) => {
-        const left = sortValue(a, sort.key);
-        const right = sortValue(b, sort.key);
+        const left = sortValue(a, sort.key, stale);
+        const right = sortValue(b, sort.key, stale);
         if (left == null || right == null) return left == null ? (right == null ? 0 : 1) : -1;
         const order =
             typeof left === "string" || typeof right === "string"

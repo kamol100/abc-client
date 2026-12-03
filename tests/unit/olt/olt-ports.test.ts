@@ -5,6 +5,7 @@ import {
     formatSpeed,
     formatTemp,
     isProblemPort,
+    isProblemRow,
     nextSort,
     pctOfSpeed,
     portStatus,
@@ -12,6 +13,7 @@ import {
     sortPorts,
 } from "@/components/olt/olt-ports";
 import type { OltPonPort } from "@/components/olt/olt-type";
+import { staleReason } from "@/components/onu/onu-freshness";
 
 const port = (id: number, overrides: Partial<OltPonPort> = {}): OltPonPort => ({
     id,
@@ -129,5 +131,44 @@ describe("sortPorts", () => {
 
     it("filters to problems", () => {
         expect(ids(ports.filter(isProblemPort))).toEqual([2, 3]);
+    });
+});
+
+// The stored port states are from the last successful poll: an OLT that is down must never show a port as "Up".
+describe("ports of an OLT without current data", () => {
+    const ports = [port(1), port(2), port(3), port(4, { oper_state: "down" }), port(5, { admin_state: "down" })];
+
+    it("shows every port as OLT down while the OLT is down", () => {
+        const stale = staleReason({ fresh: false, reason: "olt_down" });
+        expect(ports.map((item) => portStatus(item, stale))).toEqual(Array(5).fill("olt_down"));
+        expect(portSummaryParts(ports, stale)).toEqual([{ status: "olt_down", count: 5 }]);
+        expect(ports.filter((item) => isProblemRow(item, stale))).toHaveLength(5);
+    });
+
+    it("shows every port as unknown when the last poll is old or never ran", () => {
+        for (const reason of ["stale", "never_polled", null] as const) {
+            const stale = staleReason({ fresh: false, reason });
+            expect(portSummaryParts(ports, stale)).toEqual([{ status: "unknown", count: 5 }]);
+            expect(ports.filter((item) => isProblemRow(item, stale))).toHaveLength(0);
+        }
+    });
+
+    it("keeps the polled states while the data is current", () => {
+        for (const data of [{ fresh: true, reason: null }, null, undefined]) {
+            const stale = staleReason(data);
+            expect(stale).toBeNull();
+            expect(portSummaryParts(ports, stale)).toEqual([
+                { status: "up", count: 3 },
+                { status: "link_down", count: 1 },
+                { status: "disabled", count: 1 },
+            ]);
+            expect(ports.filter((item) => isProblemRow(item, stale)).map((item) => item.id)).toEqual([4, 5]);
+        }
+    });
+
+    it("sorts by the shown status, so a down OLT keeps the API order", () => {
+        const ids = (list: OltPonPort[]) => list.map((item) => item.id);
+        expect(ids(sortPorts(ports, { key: "status", desc: false }))).toEqual([4, 5, 1, 2, 3]);
+        expect(ids(sortPorts(ports, { key: "status", desc: false }, "olt_down"))).toEqual([1, 2, 3, 4, 5]);
     });
 });

@@ -8074,6 +8074,7 @@
             "title": "PON পোর্ট",
             "empty": "এখনও কোনো PON পোর্ট পোল করা হয়নি।",
             "online": "{{online}}/{{total}} অনলাইন",
+            "online_last_poll": "সর্বশেষ পোলে {{online}}/{{total}}",
             "link_down": "লিংক ডাউন",
             "no_onus": "কোনো ওএনইউ নেই",
             "admin_down": "নিষ্ক্রিয়",
@@ -8090,12 +8091,14 @@
                 "up": "আপ",
                 "link_down": "লিংক ডাউন",
                 "disabled": "নিষ্ক্রিয়",
+                "olt_down": "ওএলটি ডাউন",
                 "unknown": "অজানা"
             },
             "summary": {
                 "up": "{{count}}টি আপ",
                 "link_down": "{{count}}টির লিংক ডাউন",
                 "disabled": "{{count}}টি নিষ্ক্রিয়",
+                "olt_down": "{{count}}টি পোর্ট · ওএলটি ডাউন",
                 "unknown": "{{count}}টি অজানা"
             },
             "columns": {
