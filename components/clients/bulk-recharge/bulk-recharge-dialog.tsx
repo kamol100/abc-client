@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { format } from "date-fns";
 import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Search, TriangleAlert, Users, Wallet } from "lucide-react";
 import { MyDialog } from "@/components/my-dialog";
+import MyBadge from "@/components/my-badge";
 import MyButton from "@/components/my-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -36,6 +37,8 @@ export type BulkRechargeFilter = "expiring" | "expired" | "all";
 /** By termination date: "asc" is the soonest first. Clients with no end date are always last. */
 export type BulkRechargeSort = "asc" | "desc";
 export type BulkRechargeStatus = "all" | "active" | "inactive";
+/** By `termination_option`: "auto" also covers clients that were never switched off. */
+export type BulkRechargeTermination = "all" | "auto" | "manual";
 
 export type BulkRechargeClient = {
     uuid: string;
@@ -44,6 +47,7 @@ export type BulkRechargeClient = {
     phone: string | null;
     pppoe_username: string | null;
     status: number;
+    termination_option?: "auto" | "manual";
     /** "YYYY-MM-DD" */
     termination_date: string | null;
     package_name: string | null;
@@ -71,6 +75,7 @@ const FILTERS: BulkRechargeFilter[] = ["expiring", "expired", "all"];
 const EXPIRING_DAY_CHOICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const DEFAULT_EXPIRING_DAYS = 7;
 const STATUSES: BulkRechargeStatus[] = ["all", "active", "inactive"];
+const TERMINATIONS: BulkRechargeTermination[] = ["auto", "manual", "all"];
 const SEARCH_DELAY_MS = 300;
 const SKELETON_ROWS = 6;
 const FALLBACK_MAX = 50;
@@ -98,6 +103,8 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
     const [search, setSearch] = useState("");
     const [sort, setSort] = useState<BulkRechargeSort>("asc");
     const [status, setStatus] = useState<BulkRechargeStatus>("all");
+    // Clients switched off by hand are left out unless asked for.
+    const [termination, setTermination] = useState<BulkRechargeTermination>("auto");
     const [selected, setSelected] = useState<Map<string, BulkRechargeClient>>(new Map());
     const [dayChoice, setDayChoice] = useState<number | "other">(DEFAULT_DAYS);
     const [otherDays, setOtherDays] = useState("");
@@ -114,9 +121,10 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
             days: expiringDays,
             sort,
             ...(status === "all" ? {} : { status }),
+            ...(termination === "all" ? {} : { termination }),
             ...(search ? { any: search } : {}),
         }),
-        [filter, expiringDays, sort, status, search],
+        [filter, expiringDays, sort, status, termination, search],
     );
     const { data, isLoading, isFetching, isError, setCurrentPage } = useApiQuery<ApiResponse<BulkRechargeList>>({
         queryKey: [BULK_RECHARGE_KEY],
@@ -324,15 +332,16 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
         >
             {/* Room on every side, so the search box's focus ring is not cut off by the scrolling body. */}
             <div className="flex flex-col gap-3 p-1">
-                <div className="flex flex-wrap items-center gap-2">
-                    <label className="relative min-w-0 flex-1 basis-60">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                {/* One line from md up; every control is h-8, the height of the small buttons. */}
+                <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+                    <label className="relative min-w-0 flex-1 basis-full md:basis-40">
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
                         <Input
                             value={searchText}
                             onChange={(event) => setSearchText(event.target.value)}
                             placeholder={t("client.bulk_recharge.search")}
                             aria-label={t("client.bulk_recharge.search")}
-                            className="pl-9"
+                            className="h-8 pl-8 text-xs md:text-xs"
                         />
                     </label>
                     {FILTERS.map((value) => {
@@ -344,7 +353,7 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                 variant={filter === value ? "default" : "outline"}
                                 aria-pressed={filter === value}
                                 onClick={() => setFilter(value)}
-                                className={cn(value === "expiring" && "rounded-r-none")}
+                                className={cn("shrink-0", value === "expiring" && "rounded-r-none")}
                             >
                                 {filterLabel(value)}
                             </MyButton>
@@ -352,7 +361,7 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                         if (value !== "expiring") return chip;
                         // The chip shows the list; the arrow next to it changes how many days ahead it looks.
                         return (
-                            <div key={value} className="flex">
+                            <div key={value} className="flex shrink-0">
                                 {chip}
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
@@ -389,13 +398,26 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                     })}
                     <Select value={status} onValueChange={(value) => setStatus(value as BulkRechargeStatus)}>
                         {/* A fixed width, so the row does not move when another status is chosen. */}
-                        <SelectTrigger className="h-8 w-32" aria-label={t("client.bulk_recharge.status")}>
+                        <SelectTrigger className="h-8 w-28 shrink-0 text-xs" aria-label={t("client.bulk_recharge.status")}>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             {STATUSES.map((value) => (
                                 <SelectItem key={value} value={value}>
                                     {t(`client.bulk_recharge.statuses.${value}`)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <Select value={termination} onValueChange={(value) => setTermination(value as BulkRechargeTermination)}>
+                        {/* A fixed width, so the row does not move when another termination is chosen. */}
+                        <SelectTrigger className="h-8 w-32 shrink-0 text-xs" aria-label={t("client.bulk_recharge.termination")}>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {TERMINATIONS.map((value) => (
+                                <SelectItem key={value} value={value}>
+                                    {t(`client.bulk_recharge.terminations.${value}`)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -489,11 +511,15 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate text-sm font-medium">
                                                 {client.name}
-                                                {client.status !== 1 && (
-                                                    <span className="ml-2 text-xs font-normal text-muted-foreground">
-                                                        {t("client.bulk_recharge.inactive")}
-                                                    </span>
-                                                )}
+                                                <MyBadge
+                                                    type={client.status === 1 ? "success" : "error"}
+                                                    variant="soft"
+                                                    size="sm"
+                                                    icon={false}
+                                                    className="ml-2 align-middle font-normal"
+                                                >
+                                                    {t(client.status === 1 ? "client.bulk_recharge.active" : "client.bulk_recharge.inactive")}
+                                                </MyBadge>
                                             </p>
                                             <p className="truncate text-xs text-muted-foreground">
                                                 {[client.sid, client.pppoe_username, client.package_name].filter(Boolean).join(" · ")}
