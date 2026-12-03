@@ -1,6 +1,6 @@
 ## Staff: log out when the browser is closed (General settings switch) — 2026-12-03
 
-Uncommitted on `feat/logout-on-browser-close` in both repos. Deploy the backend with the frontend: without it the switch saves with only the route permission.
+Committed on `feat/logout-on-browser-close` in both repos and merged locally into frontend `master` / backend `main`, not pushed. Deploy the backend with the frontend: without it the switch saves with only the route permission.
 
 - Setting `logout_on_browser_close` (toggle, default off), General settings → new "Security" block. No new permission and no `update:permission`: the page permission `company-settings.general` shows and saves it (frontend `sections.ts`, backend `SettingPermissions::KEYS`). Stored per tenant like every other setting, so a reseller with the General page sets its own.
 - How it works (`lib/auth/staff-tab-presence.ts`, `components/login/browser-close-logout.tsx`, mounted in `app/(dashboard)/layout.tsx`): the staff login marks its tab in `sessionStorage`; every staff tab shows the others it is open (a shared Web Lock; over plain http a BroadcastChannel answer). With the switch on, a tab that has no marker and finds no other staff tab open calls `adminLogout()` and opens `/admin`. Refresh, a second tab and "open in new tab" stay logged in. The client portal is untouched.
