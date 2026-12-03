@@ -1,3 +1,14 @@
+## Bulk recharge: active / inactive badge on each client — 2026-12-03
+
+Committed on `feat/bulk-recharge-status-badge` (frontend) and `feat/bulk-recharge-termination-filter` (backend), merged locally into `master` / `main`, not pushed.
+
+- `components/clients/bulk-recharge/bulk-recharge-dialog.tsx`: after the client name, a `MyBadge` (soft, sm, no icon): green "Active" when `status === 1`, red "Inactive" otherwise. Before, only inactive clients had a grey "Inactive" text.
+- `public/lang/en.json`, `bn.json`: `client.bulk_recharge.active`.
+- Checks: `scripts/ai/typecheck` passed; `vitest run tests/unit/clients`: bulk recharge tests pass, 3 failures in `reseller-client-filter-schema` / `reseller-client-table`, which are among the 12 that already fail on `master`.
+- Termination filter (same frontend branch; backend `feat/bulk-recharge-termination-filter` from `main`): a third dropdown after the status one, "Auto termination" (default) / "Manual termination" / "Auto and manual", fixed width `w-36`. Sends `termination=auto|manual`, nothing for both. Backend `GET /reseller-bulk-recharge/clients`: `termination` filters the list and the chip counts; "auto" = `termination_option` not "manual" (also empty, i.e. never switched off: 124 of 127 local clients), "manual" = "manual"; each row returns `termination_option` (`auto`/`manual`). Without the parameter nothing changes (older frontends). Pest: 1 new case, the refuse case extended and renamed ("…sort, status or termination…"); `ResellerBulkRechargeTest` 22 passed. Vitest: 1 new case, the select mock now takes its label from the trigger; bulk recharge folder 15 passed. `scripts/ai/typecheck` passed.
+- Filter row (same branch): the termination dropdown code had been removed from the dialog and was put back. Labels now "Auto" / "Manual" / "All termination" (`terminations.*`), and the status "all" label is "All status" (was "Active and inactive"); bn too. Search, chips and both dropdowns are `h-8` with `text-xs`; search `basis-40` from md; the row is `md:flex-nowrap`; status `w-28` (was `w-32`), termination `w-32`.
+- Browser (headless Chromium, vp admin switched to `vp-reseller-2`, light theme, no recharge sent): 1280px: search, 3 chips and 2 dropdowns on one line, all 32px high, "All termination" not cut. 390px: search on its own line, chips on the next, dropdowns on the third, no horizontal scroll. Not checked: dark theme, a list with clients (vp-reseller-2 has none in these filters), slow network.
+
 ## Reseller permissions page: reseller dropdown in the header — 2026-12-03
 
 Committed on `feat/permission-reseller-switch` and merged locally into frontend `master` / backend `main`, not pushed. Deploy the backend first, or the dropdown has no options.

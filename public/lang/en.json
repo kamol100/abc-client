@@ -1518,11 +1518,18 @@
             "cost_for_one": "Cost for {{count}} day",
             "cost_for_other": "Cost for {{count}} days",
             "empty": "No clients here.",
+            "active": "Active",
             "inactive": "Inactive",
             "termination_date": "Termination date",
             "status": "Client status",
+            "termination": "Termination",
+            "terminations": {
+                "auto": "Auto",
+                "manual": "Manual",
+                "all": "All termination"
+            },
             "statuses": {
-                "all": "Active and inactive",
+                "all": "All status",
                 "active": "Active",
                 "inactive": "Inactive"
             },

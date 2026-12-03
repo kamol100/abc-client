@@ -1518,11 +1518,18 @@
             "cost_for_one": "{{count}} দিনের খরচ",
             "cost_for_other": "{{count}} দিনের খরচ",
             "empty": "এখানে কোনো ক্লায়েন্ট নেই।",
+            "active": "সক্রিয়",
             "inactive": "নিষ্ক্রিয়",
             "termination_date": "টার্মিনেশন তারিখ",
             "status": "ক্লায়েন্টের অবস্থা",
+            "termination": "টার্মিনেশন",
+            "terminations": {
+                "auto": "অটো",
+                "manual": "ম্যানুয়াল",
+                "all": "সব টার্মিনেশন"
+            },
             "statuses": {
-                "all": "সক্রিয় ও নিষ্ক্রিয়",
+                "all": "সব স্ট্যাটাস",
                 "active": "সক্রিয়",
                 "inactive": "নিষ্ক্রিয়"
             },

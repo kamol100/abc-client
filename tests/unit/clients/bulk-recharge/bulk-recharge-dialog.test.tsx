@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type ReactNode } from "react";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BulkRechargeDialog, { type BulkRechargeClient } from "@/components/clients/bulk-recharge/bulk-recharge-dialog";
 import { nextEndDate, parseDays, priceForDays } from "@/components/clients/bulk-recharge/bulk-recharge-cost";
@@ -35,6 +35,7 @@ vi.mock("@/hooks/use-my-wallet", () => ({
 }));
 
 // The real select opens a portal that jsdom cannot drive; a plain <select> keeps the same value flow.
+const SelectTriggerMock = vi.hoisted(() => (_props: { "aria-label"?: string }) => null);
 vi.mock("@/components/ui/select", () => ({
     Select: ({
         value,
@@ -44,12 +45,18 @@ vi.mock("@/components/ui/select", () => ({
         value: string;
         onValueChange: (value: string) => void;
         children: ReactNode;
-    }) => (
-        <select aria-label="client.bulk_recharge.status" value={value} onChange={(event) => onValueChange(event.target.value)}>
-            {children}
-        </select>
-    ),
-    SelectTrigger: () => null,
+    }) => {
+        // The label sits on the trigger, as in the real select.
+        const trigger = Children.toArray(children).find(
+            (child): child is ReactElement<{ "aria-label"?: string }> => isValidElement(child) && child.type === SelectTriggerMock,
+        );
+        return (
+            <select aria-label={trigger?.props["aria-label"]} value={value} onChange={(event) => onValueChange(event.target.value)}>
+                {children}
+            </select>
+        );
+    },
+    SelectTrigger: SelectTriggerMock,
     SelectValue: () => null,
     SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
     SelectItem: ({ value, children }: { value: string; children: ReactNode }) => <option value={value}>{children}</option>,
@@ -176,7 +183,7 @@ describe("Bulk recharge dialog", () => {
         expect(api.queryOptions).toMatchObject({ params: { filter: "expiring", days: 0 } });
     });
 
-    // অবস্থা Inactive বাছলে শুধু নিষ্ক্রিয় ক্লায়েন্ট চাওয়া হয়; "Active and inactive"-এ ফিরলে status পাঠানো হয় না।
+    // অবস্থা Inactive বাছলে শুধু নিষ্ক্রিয় ক্লায়েন্ট চাওয়া হয়; "All status"-এ ফিরলে status পাঠানো হয় না।
     it("Bulk recharge: choosing Inactive asks for inactive clients only, and both statuses sends no status", async () => {
         const user = renderDialog();
         const status = screen.getByRole("combobox", { name: "client.bulk_recharge.status" });
@@ -190,6 +197,20 @@ describe("Bulk recharge dialog", () => {
 
         await user.selectOptions(status, "all");
         expect((api.queryOptions?.params as Record<string, unknown>).status).toBeUndefined();
+    });
+
+    // টার্মিনেশন শুরুতে Auto থাকে; Manual বাছলে শুধু হাতে বন্ধ করা ক্লায়েন্ট চাওয়া হয়, "All termination"-এ termination পাঠানো হয় না।
+    it("Bulk recharge: termination starts on Auto, Manual asks for manual clients only, and both sends no termination", async () => {
+        const user = renderDialog();
+        const termination = screen.getByRole("combobox", { name: "client.bulk_recharge.termination" });
+        expect(termination).toHaveValue("auto");
+        expect(api.queryOptions).toMatchObject({ params: { termination: "auto" } });
+
+        await user.selectOptions(termination, "manual");
+        expect(api.queryOptions).toMatchObject({ params: { termination: "manual" } });
+
+        await user.selectOptions(termination, "all");
+        expect((api.queryOptions?.params as Record<string, unknown>).termination).toBeUndefined();
     });
 
     // দুইজন বেছে ৩০ দিন রাখলে মোট খরচ ক্রয়মূল্য অনুযায়ী হয় এবং একসাথে পাঠানো হয়।
