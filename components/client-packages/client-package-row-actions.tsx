@@ -4,7 +4,7 @@ import { FC } from "react";
 import { Row } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { usePermissions } from "@/context/app-provider";
+import { usePermissions, useProfile } from "@/context/app-provider";
 import MyButton from "@/components/my-button";
 import { DeleteModal } from "@/components/delete-modal";
 import ClientPackageForm from "@/components/client-packages/client-package-form";
@@ -17,11 +17,13 @@ type Props = {
 const ClientPackageRowActions: FC<Props> = ({ row }) => {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
+  const { profile } = useProfile();
   const item = row.original;
 
   const canView = hasPermission("packages.show") || hasPermission("packages.access");
   const canEdit = hasPermission("packages.edit");
-  const canDelete = hasPermission("packages.delete");
+  // A reseller never deletes a package, also not one given to it; the API refuses it too.
+  const canDelete = !profile?.reseller && hasPermission("packages.delete");
 
   return (
     <div className="flex items-center justify-end gap-2 mr-3">

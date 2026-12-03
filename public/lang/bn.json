@@ -4472,7 +4472,10 @@
         },
         "package": {
             "label": "রিসেলার প্যাকেজ",
-            "placeholder": "রিসেলার প্যাকেজ নির্বাচন করুন"
+            "placeholder": "রিসেলার প্যাকেজ নির্বাচন করুন",
+            "errors": {
+                "duplicate_profile": "{{first}} এবং {{second}} প্যাকেজ একই মাইক্রোটিক প্রোফাইল {{profile}} ব্যবহার করে। একজন রিসেলার এর মধ্যে শুধু একটি নিতে পারবে"
+            }
         },
         "zone": {
             "label": "জোন",
@@ -4907,6 +4910,10 @@
         }
     },
     "package": {
+        "errors": {
+            "reseller_cannot_create": "রিসেলার প্যাকেজ তৈরি করতে পারবে না",
+            "reseller_cannot_delete": "রিসেলার প্যাকেজ মুছতে পারবে না"
+        },
         "title_plural_client": "ক্লায়েন্ট প্যাকেজ",
         "title_plural_reseller": "রিসেলার প্যাকেজ",
         "view_title": "প্যাকেজ ডিটেইলস",

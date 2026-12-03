@@ -2,7 +2,7 @@
 
 import { FC, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { usePermissions } from "@/context/app-provider";
+import { usePermissions, useProfile } from "@/context/app-provider";
 import useApiQuery, { PaginatedApiResponse } from "@/hooks/use-api-query";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
@@ -13,6 +13,9 @@ import { ResellerPackageRow } from "@/components/reseller-packages/reseller-pack
 const ResellerPackageTable: FC = () => {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
+  const { profile } = useProfile();
+  // A reseller sells the packages the company gives it and never creates one; the API refuses it too.
+  const canCreate = !profile?.reseller && hasPermission("packages.create");
   const columns = useResellerPackageColumns();
   const [filterValue, setFilter] = useState<string | null>(null);
 
@@ -46,7 +49,7 @@ const ResellerPackageTable: FC = () => {
     title: toolbarTitle,
     features: {
       columns: true,
-      add: hasPermission("packages.create") ? FormComponent : undefined,
+      add: canCreate ? FormComponent : undefined,
     },
   };
 
