@@ -4472,7 +4472,10 @@
         },
         "package": {
             "label": "Reseller Package",
-            "placeholder": "Select reseller package"
+            "placeholder": "Select reseller package",
+            "errors": {
+                "duplicate_profile": "Packages {{first}} and {{second}} use the same MikroTik profile {{profile}}. A reseller can have only one of them"
+            }
         },
         "zone": {
             "label": "Zone",
@@ -4907,6 +4910,10 @@
         }
     },
     "package": {
+        "errors": {
+            "reseller_cannot_create": "A reseller cannot create a package",
+            "reseller_cannot_delete": "A reseller cannot delete a package"
+        },
         "title_plural_client": "Client Packages",
         "title_plural_reseller": "Reseller Packages",
         "view_title": "Package Details",

@@ -2,7 +2,7 @@
 
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { usePermissions } from "@/context/app-provider";
+import { usePermissions, useProfile } from "@/context/app-provider";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { DeleteModal } from "@/components/delete-modal";
 import MyButton from "@/components/my-button";
@@ -18,6 +18,9 @@ type Props = {
 const ClientPackageView: FC<Props> = ({ packageId }) => {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
+  const { profile } = useProfile();
+  // A reseller never deletes a package, also not one given to it; the API refuses it too.
+  const mayDelete = !profile?.reseller && hasPermission("packages.delete");
 
   const { data, isLoading } = useApiQuery<ApiResponse<ClientPackageRow>>({
     queryKey: ["package-view", packageId],
@@ -42,7 +45,7 @@ const ClientPackageView: FC<Props> = ({ packageId }) => {
   if (!packageItem) return null;
 
   const canDeletePackage =
-    hasPermission("packages.delete") &&
+    mayDelete &&
     Number(packageItem.active_clients ?? 0) === 0;
 
   return (
@@ -52,7 +55,7 @@ const ClientPackageView: FC<Props> = ({ packageId }) => {
           {t("package.view.title")} #{packageItem.id}
         </h1>
         <div className="flex flex-wrap items-center gap-2">
-          {hasPermission("packages.delete") &&
+          {mayDelete &&
             (canDeletePackage ? (
               <DeleteModal
                 api_url={`/packages/${packageItem.id}`}

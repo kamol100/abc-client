@@ -8,6 +8,7 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/context/app-provider", () => ({
   usePermissions: () => ({ hasPermission: () => true }),
+  useProfile: () => ({ profile: { reseller: null } }),
 }));
 vi.mock("@/hooks/use-api-query", () => ({
   default: () => ({

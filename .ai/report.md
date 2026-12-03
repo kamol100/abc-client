@@ -1,3 +1,15 @@
+## Reseller packages: MikroTik profile unique per reseller (option A) — 2026-12-03
+
+Committed on `fix/reseller-package-profile-per-reseller` and merged locally into frontend `master` / backend `main`, not pushed.
+
+- Backend `MikrotikProfileGuard::packageFailure`: a reseller package is compared only with the packages of its own reseller. A company reseller package that has no reseller yet is compared with nothing, so the company can make the same package once for each reseller. Client packages and reseller staff: unchanged.
+- Backend reseller save (`ResellerController` store/update): 422 `reseller.package.errors.duplicate_profile` when the picked packages hold the same profile twice on one network; nothing is saved. Only free reseller packages and the reseller's own are given: a package of another reseller or a client package in `package_id` is ignored. Removing frees only reseller packages (`is_reseller_package = 1`).
+- Frontend: `reseller.package.errors.duplicate_profile` in `en.json` and `bn.json` (shown by the existing error toast).
+- Tests: `PackagesControllerTest` (2 old "rejects" cases now "allows", 1 new), `ResellerControllerTest` (5 new). Pest on Packages/Reseller/ResellerImage/ResellerOnboarding/ResellerScope/MikrotikSync controller tests: 192 passed. PHPStan on the two changed files: 5 errors, the same 5 as `main`. `scripts/ai/typecheck` passed; full `vitest run` 12 failures, the same 12 as `master`.
+- Reseller never creates a package: `POST /packages` answers 403 `package.errors.reseller_cannot_create` for reseller staff, whatever the role allows (`PackagesController::store`); the buying-price strip in `StorePackagesRequest` is gone with it. Frontend: the add button is hidden for a reseller on both package lists; key added to `en.json` / `bn.json`. Tests: one Pest case replaces the two reseller-create cases.
+- Reseller never deletes a package: `DELETE /packages/{uuid}` answers 403 `package.errors.reseller_cannot_delete` for reseller staff on its own package (404 stays for a package it cannot see). Frontend: delete button hidden for a reseller in both row-action files; key in `en.json` / `bn.json`. One new Pest case.
+- Not done: browser check. Not changed (from the diagnosis): a package can still be removed from a reseller while its clients use it; price column for reseller staff.
+
 ## Reseller packages list: Reseller column — 2026-12-03
 
 Not committed (working tree on `master`; backend part on `main` in `isp-backend`). Deploy the backend first, or the column shows a dash on every row.
