@@ -75,3 +75,14 @@ describe("Staff collection list", () => {
     expect(fund).toMatchObject({ type: "dropdown", api: "/dropdown-funds?scope=invoice-payment" });
   });
 });
+
+describe("Dashboard invoice paid columns", () => {
+  // ইনভয়েস পরিশোধের তালিকায় স্টাফ কালেকশনের কলামগুলো থাকে, আর টাকার আগে "সংগ্রহকারী" কলাম যোগ হয়।
+  it("Dashboard invoice paid columns: keep the staff collection columns and add who collected before the amount", async () => {
+    const { DashboardInvoicePaidDetailColumns } = await import("@/components/dashboard/dashboard-card-details-columns");
+    const ids = DashboardInvoicePaidDetailColumns.map((column) => column.id ?? ("accessorKey" in column ? column.accessorKey : ""));
+
+    expect(ids.slice(-2)).toEqual(["collected_by", "amount"]);
+    expect(ids).toContain("invoice_id");
+  });
+});

@@ -12,7 +12,7 @@ import { toNumber } from "@/lib/helper/helper";
  * The client's name with the PPPoE username under it. Both open the client view
  * when the user may see clients; otherwise they are plain text.
  */
-function CollectionClientCell({ client }: { client: DashboardStaffCollectionDetail["client"] }) {
+export function CollectionClientCell({ client }: { client: DashboardStaffCollectionDetail["client"] }) {
   const { hasPermission } = usePermissions();
   const name = client?.name?.trim() || "—";
   const username = client?.pppoe_username?.trim() || "";
