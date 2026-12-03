@@ -173,6 +173,7 @@ export default function DashboardOverview() {
               isRefreshing={isInvoiceDueSummaryFetching}
               isError={isInvoiceDueSummaryError}
               titleKey="dashboard.cards.invoices_due"
+              due
               accent={DASHBOARD_CARD_ACCENTS.invoiceDues}
             />
           )}

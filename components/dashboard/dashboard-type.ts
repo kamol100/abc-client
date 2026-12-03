@@ -238,6 +238,36 @@ export type DashboardStaffCollectionDetail = {
     due_date?: string | null;
     invoice_type?: { id: number; name: string } | null;
   } | null;
+  /** Only on the invoice paid list, where every staff's collections are shown. */
+  collected_by?: { id: number; name: string } | null;
+};
+
+/** The lines of the invoice and invoice due cards. */
+export type DashboardMonthPeriod = "this_month" | "last_month";
+
+/** One invoice behind the invoice or invoice due card. */
+export type DashboardInvoiceDetail = {
+  id: string;
+  trackID?: string | null;
+  create_date?: string | null;
+  due_date?: string | null;
+  status?: string | null;
+  amount: number | string;
+  amount_paid?: number | string | null;
+  client?: DashboardStaffCollectionDetail["client"];
+  invoice_type?: { id: number; name: string } | null;
+};
+
+/** One reseller wallet recharge behind the reseller collection card. */
+export type DashboardResellerCollectionDetail = {
+  id: string;
+  pid?: string | null;
+  payment_date?: string | null;
+  amount: number | string;
+  note?: string | null;
+  reference?: string | null;
+  reseller?: { id: number; uuid?: string | null; name: string } | null;
+  fund?: { id: number; name: string } | null;
 };
 export type DashboardExpenseSummary = z.infer<typeof DashboardExpenseSummarySchema>;
 export type DashboardFundSummary = z.infer<typeof DashboardFundSummarySchema>;

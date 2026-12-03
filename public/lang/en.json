@@ -5279,6 +5279,22 @@
                 "status": "Status"
             }
         },
+        "card_details": {
+            "view": "View list: {{period}}",
+            "invoice_title": "Invoices: {{period}}",
+            "invoice_due_title": "Invoices due: {{period}}",
+            "invoice_paid_title": "Invoice paid: {{period}}",
+            "reseller_collection_title": "Reseller collection: {{period}}",
+            "total_invoiced": "Total invoiced",
+            "total_due": "Total due",
+            "collected_by": "Collected by",
+            "payment_date": "Payment date",
+            "reseller": "Reseller",
+            "filters": {
+                "invoice_any": "Invoice ID or amount",
+                "reseller_any": "Note, reference or amount"
+            }
+        },
         "staff_collection": {
             "title": "Invoice collection: {{period}}",
             "view": "View collection list: {{period}}",

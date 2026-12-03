@@ -1,11 +1,20 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTranslation } from "react-i18next";
+import DashboardPeriodRows from "@/components/dashboard/items/DashboardPeriodRows";
 import DisplayCount from "@/components/display-count";
-import { DashboardStatCard, DashboardStatRow } from "@/components/dashboard/items/DashboardAccentCard";
 import { DASHBOARD_CARD_ACCENTS, type DashboardCardAccent } from "@/components/dashboard/dashboard-constants";
-import type { DashboardResellerCollection } from "@/components/dashboard/dashboard-type";
+import { DashboardStatCard } from "@/components/dashboard/items/DashboardAccentCard";
+import type { DashboardResellerCollection, DashboardStaffCollectionPeriod } from "@/components/dashboard/dashboard-type";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toNumber } from "@/lib/helper/helper";
+
+// Loaded when an amount is first clicked. The placeholder holds the list's room while it loads.
+const DashboardResellerCollectionDetails = dynamic(
+  () => import("@/components/dashboard/items/DashboardCardDetails").then((module) => module.DashboardResellerCollectionDetails),
+  { ssr: false, loading: () => <Skeleton className="h-96 w-full" /> },
+);
 
 type Props = {
   data: DashboardResellerCollection;
@@ -15,10 +24,10 @@ type Props = {
   accent?: DashboardCardAccent;
 };
 
-const METRICS: Array<{ labelKey: string; key: keyof DashboardResellerCollection }> = [
-  { labelKey: "dashboard.metrics.today", key: "today_amount" },
-  { labelKey: "dashboard.metrics.this_month", key: "this_month_amount" },
-  { labelKey: "dashboard.metrics.last_month", key: "last_month_amount" },
+const METRICS: Array<{ labelKey: string; key: keyof DashboardResellerCollection; period: DashboardStaffCollectionPeriod }> = [
+  { labelKey: "dashboard.metrics.today", key: "today_amount", period: "today" },
+  { labelKey: "dashboard.metrics.this_month", key: "this_month_amount", period: "this_month" },
+  { labelKey: "dashboard.metrics.last_month", key: "last_month_amount", period: "last_month" },
 ];
 
 /** Reseller wallet recharges (own bKash or by the company), the amount paid before commission. */
@@ -40,13 +49,12 @@ export default function DashboardResellerCollectionCard({
       isError={isError}
       skeletonRows={METRICS.length}
     >
-      {METRICS.map(({ labelKey, key }) => (
-        <DashboardStatRow
-          key={key}
-          label={t(labelKey)}
-          value={<DisplayCount amount={toNumber(data[key] as string) ?? 0} translation={false} formatCurrency />}
-        />
-      ))}
+      <DashboardPeriodRows
+        metrics={METRICS.map(({ labelKey, key, period }) => ({ labelKey, period, amount: toNumber(data[key] as string) }))}
+        viewLabelKey="dashboard.card_details.view"
+        titleKey="dashboard.card_details.reseller_collection_title"
+        renderDetails={(period) => <DashboardResellerCollectionDetails period={period} />}
+      />
     </DashboardStatCard>
   );
 }

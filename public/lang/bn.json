@@ -5279,6 +5279,22 @@
                 "status": "স্ট্যাটাস"
             }
         },
+        "card_details": {
+            "view": "তালিকা দেখুন: {{period}}",
+            "invoice_title": "ইনভয়েস: {{period}}",
+            "invoice_due_title": "বাকি ইনভয়েস: {{period}}",
+            "invoice_paid_title": "ইনভয়েস পরিশোধ: {{period}}",
+            "reseller_collection_title": "রিসেলার কালেকশন: {{period}}",
+            "total_invoiced": "মোট ইনভয়েস",
+            "total_due": "মোট বাকি",
+            "collected_by": "সংগ্রহকারী",
+            "payment_date": "পেমেন্টের তারিখ",
+            "reseller": "রিসেলার",
+            "filters": {
+                "invoice_any": "ইনভয়েস আইডি বা টাকা",
+                "reseller_any": "নোট, রেফারেন্স বা টাকা"
+            }
+        },
         "staff_collection": {
             "title": "ইনভয়েস কালেকশন: {{period}}",
             "view": "কালেকশনের তালিকা দেখুন: {{period}}",
