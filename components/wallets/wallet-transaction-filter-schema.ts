@@ -16,7 +16,6 @@ export const WalletTransactionFilterSchema = (): FieldConfig[] => [
             { value: "deposit", label: "wallet.transaction_type.options.deposit" },
             { value: "refund", label: "wallet.transaction_type.options.refund" },
             { value: "deduction", label: "wallet.transaction_type.options.deduction" },
-            { value: "withdraw", label: "wallet.transaction_type.options.withdraw" },
         ],
     },
     {
