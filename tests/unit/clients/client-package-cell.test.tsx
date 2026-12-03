@@ -52,8 +52,18 @@ describe("ClientPackageCell termination date", () => {
         expect(date).toHaveClass("text-destructive");
     });
 
-    // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps the dash when there is no termination date»।
-    it("Client package and expiry: keeps the dash when there is no termination date", () => {
+    // টার্মিনেশন তারিখ না থাকলে তারিখের জায়গায় প্যাকেজের স্পিড দেখায় কিনা যাচাই করি।
+    it("Client package and expiry: shows the package speed when there is no termination date", () => {
+        render(<ClientPackageCell client={{ ...client(null), package: { id: 1, name: "Home 10", bandwidth: "10mb" } } as ClientRow} />);
+
+        const speed = screen.getByText("10mb");
+        expect(speed).toHaveClass("font-semibold");
+        expect(speed).not.toHaveClass("text-destructive");
+        expect(screen.getByText("Home 10")).toBeInTheDocument();
+    });
+
+    // টার্মিনেশন তারিখ ও প্যাকেজ স্পিড দুটোই না থাকলে ড্যাশ দেখায় কিনা যাচাই করি।
+    it("Client package and expiry: keeps the dash when there is no termination date and no package speed", () => {
         render(<ClientPackageCell client={client(null)} />);
 
         const date = screen.getByText("—", { selector: ".font-semibold" });

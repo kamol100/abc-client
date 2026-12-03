@@ -1,3 +1,11 @@
+## Client list package cell: speed when there is no termination date — 2026-12-03
+
+Uncommitted on `feat/package-cell-speed-fallback` from `master`. Frontend only; the list API already returns `package.bandwidth`.
+
+- `components/clients/client-package-cell.tsx`: the first line shows the termination date with days as before; without a termination date it shows the package speed (`package.bandwidth`, as stored, e.g. "10mb"), and a dash when that is missing too. Same styles, same line, so no layout shift. File keeps its CRLF line endings.
+- Tests: `client-package-cell.test.tsx` 5 passed; the old "keeps the dash when there is no termination date" is now "...and no package speed", plus a new speed test. `scripts/ai/typecheck` passed.
+- Not done: browser check.
+
 ## Reseller's new client starts inactive, expired today — 2026-12-03
 
 Uncommitted on `feat/reseller-new-client-inactive` in both repos (from frontend `master`, backend `main`).
