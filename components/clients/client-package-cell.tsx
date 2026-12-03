@@ -22,7 +22,9 @@ const ClientPackageCell: FC<Props> = ({ client }) => {
     return (
         <div className="flex flex-col gap-0.5 min-w-[130px]">
             <span className={cn("font-semibold text-sm whitespace-nowrap", (inactive || expired) && "text-destructive")}>
-                {terminationText(termination, (key, count) => t(key, { count }))}
+                {termination
+                    ? terminationText(termination, (key, count) => t(key, { count }))
+                    : client.package?.bandwidth || "—"}
             </span>
             <span className={cn("text-sm", inactive ? "text-destructive/80" : "text-foreground")}>
                 {client.package?.name || "—"}
@@ -35,10 +37,9 @@ const ClientPackageCell: FC<Props> = ({ client }) => {
 };
 
 function terminationText(
-    termination: ClientTerminationDateDisplay | null,
+    termination: ClientTerminationDateDisplay,
     translate: (key: string, count: number) => string,
 ): string {
-    if (!termination) return "—";
     if (termination.kind === "unparsed") return termination.text;
 
     const suffixKey = termination.kind === "expired"
