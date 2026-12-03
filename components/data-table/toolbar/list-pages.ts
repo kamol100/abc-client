@@ -27,6 +27,7 @@ export const LIST_PAGES = {
   invoices: "invoice.title_plural",
   mikrotik_packages: "mikrotik_package.title_plural",
   mikrotik_sync: "mikrotik_sync.title_plural",
+  my_wallets: "wallet.my_wallet_title",
   networks: "network.title_plural",
   notifications: "notifications.title",
   olts: "olt.title_plural",

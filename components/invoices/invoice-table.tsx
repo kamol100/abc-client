@@ -5,17 +5,14 @@ import { useTranslation } from "react-i18next";
 import useApiQuery from "@/hooks/use-api-query";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
-import { useToolbarFit } from "@/components/data-table/toolbar/use-toolbar-fit";
+import { useStatChipsToolbar } from "@/components/stat-chips";
 import MyButton from "@/components/my-button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { usePermissions } from "@/context/app-provider";
 import { useInvoiceColumns } from "./invoice-column";
 import InvoiceFilterSchema from "./invoice-filter-schema";
-import InvoiceReports, { type InvoiceReportsDensity } from "./invoice-reports";
+import InvoiceReports from "./invoice-reports";
 import { InvoiceListApiResponse } from "./invoice-type";
-
-// Toolbar fit level 0 and 1 show the totals in full; each level after that is one step narrower.
-const REPORT_DENSITIES: InvoiceReportsDensity[] = ["full", "compact", "tight", "plain"];
 
 type InvoiceTableProps = {
     toolbarTitleKey?: string;
@@ -82,35 +79,13 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
         [],
     );
 
-    // The toolbar is one row. When it does not fit, it gives up room in this order:
-    // the title becomes a count chip, the totals lose their icons, then their padding,
-    // then the ".00/-" of whole amounts.
-    // Only when that is still too wide do the totals fall back to the two-column grid.
-    const fitKey = `${isLoading}|${pagination?.total}|${reports?.total_amount}|${reports?.discount}|${reports?.after_discount_amount}|${reports?.amount_paid}|${t(toolbarTitleKey)}`;
-    const { level: fitLevel, anchorRef: titleRef } = useToolbarFit(REPORT_DENSITIES.length + 1, fitKey);
-    const reportsDensity: InvoiceReportsDensity = isMobile
-        ? "grid"
-        : REPORT_DENSITIES[Math.max(0, fitLevel - 1)] ?? "grid";
-    const countOnly = fitLevel >= 1 && Boolean(pagination?.total);
-    const titleText = pagination?.total
-        ? `${t(toolbarTitleKey)} (${pagination.total})`
-        : t(toolbarTitleKey);
-    const toolbarTitle = (
-        <span ref={titleRef} className="flex min-h-9 items-center whitespace-nowrap">
-            {countOnly ? (
-                // Count chip: the label gives its room to the totals. It stays for screen readers and on hover.
-                <span
-                    title={titleText}
-                    className="flex h-9 min-w-9 items-center justify-center rounded-[var(--radius)] border border-border bg-background px-2.5 text-sm font-semibold tabular-nums"
-                >
-                    <span className="sr-only">{t(toolbarTitleKey)} </span>
-                    {pagination?.total}
-                </span>
-            ) : (
-                titleText
-            )}
-        </span>
-    );
+    // One toolbar row: the title becomes a count chip, then the totals get narrower (see useStatChipsToolbar).
+    const { title: toolbarTitle, density: reportsDensity } = useStatChipsToolbar({
+        title: t(toolbarTitleKey),
+        total: pagination?.total,
+        isMobile,
+        fitKey: `${isLoading}|${reports?.total_amount}|${reports?.discount}|${reports?.after_discount_amount}|${reports?.amount_paid}`,
+    });
 
     const CreateButton = () => (
         <MyButton

@@ -12,12 +12,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FC, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { Wallet } from "lucide-react";
 import { toast } from "react-toastify";
 import { BkashWalletForm } from "@/components/wallets/wallet-transaction";
 import { ClientWalletColumns } from "@/components/wallets/wallet-column";
 import { ClientWalletRow, ClientWalletRowSchema } from "@/components/wallets/wallet-type";
-import MyWallet from "@/components/wallets/my-wallet";
 import { TransactionsTable } from "@/components/wallets/transactions-table";
 
 const StatusNotice: FC<{
@@ -38,27 +36,6 @@ const StatusNotice: FC<{
     {message}
   </div>
 );
-
-/** Balance chip for the toolbar center, the same style as the invoice report chips. */
-const MyWalletBalanceChip: FC = () => {
-  const { t } = useTranslation();
-
-  return (
-    <div className="flex h-9 items-center gap-2 whitespace-nowrap rounded-[var(--radius)] border border-border bg-background px-2.5">
-      <span className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Wallet className="size-4 shrink-0" aria-hidden />
-        {t("wallet.my_balance")}
-      </span>
-      <span className="flex h-5 min-w-16 items-center justify-end">
-        <MyWallet
-          label={false}
-          amountClassName="text-sm"
-          loadingClassName="h-4 w-16"
-        />
-      </span>
-    </div>
-  );
-};
 
 export const MyWalletTable: FC = () => {
   const { t } = useTranslation();
@@ -130,10 +107,7 @@ export const MyWalletTable: FC = () => {
         <StatusNotice type="success" message={t("wallet.messages.payment_success")} />
       )}
 
-      <TransactionsTable
-        toolbarCenter={[{ key: "balance", node: <MyWalletBalanceChip /> }]}
-        toolbarAdd={<BkashWalletForm />}
-      />
+      <TransactionsTable myWallet toolbarAdd={<BkashWalletForm />} />
     </div>
   );
 };
