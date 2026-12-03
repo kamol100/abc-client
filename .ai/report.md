@@ -1,6 +1,6 @@
 ## Advance payment goes to the wallet first, then pays the due bills — 2026-12-03
 
-Backend `feat/advance-wallet-first` (`isp-backend`), frontend on `feat/advance-receipt-print`; uncommitted in both.
+Committed and merged locally (not pushed): backend `feat/advance-wallet-first` into `main`, frontend `feat/advance-receipt-print` into `master`.
 
 - Backend `app/Services/Wallet/ClientAdvancePayment.php`: with `clear_dues` the whole amount is recharged into the wallet (one paid "Wallet recharge" invoice, one payment, one fund deposit, one `wallet_recharge` SMS when asked). Then the client's due and partial bills, oldest due date first, are taken from the wallet with `ClientWalletLedger::adjustInvoice`: a minus line, `advance_amount`, a wallet deduction linked to the bill, no payment row. This is the same booking as an auto-generated bill that uses the advance.
 - `WalletsController::clientWalletRecharge`: `due_paid` is what the bills took from the wallet; `wallet_added` is what this payment leaves in the wallet. `paid_invoices` lists the bills reached.
@@ -13,7 +13,7 @@ Backend `feat/advance-wallet-first` (`isp-backend`), frontend on `feat/advance-r
 
 ## Print a receipt for a bill paid from the advance — 2026-12-03
 
-Uncommitted on `feat/advance-receipt-print` (frontend only, no API change).
+Committed on `feat/advance-receipt-print`, merged locally into `master` (not pushed; frontend only, no API change).
 
 - `components/invoices/invoice-row-actions.tsx`: the print button also shows when the bill used the client's advance (`advance_amount > 0`), even while its status is Due (e.g. INV29). Plain due bills still have no print button.
 - `components/invoices/invoice-receipt.tsx`: `getInvoiceTotals` returns `currentAdvance`, the part of this receipt's payment taken from the wallet (the advance, when no cash was paid after it). When above 0 the paid row reads "Paid & Discount (Adv.)" (basic) or "Paid (Advance)" (advanced). The figures were already right: bill 1000, advance 200 prints Total Bill 1000 / Paid & Discount (Adv.) 200 / Total Due 800. After a later cash payment the receipt is about the cash and the label is plain.

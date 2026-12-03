@@ -101,7 +101,7 @@ export const useInvoiceColumns = (): ColumnDef<InvoiceRow>[] => {
                     <DataTableColumnHeader column={column} title="invoice.type.label" />
                 ),
                 cell: ({ row }) => (
-                    <span className="text-sm">{row.original.invoice_type?.name ?? "—"}</span>
+                    <span className="text-sm capitalize">{row.original.invoice_type?.name ?? "—"}</span>
                 ),
                 enableSorting: false,
             },
