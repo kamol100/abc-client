@@ -10,6 +10,8 @@ import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import MyButton from "@/components/my-button";
 import ProductReportsSummary from "@/components/products/product-reports-summary";
+import { useStatChipsToolbar } from "@/components/stat-chips";
+import { useSidebar } from "@/components/ui/sidebar";
 import ProductMovementFilterSchema, {
     ProductMovementMode,
 } from "@/components/products/product-movement-filter-schema";
@@ -66,9 +68,14 @@ const ProductMovementTable: FC<ProductMovementTableProps> = ({
         mode === "in"
             ? "product_movement.in_details_title"
             : "product_movement.out_details_title";
-    const toolbarTitle = pagination?.total
-        ? `${t(toolbarTitleKey)} (${pagination.total})`
-        : t(toolbarTitleKey);
+    const { isMobile } = useSidebar();
+    // One toolbar row, as on the invoice list.
+    const { title: toolbarTitle, density } = useStatChipsToolbar({
+        title: t(toolbarTitleKey),
+        total: pagination?.total,
+        isMobile,
+        fitKey: `${isLoading}|${reports?.quantity}|${reports?.total_price}`,
+    });
 
     if (!allowed) return <ProductFeedback denied />;
     if (isError && !data) return <ProductFeedback retry={() => void refetch()} />;
@@ -93,7 +100,7 @@ const ProductMovementTable: FC<ProductMovementTableProps> = ({
         center: [
             {
                 key: "totals",
-                node: <ProductReportsSummary reports={reports} isLoading={isLoading} />,
+                node: <ProductReportsSummary reports={reports} isLoading={isLoading} layout="toolbar" density={density} />,
             },
         ],
         page: "product_movements",

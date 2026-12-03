@@ -1,3 +1,16 @@
+## All totals chips on StatChips — 2026-12-03
+
+Uncommitted on `refactor/stat-chips-everywhere` from `master`. Frontend only.
+
+- `components/stat-chips.tsx`: new per-chip `format: "count"` (plain number, e.g. quantity) and a list `className`.
+- Moved to `StatChips` + `useStatChipsToolbar` (one-row toolbar: title → count chip, chips drop icons, padding, "/-", grid on phones): payments, funds, expenses (`ExpenseReports`), fund transactions (`FundTransactionReports`), product movements (`ProductReportsSummary` with `layout="toolbar"`), client-area payments (its own `AmountChip` removed), admin client invoice history and client-area invoices (their copied fit/count-chip code replaced by the hook).
+- Moved to `StatChips` block layout: client products (client view), product reports header, payments without toolbar (client view). Dashboard staff collection: one chip, `layout="toolbar"` `density="full"` (no title to collapse).
+- Removed `components/summary-chip.tsx` (no users left).
+- Visible changes: product reports total price now uses the same money format as every other chip (was a hand-made "৳" prefix); single-chip and payment chips use the two-column phone layout (label above amount) like the invoice chips; the toolbars listed above now shrink step by step instead of wrapping.
+- Tests: `tests/unit/components/stat-chips.test.tsx` (3). `scripts/ai/typecheck` passed; full `vitest run` 12 failures, the same 12 as `master`.
+- Left alone: `components/wallets/wallet-transaction-filter-schema.ts` has an uncommitted user edit (Withdraw option removed), not part of this change.
+- Not done: browser check of the listed pages at 13–14" widths and on a phone.
+
 ## My wallet: totals chips, filters, shared StatChips — 2026-12-03
 
 Uncommitted on `feat/my-wallet-filters-totals` in both repos (from frontend `master`, backend `main`).

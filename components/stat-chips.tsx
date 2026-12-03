@@ -23,6 +23,8 @@ export type StatChip = {
     /** Text color token for the icon and amount, e.g. "text-destructive". */
     tone?: string;
     amount: number;
+    /** "money" (default): BDT amount. "count": a plain number, e.g. a quantity. */
+    format?: "money" | "count";
     /** This chip alone is still loading (its amount comes from another query). */
     loading?: boolean;
 };
@@ -37,6 +39,8 @@ type Props = {
     layout?: "block" | "toolbar";
     /** Toolbar layout only; `useStatChipsToolbar` picks it from the room the toolbar has. */
     density?: StatChipsDensity;
+    /** Extra classes on the list, e.g. "ml-auto" to push it right in a header row. */
+    className?: string;
 };
 
 /**
@@ -58,7 +62,7 @@ const PLAIN_FRACTION = plainAmount(2);
  * with an odd number of chips the last one takes the full row.
  * The amount slot keeps its size while loading, so the list below does not move.
  */
-const StatChips: FC<Props> = ({ items, isLoading = false, layout = "block", density = "grid" }) => {
+const StatChips: FC<Props> = ({ items, isLoading = false, layout = "block", density = "grid", className }) => {
     const { t } = useTranslation();
     const oddCount = items.length % 2 === 1;
     // One row in the toolbar: never wraps; the table steps the density down instead.
@@ -73,9 +77,10 @@ const StatChips: FC<Props> = ({ items, isLoading = false, layout = "block", dens
                 row ? cn("flex items-center", tight ? "gap-1" : noIcons ? "gap-1.5" : "gap-2") : "grid grid-cols-2 gap-2",
                 layout === "block" && "sm:flex sm:flex-wrap sm:items-center",
                 layout === "toolbar" && !row && "w-full",
+                className,
             )}
         >
-            {items.map(({ key, label, icon: Icon, tone, amount, loading }) => (
+            {items.map(({ key, label, icon: Icon, tone, amount, format = "money", loading }) => (
                 <div
                     key={key}
                     className={cn(
@@ -91,6 +96,8 @@ const StatChips: FC<Props> = ({ items, isLoading = false, layout = "block", dens
                     <dd className={cn("flex h-5 items-center text-sm font-semibold sm:justify-end", !noIcons && "min-w-16", tone)}>
                         {isLoading || loading ? (
                             <Skeleton className="h-4 w-16" />
+                        ) : format === "count" ? (
+                            <DisplayCount amount={amount} className="tabular-nums" animate duration={800} />
                         ) : (
                             <DisplayCount
                                 amount={amount}

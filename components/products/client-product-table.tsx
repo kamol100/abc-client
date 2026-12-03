@@ -8,7 +8,7 @@ import useApiQuery from "@/hooks/use-api-query";
 import { formatMoney, toNumber } from "@/lib/helper/helper";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import SummaryChip from "@/components/summary-chip";
+import StatChips from "@/components/stat-chips";
 import ProductSerialDialog from "@/components/products/product-serial-dialog";
 import ProductMovementDeleteAction from "@/components/products/product-movement-delete-action";
 import type {
@@ -155,14 +155,15 @@ const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibl
 
     return (
         <div className="space-y-4">
-            <div className="flex">
-                <SummaryChip
-                    icon={Banknote}
-                    label="client.products.total"
-                    amount={toNumber(data?.data?.reports?.total_price)}
-                    isLoading={isLoading}
-                />
-            </div>
+            <StatChips
+                items={[{
+                    key: "total",
+                    label: "client.products.total",
+                    icon: Banknote,
+                    amount: toNumber(data?.data?.reports?.total_price),
+                }]}
+                isLoading={isLoading}
+            />
             <DataTable
                 maxVisibleRows={maxVisibleRows}
                 data={rows}
