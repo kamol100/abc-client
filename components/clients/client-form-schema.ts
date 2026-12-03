@@ -31,6 +31,8 @@ type Props = {
   paymentDeadline?: unknown;
   /** "clients.update-termination-date": without it the field is hidden (the API ignores it too). */
   canEditTerminationDate?: boolean;
+  /** Reseller staff: a new client always starts inactive (the API sets it), so no status field. */
+  isResellerUser?: boolean;
 };
 
 const paymentTermOptions = Array.from({ length: 12 }, (_, i) => ({
@@ -54,6 +56,7 @@ export const ClientFormFieldSchema = ({
   nextSid,
   paymentDeadline,
   canEditTerminationDate = false,
+  isResellerUser = false,
 }: Props): AccordionSection[] => {
   return [
     {
@@ -212,7 +215,7 @@ export const ClientFormFieldSchema = ({
           name: "status",
           label: { labelText: "client.status.label" },
           placeholder: "client.status.placeholder",
-          permission: mode === "create",
+          permission: mode === "create" && !isResellerUser,
           options: [
             { value: 1, label: "common.active" },
             { value: 0, label: "common.inactive" },

@@ -132,4 +132,15 @@ describe("ClientFormFieldSchema", () => {
     expect(missing).not.toHaveProperty("billing_type");
     expect(missing).not.toHaveProperty("welcome_notification");
   });
+
+  // রিসেলারের নতুন ক্লায়েন্ট সবসময় নিষ্ক্রিয় শুরু হয়, তাই রিসেলারের তৈরি ফর্মে স্ট্যাটাস ফিল্ড লুকানো থাকে কিনা যাচাই করি।
+  it("Client form schema: hides the status field on create for reseller staff and keeps it for company staff", () => {
+    const statusOf = (isResellerUser: boolean) =>
+      ClientFormFieldSchema({ mode: "create", isResellerUser })
+        .flatMap((section) => section.form)
+        .find((field) => field.name === "status");
+
+    expect(statusOf(false)?.permission).toBe(true);
+    expect(statusOf(true)?.permission).toBe(false);
+  });
 });

@@ -1715,6 +1715,7 @@
             "offline": "Offline",
             "disabled": "Disabled"
         },
+        "reseller_create_notice": "New clients start inactive. Recharge the client to activate.",
         "create_title": "Add Client",
         "edit_title": "Edit Client",
         "delete_confirmation": "Are you sure you want to delete this client?",
