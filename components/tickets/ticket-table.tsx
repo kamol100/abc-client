@@ -16,9 +16,11 @@ interface TicketTableProps {
     tableToolBar?: boolean;
     /** Details view: show this many rows; the rest of the page scrolls inside the table. */
     maxVisibleRows?: number;
+    /** Details view: false holds the request back (the list is far down the page); it shows as loading. */
+    enabled?: boolean;
 }
 
-const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar = true, maxVisibleRows }) => {
+const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar = true, maxVisibleRows, enabled = true }) => {
     const { t } = useTranslation();
     const [filter, setFilter] = useState<string | null>(filterValue ?? null);
 
@@ -34,12 +36,15 @@ const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar
         return Object.keys(queryParams).length > 0 ? queryParams : undefined;
     }, [clientId, filter]);
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage } =
         useApiQuery<PaginatedApiResponse<TicketRow>>({
             queryKey: ["tickets"],
             url: "tickets",
             params,
+            enabled,
         });
+    // Held back: the same look as loading, so nothing changes size when the request starts.
+    const isLoading = queryLoading || !enabled;
     const tickets = data?.data?.data ?? [];
     const pagination = data?.data?.pagination;
 

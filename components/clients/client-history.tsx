@@ -32,16 +32,21 @@ interface Props {
     clientId: string;
     /** Details view: show this many rows; the rest of the page scrolls inside the table. */
     maxVisibleRows?: number;
+    /** Details view: false holds the request back (the list is far down the page); it shows as loading. */
+    enabled?: boolean;
 }
 
-const ClientHistory: FC<Props> = ({ clientId, maxVisibleRows }) => {
+const ClientHistory: FC<Props> = ({ clientId, maxVisibleRows, enabled = true }) => {
     const { t } = useTranslation();
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage } =
         useApiQuery<PaginatedApiResponse<ClientHistoryRow>>({
             queryKey: ["client-history", clientId],
             url: `clients-history/${clientId}`,
+            enabled,
         });
+    // Held back: the same look as loading, so nothing changes size when the request starts.
+    const isLoading = queryLoading || !enabled;
 
 
     const histories = data?.data?.data ?? [];

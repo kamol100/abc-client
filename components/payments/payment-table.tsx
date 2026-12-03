@@ -29,6 +29,8 @@ type PaymentTableProps = {
     tableToolBar?: boolean;
     /** Details view: show this many rows; the rest of the page scrolls inside the table. */
     maxVisibleRows?: number;
+    /** Details view: false holds the request back (the list is far down the page); it shows as loading. */
+    enabled?: boolean;
 };
 
 const PaymentTable: FC<PaymentTableProps> = ({
@@ -36,6 +38,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
     filterValue,
     tableToolBar = true,
     maxVisibleRows,
+    enabled = true,
 }) => {
     const [filter, setFilter] = useState<string | null>(filterValue ?? null);
     const { hasPermission } = usePermissions();
@@ -46,12 +49,15 @@ const PaymentTable: FC<PaymentTableProps> = ({
         [canViewAllPayments, filter, profile.staff?.id],
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage } =
         useApiQuery<PaymentApiResponse>({
             queryKey: ["payments"],
             url: "payments",
             params,
+            enabled,
         });
+    // Held back: the same look as loading, so nothing changes size when the request starts.
+    const isLoading = queryLoading || !enabled;
 
     const payments = data?.data?.data ?? [];
     const pagination = data?.data?.pagination;

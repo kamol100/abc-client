@@ -59,8 +59,9 @@ interface DataTableProps<TData, TValue> {
   queryKey?: string;
   initialColumnVisibility?: VisibilityState;
   /**
-   * Show at most this many rows; the rest scroll inside the table under a sticky header.
-   * For lists that sit in a details view next to other sections.
+   * For lists that sit in a details view next to other sections: the rows box is always as
+   * high as about this many rows (also while loading or empty), under a sticky header; the
+   * rest scroll inside it. The sections below never move.
    */
   maxVisibleRows?: number;
 }
@@ -86,42 +87,13 @@ const cellRendererKey = <TData,>(renderer: CellRenderer<TData>): string =>
  * code, so a cell whose code really changes still starts fresh.
  */
 /**
- * Height, in px, of the header plus the first `rowLimit` rows: where row `rowLimit + 1` starts.
- * Measured before paint and again when the table resizes, because rows differ in height.
- * `null` when the table has no more rows than the limit.
+ * A list with `maxVisibleRows` keeps one height in every state: loading, empty, a few rows
+ * or many. Rows differ in height from list to list (one line, or three), so a box measured
+ * from the rows would change size each time the data changes and move whatever is below it.
+ * The box is the header plus this much per row instead; more rows than fit scroll inside.
  */
-function useRowLimitHeight(
-  rowLimit: number | null,
-  scrollRef: React.RefObject<HTMLDivElement | null>,
-  rowCount: number,
-): number | null {
-  const [height, setHeight] = React.useState<number | null>(null);
-
-  React.useLayoutEffect(() => {
-    const table = scrollRef.current?.querySelector("table");
-    if (rowLimit === null || !table || rowCount <= rowLimit) {
-      setHeight(null);
-      return;
-    }
-
-    const measure = () => {
-      const firstHidden = table.tBodies[0]?.rows[rowLimit];
-      if (!firstHidden) return;
-      const offset = Math.round(firstHidden.getBoundingClientRect().top - table.getBoundingClientRect().top);
-      // A hidden table measures 0: leave it uncapped until it has a size.
-      const next = offset > 0 ? offset : null;
-      setHeight((current) => (current === next ? current : next));
-    };
-
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(table);
-    return () => observer.disconnect();
-  }, [rowLimit, scrollRef, rowCount]);
-
-  return height;
-}
+const LIMITED_HEADER_PX = 40;
+const LIMITED_ROW_PX = 48;
 
 function CellContent<TData>({ cell }: { cell: Cell<TData, unknown> }) {
   const renderer = cell.column.columnDef.cell;
@@ -196,13 +168,11 @@ export function DataTable<TData, TValue>({
 
   const { isFixed } = useTableLayoutMode();
   const rowLimit = maxVisibleRows ?? null;
-  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const limitHeight = rowLimit !== null ? LIMITED_HEADER_PX + rowLimit * LIMITED_ROW_PX : null;
 
   const showSkeleton =
     !hasResolvedVisibility || isLoading || (isFetching && data.length === 0);
   const visibleColumnCount = table.getVisibleFlatColumns().length || columns.length;
-  const rowCount = showSkeleton ? 0 : table.getRowModel().rows.length;
-  const limitHeight = useRowLimitHeight(rowLimit, scrollRef, rowCount);
 
   return (
     <div className={cn("flex flex-col", isFixed && "flex-1 min-h-0")}>
@@ -227,21 +197,22 @@ export function DataTable<TData, TValue>({
         )}
       >
         <div
-          ref={scrollRef}
           data-table-scroll-container
           className={cn(
             "flex flex-col",
-            isFixed && "flex-1 min-h-0 overflow-auto",
+            // Not for a fixed-height list: `flex-1` would size the box by its rows again.
+            isFixed && limitHeight === null && "flex-1 min-h-0 overflow-auto",
             // This box scrolls instead of the Table wrapper, so the sticky header holds.
-            limitHeight !== null && "overflow-auto overscroll-contain [&>div]:overflow-visible"
+            limitHeight !== null && "shrink-0 overflow-auto overscroll-contain [&>div]:overflow-visible"
           )}
-          // Row heights differ per table, so the cap is measured; Tailwind cannot hold it.
-          style={limitHeight !== null ? { maxHeight: limitHeight } : undefined}
+          // The height follows the `maxVisibleRows` prop; a Tailwind class cannot hold it.
+          style={limitHeight !== null ? { height: limitHeight } : undefined}
         >
           {showSkeleton ? (
             <DataTableSkeleton
               rows={rowLimit !== null ? Math.min(rowLimit, pagination.pageSize) : pagination.pageSize}
               columns={visibleColumnCount}
+              rowHeight={rowLimit !== null ? LIMITED_ROW_PX : undefined}
             />
           ) : (
             <Table>
@@ -305,7 +276,7 @@ export function DataTable<TData, TValue>({
           )}
         </div>
 
-        {paginationData && (
+        {paginationData ? (
           <div className="shrink-0 border-t border-border bg-[hsl(var(--table-header))] px-3 py-2.5">
             <DataTablePagination
               pagination={paginationData}
@@ -313,6 +284,13 @@ export function DataTable<TData, TValue>({
               queryKey={queryKey}
             />
           </div>
+        ) : (
+          // A fixed-height list keeps room for the pagination bar until the first page arrives.
+          rowLimit !== null && showSkeleton && (
+            <div className="shrink-0 border-t border-border bg-[hsl(var(--table-header))] px-3 py-2.5" aria-hidden>
+              <div className="h-9" />
+            </div>
+          )
         )}
       </div>
     </div>

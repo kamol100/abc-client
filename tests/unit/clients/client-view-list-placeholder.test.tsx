@@ -35,7 +35,7 @@ vi.mock("@/components/products/client-product-table", () => ({
 }));
 
 vi.mock("@/components/clients/client-onu-section", () => ({
-    default: () => null,
+    default: () => <div>onu-section</div>,
 }));
 
 vi.mock("@/components/clients/client-session-reset-dialog", () => ({
@@ -171,17 +171,45 @@ describe("ClientView opened from the client list", () => {
         expect(screen.queryByText("secret-pw")).not.toBeInTheDocument();
     });
 
-    // তালিকায় ক্লায়েন্ট না থাকলে (যেমন নতুন ট্যাবে) আগের মতো স্কেলেটন দেখায় এবং পূর্ণ তথ্য এলে নাম দেখা যায় কি না যাচাই করি।
-    it("Client view without the list loaded: shows the skeleton until the full record arrives", async () => {
+    // তালিকায় ক্লায়েন্ট না থাকলে (যেমন নতুন ট্যাবে) কার্ড ও বোতাম নিজের জায়গায় থাকে কিন্তু বোতাম বন্ধ ও মান ফাঁকা থাকে, পূর্ণ তথ্য এলে নাম দেখা যায় ও বোতাম চালু হয় কি না যাচাই করি।
+    it("Client view without the list loaded: shows the cards and disabled buttons in place until the full record arrives", async () => {
         renderView(new QueryClient({ defaultOptions: { queries: { retry: false } } }));
 
         expect(screen.queryByText("Kamal Hossain")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "client.actions.change_package" })).not.toBeInTheDocument();
+        // Same rows and buttons as when loaded, so nothing moves when the record arrives.
+        expect(screen.getByText("client.basic_view.basic_information")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "client.actions.change_package" })).toBeDisabled();
 
         resolveDetail({ success: true, data: detail });
 
         expect(await screen.findByText("secret-pw")).toBeInTheDocument();
         expect(screen.getAllByText("Kamal Hossain").length).toBeGreaterThan(0);
+        expect(screen.getByRole("button", { name: "client.actions.change_package" })).toBeEnabled();
+    });
+
+    // তালিকার সারি বলে ক্লায়েন্টের একটি ONU আছে: পূর্ণ তথ্য আসার আগে ONU ব্লকের জায়গা ধরে রাখা হয়, আর তথ্য এলে আসল ব্লক সেই জায়গা নেয় কি না যাচাই করি।
+    it("Client view from list - client has an ONU: keeps room for the ONU block until the full record arrives", async () => {
+        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        queryClient.setQueryData(["clients", { page: 1 }], {
+            success: true,
+            data: { data: [{ ...listRow, onus_count: 1 }], pagination: {} },
+        });
+        renderView(queryClient);
+
+        expect(document.querySelectorAll("[data-client-onu-skeleton] li")).toHaveLength(1);
+        expect(screen.queryByText("onu-section")).not.toBeInTheDocument();
+
+        resolveDetail({ success: true, data: { ...detail, onus: [{ id: "onu-1" }] } });
+
+        expect(await screen.findByText("onu-section")).toBeInTheDocument();
+        expect(document.querySelector("[data-client-onu-skeleton]")).toBeNull();
+    });
+
+    // তালিকার সারিতে ONU নেই: ONU ব্লকের জন্য কোনো জায়গা রাখা হয় না কি না যাচাই করি।
+    it("Client view from list - client has no ONU: keeps no room for an ONU block", () => {
+        renderView(seededQueryClient());
+
+        expect(document.querySelector("[data-client-onu-skeleton]")).toBeNull();
     });
 
     // মডাল/ড্রয়ারের ভিতরে (overlay) ভিউতে ফেরার তীর থাকে না, কারণ উপরের বারে বন্ধ বোতাম আছে কি না যাচাই করি।

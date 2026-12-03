@@ -326,7 +326,8 @@ describe("ClientRouterInfo router name", () => {
     it("Client router info - router name missing: a dash is shown", async () => {
         renderInfo(null);
 
+        // The row is there while loading too (with a placeholder), so wait for its value.
         const label = await screen.findByText("client.basic_view.router_name");
-        expect(label.parentElement?.textContent).toContain("—");
+        await waitFor(() => expect(label.parentElement?.textContent).toContain("—"));
     });
 });

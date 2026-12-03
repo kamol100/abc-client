@@ -15,7 +15,7 @@ const loadClientView = () => import("@/components/clients/client-view");
  */
 export const LazyClientView = dynamic(loadClientView, {
     ssr: false,
-    loading: () => <ClientViewSkeleton showTables={false} variant="overlay" />,
+    loading: () => <ClientViewSkeleton variant="overlay" />,
 });
 
 /** Starts downloading the view's code (on hover of a view link), so the overlay opens with it ready. */

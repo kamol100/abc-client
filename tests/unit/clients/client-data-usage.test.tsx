@@ -159,8 +159,8 @@ describe("Client data usage", () => {
         expect(await screen.findByText("10 GB")).toBeInTheDocument();
     });
 
-    // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps router information when usage is missing or the request fails»।
-    it("Client data usage: keeps router information when usage is missing or the request fails", async () => {
+    // ডেটা ব্যবহারের তথ্য না থাকলে বা অনুরোধ ব্যর্থ হলে রাউটারের তথ্য থাকে, আর "Data Usage" সারি জায়গায় থেকে পরিমাণ ছাড়া দেখায় (সারি সরে গেলে নিচের সারি লাফায়) কি না যাচাই করি।
+    it("Client data usage: keeps router information and the usage row, without amounts, when usage is missing or the request fails", async () => {
         useFetch.mockImplementation(async ({ url }: { url: string }) => {
             if (String(url).includes("client-usage")) {
                 return usagePayload({ collected: false });
@@ -171,7 +171,7 @@ describe("Client data usage", () => {
 
         const view = renderInfo();
         expect(await screen.findByText("10.0.0.8")).toBeInTheDocument();
-        expect(screen.queryByText("Data Usage")).not.toBeInTheDocument();
+        expect(screen.getByText("Data Usage")).toBeInTheDocument();
         expect(screen.queryByText("10 GB")).not.toBeInTheDocument();
 
         useFetch.mockImplementation(async ({ url }: { url: string }) => {
@@ -188,11 +188,11 @@ describe("Client data usage", () => {
             </QueryClientProvider>
         );
 
-        await waitFor(() => {
-            expect(screen.queryByText("Data Usage")).not.toBeInTheDocument();
-        });
+        // The failed request leaves the row in place with a dash, not amounts.
+        expect(await screen.findByText("10.0.0.8")).toBeInTheDocument();
+        expect(screen.getByText("Data Usage")).toBeInTheDocument();
+        expect(screen.queryByText("10 GB")).not.toBeInTheDocument();
         expect(screen.getByText("speed")).toBeInTheDocument();
-        expect(screen.getByText("10.0.0.8")).toBeInTheDocument();
     });
 
     // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «fetches usage once for the same client»।
