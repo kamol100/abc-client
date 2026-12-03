@@ -3729,13 +3729,22 @@
             "label": "তারিখ"
         },
         "method": {
-            "label": "মেথড"
+            "label": "মেথড",
+            "placeholder": "মেথড নির্বাচন করুন",
+            "options": {
+                "cash": "ক্যাশ",
+                "bank": "ব্যাংক",
+                "bkash": "বিকাশ"
+            }
         },
         "transaction_type": {
             "label": "টাইপ",
+            "placeholder": "টাইপ নির্বাচন করুন",
             "options": {
                 "deposit": "ডিপোজিট",
-                "deduction": "ডিডাকশন"
+                "deduction": "ডিডাকশন",
+                "refund": "রিফান্ড",
+                "withdraw": "উত্তোলন"
             }
         },
         "client": {
@@ -3800,6 +3809,12 @@
             "client_recharge_failed": "অগ্রিম পেমেন্ট ব্যর্থ হয়েছে।",
             "insufficient_balance": "এই রিচার্জের জন্য ওয়ালেট ব্যালেন্স পর্যাপ্ত নয়।",
             "wallet_unavailable": "ওয়ালেট ব্যালেন্স লোড করা যায়নি।"
+        },
+        "note_filter_placeholder": "নোট খুঁজুন",
+        "reports": {
+            "deposit": "মোট ডিপোজিট",
+            "refund": "মোট রিফান্ড",
+            "deduction": "মোট ডিডাকশন"
         }
     },
     "role": {

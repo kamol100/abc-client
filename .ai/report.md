@@ -1,3 +1,15 @@
+## My wallet: totals chips, filters, shared StatChips — 2026-12-03
+
+Uncommitted on `feat/my-wallet-filters-totals` in both repos (from frontend `master`, backend `main`).
+
+- Backend `GET /wallets/{wallet}/wallet-transactions`: filters `note` (contains; `%`/`_` are text, explicit `ESCAPE` so MySQL and SQLite match), `transaction_type` (deposit/refund/deduction/withdraw; unknown ignored), `recharge_method` (exact). Response adds `data.reports` = per-type totals of the filtered list, all pages (amounts stored in paisa, divided by 100). `WalletTransactionCollection::withReports()`. 2 new Pest tests; `WalletTransactionControllerTest` + `WalletMoneyFlowsTest`: 116 passed; pint passed.
+- Frontend: new `components/stat-chips.tsx` = `StatChips` (chip row/grid with full/compact/tight/plain/grid densities) + `useStatChipsToolbar` (one-row toolbar fit: title → count chip, then chips drop icons, padding, "/-"; grid on phones). `InvoiceReports` now renders through `StatChips` and `invoice-table.tsx` uses the hook; output unchanged (invoice tests 169 passed).
+- My wallet (`TransactionsTable myWallet`): chips Balance (label now `wallet.balance.label`), Total Deposit, Total Refund, Total Deduction; note / type / method filter, which the toolbar places right before the bKash button. New list page `my_wallets` in `list-pages.ts`: ⚙ settings dialog with the filter position (inline / below), company setting `filter_position_my_wallets` (no backend change; settings fixture updated). The chips item has `inFilterRow: false`, so with "inline" the open filter row replaces the whole toolbar row; before, the toolbar kept center items as a row above the filter, which looked like "below". With "below" the chips stay while filtering. The invoice list still keeps its totals above an open inline filter. The admin client-wallet modal is unchanged.
+- i18n (en + bn): `wallet.reports.*`, `wallet.note_filter_placeholder`, `wallet.transaction_type.placeholder` + refund/withdraw options, `wallet.method.placeholder` + cash/bank/bkash options.
+- Tests: `tests/unit/wallets/transactions-table.test.tsx` (4). `scripts/ai/typecheck` passed; full `vitest run` 12 failures, the same 12 as `master`.
+- Not moved to StatChips yet: `components/summary-chip.tsx` (payments, client products, expenses, fund transactions, funds, dashboard staff collection), `AmountChip` in client-area payments, product reports summary, client-area invoices title chip.
+- Not done: browser check at 13–14" widths.
+
 ## Client list package cell: speed when there is no termination date — 2026-12-03
 
 Uncommitted on `feat/package-cell-speed-fallback` from `master`. Frontend only; the list API already returns `package.bandwidth`.

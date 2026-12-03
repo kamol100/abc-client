@@ -149,6 +149,16 @@ export type WalletResellerRef = z.infer<typeof WalletResellerRefSchema>;
 export type WalletResourceRow = z.infer<typeof WalletResourceRowSchema>;
 export type LinkedPaymentChain = z.infer<typeof LinkedPaymentChainSchema>;
 export type WalletTransactionRow = z.infer<typeof WalletTransactionRowSchema>;
+
+/** Per-type totals of the filtered transaction list (all pages), from `wallets/{id}/wallet-transactions`. */
+export const WalletTransactionReportsSchema = z.object({
+    deposit: z.coerce.number().default(0),
+    refund: z.coerce.number().default(0),
+    deduction: z.coerce.number().default(0),
+    withdraw: z.coerce.number().default(0),
+});
+
+export type WalletTransactionReports = z.infer<typeof WalletTransactionReportsSchema>;
 export type ClientWalletRow = z.infer<typeof ClientWalletRowSchema>;
 export type MyWalletBalance = z.infer<typeof MyWalletBalanceSchema>;
 

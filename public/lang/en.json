@@ -3729,13 +3729,22 @@
             "label": "Date"
         },
         "method": {
-            "label": "Method"
+            "label": "Method",
+            "placeholder": "Select method",
+            "options": {
+                "cash": "Cash",
+                "bank": "Bank",
+                "bkash": "bKash"
+            }
         },
         "transaction_type": {
             "label": "Type",
+            "placeholder": "Select type",
             "options": {
                 "deposit": "Deposit",
-                "deduction": "Deduction"
+                "deduction": "Deduction",
+                "refund": "Refund",
+                "withdraw": "Withdraw"
             }
         },
         "client": {
@@ -3800,6 +3809,12 @@
             "client_recharge_failed": "Advance payment failed.",
             "insufficient_balance": "Wallet balance is insufficient for this recharge.",
             "wallet_unavailable": "Wallet balance could not be loaded."
+        },
+        "note_filter_placeholder": "Search note",
+        "reports": {
+            "deposit": "Total Deposit",
+            "refund": "Total Refund",
+            "deduction": "Total Deduction"
         }
     },
     "role": {
