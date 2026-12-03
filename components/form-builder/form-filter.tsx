@@ -230,7 +230,9 @@ function FilterResultCount({ count, label }: { count: number; label: string }) {
   return (
     <span
       data-testid="filter-result-count"
-      className="inline-flex h-9 shrink-0 items-center rounded-full border border-border bg-background px-3 text-sm font-medium text-foreground"
+      // It sits in the row of filter fields and looks like them: same height, radius, border, shadow
+      // and see-through background (a fill of its own stands out against the themed page surface).
+      className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-md border border-input bg-transparent px-2.5 text-sm font-semibold tabular-nums text-foreground shadow-sm"
     >
       <span className="sr-only">{label}</span>
       <DisplayCount amount={count} />
