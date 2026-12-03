@@ -1500,6 +1500,7 @@
     "client": {
         "bulk_recharge": {
             "expiring_days": "Choose how many days ahead",
+            "buying_price": "Buying price",
             "balance": "Balance",
             "button": "Recharge clients",
             "title": "Recharge clients",

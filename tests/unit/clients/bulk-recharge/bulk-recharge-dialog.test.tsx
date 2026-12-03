@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BulkRechargeDialog, { type BulkRechargeClient } from "@/components/clients/bulk-recharge/bulk-recharge-dialog";
-import { nextEndDate, parseDays, priceForDays } from "@/components/clients/bulk-recharge/bulk-recharge-cost";
+import { DEFAULT_DAYS, nextEndDate, parseDays, priceForDays } from "@/components/clients/bulk-recharge/bulk-recharge-cost";
 
 const api = vi.hoisted(() => ({
     mutate: vi.fn(),
@@ -151,6 +151,17 @@ describe("Bulk recharge dialog", () => {
         expect(submit()).toBeDisabled();
     });
 
+    // প্রতিটি সারিতে ক্লায়েন্টের প্যাকেজের ক্রয় মূল্য নিজের কলামে দেখায়।
+    it("Bulk recharge: shows a Buying price column with each client's buying price", () => {
+        renderDialog();
+
+        expect(screen.getByText("client.bulk_recharge.buying_price")).toBeInTheDocument();
+        const karim = screen.getByRole("checkbox", { name: "Karim" }).closest("label") as HTMLElement;
+        const sohel = screen.getByRole("checkbox", { name: "Sohel" }).closest("label") as HTMLElement;
+        expect(within(karim).getByText("600", { selector: "div" })).toBeInTheDocument();
+        expect(within(sohel).getByText("300", { selector: "div" })).toBeInTheDocument();
+    });
+
     // টার্মিনেশন তারিখের শিরোনামে ক্লিক করলে তালিকা উল্টো ক্রমে (পরেরটি আগে) চাওয়া হয়, আবার ক্লিকে আগের ক্রমে ফেরে।
     it("Bulk recharge: clicking the Termination date heading asks for latest first, then soonest first again", async () => {
         const user = renderDialog();
@@ -240,7 +251,8 @@ describe("Bulk recharge dialog", () => {
 
     // ওয়ালেটে টাকা কম থাকলে কারণ দেখায় এবং রিচার্জ বোতাম বন্ধ থাকে।
     it("Bulk recharge: block the recharge and say why when the wallet cannot cover it", async () => {
-        api.balance = 100;
+        // One less than Karim's cost for the default days.
+        api.balance = priceForDays(600, DEFAULT_DAYS) - 1;
         const user = renderDialog();
 
         await user.click(screen.getByRole("checkbox", { name: "Karim" }));
@@ -279,7 +291,7 @@ describe("Bulk recharge dialog", () => {
         await user.click(screen.getByRole("checkbox", { name: "client.bulk_recharge.select_page" }));
         await user.click(submit());
 
-        expect(api.mutate).toHaveBeenCalledWith({ client_uuids: ["c-1"], days: 30 });
+        expect(api.mutate).toHaveBeenCalledWith({ client_uuids: ["c-1"], days: DEFAULT_DAYS });
     });
 });
 

@@ -459,6 +459,10 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                 <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
                             )}
                         </button>
+                        {/* From sm up; on a phone the buying price is in the client's second line. */}
+                        <span className="hidden w-24 shrink-0 truncate text-right text-xs font-medium text-muted-foreground sm:block">
+                            {t("client.bulk_recharge.buying_price")}
+                        </span>
                         <span className="w-28 shrink-0 text-right text-xs text-muted-foreground">
                             {days ? t("client.bulk_recharge.cost_for", { count: days }) : ""}
                         </span>
@@ -477,6 +481,9 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                     <div className="w-28 shrink-0 space-y-1.5 sm:w-40">
                                         <Skeleton className="h-4 w-20" />
                                         <Skeleton className="h-3 w-16" />
+                                    </div>
+                                    <div className="hidden w-24 shrink-0 justify-end sm:flex">
+                                        <Skeleton className="h-4 w-14" />
                                     </div>
                                     <div className="flex w-28 shrink-0 justify-end">
                                         <Skeleton className="h-4 w-16" />
@@ -523,6 +530,10 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                             </p>
                                             <p className="truncate text-xs text-muted-foreground">
                                                 {[client.sid, client.pppoe_username, client.package_name].filter(Boolean).join(" · ")}
+                                                <span className="tabular-nums sm:hidden">
+                                                    {" · "}
+                                                    {t("client.bulk_recharge.buying_price")} {formatMoney(toNumber(client.buying_price))}
+                                                </span>
                                             </p>
                                             {isBlocked && (
                                                 <p className="flex items-center gap-1 text-xs text-destructive">
@@ -544,6 +555,9 @@ const BulkRechargeDialog: FC<BulkRechargeDialogProps> = ({ open, onOpenChange })
                                             ) : (
                                                 <span className="text-muted-foreground">{t("client.bulk_recharge.no_end_date")}</span>
                                             )}
+                                        </div>
+                                        <div className="hidden w-24 shrink-0 text-right text-sm tabular-nums sm:block">
+                                            {formatMoney(toNumber(client.buying_price))}
                                         </div>
                                         <div className="w-28 shrink-0 text-right">
                                             <p className="text-sm font-medium tabular-nums">{formatMoney(cost)}</p>
