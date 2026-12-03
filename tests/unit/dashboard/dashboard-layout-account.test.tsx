@@ -17,6 +17,7 @@ vi.mock("@radix-ui/react-tooltip", () => ({ TooltipProvider: () => null }));
 vi.mock("@/components/platform-support/support-launcher", () => ({ SupportRuntime: () => null }));
 vi.mock("@/components/themes/theme-account-sync", () => ({ ThemeAccountSync: () => null }));
 vi.mock("@/components/clients/view-mode/client-view-overlay-host", () => ({ default: () => null }));
+vi.mock("@/components/login/browser-close-logout", () => ({ BrowserCloseLogout: () => null }));
 
 import DashboardLayout from "@/app/(dashboard)/layout";
 

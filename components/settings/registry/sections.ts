@@ -157,6 +157,8 @@ export const SECTIONS = {
       { title: "settings.groups.id_prefixes", keys: [...PREFIX_KEYS], permission: SETTINGS_PERMISSIONS.generalIdPrefixes },
       { title: "settings.groups.clients", keys: CLIENT_KEYS, permission: SETTINGS_PERMISSIONS.generalClients },
       { title: "settings.groups.books", keys: ["books_closed_until"], permission: SETTINGS_PERMISSIONS.generalBooks },
+      // No block permission of its own: whoever may open the page may set it.
+      { title: "settings.groups.security", keys: ["logout_on_browser_close"], permission: SETTINGS_PERMISSIONS.general },
     ],
   },
   dashboard: {

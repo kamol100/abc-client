@@ -6,6 +6,7 @@ import { Login, LoginSchema } from "@/components/schema/login";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
+import { markStaffTab } from "@/lib/auth/staff-tab-presence";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -103,6 +104,8 @@ export function LoginForm({
       }
 
       if (result?.ok) {
+        // This tab signed in itself, so "log out when the browser is closed" leaves it alone.
+        markStaffTab();
         window.location.href = redirectTo;
         return;
       }

@@ -36,7 +36,7 @@ const LIST_EXPECTED = Object.fromEntries(
 // Order on each page and dialog, as shown before the registry refactor.
 const EXPECTED = {
   ...LIST_EXPECTED,
-  general: [...PREFIXES, ...CLIENT, "books_closed_until"],
+  general: [...PREFIXES, ...CLIENT, "books_closed_until", "logout_on_browser_close"],
   dashboard: DASHBOARD_VISIBILITY_ITEMS.map((item) => item.settingKey),
   sms: [
     "sms_client_name_length",

@@ -89,6 +89,11 @@ export const SETTINGS = {
     })),
   }),
 
+  // ── General: security ──────────────────────────────────────────────
+  // On: staff are logged out once every tab of the app has been closed
+  // (components/login/browser-close-logout.tsx). The client portal is not affected.
+  logout_on_browser_close: toggle({ description: "settings.fields.logout_on_browser_close.description" }),
+
   // ── General: clients ───────────────────────────────────────────────
   payment_deadline: select({ options: PAYMENT_DEADLINE_OPTIONS, default: PAYMENT_DEADLINE_RANGE.fallback, strict: true }),
   auto_inactive_client_invoice_due: toggle(),

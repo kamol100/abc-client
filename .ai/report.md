@@ -1,3 +1,14 @@
+## Staff: log out when the browser is closed (General settings switch) — 2026-12-03
+
+Uncommitted on `feat/logout-on-browser-close` in both repos. Deploy the backend with the frontend: without it the switch saves with only the route permission.
+
+- Setting `logout_on_browser_close` (toggle, default off), General settings → new "Security" block. No new permission and no `update:permission`: the page permission `company-settings.general` shows and saves it (frontend `sections.ts`, backend `SettingPermissions::KEYS`). Stored per tenant like every other setting, so a reseller with the General page sets its own.
+- How it works (`lib/auth/staff-tab-presence.ts`, `components/login/browser-close-logout.tsx`, mounted in `app/(dashboard)/layout.tsx`): the staff login marks its tab in `sessionStorage`; every staff tab shows the others it is open (a shared Web Lock; over plain http a BroadcastChannel answer). With the switch on, a tab that has no marker and finds no other staff tab open calls `adminLogout()` and opens `/admin`. Refresh, a second tab and "open in new tab" stay logged in. The client portal is untouched.
+- The marker is the text "1", not a credential; the token stays server-side.
+- Limits: the logout happens on the next visit, not at the moment of closing; a browser that restores tabs after a restart may restore the marker and keep the session; the dashboard HTML can show for a moment before the check covers it; like the Sign out button, it drops the NextAuth cookie and does not revoke the Sanctum token.
+- Checks: `scripts/ai/typecheck` passes. Vitest: the new `tests/unit/auth/browser-close-logout.test.tsx` (4 tests) and all of `tests/unit/settings` pass; 8 test files fail on `master` too and are unchanged (client-dashboard-info, reseller-client-filter-schema, reseller-client-table, column-visibility-persistence, field-markup, real-form-payloads, client-map-rows, menu-items). Backend `SettingPermissionsTest` passes (22 tests), Pint passes.
+- Browser (Chromium script, cp.isp.test over http, BroadcastChannel path): switch on → refresh stays, second tab stays, all tabs closed → `/admin` and the session is gone, login again stays; switch off → all tabs closed stays logged in. The Web Lock path (https) was checked only for the browser behaviour it relies on (held across tabs, freed on close) and with a stub in the unit tests, not end to end.
+
 ## Dashboard: clickable amounts on the invoice, invoice due, invoice paid and reseller collection cards — 2026-12-03
 
 Committed on `feat/dashboard-card-details` in both repos and merged locally into frontend `master` / backend `main`, not pushed. Deploy the backend first, or the dialogs show "failed to load".
