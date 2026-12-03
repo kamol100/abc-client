@@ -2,7 +2,7 @@
 
 import { FC } from "react";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, Receipt, type LucideIcon } from "lucide-react";
-import SummaryChip from "@/components/summary-chip";
+import StatChips, { type StatChipsDensity } from "@/components/stat-chips";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toNumber } from "@/lib/helper/helper";
 import {
@@ -14,6 +14,8 @@ import {
 type Props = {
   totals?: FundTransactionTypeTotals | null;
   isLoading?: boolean;
+  /** Table toolbar: sized by the toolbar fit (see `useStatChipsToolbar`). */
+  density?: StatChipsDensity;
 };
 
 const TYPE_ICONS: Record<FundTransactionType, LucideIcon> = {
@@ -32,10 +34,10 @@ export function positiveTypeTotals(totals?: FundTransactionTypeTotals | null) {
 }
 
 /**
- * One chip per transaction type, for the table toolbar's center.
- * A type shows only when its total is above zero. Phones: two side by side.
+ * One chip per transaction type (see `StatChips`), for the table toolbar's center.
+ * A type shows only when its total is above zero.
  */
-const FundTransactionReports: FC<Props> = ({ totals, isLoading = false }) => {
+const FundTransactionReports: FC<Props> = ({ totals, isLoading = false, density = "grid" }) => {
   if (isLoading) {
     return <Skeleton className="h-9 w-40 rounded-[var(--radius)]" />;
   }
@@ -44,18 +46,16 @@ const FundTransactionReports: FC<Props> = ({ totals, isLoading = false }) => {
   if (items.length === 0) return null;
 
   return (
-    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-center">
-      {items.map(({ type, amount }) => (
-        <SummaryChip
-          key={type}
-          icon={TYPE_ICONS[type]}
-          label={`fund_transaction.transaction_type.options.${type}`}
-          amount={amount}
-          currency="BDT"
-          stack
-        />
-      ))}
-    </div>
+    <StatChips
+      items={items.map(({ type, amount }) => ({
+        key: type,
+        label: `fund_transaction.transaction_type.options.${type}`,
+        icon: TYPE_ICONS[type],
+        amount,
+      }))}
+      layout="toolbar"
+      density={density}
+    />
   );
 };
 

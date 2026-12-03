@@ -10,7 +10,8 @@ import FundFilterSchema from "@/components/funds/fund-filter-schema";
 import FundForm from "@/components/funds/fund-form";
 import { getFundColumns } from "@/components/funds/fund-column";
 import { FundReport, FundRow } from "@/components/funds/fund-type";
-import SummaryChip from "@/components/summary-chip";
+import StatChips, { useStatChipsToolbar } from "@/components/stat-chips";
+import { useSidebar } from "@/components/ui/sidebar";
 import MyButton from "@/components/my-button";
 import { toNumber } from "@/lib/helper/helper";
 
@@ -61,9 +62,14 @@ const FundTable: FC<FundTableProps> = ({
     data?.data?.reports?.total_balance ??
     0;
 
-  const toolbarTitle = pagination?.total
-    ? `${t(toolbarTitleKey)} (${pagination.total})`
-    : t(toolbarTitleKey);
+  const { isMobile } = useSidebar();
+  // One toolbar row, as on the invoice list.
+  const { title: toolbarTitle, density } = useStatChipsToolbar({
+    title: t(toolbarTitleKey),
+    total: pagination?.total,
+    isMobile,
+    fitKey: `${isLoading}|${totalBalance}`,
+  });
 
   const toolbarOptions = useMemo(
     () => ({
@@ -81,12 +87,11 @@ const FundTable: FC<FundTableProps> = ({
       {
         key: "balance",
         node: (
-          <SummaryChip
-            icon={Landmark}
-            label="fund.balance.label"
-            amount={toNumber(totalBalance)}
+          <StatChips
+            items={[{ key: "balance", label: "fund.balance.label", icon: Landmark, amount: toNumber(totalBalance) }]}
             isLoading={isLoading}
-            currency="BDT"
+            layout="toolbar"
+            density={density}
           />
         ),
       },

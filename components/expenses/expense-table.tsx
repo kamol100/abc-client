@@ -10,6 +10,8 @@ import { ExpenseColumns } from "@/components/expenses/expense-column";
 import ExpenseReports from "@/components/expenses/expense-reports";
 import { ExpenseListApiResponse } from "@/components/expenses/expense-type";
 import useApiQuery from "@/hooks/use-api-query";
+import { useStatChipsToolbar } from "@/components/stat-chips";
+import { useSidebar } from "@/components/ui/sidebar";
 
 type ExpenseTableProps = {
     toolbarTitleKey?: string;
@@ -46,13 +48,18 @@ const ExpenseTable: FC<ExpenseTableProps> = ({
         filter_row: 2,
     };
 
-    const toolbarTitle = pagination?.total
-        ? `${t(toolbarTitleKey)} (${pagination.total})`
-        : t(toolbarTitleKey);
+    const { isMobile } = useSidebar();
+    // One toolbar row, as on the invoice list.
+    const { title: toolbarTitle, density } = useStatChipsToolbar({
+        title: t(toolbarTitleKey),
+        total: pagination?.total,
+        isMobile,
+        fitKey: `${isLoading}|${reports?.total_amount}|${reports?.pending_amount}`,
+    });
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
-        center: [{ key: "totals", node: <ExpenseReports reports={reports} isLoading={isLoading} /> }],
+        center: [{ key: "totals", node: <ExpenseReports reports={reports} isLoading={isLoading} density={density} /> }],
         page: "expenses",
         features: {
             columns: true,

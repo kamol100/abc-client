@@ -1,38 +1,20 @@
 "use client";
 
-import { FC, ReactNode, Suspense, useMemo, useState } from "react";
+import { FC, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Banknote, Wallet, type LucideIcon } from "lucide-react";
+import { Banknote, Wallet } from "lucide-react";
 import useApiQuery from "@/hooks/use-api-query";
 import { toNumber } from "@/lib/helper/helper";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
-import { Skeleton } from "@/components/ui/skeleton";
-import DisplayMoney from "@/components/display-money";
+import StatChips, { type StatChip, useStatChipsToolbar } from "@/components/stat-chips";
+import { useSidebar } from "@/components/ui/sidebar";
 import BkashPaymentResultNotice from "@/components/bkash-payment/bkash-payment-result-notice";
 import { useClientInvoicePayment } from "@/components/client-area/use-client-invoice-payment";
 import { ClientAdvancePaymentForm } from "@/components/client-area/payments/client-advance-payment-form";
 import { useClientPaymentColumns } from "@/components/client-area/payments/client-payment-columns";
 import ClientPaymentFilterSchema from "@/components/client-area/payments/client-payment-filter-schema";
 import type { ClientPaymentListApiResponse } from "@/components/client-area/payments/client-payment-type";
-
-/** Toolbar chip, the same style as the balance chip on the staff my-wallet page. */
-const AmountChip: FC<{ icon: LucideIcon; label: string; isLoading: boolean; children: ReactNode }> = ({
-  icon: Icon,
-  label,
-  isLoading,
-  children,
-}) => (
-  <div className="flex h-9 items-center gap-2 whitespace-nowrap rounded-[var(--radius)] border border-border bg-background px-2.5">
-    <span className="flex items-center gap-2 text-xs text-muted-foreground">
-      <Icon className="size-4 shrink-0" aria-hidden />
-      {label}
-    </span>
-    <span className="flex h-5 min-w-16 items-center justify-end">
-      {isLoading ? <Skeleton className="h-4 w-16" /> : children}
-    </span>
-  </div>
-);
 
 const ClientPaymentsTable: FC = () => {
   const { t } = useTranslation();
@@ -63,42 +45,26 @@ const ClientPaymentsTable: FC = () => {
   const pagination = data?.data?.pagination;
   const totalPaid = data?.data?.reports?.amount;
 
-  const toolbarTitle = pagination?.total
-    ? `${t("payment.title_plural")} (${pagination.total})`
-    : t("payment.title_plural");
+  const { isMobile } = useSidebar();
+  const balance = payment?.wallet_balance ?? 0;
+  const chips: StatChip[] = [
+    { key: "balance", label: "wallet.my_balance", icon: Wallet, tone: "text-primary", amount: toNumber(balance), loading: isBalanceLoading },
+    { key: "total-paid", label: "payment.total_paid", icon: Banknote, tone: "text-primary", amount: toNumber(totalPaid), loading: isLoading },
+  ];
 
-  const amountClassName = "text-sm font-semibold text-primary tabular-nums";
+  // One toolbar row, as on the invoice list.
+  const { title: toolbarTitle, density } = useStatChipsToolbar({
+    title: t("payment.title_plural"),
+    total: pagination?.total,
+    isMobile,
+    fitKey: `${isLoading}|${isBalanceLoading}|${balance}|${totalPaid}`,
+  });
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
     page: null,  // Not a company list page: inline filter, no ⚙.
     center: [
-      {
-        key: "balance",
-        node: (
-          <AmountChip icon={Wallet} label={t("wallet.my_balance")} isLoading={isBalanceLoading}>
-            <DisplayMoney
-              amount={payment?.wallet_balance ?? 0}
-              animate
-              formatCurrency
-              className={amountClassName}
-            />
-          </AmountChip>
-        ),
-      },
-      {
-        key: "total-paid",
-        node: (
-          <AmountChip icon={Banknote} label={t("payment.total_paid")} isLoading={isLoading}>
-            <DisplayMoney
-              amount={toNumber(totalPaid)}
-              animate
-              formatCurrency
-              className={amountClassName}
-            />
-          </AmountChip>
-        ),
-      },
+      { key: "totals", node: <StatChips items={chips} layout="toolbar" density={density} /> },
     ],
     features: {
       columns: true,

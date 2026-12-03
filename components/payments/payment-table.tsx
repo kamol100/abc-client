@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next";
 import { Banknote, Wallet } from "lucide-react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
-import SummaryChip from "@/components/summary-chip";
+import StatChips, { type StatChip, useStatChipsToolbar } from "@/components/stat-chips";
+import { useSidebar } from "@/components/ui/sidebar";
 import { usePermissions, useProfile } from "@/context/app-provider";
 import { PaymentColumns } from "@/components/payments/payment-column";
 import { PaymentRow } from "@/components/payments/payment-type";
@@ -57,24 +58,26 @@ const PaymentTable: FC<PaymentTableProps> = ({
     const totalPaid = data?.data?.reports?.amount;
     const walletPaid = data?.data?.reports?.wallet_paid_amount;
     const { t } = useTranslation();
+    const { isMobile } = useSidebar();
 
-    const toolbarTitle = pagination?.total
-        ? `${t(toolbarTitleKey)} (${pagination.total})`
-        : t(toolbarTitleKey);
+    // Both always rendered, so the toolbar does not move when the totals arrive.
+    const chips: StatChip[] = [
+        { key: "total-paid", label: "payment.total_paid", icon: Banknote, amount: toNumber(totalPaid) },
+        { key: "wallet-paid", label: "payment.paid_from_wallet", icon: Wallet, amount: toNumber(walletPaid) },
+    ];
 
-    const totalChip = (
-        <SummaryChip icon={Banknote} label="payment.total_paid" amount={toNumber(totalPaid)} isLoading={isLoading} />
-    );
-    // Always rendered, so the toolbar does not move when the totals arrive.
-    const walletChip = (
-        <SummaryChip icon={Wallet} label="payment.paid_from_wallet" amount={toNumber(walletPaid)} isLoading={isLoading} />
-    );
+    // One toolbar row, as on the invoice list.
+    const { title: toolbarTitle, density } = useStatChipsToolbar({
+        title: t(toolbarTitleKey),
+        total: pagination?.total,
+        isMobile,
+        fitKey: `${isLoading}|${totalPaid}|${walletPaid}`,
+    });
 
     const toolbar: DataTableToolbarConfig | false = tableToolBar ? {
         title: toolbarTitle,
         center: [
-            { key: "total-paid", node: totalChip },
-            { key: "wallet-paid", node: walletChip },
+            { key: "totals", node: <StatChips items={chips} isLoading={isLoading} layout="toolbar" density={density} /> },
         ],
         page: "payments",
         features: {
@@ -86,7 +89,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
     return (
         <div className="space-y-4">
             {/* Without the toolbar (client view), the total sits above the table. */}
-            {!tableToolBar && <div className="flex flex-wrap gap-2">{totalChip}{walletChip}</div>}
+            {!tableToolBar && <StatChips items={chips} isLoading={isLoading} />}
 
             <DataTable
                 maxVisibleRows={maxVisibleRows}

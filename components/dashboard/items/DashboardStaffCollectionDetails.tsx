@@ -11,7 +11,7 @@ import type {
   DashboardStaffCollectionDetail,
   DashboardStaffCollectionPeriod,
 } from "@/components/dashboard/dashboard-type";
-import SummaryChip from "@/components/summary-chip";
+import StatChips from "@/components/stat-chips";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 import { toNumber } from "@/lib/helper/helper";
 
@@ -47,12 +47,18 @@ export default function DashboardStaffCollectionDetails({ period }: { period: Da
     center: [
       {
         key: "total",
+        // One chip and no title: it always fits on one row.
         node: (
-          <SummaryChip
-            icon={Banknote}
-            label="dashboard.staff_collection.total"
-            amount={toNumber(data?.data?.reports?.amount)}
+          <StatChips
+            items={[{
+              key: "total",
+              label: "dashboard.staff_collection.total",
+              icon: Banknote,
+              amount: toNumber(data?.data?.reports?.amount),
+            }]}
             isLoading={isLoading}
+            layout="toolbar"
+            density="full"
           />
         ),
       },

@@ -11,6 +11,8 @@ import FundTransactionFilterSchema from "@/components/fund-transactions/fund-tra
 import { getFundTransactionColumns } from "@/components/fund-transactions/fund-transaction-column";
 import FundTransactionReports from "@/components/fund-transactions/fund-transaction-reports";
 import { FundTransactionListPayload } from "@/components/fund-transactions/fund-transaction-type";
+import { useStatChipsToolbar } from "@/components/stat-chips";
+import { useSidebar } from "@/components/ui/sidebar";
 
 type FundTransactionTarget = {
   id: string | number;
@@ -58,9 +60,14 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
   const pagination = data?.data?.pagination;
   const typeTotals = data?.data?.reports?.type_totals;
 
-  const toolbarTitle = pagination?.total
-    ? `${t("fund_transaction.title_plural")} (${pagination.total})`
-    : t("fund_transaction.title_plural");
+  const { isMobile } = useSidebar();
+  // One toolbar row, as on the invoice list.
+  const { title: toolbarTitle, density } = useStatChipsToolbar({
+    title: t("fund_transaction.title_plural"),
+    total: pagination?.total,
+    isMobile,
+    fitKey: `${isLoading}|${JSON.stringify(typeTotals ?? null)}`,
+  });
 
   const toolbarOptions = useMemo(
     () => ({
@@ -101,7 +108,7 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
     center: [
       {
         key: "type-totals",
-        node: <FundTransactionReports totals={typeTotals} isLoading={isLoading} />,
+        node: <FundTransactionReports totals={typeTotals} isLoading={isLoading} density={density} />,
       },
     ],
     page: "fund_transactions",
