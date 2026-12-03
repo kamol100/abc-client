@@ -3,10 +3,13 @@
 import { FC, useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { z } from "zod";
 import { useFetch } from "@/app/actions";
+import type { SelectBoxValue } from "@/components/controls/select-box";
+import { SelectInput } from "@/components/controls/select-input";
 import MyButton from "@/components/my-button";
 import Card from "@/components/card";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +53,7 @@ const SHOW_FILTERS: PermissionShowFilter[] = ["all", "granted", "not_granted"];
 const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
   const [show, setShow] = useState<PermissionShowFilter>("all");
   const pinnedGroups = usePinnedPermissionGroups();
@@ -180,6 +184,12 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
     });
   };
 
+  /** Opens the permissions of the reseller picked in the header dropdown. */
+  const handleResellerChange = (value: SelectBoxValue) => {
+    if (typeof value !== "string" || value === "" || value === entityId) return;
+    router.push(`/permissions/${encodeURIComponent(value)}?type=reseller`);
+  };
+
   if (!userType) {
     return (
       <Card>
@@ -204,17 +214,33 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
               <ArrowLeft className="h-4 w-4" />
             </MyButton>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-semibold">{t("permission.title_plural")}</h1>
-                <Badge variant="secondary" className="min-w-0 max-w-64 gap-1" title={entityName ?? undefined}>
-                  <span className="capitalize">{userType}</span>
-                  {entityName && (
-                    <>
-                      <span aria-hidden>:</span>
-                      <span className="truncate">{entityName}</span>
-                    </>
-                  )}
-                </Badge>
+                {userType === "reseller" ? (
+                  // Fixed width, so the header does not move while the reseller list loads.
+                  <div className="w-56 max-w-full">
+                    <SelectInput
+                      id="permission_reseller"
+                      value={entityId}
+                      onChange={handleResellerChange}
+                      api="/dropdown-resellers/company"
+                      optionValueKey="uuid"
+                      placeholder="permission.reseller.placeholder"
+                      isSearchable
+                      isClearable={false}
+                    />
+                  </div>
+                ) : (
+                  <Badge variant="secondary" className="min-w-0 max-w-64 gap-1" title={entityName ?? undefined}>
+                    <span className="capitalize">{userType}</span>
+                    {entityName && (
+                      <>
+                        <span aria-hidden>:</span>
+                        <span className="truncate">{entityName}</span>
+                      </>
+                    )}
+                  </Badge>
+                )}
               </div>
               <p className="text-sm text-muted-foreground">{t("permission.description")}</p>
             </div>

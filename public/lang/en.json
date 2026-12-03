@@ -3832,6 +3832,9 @@
         }
     },
     "permission": {
+        "reseller": {
+            "placeholder": "Select reseller"
+        },
         "whole_group": "Whole group",
         "back": "Back",
         "groups": "Permission groups",
