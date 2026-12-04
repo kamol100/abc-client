@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ClientView from "@/components/clients/client-view";
@@ -10,7 +10,10 @@ vi.mock("@/app/actions", () => ({
     useFetch,
 }));
 
-vi.mock("@/context/app-provider", () => ({
+// Only what the test decides is replaced; everything else is the real provider module, so the view
+// reads its defaults (long page, icon buttons, pins in the browser) exactly as it does without a provider.
+vi.mock("@/context/app-provider", async (original) => ({
+    ...(await original<typeof import("@/context/app-provider")>()),
     usePermissions: () => ({
         hasPermission: () => true,
     }),
@@ -123,12 +126,14 @@ describe("ClientView ping button placement", () => {
             </QueryClientProvider>
         );
 
-        const editButton = await screen.findByRole("link", { name: "client.actions.edit" });
+        const editButton = await screen.findByRole("button", { name: "client.actions.edit" });
         const switchButton = screen.getByRole("button", { name: "client.actions.client_switch" });
         expect(editButton.compareDocumentPosition(switchButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         const packageButton = screen.getByRole("button", { name: "client.actions.change_package" });
         const mapButton = screen.getByRole("button", { name: "client.actions.add_map" });
-        const smsButton = screen.getByRole("button", { name: "client.actions.sms" });
+        // The SMS history list has its own "send" button; this is the one in the header.
+        const header = within(screen.getByTestId("client-view-actions"));
+        const smsButton = header.getByRole("button", { name: "client.actions.sms" });
         expect(packageButton.compareDocumentPosition(mapButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         const lockButton = screen.getByRole("button", { name: "client.actions.lock" });
         await waitFor(() => {

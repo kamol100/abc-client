@@ -14,6 +14,7 @@ const BulkInvoicePayDialog = dynamic(() => import("./bulk-invoice-pay-dialog"), 
 import { InvoiceDueItem } from "../clients/client-type";
 import { useFetch } from "@/app/actions";
 import { toNumber } from "@/lib/helper/helper";
+import { useInPageActions } from "@/components/clients/workspace/in-page-actions";
 
 type InvoiceRowActionsProps = {
     invoice: InvoiceRow;
@@ -23,6 +24,8 @@ type InvoiceRowActionsProps = {
 const InvoiceRowActions: FC<InvoiceRowActionsProps> = ({ invoice, queryKey = "invoices" }) => {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
+    // Client workspace: the invoice is edited in a dialog there, not on its own page.
+    const inPage = useInPageActions();
     const [payOpen, setPayOpen] = useState(false);
     const [printOpen, setPrintOpen] = useState(false);
     const [viewOpen, setViewOpen] = useState(false);
@@ -51,7 +54,15 @@ const InvoiceRowActions: FC<InvoiceRowActionsProps> = ({ invoice, queryKey = "in
     return (
         <>
             <div className="flex items-center justify-end gap-2 mr-2">
-                {canEdit && (
+                {canEdit && inPage?.editInvoice && (
+                    <MyButton
+                        variant="outline"
+                        type="button"
+                        onClick={() => inPage.editInvoice?.(invoice)}
+                        aria-label={t("invoice.edit.title")}
+                    />
+                )}
+                {canEdit && !inPage?.editInvoice && (
                     <MyButton
                         variant="outline"
                         url={`/invoices/edit/${invoice.id}`}

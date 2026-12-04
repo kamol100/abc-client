@@ -10,7 +10,10 @@ vi.mock("@/app/actions", () => ({
     useFetch,
 }));
 
-vi.mock("@/context/app-provider", () => ({
+// Only what the test decides is replaced; everything else is the real provider module, so the view
+// reads its defaults (long page, icon buttons, pins in the browser) exactly as it does without a provider.
+vi.mock("@/context/app-provider", async (original) => ({
+    ...(await original<typeof import("@/context/app-provider")>()),
     usePermissions: () => ({
         hasPermission: () => true,
     }),

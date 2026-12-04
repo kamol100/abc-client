@@ -82,11 +82,33 @@ export interface SubscriptionSummary {
   disabled_features: string[];
 }
 
+/** A client pinned in the client view search, with what the search list shows. */
+export interface PinnedClient {
+  id: string;
+  name: string;
+  sid?: string | null;
+  phone?: string | null;
+  pppoe_username?: string | null;
+  current_address?: string | null;
+  status?: number | string | null;
+}
+
+/** The signed-in user's own client view preferences (staff account settings). */
+export interface ClientViewAccountSettings {
+  /** "page": every list on one long page. "tabs": one list at a time. */
+  list_layout: "page" | "tabs";
+  /** "icons": a row of icon buttons. "labels": the main actions with a label, the rest in a menu. */
+  button_style: "icons" | "labels";
+  pinned_clients: PinnedClient[];
+}
+
 export interface AppData {
   settings: Settings;
   profile: Profile;
   permissions: AppPermission[];
   subscription?: SubscriptionSummary | null;
+  /** Sent with the first request, so the client view asks nothing more for them. */
+  account_settings?: { client_view?: Partial<ClientViewAccountSettings> | null } | null;
 }
 
 // ─── Impersonation ──────────────────────────────────────────────────
