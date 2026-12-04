@@ -1,5 +1,6 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DataTable } from "@/components/data-table/data-table";
@@ -60,13 +61,16 @@ const rows: Row[] = [{ name: "Ada", email: "ada@example.com" }];
 const clientsKey = columnVisibilityStorageKey("/clients", "clients");
 
 function renderClientsTable(toggleColumns = true) {
+  // The toolbar reads the staff search setting through React Query.
   return render(
-    <DataTable
-      columns={columns}
-      data={rows}
-      queryKey="clients"
-      toolbar={toggleColumns ? { features: { columns: true } } : false}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <DataTable
+        columns={columns}
+        data={rows}
+        queryKey="clients"
+        toolbar={toggleColumns ? { features: { columns: true } } : false}
+      />
+    </QueryClientProvider>,
   );
 }
 

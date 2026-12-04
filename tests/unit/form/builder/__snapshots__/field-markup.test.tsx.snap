@@ -728,7 +728,7 @@ exports[`field markup > Form field markup: AccordionFormBuilder: sections with a
                       class="select__value-container css-hz5xca"
                     >
                       <div
-                        class="select__placeholder css-ham8pk-placeholder"
+                        class="select__placeholder css-eyzcsr-placeholder"
                         id="react-select-dropdown-placeholder"
                       >
                         thing.dropdown.hint
@@ -1598,7 +1598,7 @@ exports[`field markup > Form field markup: FormBuilder: every field type, empty 
                 class="select__value-container css-hz5xca"
               >
                 <div
-                  class="select__placeholder css-ham8pk-placeholder"
+                  class="select__placeholder css-eyzcsr-placeholder"
                   id="react-select-dropdown-placeholder"
                 >
                   thing.dropdown.hint
@@ -1768,7 +1768,7 @@ exports[`field markup > Form field markup: FormBuilder: every field type, empty 
                 class="select__value-container select__value-container--is-multi css-hz5xca"
               >
                 <div
-                  class="select__placeholder css-ham8pk-placeholder"
+                  class="select__placeholder css-eyzcsr-placeholder"
                   id="react-select-multi-placeholder"
                 >
                   common.select_option
@@ -8536,7 +8536,7 @@ exports[`field markup > FormFilter > Form field markup: every filter field type,
       class="flex min-w-0 flex-1 gap-2 items-start"
     >
       <span
-        class="inline-flex h-9 shrink-0 items-center rounded-full border border-border bg-background px-3 text-sm font-medium text-foreground"
+        class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-md border border-input bg-transparent px-2.5 text-sm font-semibold tabular-nums text-foreground shadow-sm"
         data-testid="filter-result-count"
       >
         <span
@@ -8708,7 +8708,7 @@ exports[`field markup > FormFilter > Form field markup: every filter field type,
                         class="select__value-container css-hz5xca"
                       >
                         <div
-                          class="select__placeholder css-ham8pk-placeholder"
+                          class="select__placeholder css-eyzcsr-placeholder"
                           id="react-select-status-placeholder"
                         >
                           thing.status
@@ -9033,7 +9033,7 @@ exports[`field markup > FormFilter > Form field markup: every filter field type,
                       class="select__value-container css-hz5xca"
                     >
                       <div
-                        class="select__placeholder css-ham8pk-placeholder"
+                        class="select__placeholder css-eyzcsr-placeholder"
                         id="react-select-status-placeholder"
                       >
                         thing.status

@@ -50,7 +50,6 @@ exports[`real form payloads > 'client' > Form request data: edit: loads the reco
     "photo": null,
     "pppoe_password": "pppoe_password 3",
     "pppoe_username": "pppoe_username 2",
-    "reseller_id": null,
     "status": 1,
     "sub_zone_id": 114,
     "termination_date": "2026-11-25",

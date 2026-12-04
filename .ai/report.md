@@ -1,3 +1,23 @@
+## Filter panel (below position) fills its full width — 2026-12-04
+
+Not committed; sits on `fix/failing-unit-tests` beside that branch's test edits. One line in `components/data-table/toolbar/toolbar-filter.tsx`: the panel grid used viewport breakpoints up to 5 columns, so the fund transactions dialog (3 fields) used 3/5 of the row. It now uses `repeat(auto-fit, minmax(min(13rem,100%), 1fr))`: columns follow the panel width and empty tracks collapse, so fields stretch to fill. Applies to every list using the below filter position.
+
+Checks: `scripts/ai/typecheck` passes; `vitest run tests/unit/data-table` 15 files / 60 tests pass. Not browser-checked: the saved Playwright session had expired and the `.env.e2e` login was rejected by the local backend (`CredentialsSignin`).
+
+## Unit tests: the 12 tests that failed on `master` pass again — 2026-12-04
+
+On `fix/failing-unit-tests`, not committed. Tests only: no app code changed. Each failure was a test left behind by an intentional code change, except two setup problems.
+
+- `client-map-rows.test.ts`: empty file added by accident in `9074fe3 phone copy`; deleted.
+- `client-dashboard-info`: customer ID and alternate phone were removed from the card in `e68b323`; the test now checks the ID is absent and expects one "—" (email).
+- `reseller-client-filter-schema`: the reseller filter never had a label (no client filter has one); the label expectation is removed.
+- `reseller-client-table`: the billing type filter added in `9c36a30` is now in the expected filter list.
+- `column-visibility-persistence`: the toolbar's mobile search hook reads the staff setting through React Query; the test wraps the table in a `QueryClientProvider`, like the other table tests.
+- `menu-items`: Referrals (id 43) has sat after Platform support since it was added in `5008931`; the test expected it 4th. The test now follows the code. Admins can move it with the menu customizer. If it should be near the top, move the entry in `hooks/use-menu-items.ts` instead.
+- Snapshots: `field-markup` (react-select placeholder stays on one line, `47ea102`; filter count chip restyle, `fix/filter-count-chip-theme`), `real-form-payloads` client edit (no `reseller_id`, `f28e509`).
+
+Checks: `scripts/ai/check` passes: typecheck, and Vitest 281 files / 1842 tests.
+
 ## Client details view: no jumping between loading and loaded (page, modal, drawer, Previous / Next) — 2026-12-03
 
 Committed on `fix/client-view-layout-shift` in both repos and merged locally into frontend `master` / backend `main`, not pushed. The frontend works without the backend change; the backend adds only the ONU hint.
