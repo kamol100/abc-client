@@ -5,13 +5,16 @@ import { ClientRow, getClientId } from "@/components/clients/client-type";
 /** Query-key prefixes of the client lists (`ClientTable`) whose pages hold client rows. */
 const CLIENT_LIST_KEYS = [["clients"], ["reseller-clients"]] as const;
 
+/** Also the client view's search results: a client picked there shows at once. Not used for Previous / Next. */
+const CLIENT_ROW_KEYS = [...CLIENT_LIST_KEYS, ["client-view-search"]] as const;
+
 /**
  * Finds a client in a client list page that is already in the React Query cache.
  * The row is a summary (no wallet, password, ONUs, reseller…), so it is only fit as placeholder data
  * for the client view, never as the detail itself.
  */
 export function findClientInListCache(queryClient: QueryClient, clientId: string): ClientRow | undefined {
-    for (const queryKey of CLIENT_LIST_KEYS) {
+    for (const queryKey of CLIENT_ROW_KEYS) {
         for (const [, cached] of queryClient.getQueriesData<PaginatedApiResponse<ClientRow>>({ queryKey })) {
             // The ["clients"] prefix also matches detail and per-client queries; only list pages have a row array.
             const rows = cached?.data?.data;

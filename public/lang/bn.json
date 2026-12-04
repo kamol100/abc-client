@@ -1498,6 +1498,12 @@
         }
     },
     "client": {
+        "view_search": {
+            "placeholder": "নাম, ফোন, SID, PPPoE, ঠিকানা",
+            "empty": "কোনো ক্লায়েন্ট পাওয়া যায়নি",
+            "searching": "খোঁজা হচ্ছে…",
+            "current": "এখন খোলা"
+        },
         "bulk_recharge": {
             "expiring_days": "কত দিনের মধ্যে তা বেছে নিন",
             "buying_price": "ক্রয় মূল্য",
