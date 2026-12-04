@@ -31,7 +31,10 @@ export default function ClientViewFrame({ variant, header, children, className, 
             <div
                 className={cn(
                     "z-20 flex flex-wrap items-start gap-x-3 gap-y-2 border-b bg-background py-2 md:sticky md:top-0",
-                    isPage ? "-ml-1 pl-1" : "px-4 md:px-5",
+                    // Page: the same canvas as the page behind it (the theme's gradient, fixed to the screen,
+                    // when gradients are on), so the bar it scrolls under shows no band. The modal / drawer
+                    // panel is a flat background, and so is the bar there.
+                    isPage ? "theme-canvas -ml-1 pl-1" : "px-4 md:px-5",
                 )}
             >
                 {header}
