@@ -52,6 +52,20 @@ export const MONITOR_INTERVAL_OPTIONS: SettingOption[] = [0, 1, 2, 5, 10, 15, 30
 export const MONITOR_FAIL_THRESHOLD_OPTIONS: SettingOption[] = range(1, 10)
   .map((count) => ({ value: count, label: `settings.options.monitor_fail_threshold_${count}` }));
 
+/** How many of the newest notifications the header bell lists. Same values as the API (NotificationController). */
+export const NOTIFICATION_BELL_LIMITS = [10, 20, 30, 50, 100] as const;
+
+export const DEFAULT_NOTIFICATION_BELL_LIMIT = 20;
+
+export const NOTIFICATION_BELL_LIMIT_OPTIONS: SettingOption[] = NOTIFICATION_BELL_LIMITS
+  .map((count) => ({ value: count, label: String(count) }));
+
+/** A stored value → a bell limit. Anything not in the list is the default. */
+export function toNotificationBellLimit(raw: unknown): number {
+  const value = Number(raw);
+  return (NOTIFICATION_BELL_LIMITS as readonly number[]).includes(value) ? value : DEFAULT_NOTIFICATION_BELL_LIMIT;
+}
+
 /** Where a list page's desktop filter opens. */
 export const FILTER_POSITION_OPTIONS: SettingOption[] = FILTER_POSITIONS.map((position) => ({
   value: position,

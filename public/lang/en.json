@@ -5859,6 +5859,7 @@
             "prefix_description": "Used at the start of new IDs."
         },
         "groups": {
+            "notification_bell": "Notification bell",
             "filter": "Filter",
             "security": "Security",
             "id_prefixes": "ID prefixes",
@@ -5998,6 +5999,9 @@
             }
         },
         "fields": {
+            "notification_bell_limit": {
+                "label": "Notifications shown in the bell"
+            },
             "filter_position": {
                 "label": "Filter position"
             },

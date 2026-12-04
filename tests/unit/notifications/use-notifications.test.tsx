@@ -48,7 +48,8 @@ describe("notification live queries", () => {
             "notifications/unread-count",
             "notifications/recent",
         ]);
-        expect(captured.calls[1]?.queryKey).toEqual(["notifications", "recent", 2]);
+        // 20: the bell limit when no setting is saved.
+        expect(captured.calls[1]?.queryKey).toEqual(["notifications", "recent", 2, 20]);
     });
 
     // নোটিফিকেশন যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «pauses the refresh while the tab is hidden»।
