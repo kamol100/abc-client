@@ -110,7 +110,7 @@ test("EX-F04 Edit expense: load the saved values and preserve them when cancelle
   if (staff.profile.permissions.includes("expenses.approval")) {
     await expect(dialog.getByText(statusLabel(before.status), { exact: true }).first()).toBeVisible();
   } else {
-    await expect(dialog.locator("#react-select-status-input")).toHaveCount(0);
+    await expect(dialog.locator("#status")).toHaveCount(0);
   }
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(dialog).toBeHidden();
@@ -193,7 +193,7 @@ test("EX-U03 Expense fund selection: show available funds to an administrator an
   const funds = choices(await staff.get("dropdown-funds")).filter((choice) => choice.name.trim().length > 0);
   if (!funds.length) throw new Error("Fund choice check needs a tenant fund.");
   const dialog = await openCreate(page);
-  const fund = dialog.locator("#react-select-fund_id-input");
+  const fund = dialog.locator("#fund_id");
   await expect(fund).toBeEnabled();
   await chooseOption(page, "fund_id", funds[0].name);
   await expect(dialog.getByText(funds[0].name, { exact: true }).first()).toBeVisible();

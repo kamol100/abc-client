@@ -11,3 +11,5 @@ The fixture creates known CP/MK products, stock lots, serials, vendors, staff an
 The SQLite fixture serializes HTTP requests. Competing-request and rollback tests do not constitute a real MySQL row-lock/concurrency test. Backend instructions forbid directing tests at MySQL. Queue assertions verify the asynchronous invoice payload and committed stock, while invoice-worker execution/retry belongs to the invoice worker's separate verification. No print/export controls or stock-movement edit UI are exposed, so this suite does not invent them.
 
 See [reviewed acceptance and evidence](../specifications/products/PRODUCTS-001.md).
+
+The queued stock invoice test preserves the user's recorded/reconfirmed BDT 280 rule (2 × 150 minus 20 discount). It now matches the real VAT-suffixed line description and deliberately reports the backend's BDT 310 result as a pricing regression, rather than accepting the changed amount. See `specifications/products/PRODUCTS-001.md` and `.ai/report.md`.

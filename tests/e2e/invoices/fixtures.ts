@@ -37,13 +37,13 @@ export async function filters(page: Page) {
   const input = page.getByPlaceholder("Invoice ID", { exact: true });
   if (!await input.isVisible()) {
     // Shared desktop filter trigger lacks an accessible name; use rendered icon.
-    await page.getByRole("button").filter({ has: page.locator("svg.lucide-funnel") }).click();
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
   }
   await expect(input).toBeVisible();
   return input;
 }
 export async function select(page: Page, field: string, label: string) {
-  const input = page.locator(`#react-select-${field}-input`);
+  const input = page.locator(`[id="${field}"]`);
   if (field === "status") await input.click();
   else await input.fill(label);
   await page.getByRole("option", { name: label, exact: true }).click();

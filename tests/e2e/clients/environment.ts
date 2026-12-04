@@ -35,6 +35,8 @@ export function backendURL() {
 }
 
 const IsolatedFixtureSchema = z.object({
+  baseURL: z.string().url(),
+  backendURL: z.string().url(),
   isolatedDatabase: z.literal(true),
   fakeRouterAndNotifications: z.literal(true),
   tenant: z.enum(["cp", "mk"]),
@@ -45,9 +47,12 @@ const IsolatedFixtureSchema = z.object({
 export function isolatedFixtures(tenant: TenantName) {
   const file = process.env.E2E_CLIENT_FIXTURE_FILE;
   if (process.env.E2E_CLIENT_MUTATIONS !== "1" || !file) {
-    throw new Error("Isolated client tests require E2E_CLIENT_MUTATIONS=1 and E2E_CLIENT_FIXTURE_FILE; no live router/customer mutations permitted.");
+    throw new Error("Isolated client tests require E2E_CLIENT_MUTATIONS=1 and E2E_CLIENT_FIXTURE_FILE; no live router/customer mutations permitted. Run npm run test:e2e:clients:isolated to provision the fixture.");
   }
   const fixture = IsolatedFixtureSchema.parse(JSON.parse(readFileSync(resolve(file), "utf8")));
+  if (new URL(fixture.baseURL).origin !== new URL(tenantCredentials(tenant).baseURL).origin || new URL(fixture.backendURL).origin !== new URL(backendURL()).origin) {
+    throw new Error("Disposable client fixture origin/API does not match this test target.");
+  }
   if (fixture.tenant !== tenant) throw new Error("Isolated fixture tenant differs from selected test tenant.");
   if ("company_id" in fixture.clientPayload || "reseller_id" in fixture.clientPayload) {
     throw new Error("Client fixtures must not select authorization scope through writable tenant IDs.");

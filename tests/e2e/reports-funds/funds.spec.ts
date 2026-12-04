@@ -201,8 +201,8 @@ test("FT063-10 Fund report loading failure: distinguish errors from no results a
   let held = false;
   const gate = new Promise<void>(resolve => { release = resolve; });
   const before = await page.locator('table').boundingBox();
-  await page.route('**/reports/funds',async route => {
-    if (route.request().method() !== 'POST' || !route.request().postData()?.includes('name=alpha')) { await route.continue(); return; }
+  await page.route('**/api/proxy/v1/funds?*',async route => {
+    if (route.request().method() !== 'GET' || new URL(route.request().url()).searchParams.get('name') !== 'alpha') { await route.continue(); return; }
     held = true; await gate; await route.abort('failed');
   });
   await page.getByPlaceholder('Enter fund name', {exact:true}).fill('alpha');
@@ -211,7 +211,7 @@ test("FT063-10 Fund report loading failure: distinguish errors from no results a
   expect((await page.locator('table').boundingBox())?.y).toBe(before?.y);
   release();
   await expect(page.getByRole('alert').filter({hasText:'Unable to load funds'})).toContainText(/unable/i);
-  await page.unroute('**/reports/funds');
+  await page.unroute('**/api/proxy/v1/funds?*');
   await page.getByRole('button',{name:'Retry',exact:true}).click();
   await expect(row(page,'alpha bank')).toBeVisible();
   await expect(row(page,'beta bank')).toHaveCount(0);

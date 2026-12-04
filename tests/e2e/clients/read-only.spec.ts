@@ -15,10 +15,10 @@ test("CL-L01 Client list: show saved clients and total count, and keep clients v
   requirePermissions(staff, "clients.access");
   const list = await staff.list();
   await page.goto("/clients");
-  for (const client of list.data) await expect(page.getByText(client.name, { exact: true })).toBeVisible();
+  for (const client of list.data) await expect(page.getByText(client.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toBeVisible();
   if (list.pagination.total) await expect(page.getByText(`Clients (${list.pagination.total})`, { exact: true })).toBeVisible();
   await page.reload();
-  for (const client of list.data) await expect(page.getByText(client.name, { exact: true })).toBeVisible();
+  for (const client of list.data) await expect(page.getByText(client.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toBeVisible();
 });
 
 for (const [field, fieldLabel] of [
@@ -33,11 +33,11 @@ for (const [field, fieldLabel] of [
     expect(expected.data.some(c => clientId(c) === clientId(client))).toBe(true);
     await page.goto("/clients");
     await searchClients(page, value);
-    for (const match of expected.data) await expect(page.getByText(match.name, { exact: true })).toBeVisible();
+    for (const match of expected.data) await expect(page.getByText(match.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toBeVisible();
     const excluded = (await staff.list()).data.filter(c => !expected.data.some(m => clientId(m) === clientId(c)));
     for (const other of excluded) await expect(page.getByRole("link", { name: other.pppoe_username ?? "", exact: true })).toHaveCount(0);
     await searchClients(page, "");
-    await expect(page.getByText(client.name, { exact: true })).toBeVisible();
+    await expect(page.getByText(client.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toBeVisible();
   });
 }
 
@@ -46,7 +46,7 @@ test("CL-L05 New clients this month: show filtered clients and remove the month 
   const expected = await staff.list("created_at=this_month");
   await page.goto("/clients?created_at=this_month");
   await expect(page.getByText("New clients this month", { exact: true })).toBeVisible();
-  for (const client of expected.data) await expect(page.getByText(client.name, { exact: true })).toBeVisible();
+  for (const client of expected.data) await expect(page.getByText(client.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toBeVisible();
   await page.getByRole("button", { name: "Show all clients", exact: true }).click();
   await expect(page).toHaveURL(`${staff.baseURL}/clients`);
   await page.reload();
@@ -59,13 +59,13 @@ test("CL-L06 Search with no matches: show No results, then find an existing clie
   await page.goto("/clients");
   await searchClients(page, `does-not-exist-${randomUUID()}`);
   await expect(page.getByText("No results", { exact: true })).toBeVisible();
-  await expect(page.getByText(client.name, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(client.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toHaveCount(0);
   await searchClients(page, client.pppoe_username!);
-  await expect(page.getByText(client.name, { exact: true })).toBeVisible();
+  await expect(page.getByText(client.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toBeVisible();
 });
 
 for (const [entry, entryLabel] of [["identity", "Client ID link"], ["view-action", "View action"]] as const) {
-  // ক্লায়েন্ট আইডি বা View লিংক চাপলে নির্বাচিত ক্লায়েন্টেরই বিস্তারিত পেজ খোলে কি না যাচাই করি।
+  // ক্লায়েন্ট আইডি বা View লিংক কোম্পানির পেজ/নতুন ট্যাব/মডাল/ড্রয়ার সেটিং মেনে সঠিক ক্লায়েন্ট খোলে কি না দেখি।
   test(`CL-D01 Open client details using the ${entryLabel}: show the selected client`, async ({ page, staff }) => {
     const client = await visibleClient(staff);
     await page.goto("/clients");
@@ -74,7 +74,17 @@ for (const [entry, entryLabel] of [["identity", "Client ID link"], ["view-action
       : page.getByRole("row").filter({ has: page.getByRole("link", { name: client.pppoe_username!, exact: true }) }).getByRole("link", { name: "View", exact: true });
     await expect(link).toHaveAttribute("href", `/clients/view/${clientId(client)}`);
     const destination = await link.getAttribute("target");
-    if (destination === "_blank") {
+    const mode = staff.profile.settings.client_view_open_mode;
+    if (mode === "modal" || mode === "drawer") {
+      await link.click();
+      await expect(page).toHaveURL(url => url.origin === staff.baseURL && url.pathname === "/clients" && url.searchParams.get("view_client") === clientId(client));
+      const overlay = page.getByRole("dialog", { name: client.name, exact: true });
+      await expect(overlay).toBeVisible();
+      await expect(overlay).toContainText(client.pppoe_username!);
+      await page.keyboard.press("Escape");
+      await expect(overlay).toHaveCount(0);
+      await expect(page).toHaveURL(`${staff.baseURL}/clients`);
+    } else if (destination === "_blank") {
       const popup = page.waitForEvent("popup");
       await link.click();
       const detail = await popup;
@@ -212,14 +222,14 @@ for (const [field, value, label] of [
     await searchClients(page, "");
     // এই ধাপে টাইমআউট হলে ড্রপডাউন খোলার locator খুঁজে পাওয়া বা ক্লিক করা যাচ্ছে কি না পরীক্ষা করতে হবে।
     await test.step(`Open the ${filterLabel} filter dropdown`, async () => {
-      await page.locator(`#react-select-${field}-input`).click();
+      await page.locator(`[id="${field}"]`).click();
     });
     await test.step(`Select the ${label} option`, async () => {
       await page.getByRole("option", { name: label, exact: true }).click();
     });
     // FilterDropdownField submits immediately on selection.
     if (!expected.data.length) await expect(page.getByText("No results", { exact: true })).toBeVisible();
-    for (const client of expected.data) await expect(page.getByText(client.name, { exact: true })).toBeVisible();
+    for (const client of expected.data) await expect(page.getByText(client.name, { exact: true }).and(page.locator("span.line-clamp-1"))).toBeVisible();
     for (const excluded of baseline.data.filter(c => !expected.data.some(m => clientId(m) === clientId(c)))) {
       await expect(page.locator(`a[href="/clients/view/${clientId(excluded)}"]`)).toHaveCount(0);
     }

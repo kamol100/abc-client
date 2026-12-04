@@ -252,7 +252,7 @@ export function filterForm(page: Page) {
 }
 
 export async function chooseOption(page: Page, field: string, label: string, searchable = true) {
-  const input = page.locator(`#react-select-${field}-input`);
+  const input = page.locator(`[id="${field}"]`);
   await input.click();
   if (searchable) await input.fill(label);
   const option = page.getByRole("option", { name: label, exact: true });
@@ -300,7 +300,8 @@ export function dialogMetric(dialog: Locator, label: string) {
 }
 
 export function formMetric(page: Page, label: string) {
-  return page.getByText(label, { exact: true }).locator("xpath=..").locator(".sr-only");
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return page.getByText(new RegExp(`^${escaped}\\s*:?$`)).locator("xpath=..").locator(".sr-only");
 }
 
 export async function expectDialogQuote(dialog: Locator, quote: {

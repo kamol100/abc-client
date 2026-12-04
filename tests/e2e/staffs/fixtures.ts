@@ -369,7 +369,7 @@ export function loginToken(body: unknown): string {
 }
 
 export async function chooseExactOption(page: Page, field: string, label: string) {
-  const input = page.locator(`#react-select-${field}-input`);
+  const input = page.locator(`[id="${field}"]`);
   await input.click();
   await input.fill(label);
   const option = page.getByRole("option", { name: label, exact: true });

@@ -126,7 +126,7 @@ export function matchesAny(row: Reseller, term: string): boolean {
 export async function openFilters(page: Page) {
   const search = page.locator("#any");
   if (!(await search.isVisible())) {
-    await page.getByRole("button").filter({ has: page.locator("svg.lucide-funnel") }).click();
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
   }
   await expect(search).toBeVisible();
 }
@@ -137,7 +137,7 @@ export async function searchResellers(page: Page, value: string) {
 }
 
 export async function chooseOption(page: Page, field: string, label: string, searchable = true) {
-  const input = page.locator(`#react-select-${field}-input`);
+  const input = page.locator(`[id="${field}"]`);
   await input.click();
   if (searchable) await input.fill(label);
   const option = page.getByRole("option", { name: label, exact: true });
