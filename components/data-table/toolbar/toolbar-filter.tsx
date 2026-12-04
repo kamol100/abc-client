@@ -78,7 +78,9 @@ export function ToolbarFilterPanel({ options, filterHook, setFilter }: BaseProps
         forceOpen
         hideTrigger
         className="w-full"
-        fieldsClassName="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+        // auto-fit sizes columns to the panel, not the viewport, and drops empty
+        // tracks, so a few fields (or a narrow dialog) still fill the full width.
+        fieldsClassName="grid w-full grid-cols-[repeat(auto-fit,minmax(min(13rem,100%),1fr))] gap-2"
         formHook={filterHook}
       />
     </div>
