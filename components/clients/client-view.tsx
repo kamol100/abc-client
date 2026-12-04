@@ -2,6 +2,7 @@
 
 import { FC, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import {
     ArrowLeft,
@@ -35,6 +36,8 @@ import ClientProductTable from "@/components/products/client-product-table";
 import ClientOnuSection from "@/components/clients/client-onu-section";
 import { ClientIpPingButton } from "@/components/clients/client-router-info";
 import type { OnuSummary } from "@/components/onu/onu-type";
+import ClientViewSearch from "@/components/clients/client-view-search";
+import { clientViewPageHref } from "@/components/clients/view-mode/client-view-mode";
 
 const ClientSmsDialog = dynamic(() => import("@/components/clients/client-sms"), { ssr: false });
 const ClientTicketDialog = dynamic(() => import("@/components/clients/client-ticket"), { ssr: false });
@@ -47,6 +50,8 @@ interface Props {
     variant?: "page" | "overlay";
     /** The element that scrolls the view when it is not the window (the modal / drawer body). */
     scrollRoot?: Element | null;
+    /** Shows another client in place (the modal / drawer). Without it the page goes to that client's page. */
+    onNavigate?: (clientId: string) => void;
 }
 
 /** Lists in the details view show the latest rows (the API sends newest first); the rest scroll. */
@@ -86,8 +91,9 @@ function ClientOnuSkeleton({ count }: { count: number }) {
     );
 }
 
-const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }) => {
+const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, onNavigate }) => {
     const { t } = useTranslation();
+    const router = useRouter();
     const { hasPermission } = usePermissions();
     const { profile } = useProfile();
     const isResellerUser = !!profile?.reseller;
@@ -122,11 +128,18 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
     const isActive = client?.status === 1;
     const isLocked = client?.is_locked === true;
 
+    // Page: it scrolls itself, which would clip the focus rings on the header's top and left edges.
+    // The 4px padding gives them room; the negative margin keeps everything where it was.
     return (
-        <div className={cn("space-y-6", variant === "page" && "overflow-auto pr-3")}>
+        <div className={cn("space-y-6", variant === "page" && "-ml-1 -mt-1 overflow-auto pl-1 pr-3 pt-1")}>
             {/* The header and the cards are the same elements while loading: only the values are placeholders. */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="flex items-center gap-3">
+            {/*
+              * One row: title, search (centred in the free space), buttons. When they do not fit (a narrow modal or
+              * drawer, a phone), the buttons move to their own row on the right instead of squeezing the search.
+              * Top-aligned, so the title, the search and the first row of buttons always line up.
+              */}
+            <div className="flex flex-wrap items-start gap-3">
+                <div className="flex min-h-9 shrink-0 items-center gap-3">
                     {variant === "page" && (
                         <MyButton variant="default" size="icon" url="/clients">
                             <ArrowLeft className="h-4 w-4" />
@@ -141,10 +154,19 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null }
                         <Skeleton className="h-[22px] w-14 rounded-full" />
                     )}
                 </div>
+                {hasPermission("clients.access") && (
+                    // Fills the space between the title and the buttons; below 16rem it gets a row of its own.
+                    <div className="min-w-0 flex-1 basis-64">
+                        <ClientViewSearch
+                            currentClientId={viewId}
+                            onSelect={(id) => (onNavigate ? onNavigate(id) : router.push(clientViewPageHref(id)))}
+                        />
+                    </div>
+                )}
                 <fieldset
                     disabled={!client || isSummary}
                     aria-busy={!client || isSummary}
-                    className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto"
+                    className="ml-auto flex min-w-0 flex-wrap items-center gap-2"
                 >
                     {hasPermission("invoices.pay") && (
                         <MyButton

@@ -1,3 +1,14 @@
+## Client view: search box in the header that loads another client — 2026-12-04
+
+Uncommitted on `master`. No backend change: it uses the client list's `any` search (name, phone, PPPoE username, SID with prefix, address, email, note).
+
+- New `components/clients/client-view-search.tsx`: a 36px box (same height as the icon buttons), debounced 300 ms. Results show in a dropdown with name, SID, phone, PPPoE and address, and can be picked with the mouse or arrow keys + Enter. Picking a client empties the box and loads that client. On the full page that is `/clients/view/{id}`; in the modal or drawer it is the overlay's own `onNavigate`, so Back still closes it. Picking the client already on screen only closes the list.
+- Its query key (`client-view-search`) is not under `["clients"]`, so the overlay's Previous / Next keeps its list. `findClientInListCache` also reads it, so a picked client shows at once.
+- Header of `client-view.tsx`: title, search (fills the space between title and buttons, at least 16rem), buttons. The page variant has 4px padding at top and left with a matching negative margin, so focus rings on the header are not clipped by its `overflow-auto`. Rows wrap and are top-aligned, so in a narrow modal or drawer the buttons move to their own row instead of squeezing the search. Shown with `clients.access`.
+- New keys `client.view_search.*` in en/bn.
+
+Checks: `scripts/ai/typecheck` passes. Full Vitest run: 284 files, 1872 tests pass, 6 of them new in `client-view-search.test.tsx`. Browser (vp, Playwright): search, mouse pick, keyboard pick and modal pick all load the right client. The header does not move when the list opens. Input and buttons are both 36px with the same top edge at 1400, 900 and 390 px, on the page and in the modal.
+
 ## Invoice print: a bill cleared by an Advance Payment shows that payment — 2026-12-04
 
 Uncommitted on `feat/advance-receipt-grouped` in both repos. The frontend work is in the worktree `shadcn-client/.claude/worktrees/advance-receipt`, because the main checkout is on `codex/fix-playwright-staff-sessions` with someone else's uncommitted e2e changes.

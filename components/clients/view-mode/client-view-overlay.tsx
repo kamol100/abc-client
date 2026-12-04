@@ -180,7 +180,7 @@ export default function ClientViewOverlay({
                         )}
                     </div>
                     <div ref={setScrollRoot} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-5">
-                        <LazyClientView clientId={clientId} variant="overlay" scrollRoot={scrollRoot} />
+                        <LazyClientView clientId={clientId} variant="overlay" scrollRoot={scrollRoot} onNavigate={onNavigate} />
                     </div>
                 </DialogPrimitive.Content>
             </DialogPortal>

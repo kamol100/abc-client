@@ -1498,6 +1498,12 @@
         }
     },
     "client": {
+        "view_search": {
+            "placeholder": "Name, phone, SID, PPPoE, address",
+            "empty": "No client found",
+            "searching": "Searching…",
+            "current": "Open now"
+        },
         "bulk_recharge": {
             "expiring_days": "Choose how many days ahead",
             "buying_price": "Buying price",
