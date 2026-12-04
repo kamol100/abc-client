@@ -18,9 +18,14 @@ vi.mock("react-toastify", () => ({
     toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("@/components/clients/client-router-info", () => ({
-    default: () => null,
-}));
+// No API in these tests: the transport the components use is replaced, as in the other client view tests.
+vi.mock("@/app/actions", () => ({ useFetch: vi.fn(() => new Promise(() => undefined)) }));
+
+// The Server card is not under test: every part the module exports draws nothing.
+vi.mock("@/components/clients/client-router-info", async (original) => {
+    const actual = await original<typeof import("@/components/clients/client-router-info")>();
+    return Object.fromEntries(Object.keys(actual).map((name) => [name, () => null]));
+});
 
 vi.mock("react-i18next", () => ({
     useTranslation: () => ({

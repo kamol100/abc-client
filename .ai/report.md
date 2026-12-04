@@ -1,3 +1,19 @@
+## Client details cards: option B, compact, theme tokens — 2026-12-04
+
+Uncommitted on `master`. Frontend only.
+
+- New `components/clients/client-info-card.tsx`: `ClientInfoCard` (40px title bar with an optional action, rows below), `ClientInfoRow` (label left, value right, 36px, a line between rows), `ClientInfoEmpty`, `ClientInfoValuePlaceholder`, `ClientInfoCardSkeleton`, and `CLIENT_INFO_ROWS` (rows per card). Used by `basic-view.tsx` (Basic, Billing), `client-router-info.tsx` (Server rows, its own `InfoRow` removed) and `client-view-skeleton.tsx`, so the skeleton and the cards share one frame and one row.
+- New `components/truncated-text.tsx`: one line, ellipsis when too narrow, the whole text in a tooltip only when cut. `MyTooltip` gained optional `open` / `onOpenChange`. Used for name, address and the other text values.
+- `client-speed-widget.tsx`: `appearance="text"` (figures without badges, fixed 88px slots) for the client details row; the client portal keeps the badges.
+- Connection Type is no longer a Billing row, and Is Online is no longer a Server row: both are in the Server card's title bar (`ClientConnectionStatus` in `client-router-info.tsx`, same router-info request): a PPPOE badge, then a soft green badge with a Wi-Fi icon for Online or a solid red badge with a crossed-out Wi-Fi icon for Offline (solid because the theme's dark-mode red is too dark as text on the soft badge; that affects every soft red badge in the app). Billing and Server have 8 rows now.
+- Option B's top figure tiles were left out as asked. Its Ping button in the Server card header was left out too: the view header already has Ping and Open device.
+- Only theme tokens and shared components (`Card` with the theme's card radius, `border`, `bg-card`, `text-muted-foreground`, `text-primary`, `MyButton`, `Badge`).
+
+Checks run:
+- `scripts/ai/check`: typecheck passes; 287 files, 1893 tests pass (new: `truncated-text.test.tsx`, `client-info-cards.test.tsx`, two connection status tests in `client-router-info.test.tsx`; `client-name-phone-cell.test.tsx` now mocks the API transport and every export of the router-info module).
+- Browser (vp, dev server, API delayed 2.5 s): at 1920, 1440, 1280 and 390 px and in the drawer, every card and row has the same height while loading and when loaded (rows 36px, cards 334px), and the cards do not move; a long name is cut and shows a tooltip, a short one shows none; light, dark and Jomuna (card radius 0.3) follow the theme; no sideways scroll at 390 px.
+- Not checked: an online client with live speed figures (the test client is offline), the copy button's toast.
+
 ## Client view is now the support workspace (prototype approved and implemented) — 2026-12-04
 
 Uncommitted on `feat/client-view-workspace-prototype` (frontend) and `feat/client-view-workspace` (backend, unchanged since the prototype). No migration. The prototype route `/clients/view-next/{id}`, its "Try the new view" / "Old view" links and their keys are removed; `/clients/view/{id}`, the modal and the drawer all show the new view.

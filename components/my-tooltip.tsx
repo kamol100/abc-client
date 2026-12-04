@@ -25,6 +25,9 @@ export interface MyTooltipProps {
   triggerClassName?: string;
   /** Gap between trigger and content in px. Default: 4 */
   sideOffset?: number;
+  /** Controlled open state; leave both unset for the usual hover / focus behaviour. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -56,6 +59,8 @@ export function MyTooltip({
   className,
   triggerClassName,
   sideOffset = 4,
+  open,
+  onOpenChange,
 }: MyTooltipProps) {
   const { t } = useTranslation();
 
@@ -66,7 +71,7 @@ export function MyTooltip({
 
   return (
     <TooltipPrimitive.Provider delayDuration={delay}>
-      <TooltipPrimitive.Root>
+      <TooltipPrimitive.Root open={open} onOpenChange={onOpenChange}>
         <TooltipPrimitive.Trigger asChild>
           {/* asChild merges tooltip a11y attrs onto the actual trigger element */}
           <span className={cn("inline-flex", triggerClassName)}>{children}</span>

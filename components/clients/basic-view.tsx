@@ -2,15 +2,21 @@
 
 import { FC, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, Phone } from "lucide-react";
+import { Check, Copy, Phone } from "lucide-react";
 import { toast } from "react-toastify";
-import Card from "@/components/card";
+import MyButton from "@/components/my-button";
+import TruncatedText from "@/components/truncated-text";
+import {
+    ClientInfoCard,
+    ClientInfoEmpty,
+    ClientInfoRow,
+    ClientInfoValuePlaceholder,
+} from "@/components/clients/client-info-card";
 import ClientCopyPhoneButton from "@/components/clients/client-copy-phone-button";
 import ClientSmsStatus from "@/components/clients/client-sms-status";
 import ClientWhatsAppLink from "@/components/clients/client-whatsapp-link";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
-import ClientRouterInfo from "./client-router-info";
-import { Skeleton } from "@/components/ui/skeleton";
+import ClientRouterInfo, { ClientConnectionStatus } from "@/components/clients/client-router-info";
 import { formatMoney } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 
@@ -35,20 +41,9 @@ interface Props {
     summaryOnly?: boolean;
 }
 
-/** Same line height as one line of value text, so the row does not move when the value arrives. */
-const ValuePlaceholder: FC = () => <Skeleton className="inline-block h-4 w-20 align-middle" />;
-
-const InfoRow: FC<{ label: string; labelWidth?: string; children: React.ReactNode }> = ({
-    label,
-    labelWidth = "w-28",
-    children,
-}) => (
-    <div className="flex items-start gap-2 py-1.5 text-sm">
-        <span className={cn("shrink-0 font-medium text-muted-foreground", labelWidth)}>{label}</span>
-        <span className="shrink-0 font-medium text-foreground">:</span>
-        <span className="min-w-0 break-words text-foreground">{children}</span>
-    </div>
-);
+/** A text value: cut with a tooltip when too long, a dash when missing. */
+const text = (value?: string | null) =>
+    value != null && String(value).trim() !== "" ? <TruncatedText text={String(value)} /> : <ClientInfoEmpty />;
 
 const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
     const { t } = useTranslation();
@@ -78,115 +73,106 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
 
     const loading = !client;
     /** A field the list row has too. */
-    const value = (content: React.ReactNode) => (loading ? <ValuePlaceholder /> : content);
+    const value = (content: React.ReactNode) => (loading ? <ClientInfoValuePlaceholder /> : content);
     /** A field only the detail returns. */
-    const detailValue = (content: React.ReactNode) => (loading || summaryOnly ? <ValuePlaceholder /> : content);
+    const detailValue = (content: React.ReactNode) =>
+        loading || summaryOnly ? <ClientInfoValuePlaceholder /> : content;
 
     const balance = client?.wallet?.balance ?? 0;
     const packagePrice = client?.package && "price" in client.package ? client.package.price : undefined;
 
     return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Card className="overflow-hidden rounded-xl">
-                <div className="flex items-center justify-between border-b bg-[hsl(var(--table-header))] px-3 py-2.5">
-                    <h2 className="text-base font-semibold text-foreground">
-                        {t("client.basic_view.basic_information")}
-                    </h2>
-                    <button
-                        type="button"
+            <ClientInfoCard
+                data-client-info-card="basic"
+                title={t("client.basic_view.basic_information")}
+                action={
+                    <MyButton
+                        variant="outline"
+                        size="sm"
+                        icon={false}
+                        className={cn("h-7 px-2 text-xs", copied && "text-primary")}
                         onClick={handleCopy}
                         disabled={loading || summaryOnly}
-                        className={cn(
-                            "rounded p-1.5 transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50",
-                            copied && "text-primary",
-                        )}
                         aria-label={t("client.basic_view.copy")}
                     >
-                        <Copy className="h-4 w-4" />
-                    </button>
-                </div>
-                <div className="space-y-0 px-3 py-3">
-                    <InfoRow label={t("common.name")}>{value(client?.name ?? "—")}</InfoRow>
-                    <InfoRow label={t("common.phone")}>
-                        {/* As high as the copy button in every state, so the rows below stay put. */}
-                        {loading ? (
-                            <span className="flex h-[22px] items-center">
-                                <ValuePlaceholder />
-                            </span>
-                        ) : client.phone ? (
-                            <span className="flex h-[22px] items-center gap-2">
-                                <a
-                                    href={`tel:${client.phone}`}
-                                    className="inline-flex items-center gap-1 text-primary hover:underline"
-                                >
-                                    <Phone className="h-3.5 w-3.5" />
-                                    {client.phone}
-                                </a>
-                                <ClientWhatsAppLink phone={client.phone} />
-                                <ClientCopyPhoneButton phone={client.phone} />
+                        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                        <span>{t("client.basic_view.copy")}</span>
+                    </MyButton>
+                }
+            >
+                <ClientInfoRow label={t("common.name")}>{value(text(client?.name))}</ClientInfoRow>
+                <ClientInfoRow label={t("common.phone")}>
+                    {loading ? (
+                        <ClientInfoValuePlaceholder />
+                    ) : client.phone ? (
+                        <span className="flex min-w-0 items-center gap-2">
+                            <a
+                                href={`tel:${client.phone}`}
+                                className="inline-flex min-w-0 items-center gap-1 text-primary hover:underline"
+                            >
+                                <Phone className="h-3.5 w-3.5 shrink-0" />
+                                <span className="truncate">{client.phone}</span>
+                            </a>
+                            <ClientWhatsAppLink phone={client.phone} />
+                            <ClientCopyPhoneButton phone={client.phone} />
+                        </span>
+                    ) : (
+                        <ClientInfoEmpty />
+                    )}
+                </ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.username")}>{value(text(client?.pppoe_username))}</ClientInfoRow>
+                <ClientInfoRow label={t("common.password")}>{detailValue(text(client?.pppoe_password))}</ClientInfoRow>
+                <ClientInfoRow label={t("client.zone.label")}>{value(text(client?.zone?.name))}</ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.address")}>{value(text(client?.current_address))}</ClientInfoRow>
+                <ClientInfoRow label={t("common.email")}>{value(text(client?.email))}</ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.balance")}>
+                    {detailValue(
+                        <span className="tabular-nums">
+                            ৳{formatMoney(balance)}/- {t("client.basic_view.tk")}
+                        </span>,
+                    )}
+                </ClientInfoRow>
+            </ClientInfoCard>
+
+            <ClientInfoCard data-client-info-card="billing" title={t("client.basic_view.billing_information")}>
+                <ClientInfoRow label={t("client.package.label")}>{value(text(client?.package?.name))}</ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.price")}>
+                    {value(
+                        packagePrice != null ? (
+                            <span className="tabular-nums">
+                                ৳{formatMoney(packagePrice)}/- {t("client.basic_view.tk")}
                             </span>
                         ) : (
-                            <span className="flex h-[22px] items-center">—</span>
-                        )}
-                    </InfoRow>
-                    <InfoRow label={t("client.basic_view.username")}>{value(client?.pppoe_username ?? "—")}</InfoRow>
-                    <InfoRow label={t("common.password")}>
-                        {detailValue(client?.pppoe_password ?? "—")}
-                    </InfoRow>
-                    <InfoRow label={t("client.zone.label")}>{value(client?.zone?.name ?? "—")}</InfoRow>
-                    <InfoRow label={t("client.basic_view.address")}>{value(client?.current_address ?? "—")}</InfoRow>
-                    <InfoRow label={t("common.email")}>{value(client?.email ?? "—")}</InfoRow>
-                    <InfoRow label={t("client.basic_view.balance")}>
-                        {detailValue(<>৳{formatMoney(balance)}/- {t("client.basic_view.tk")}</>)}
-                    </InfoRow>
-                </div>
-            </Card>
+                            <ClientInfoEmpty />
+                        ),
+                    )}
+                </ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.billing_deadline")}>
+                    {value(text(client?.payment_deadline != null ? String(client.payment_deadline) : null))}
+                </ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.billing_term")}>
+                    {value(client?.billing_term ? t(`common.${client.billing_term}`) : t("common.monthly"))}
+                </ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.invoice_date")}>
+                    {detailValue(text(client?.invoice_day))}
+                </ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.billing_type")}>{value(text(client?.billing_type))}</ClientInfoRow>
+                <ClientInfoRow label={t("client.discount.label")}>
+                    {detailValue(text(client?.discount != null ? String(client.discount) : null))}
+                </ClientInfoRow>
+                <ClientInfoRow label={t("client.sms_status.label")}>
+                    <ClientSmsStatus clientId={client ? getClientId(client) : undefined} />
+                </ClientInfoRow>
+            </ClientInfoCard>
 
-            <Card className="overflow-hidden rounded-xl">
-                <div className="border-b bg-[hsl(var(--table-header))] px-3 py-2.5">
-                    <h2 className="text-base font-semibold text-foreground">
-                        {t("client.basic_view.billing_information")}
-                    </h2>
-                </div>
-                <div className="space-y-0 px-3 py-3">
-                    <InfoRow labelWidth="w-36" label={t("client.basic_view.connection_type")}>
-                        PPPOE
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.package.label")}>
-                        {value(client?.package?.name ?? "—")}
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.basic_view.price")}>
-                        {value(packagePrice != null ? `৳${formatMoney(packagePrice)}/- ${t("client.basic_view.tk")}` : "—")}
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.basic_view.billing_deadline")}>
-                        {value(client?.payment_deadline ?? "—")}
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.basic_view.billing_term")}>
-                        {value(client?.billing_term ? t(`common.${client.billing_term}`) : t("common.monthly"))}
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.basic_view.invoice_date")}>
-                        {detailValue(client?.invoice_day ?? "—")}
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.basic_view.billing_type")}>
-                        {value(client?.billing_type ?? "—")}
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.discount.label")}>
-                        {detailValue(client?.discount ?? "—")}
-                    </InfoRow>
-                    <InfoRow labelWidth="w-36" label={t("client.sms_status.label")}>
-                        <ClientSmsStatus clientId={client ? getClientId(client) : undefined} />
-                    </InfoRow>
-                </div>
-            </Card>
-
-            <Card className="overflow-hidden rounded-xl">
-                <div className="border-b bg-[hsl(var(--table-header))] px-3 py-2.5">
-                    <h2 className="text-base font-semibold text-foreground">
-                        {t("client.basic_view.server_information")}
-                    </h2>
-                </div>
+            <ClientInfoCard
+                data-client-info-card="server"
+                title={t("client.basic_view.server_information")}
+                action={<ClientConnectionStatus client={client} />}
+            >
                 <ClientRouterInfo client={client} />
-            </Card>
+            </ClientInfoCard>
         </div>
     );
 };
