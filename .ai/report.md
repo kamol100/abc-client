@@ -1,6 +1,6 @@
 ## Filter panel (below position) fills its full width — 2026-12-04
 
-Not committed; sits on `fix/failing-unit-tests` beside that branch's test edits. One line in `components/data-table/toolbar/toolbar-filter.tsx`: the panel grid used viewport breakpoints up to 5 columns, so the fund transactions dialog (3 fields) used 3/5 of the row. It now uses `repeat(auto-fit, minmax(min(13rem,100%), 1fr))`: columns follow the panel width and empty tracks collapse, so fields stretch to fill. Applies to every list using the below filter position.
+Committed on `fix/filter-panel-full-width`, merged locally into `master`, not pushed. One line in `components/data-table/toolbar/toolbar-filter.tsx`: the panel grid used viewport breakpoints up to 5 columns, so the fund transactions dialog (3 fields) used 3/5 of the row. It now uses `repeat(auto-fit, minmax(min(13rem,100%), 1fr))`: columns follow the panel width and empty tracks collapse, so fields stretch to fill. Applies to every list using the below filter position.
 
 Checks: `scripts/ai/typecheck` passes; `vitest run tests/unit/data-table` 15 files / 60 tests pass. Not browser-checked: the saved Playwright session had expired and the `.env.e2e` login was rejected by the local backend (`CredentialsSignin`).
 
