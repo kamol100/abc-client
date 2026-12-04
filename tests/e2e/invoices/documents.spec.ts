@@ -1,4 +1,5 @@
 import { test, expect, sample, detail, row, assertRows, invoices, requirePermissions } from "@/tests/e2e/invoices/fixtures";
+import { invoicePayerName } from "@/tests/e2e/invoices/contract";
 
 async function openDocument(page: Parameters<typeof row>[0], staff: Parameters<typeof sample>[0]) {
   requirePermissions(staff, "invoices.show");
@@ -9,7 +10,7 @@ async function openDocument(page: Parameters<typeof row>[0], staff: Parameters<t
   const dialog = page.getByRole("dialog", { name: "View Invoice", exact: true });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator(".invoice-view-meta")).toContainText(saved.trackID);
-  await expect(dialog.locator(".invoice-view-parties")).toContainText(saved.client.name);
+  await expect(dialog.locator(".invoice-view-parties")).toContainText(invoicePayerName(saved));
   const total = dialog.locator(".invoice-view-totals").getByText("Total", { exact: true }).locator("..");
   await expect(total.getByText(`${new Intl.NumberFormat("en-US").format(saved.after_discount_amount)}৳`, { exact: true })).toBeVisible();
   if (saved.note) await expect(dialog.locator("[data-invoice-note]")).toHaveText(saved.note);
@@ -42,7 +43,7 @@ test("IV-D04 Print invoice: print the selected document and remove temporary pri
   await dialog.getByRole("button", { name: "Print", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-e2e-print-called", "true");
   await expect(page.locator("#invoice-view-print-root .invoice-view-meta")).toContainText(saved.trackID);
-  await expect(page.locator("#invoice-view-print-root .invoice-view-parties")).toContainText(saved.client.name);
+  await expect(page.locator("#invoice-view-print-root .invoice-view-parties")).toContainText(invoicePayerName(saved));
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   await expect(page.locator("#invoice-view-print-root")).toHaveCount(0);
   await expect(page).toHaveTitle(originalTitle);

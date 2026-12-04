@@ -6,11 +6,11 @@ This is a partial implementation. Passing executable slices never mark a whole p
 
 ## Every parent scenario
 
-- **IV-L01**: Implemented slice — List identities/dates/client/type/status/API amount rendering and reload. Controlled seeded correctness and complete monetary columns remain.
+- **IV-L01**: Implemented slice — List identities/dates/billed-party/type/status/API amount rendering and reload, retaining both client invoices and reseller invoices with a null client. Controlled seeded correctness and complete monetary columns remain.
 - **IV-L02**: Implemented slice — Track, status, type, client, zone, creator and combined UI/API filter checks/reset. Date ranges remain; creator identity is omitted by resource and only UI/API agreement is checked.
 - **IV-L03**: Implemented slice — Dataset boundary buttons checked; next/previous identity branch exists but was not exercised by current single-page CP/MK fixtures. Page-size and later-page filter reset remain.
 - **IV-L04**: Review-blocked — resolve the referenced business/authorization policy, then provision owned financial fixtures and fake outbound integrations. No test or passing coverage claimed.
-- **IV-L05**: Implemented slice — Client UUID history rows/reload. Client-embedded view, conflicting numeric filter and switching between client identities remain.
+- **IV-L05**: Implemented slice — Client UUID history rows/reload using an explicitly client-billed fixture; null-client/nonmatching rows in the scoped API result still fail membership checks. Client-embedded view, conflicting numeric filter and switching between client identities remain.
 - **IV-L06**: Implemented slice — Unmatched track search and clear/recovery. Controlled server errors and seeded subscription exclusion remain.
 - **IV-F01**: Review-blocked — resolve the referenced business/authorization policy, then provision owned financial fixtures and fake outbound integrations. No test or passing coverage claimed.
 - **IV-F02**: Implemented slice — Required client/type/description, zero/negative amount and zero quantity validation with preserved note and stable list counts. Required dates, fractional quantity and all-lines boundaries remain.
@@ -23,7 +23,7 @@ This is a partial implementation. Passing executable slices never mark a whole p
 - **IV-F09**: Review-blocked — resolve the referenced business/authorization policy, then provision owned financial fixtures and fake outbound integrations. No test or passing coverage claimed.
 - **IV-F10**: Implemented slice — Cancel edited note and compare entire fresh invoice detail. Server rejection, rapid save and duplicate-payment variants remain.
 - **IV-F11**: Implemented slice — Multibyte note 65,538 bytes rejected with input retained. Accepted-note persistence and bulk-note limit remain.
-- **IV-P01**: Implemented slice — Pay dialog offered identities independently match due endpoint, all belong to selected client; cancel leaves fresh invoice details unchanged. Complete per-row amount/discount/selection expectations remain.
+- **IV-P01**: Implemented slice — Pay dialog offered identities independently match due endpoint, all belong to selected client (selected from client-billed invoices, independently of reseller rows); cancel leaves fresh invoice details unchanged. Complete per-row amount/discount/selection expectations remain.
 - **IV-P02**: Implemented slice — Select-all clearing produces unchecked invoices/zero total, restore selection and cancel preserves fresh invoice details. Individual selection arithmetic, no-selection submission denial, payments and fund balance verification remain.
 - **IV-P03**: Review-blocked — resolve the referenced business/authorization policy, then provision owned financial fixtures and fake outbound integrations. No test or passing coverage claimed.
 - **IV-P04**: Review-blocked — resolve the referenced business/authorization policy, then provision owned financial fixtures and fake outbound integrations. No test or passing coverage claimed.
@@ -65,3 +65,9 @@ This is a partial implementation. Passing executable slices never mark a whole p
 - Discount/due routes and partial allocation have unresolved source-level authorization/business questions in the parent ticket. No runtime vulnerability claim is made.
 - All profile/tenant checks use company CP/MK; no APP/platform substitution. Selected cross-tenant read denials do not prove full API tenant isolation.
 - Invalid saves/cancellations compare fresh API state but are not a complete independent ledger/notification oracle. No valid invoice/payment/discount mutation was performed.
+
+## Nullable-client contract maintenance — 2026-12-04
+
+`InvoiceResource` returns nullable `client` for reseller-billed invoices and exposes the billed party through `bill_to_type`/`bill_to` (`Invoices::billToSummary`). The test contract now models those fields explicitly. Mixed-list rows remain in list/count assertions. List and document payer assertions use the billed party; client-history and client-payment scenarios explicitly select a client-billed record. Relation filters require their own relevant relation rather than assuming every invoice has a client/zone. No application/backend behavior or financial mutation coverage changed.
+
+See `.ai/report.md` for the current task's exact execution results. Historical `EXECUTION.json` remains historical evidence; this maintenance does not promote whole parent scenarios to passing.

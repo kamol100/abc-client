@@ -1,35 +1,25 @@
-import { z } from "zod";
 import type { Page } from "@playwright/test";
 import { test, expect, requirePermissions, type Session } from "@/tests/e2e/clients/fixtures";
+import { InvoiceSchema, InvoiceListSchema, isClientInvoice, type Invoice } from "@/tests/e2e/invoices/contract";
 
-// Independent Laravel resource contract. UUID is returned as id, despite the
-// production InvoiceRowSchema's numeric id declaration. Do not coerce identity.
-const Money = z.coerce.number().finite();
-const InvoiceSchema = z.object({
-  id: z.string().uuid(), trackID: z.string().min(1), status: z.enum(["due", "paid", "partial", "partial_paid"]),
-  create_date: z.string(), due_date: z.string(), total_amount: Money,
-  after_discount_amount: Money, amount_paid: Money, discount: Money, line_total_discount: Money,
-  note: z.string().nullable().optional(), amount_due: Money.optional(),
-  client: z.object({ id: z.number(), uuid: z.string().uuid(), name: z.string() }),
-  invoice_type: z.object({ id: z.number(), name: z.string() }),
-  zone: z.object({ id: z.number(), name: z.string() }).nullable().optional(),
-  create_by: z.object({ id: z.number(), name: z.string() }).nullable().optional(),
-  lines: z.array(z.object({ description: z.string(), amount: Money, quantity: Money, discount: Money, total_amount: Money }).passthrough()).optional(),
-}).passthrough();
-const ListSchema = z.object({ data: z.array(InvoiceSchema), pagination: z.object({ total: z.number(), current_page: z.number(), total_pages: z.number() }).passthrough() });
-export type Invoice = z.infer<typeof InvoiceSchema>;
+export type { Invoice } from "@/tests/e2e/invoices/contract";
 export async function invoices(staff: Session, query = "") {
   requirePermissions(staff, "invoices.access");
-  return ListSchema.parse(await staff.get(`invoices${query ? `?${query}` : ""}`));
+  return InvoiceListSchema.parse(await staff.get(`invoices${query ? `?${query}` : ""}`));
 }
 export async function detail(staff: Session, id: string) {
   requirePermissions(staff, "invoices.show");
   return InvoiceSchema.parse(await staff.get(`invoices/${id}`));
 }
-export async function sample(staff: Session, status?: Invoice["status"]) {
+export async function sample(staff: Session, status?: Invoice["status"], accepts: (invoice: Invoice) => boolean = () => true) {
   const list = await invoices(staff, status ? `status=${status}` : "");
-  const candidate = [...list.data].sort((a, b) => a.id.localeCompare(b.id))[0];
-  if (!candidate) throw new Error(`Invoice checks require a visible ${status ?? "named"} invoice with client/type relations; provision local fixtures.`);
+  const candidate = list.data.filter(accepts).sort((a, b) => a.id.localeCompare(b.id))[0];
+  if (!candidate) throw new Error(`Invoice checks require a visible ${status ?? "named"} invoice matching this scenario's required relations; provision local fixtures.`);
+  return candidate;
+}
+export async function sampleClient(staff: Session, status?: Invoice["status"]) {
+  const candidate = await sample(staff, status, isClientInvoice);
+  if (!isClientInvoice(candidate)) throw new Error("Client-specific invoice checks require a client-billed invoice with a valid client relation.");
   return candidate;
 }
 export function row(page: Page, invoice: Invoice) {

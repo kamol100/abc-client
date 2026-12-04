@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
-import { test, expect, invoices, sample, row, assertRows, filters, select } from "@/tests/e2e/invoices/fixtures";
+import { test, expect, invoices, sample, sampleClient, row, assertRows, filters, select } from "@/tests/e2e/invoices/fixtures";
+import { invoicePayerName } from "@/tests/e2e/invoices/contract";
 
-// রিলোডের পর ইনভয়েসের পরিচয়, তারিখ, ক্লায়েন্ট, ধরন ও স্ট্যাটাস API-এর সঙ্গে মেলে কি না দেখি।
+// ক্লায়েন্ট বা রিসেলারকে বিল করা ইনভয়েসের পরিচয়, বিলপ্রাপক, তারিখ, ধরন ও স্ট্যাটাস API-এর সঙ্গে মেলে কি না দেখি।
 test("IV-L01 Invoice list: show saved invoice details and statuses after reload", async ({ page, staff }) => {
   const expected = await invoices(staff);
   expect(expected.data.length, "Seed at least one invoice").toBeGreaterThan(0);
@@ -11,7 +12,12 @@ test("IV-L01 Invoice list: show saved invoice details and statuses after reload"
   await expect(page.getByText(`Invoices (${expected.pagination.total})`, { exact: true })).toBeVisible();
   for (const item of expected.data) {
     const target = row(page, item);
-    await expect(target.getByText(item.client.name, { exact: true })).toBeVisible();
+    const payerName = invoicePayerName(item);
+    if (item.bill_to_type === "reseller") {
+      await expect(target.getByRole("cell").filter({ hasText: payerName })).toContainText(`${payerName} (Reseller)`);
+    } else {
+      await expect(target.getByText(payerName, { exact: true })).toBeVisible();
+    }
     await expect(target.getByText(item.invoice_type.name, { exact: true })).toBeVisible();
     await expect(target).toContainText(item.create_date);
     await expect(target).toContainText(item.due_date);
@@ -53,7 +59,7 @@ for (const [status, label] of [["due", "Due"], ["paid", "Paid"], ["partial", "Pa
 for (const [field, relation] of [["invoice_type_id", "invoice_type"], ["client_id", "client"], ["zone_id", "zone"]] as const) {
   // ইনভয়েসের ধরন, ক্লায়েন্ট বা জোন ফিল্টারে সঠিক ইনভয়েস আসে এবং অন্যগুলো বাদ যায় কি না দেখি।
   test(`IV-L02 Invoice ${field === 'invoice_type_id' ? 'type' : field === 'zone_id' ? 'zone' : 'client'} filter: show matching invoices and hide nonmatches`, async ({ page, staff }) => {
-    const item = await sample(staff);
+    const item = await sample(staff, undefined, invoice => invoice[relation] != null);
     const ref = item[relation];
     if (!ref) throw new Error(`Invoice fixture requires ${relation} for this filter check.`);
     const expected = await invoices(staff, `${field}=${ref.id}`);
@@ -122,10 +128,10 @@ test("IV-L03 Invoice pagination: show the correct page controls and invoice rows
 
 // নির্দিষ্ট ক্লায়েন্টের ইতিহাসে শুধু তার ইনভয়েস থাকে এবং রিলোডেও সীমা ঠিক থাকে কি না দেখি।
 test("IV-L05 Client invoice history: show only that client's invoices and retain the scope after reload", async ({ page, staff }) => {
-  const item = await sample(staff);
+  const item = await sampleClient(staff);
   const expected = await invoices(staff, `client_uuid=${item.client.uuid}`);
   expect(expected.data.length).toBeGreaterThan(0);
-  expect(expected.data.every(i => i.client.uuid === item.client.uuid)).toBe(true);
+  expect(expected.data.every(i => i.client?.uuid === item.client.uuid)).toBe(true);
   await page.goto(`/invoices/client/${item.client.uuid}`);
   await assertRows(page, expected.data);
   await page.reload();

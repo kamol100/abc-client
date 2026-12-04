@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { test, expect, sample, detail, row, requirePermissions } from "@/tests/e2e/invoices/fixtures";
+import { test, expect, sample, sampleClient, detail, row, requirePermissions } from "@/tests/e2e/invoices/fixtures";
 
 const DueSchema = z.object({ invoiceDue: z.array(z.object({
   uuid: z.string().uuid(), trackID: z.string(),
@@ -7,11 +7,11 @@ const DueSchema = z.object({ invoiceDue: z.array(z.object({
 })) });
 async function openPayment(page: Parameters<typeof row>[0], staff: Parameters<typeof sample>[0]) {
   requirePermissions(staff, "invoices.pay");
-  const item = await sample(staff, "due");
+  const item = await sampleClient(staff, "due");
   const due = DueSchema.parse(await staff.get(`invoice-due/${item.id}`));
   expect(due.invoiceDue.some(i => i.uuid === item.id)).toBe(true);
   const before = await Promise.all(due.invoiceDue.map(i => detail(staff, i.uuid)));
-  expect(before.every(i => i.client.uuid === item.client.uuid)).toBe(true);
+  expect(before.every(i => i.client?.uuid === item.client.uuid)).toBe(true);
   await page.goto("/invoices");
   await row(page, item).getByRole("button", { name: "Pay", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Pay Invoices", exact: true });

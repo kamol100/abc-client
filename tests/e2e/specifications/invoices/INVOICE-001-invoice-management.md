@@ -16,6 +16,8 @@ Existing `tests/unit/invoices/` covers columns, view/actions/documents, receipt/
 
 ## Observed contracts
 
+- Invoice lists can mix client-billed and reseller-billed records. `InvoiceResource` returns `client: null` for a reseller invoice; `bill_to_type`/`bill_to` identify the actual billed party. General list/document checks must preserve these rows. Client-specific history/collection checks require an explicit client-billed fixture and continue to reject wrong/null client identities in scoped results.
+
 - Paths below are relative to `/api/v1`. `GET /invoices` → `invoices.access`; `GET /invoices/{invoices}` → `invoices.show`; `POST /invoices` → `invoices.create`; `PUT /invoices/{invoices}` → `invoices.edit`; `DELETE /invoices/{invoices}` → `invoices.delete`.
 - Active row collection flow loads `GET /invoice-due/{invoice_uuid}` (`invoices.due`), then opens bulk collection for the client's returned outstanding invoices. This is not necessarily a single-invoice selection.
 - `POST /invoices/bulk-pay` → `invoices.pay`; statuses `paid` / `partial`. Invoice UUID array, fund, payment date, confirmation flag, optional note, and partial amount are submitted.
