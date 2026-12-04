@@ -163,3 +163,90 @@ describe("Invoice receipt with an advance", () => {
         expect(bn.invoice.receipt.advance_in_hand).toBeTruthy();
     });
 });
+
+/** A 500 bill cleared by a staff Advance Payment of 1000; the advance line took all of it. */
+const cleared = (id: number, advance_payment: InvoiceDetail["advance_payment"], wallet_balance = 0) => ({
+    ...adjusted,
+    id,
+    trackID: `INV-${id}`,
+    advance_amount: 500,
+    bill_amount: 500,
+    wallet_balance,
+    advance_payment,
+    lines: [
+        { description: "Internet bill", amount: 500, quantity: 1, total_amount: 500, discount: 0 },
+        { description: "Advance payment adjusted", amount: -500, quantity: 1, total_amount: -500, discount: 0 },
+    ],
+}) as InvoiceDetail;
+
+describe("Invoice receipt of a bill cleared by an advance payment", () => {
+    // ১০০০ টাকা অগ্রিম দিয়ে ৫০০ টাকার বিল মিটলে basic print-এ বিল ৫০০, পেইড ১০০০, বাকি ০ ও অগ্রিম ৫০০ দেখায় কি না যাচাই করি।
+    it("Basic print, 500 bill cleared by a 1000 advance payment: shows bill 500, paid 1000, due 0 and 500 advance in hand", () => {
+        const payment = { received: 1000, previous_advance: 0, bill: 500, due: 0, advance_left: 500, invoices: ["INV-28"] };
+        render(<InvoiceReceipt invoices={[cleared(28, payment)]} printSettings={basic} />);
+
+        expect(rowValue("invoice.receipt.total_bill")).toBe("500.00");
+        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("1,000.00");
+        expect(screen.queryByText("invoice.receipt.paid_and_discount_advance")).not.toBeInTheDocument();
+        expect(screen.queryByText("invoice.receipt.previous_advance")).not.toBeInTheDocument();
+        expect(rowValue("invoice.receipt.total_due")).toBe("0.00");
+        expect(rowValue("invoice.receipt.advance_in_hand")).toBe("500.00");
+    });
+
+    // পরে wallet খরচ হয়ে গেলেও পুনরায় print-এ পেমেন্টের সময়ের অগ্রিম ৫০০ দেখায়, এখনকার wallet ০ নয়, যাচাই করি।
+    it("Basic reprint after the wallet was spent: shows the 500 left by the payment, not the empty wallet", () => {
+        const payment = { received: 1000, previous_advance: 0, bill: 500, due: 0, advance_left: 500, invoices: ["INV-28"] };
+        render(<InvoiceReceipt invoices={[cleared(28, payment, 0)]} printSettings={basic} />);
+
+        expect(rowValue("invoice.receipt.advance_in_hand")).toBe("500.00");
+    });
+
+    // এক অগ্রিম পেমেন্টে দুই বিল মিটলে একটি বিল print করলেও দুই বিলের মোট, পুরো পেমেন্ট ও দুই invoice নম্বর দেখায় কি না যাচাই করি।
+    it("Basic print of one of two bills cleared by a 1500 payment: shows both bills 1000, paid 1500, 500 in hand and both numbers", () => {
+        const payment = { received: 1500, previous_advance: 0, bill: 1000, due: 0, advance_left: 500, invoices: ["INV-27", "INV-28"] };
+        render(<InvoiceReceipt invoices={[cleared(28, payment)]} printSettings={basic} />);
+
+        expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
+        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("1,500.00");
+        expect(rowValue("invoice.receipt.total_due")).toBe("0.00");
+        expect(rowValue("invoice.receipt.advance_in_hand")).toBe("500.00");
+        expect(screen.getByText(/^INV-27, INV-28 \//)).toBeInTheDocument();
+    });
+
+    // একই পেমেন্টের দুই বিল একসাথে print করলে পেমেন্ট একবারই গোনা হয় কি না যাচাই করি।
+    it("Basic print of both bills of one payment together: counts the payment once", () => {
+        const payment = { received: 1500, previous_advance: 0, bill: 1000, due: 0, advance_left: 500, invoices: ["INV-27", "INV-28"] };
+        render(<InvoiceReceipt invoices={[cleared(27, payment), cleared(28, payment)]} printSettings={basic} />);
+
+        expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
+        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("1,500.00");
+        expect(rowValue("invoice.receipt.advance_in_hand")).toBe("500.00");
+    });
+
+    // আগে থেকে wallet-এ ২০০ থাকলে "আগের অগ্রিম" লাইন দেখায় এবং হিসাব মেলে (১০০০ − ২০০ − ৫০০ = ৩০০ বাকি), যাচাই করি।
+    it("Basic print with 200 already in the wallet: shows previous advance 200, paid 500 and 300 still due", () => {
+        const payment = { received: 500, previous_advance: 200, bill: 1000, due: 300, advance_left: 0, invoices: ["INV-28"] };
+        render(<InvoiceReceipt invoices={[cleared(28, payment)]} printSettings={basic} />);
+
+        expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
+        expect(rowValue("invoice.receipt.previous_advance")).toBe("200.00");
+        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("500.00");
+        expect(rowValue("invoice.receipt.total_due")).toBe("300.00");
+        expect(screen.queryByText("invoice.receipt.advance_in_hand")).not.toBeInTheDocument();
+    });
+
+    // অগ্রিম পেমেন্ট ছাড়া অন্য বিলের সাথে একসাথে print করলে আগের মতো সাধারণ রসিদ ছাপে কি না যাচাই করি।
+    it("Basic print mixing a cleared bill with an ordinary one: prints the usual receipt", () => {
+        const payment = { received: 1000, previous_advance: 0, bill: 500, due: 0, advance_left: 500, invoices: ["INV-28"] };
+        render(<InvoiceReceipt invoices={[cleared(28, payment), adjusted]} printSettings={basic} />);
+
+        expect(rowValue("invoice.receipt.total_bill")).toBe("1,900.00");
+        expect(rowValue("invoice.receipt.paid_and_discount_advance")).toBe("1,900.00");
+    });
+
+    // আগের অগ্রিমের লেখা ইংরেজি ও বাংলা দুই ফাইলেই আছে কি না যাচাই করি।
+    it("Previous advance label: exists in both English and Bangla", () => {
+        expect(en.invoice.receipt.previous_advance).toBeTruthy();
+        expect(bn.invoice.receipt.previous_advance).toBeTruthy();
+    });
+});

@@ -376,6 +376,7 @@ const invoicePrintKey = (
             after_discount_amount: invoice.after_discount_amount ?? null,
             amount_paid: invoice.amount_paid ?? null,
             amount_due: invoice.amount_due ?? null,
+            advance_payment: invoice.advance_payment ?? null,
             client: invoice.client
                 ? {
                     sid: invoice.client.sid ?? null,
@@ -721,11 +722,13 @@ const InvoicePrintDialog: FC<InvoicePrintDialogProps> = ({
         if (!needsDue) return [];
         if (isDueFetching || isDueError || !dueItems) return undefined;
         const printed = new Set(printedInvoiceKeys);
+        // A bill cleared by the same advance payment is already in the receipt's totals.
+        const inAdvancePayment = new Set(invoices.flatMap((invoice) => invoice.advance_payment?.invoices ?? []));
         return dueItems
-            .filter((item) => !printed.has(item.uuid))
+            .filter((item) => !printed.has(item.uuid) && !(item.trackID && inAdvancePayment.has(item.trackID)))
             .map((item) => Math.max(item.after_discount_amount - item.amount_paid, 0))
             .filter((amount) => amount > 0);
-    }, [dueItems, isDueError, isDueFetching, needsDue, printedInvoiceKeys]);
+    }, [dueItems, invoices, isDueError, isDueFetching, needsDue, printedInvoiceKeys]);
 
     const prepareKey = useMemo(
         () => invoicePrintKey(invoices, otherDue ? receiptSettings : null, i18n.language, settings, otherDue),

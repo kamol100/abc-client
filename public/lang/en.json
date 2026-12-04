@@ -2359,6 +2359,7 @@
             "total_due": "Total Due",
             "other_due": "Other Due",
             "advance_in_hand": "Advance in Hand",
+            "previous_advance": "Previous Advance",
             "previous_paid": "Previous Paid",
             "taka": "Taka",
             "help": "HELP"

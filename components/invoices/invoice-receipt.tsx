@@ -17,7 +17,12 @@ import {
     type InvoicePrintDivider,
     type InvoicePrintSettings,
 } from "@/components/invoices/invoice-print-config";
-import { InvoiceDetail, isWalletRechargeInvoice, type InvoiceLine } from "@/components/invoices/invoice-type";
+import {
+    InvoiceDetail,
+    isWalletRechargeInvoice,
+    type InvoiceAdvancePayment,
+    type InvoiceLine,
+} from "@/components/invoices/invoice-type";
 
 type InvoiceReceiptProps = {
     invoices: InvoiceDetail[];
@@ -221,6 +226,7 @@ const BasicInvoiceReceipt = ({
     paidAndDiscount,
     totalDue,
     advanceInHand,
+    previousAdvance,
     showAmountInWords,
     showThankYou,
     showSupport,
@@ -251,6 +257,8 @@ const BasicInvoiceReceipt = ({
     totalDue: number;
     /** What the client still holds in the wallet. The row shows only above 0. */
     advanceInHand: number;
+    /** What the wallet held before this advance payment. The row shows only above 0. */
+    previousAdvance: number;
     showAmountInWords: boolean;
     showThankYou: boolean;
     showSupport: boolean;
@@ -345,6 +353,15 @@ const BasicInvoiceReceipt = ({
                         valueStyle={amountStyle}
                         inkClassName={inkClassName}
                     />
+                    {previousAdvance > 0 && (
+                        <BasicMoneyRow
+                            label={t("invoice.receipt.previous_advance")}
+                            value={formatMoney(previousAdvance, 2)}
+                            labelStyle={labelStyle}
+                            valueStyle={amountStyle}
+                            inkClassName={inkClassName}
+                        />
+                    )}
                     <BasicMoneyRow
                         label={paidAndDiscountLabel}
                         value={formatMoney(paidAndDiscount, 2)}
@@ -422,6 +439,40 @@ const BasicInvoiceReceipt = ({
             </div>
         </div>
     );
+};
+
+/**
+ * The staff Advance Payment behind the bills on a receipt, when every bill on it was
+ * cleared by one (the API sends `advance_payment`). A payment that cleared several
+ * bills is counted once; two payments add up. null when any bill has none: the
+ * receipt then prints the bills as usual.
+ */
+export const receiptAdvancePayment = (invoices: InvoiceDetail[]): InvoiceAdvancePayment | null => {
+    if (invoices.length === 0) return null;
+    const payments = new Map<string, InvoiceAdvancePayment>();
+    for (const invoice of invoices) {
+        const payment = invoice.advance_payment;
+        if (!payment) return null;
+        payments.set(`${payment.received}|${payment.invoices.join(",")}`, payment);
+    }
+    const sum: InvoiceAdvancePayment = {
+        received: 0,
+        previous_advance: 0,
+        bill: 0,
+        due: 0,
+        advance_left: 0,
+        invoices: [],
+    };
+    for (const payment of payments.values()) {
+        sum.received += toNumber(payment.received);
+        sum.previous_advance += toNumber(payment.previous_advance);
+        sum.bill += toNumber(payment.bill);
+        sum.due += toNumber(payment.due);
+        sum.advance_left += toNumber(payment.advance_left);
+        sum.invoices.push(...payment.invoices);
+    }
+    sum.invoices = Array.from(new Set(sum.invoices));
+    return sum;
 };
 
 /**
@@ -589,11 +640,18 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
         [safeInvoices],
     );
 
+    // Bills cleared by a staff Advance Payment: the basic receipt prints that payment,
+    // with every bill it cleared, as the client handed it over.
+    const advancePayment = useMemo(() => receiptAdvancePayment(safeInvoices), [safeInvoices]);
+
     const basicStamp = useMemo(() => {
-        const labels = invoiceGroups.map((group) => group.invoiceLabel).filter((label) => label.length > 0);
+        const labels = (advancePayment && advancePayment.invoices.length > 0
+            ? advancePayment.invoices
+            : invoiceGroups.map((group) => group.invoiceLabel)
+        ).filter((label) => label.length > 0);
         const invoiceLabel = labels.length > 0 ? labels.join(", ") : "—";
         return `${invoiceLabel} / ${formatBasicPrintedAt(printedAt ?? new Date())}`;
-    }, [invoiceGroups, printedAt]);
+    }, [advancePayment, invoiceGroups, printedAt]);
 
     const totals = useMemo(() => {
         const sum = {
@@ -740,13 +798,17 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                 clientPppoeUsernames={clientPppoeUsernames}
                 clientContacts={clientContacts}
                 totalBillLabel={t(showClientDue ? "invoice.receipt.total_due" : "invoice.receipt.total_bill")}
-                totalBill={totals.currentBill + otherDueTotal}
+                totalBill={(advancePayment ? advancePayment.bill : totals.currentBill) + otherDueTotal}
                 paidAndDiscountLabel={t(
-                    paidFromAdvance ? "invoice.receipt.paid_and_discount_advance" : "invoice.receipt.paid_and_discount",
+                    paidFromAdvance && !advancePayment
+                        ? "invoice.receipt.paid_and_discount_advance"
+                        : "invoice.receipt.paid_and_discount",
                 )}
-                paidAndDiscount={paidAndDiscount}
-                totalDue={totals.amountDue + otherDueTotal}
-                advanceInHand={advanceInHand}
+                paidAndDiscount={advancePayment ? advancePayment.received : paidAndDiscount}
+                totalDue={(advancePayment ? advancePayment.due : totals.amountDue) + otherDueTotal}
+                // As the payment left it, so a reprint shows the same.
+                advanceInHand={advancePayment ? advancePayment.advance_left : advanceInHand}
+                previousAdvance={advancePayment ? advancePayment.previous_advance : 0}
                 showAmountInWords={showAmountInWords}
                 showThankYou={showThankYou}
                 showSupport={showSupport}
