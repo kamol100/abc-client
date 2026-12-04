@@ -6,7 +6,7 @@ Checks: `scripts/ai/typecheck` passes; `vitest run tests/unit/data-table` 15 fil
 
 ## Unit tests: the 12 tests that failed on `master` pass again — 2026-12-04
 
-On `fix/failing-unit-tests`, not committed. Tests only: no app code changed. Each failure was a test left behind by an intentional code change, except two setup problems.
+Committed on `fix/failing-unit-tests` and merged locally into `master`, not pushed. Tests only: no app code changed. Each failure was a test left behind by an intentional code change, except two setup problems.
 
 - `client-map-rows.test.ts`: empty file added by accident in `9074fe3 phone copy`; deleted.
 - `client-dashboard-info`: customer ID and alternate phone were removed from the card in `e68b323`; the test now checks the ID is absent and expects one "—" (email).
