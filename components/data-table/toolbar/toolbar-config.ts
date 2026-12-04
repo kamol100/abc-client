@@ -50,6 +50,11 @@ export type ToolbarFeatures = {
   /** Fixed/full table layout toggle. Default true. */
   layoutToggle?: boolean;
   /**
+   * The page's ⚙ settings button (needs `page`). Default true. false keeps the
+   * page's filter position but hides ⚙, e.g. for the same list inside a dialog.
+   */
+  settings?: boolean;
+  /**
    * Desktop: the filter row (inline) or the panel under the toolbar, as the
    * page's company setting says. Mobile: bottom sheet (or simple search).
    */

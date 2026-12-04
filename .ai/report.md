@@ -1,3 +1,9 @@
+## Fund view dialog toolbar: only add, filter and columns — 2026-12-04
+
+Committed on `fix/fund-dialog-minimal-toolbar`, merged locally into `master`, not pushed. The fund transactions table inside the fund view dialog (`fund-column.tsx`) passes a new `minimalToolbar` prop, which turns off the ⚙ list settings button and the layout toggle. To hide ⚙ without losing the page's filter position (below panel), `ToolbarFeatures` gets `settings?: boolean` (default true); `data-table-toolbar.tsx` renders ⚙ only when it is not false. The full fund transactions page is unchanged.
+
+Checks: `scripts/ai/typecheck` passes; `vitest run tests/unit/data-table tests/unit/fund*` 80 tests pass. Not browser-checked (no working local login, as above).
+
 ## Filter panel (below position) fills its full width — 2026-12-04
 
 Committed on `fix/filter-panel-full-width`, merged locally into `master`, not pushed. One line in `components/data-table/toolbar/toolbar-filter.tsx`: the panel grid used viewport breakpoints up to 5 columns, so the fund transactions dialog (3 fields) used 3/5 of the row. It now uses `repeat(auto-fit, minmax(min(13rem,100%), 1fr))`: columns follow the panel width and empty tracks collapse, so fields stretch to fill. Applies to every list using the below filter position.

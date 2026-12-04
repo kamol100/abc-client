@@ -175,7 +175,7 @@ export function DataTableToolbar<TData>({
           items={endItems.filter((item) => !item.onlyInFilterRow)}
           columns={features.columns ?? false}
           layoutToggle={features.layoutToggle ?? true}
-          settings={page ? <SettingsButton section={listSettingsSection(page)} /> : null}
+          settings={page && features.settings !== false ? <SettingsButton section={listSettingsSection(page)} /> : null}
           beforeFilter={visibleItems(config.beforeFilter, isMobile)}
           filterReset={filterReset}
           filter={filterControl}

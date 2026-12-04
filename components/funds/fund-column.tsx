@@ -61,6 +61,7 @@ const FundActionsCell: FC<{ fund: FundRow }> = ({ fund }) => {
               queryKey={`fund-transactions-${fund.id}`}
               includeFundFilter={false}
               showFundColumn={false}
+              minimalToolbar
               fund={{
                 id: fund.id,
                 name: fund.name,
