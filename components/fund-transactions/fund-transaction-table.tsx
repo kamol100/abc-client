@@ -26,6 +26,8 @@ type FundTransactionTableProps = {
   includeFundFilter?: boolean;
   showFundColumn?: boolean;
   hideCreateAction?: boolean;
+  /** Only add, filter and columns: no ⚙ settings or layout toggle (e.g. inside a dialog). */
+  minimalToolbar?: boolean;
   fund?: FundTransactionTarget;
 };
 
@@ -35,6 +37,7 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
   includeFundFilter = true,
   showFundColumn = true,
   hideCreateAction = false,
+  minimalToolbar = false,
   fund,
 }) => {
   const { t } = useTranslation();
@@ -114,6 +117,8 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
     page: "fund_transactions",
     features: {
       columns: true,
+      settings: !minimalToolbar,
+      layoutToggle: !minimalToolbar,
       filter: toolbarOptions,
       add: CreateAction,
     },
