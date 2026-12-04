@@ -27,7 +27,6 @@ import {
   smsUnits,
   test,
   uniqueTemplate,
-  unsupportedTemplate,
   walletAvailable,
 } from "@/tests/e2e/sms-send/fixtures";
 
@@ -67,7 +66,8 @@ test("FT087-01 Live SMS preview: show one recipient, message units, and the wall
 test("FT087-01 Test SMS preview: show the quoted price as uncharged and leave the wallet unchanged", async ({ page, staff }) => {
   const before = await walletAvailable(staff);
   const { price } = await singleDraft(page, staff);
-  await page.getByRole("radio", { name: "Test Mode", exact: true }).check();
+  await page.locator('label[for="sms-send-mode-test"]').click();
+  await expect(page.getByRole("radio", { name: "Test Mode", exact: true })).toBeChecked();
   await expect(formMetric(page, "Total cost")).toHaveText(moneyText(price.total_cost));
   await expect(page.getByText("Not charged", { exact: true }).first()).toBeVisible();
   await sendButton(page, "test").click();
@@ -195,15 +195,20 @@ test("FT087-08 SMS quote rejection: show the preview error without reporting suc
   });
   expect(stored.status).toBe(422);
   expectMoney(await walletAvailable(staff), before);
-  const unsupported = unsupportedTemplate(await smsTemplates(staff));
-  if (!unsupported) return;
-  const listed = await smsClients(staff, clientQuery(unsupported));
-  if (!listed.pagination.total) return;
-  await openClientList(page, staff, unsupported);
-  await page.locator("#sms_body").fill(PREVIEW_BODY);
+  await singleDraft(page, staff);
+  // A browser cannot route the server's outbound API call. Fail the actual quote
+  // Server Action transport instead; no assumption about unsupported template types.
+  let blocked = false;
+  await page.route("**/sms-send", async route => {
+    if (route.request().method() === "POST" && route.request().headers()["next-action"]) {
+      blocked = true;
+      await route.abort("failed");
+    } else await route.continue();
+  });
   await sendButton(page).click();
+  await expect.poll(() => blocked).toBe(true);
   const dialog = confirmDialog(page);
-  await expect(dialog.getByRole("alert")).toHaveText("Could not calculate the SMS cost. Please try again.");
+  await expect(dialog.getByRole("alert")).toHaveText("Failed to fetch");
   await expect(dialog.getByRole("button", { name: "Confirm & Send SMS", exact: true })).toBeDisabled();
   await expect(page.getByText("SMS queued successfully", { exact: true })).toHaveCount(0);
   await cancelDialog(page);

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import { test, expect, openClientCreate, clientId, requirePermissions } from "@/tests/e2e/clients/fixtures";
 import { isolatedFixtures } from "@/tests/e2e/clients/environment";
 
@@ -67,9 +68,16 @@ test("CL-F10 Clear optional IP address: save an empty value and keep it empty wh
      await page.locator("#pppoe_password").fill(randomUUID());
      await page.locator("#phone").fill("01700000002");
      await page.getByRole("radio", { name: "No", exact: true }).check();
-     for (const [field, label] of [["network_id", fixture.network.name], ["package_id", fixture.package.name]]) {
-       await page.locator(`#react-select-${field}-input`).fill(label);
-       await page.getByRole("option", { name: label, exact: true }).click();
+     const packages = z.array(z.object({ id: z.coerce.number(), name: z.string() })).parse(await staff.get(`dropdown-network-packages/${fixture.network.id}`));
+     const matching = packages.filter(item => item.id === fixture.package.id);
+     expect(matching).toHaveLength(1);
+     for (const [field, label] of [["network_id", fixture.network.name], ["package_id", matching[0].name]]) {
+       await page.locator(`[id="${field}"]`).fill(label);
+       const option = field === "package_id"
+         ? page.getByRole("option").filter({ hasText: label })
+         : page.getByRole("option", { name: label, exact: true });
+       await expect(option).toHaveCount(1);
+       await option.click();
      }
      await page.getByRole("button", { name: "Save", exact: true }).click();
      await expect(page).toHaveURL(`${staff.baseURL}/clients`);

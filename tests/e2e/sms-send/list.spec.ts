@@ -79,12 +79,12 @@ test("FT087-05 SMS recipient status filter: show the selected status and hide th
     throw new Error("Status exclusion needs both an active and an inactive SMS client.");
   }
   await openClientList(page, staff, template);
-  await page.locator("#react-select-status-input").click();
+  await page.locator("#status").click();
   await page.getByRole("option", { name: "Active", exact: true }).click();
   await expectClientRows(page, active.data);
   expect(active.data.every((row) => row.status === 1)).toBe(true);
   await expect(clientRow(page, inactive.data[0])).toHaveCount(0);
-  await page.locator("#react-select-status-input").click();
+  await page.locator("#status").click();
   await page.getByRole("option", { name: "Inactive", exact: true }).click();
   await expectClientRows(page, inactive.data);
   await expect(clientRow(page, active.data[0])).toHaveCount(0);
@@ -99,8 +99,8 @@ test("FT087-05 SMS recipient zone filter: show clients in the selected zone and 
   const other = zones.find((row) => row.id !== client.zone?.id && row.name.trim().length > 0);
   if (!other) throw new Error("Zone exclusion needs a second zone.");
   await openClientList(page, staff, template);
-  await page.locator("#react-select-zone_id-input").click();
-  await page.locator("#react-select-zone_id-input").fill(client.zone.name);
+  await page.locator("#zone_id").click();
+  await page.locator("#zone_id").fill(client.zone.name);
   await page.getByRole("option", { name: client.zone.name, exact: true }).click();
   const expected = await smsClients(staff, clientQuery(template, `zone_id=${client.zone.id}`));
   expect(expected.pagination.total).toBeGreaterThan(0);
@@ -108,8 +108,8 @@ test("FT087-05 SMS recipient zone filter: show clients in the selected zone and 
   await expectClientRows(page, expected.data);
   const elsewhere = await smsClients(staff, clientQuery(template, `zone_id=${other.id}`));
   expect(elsewhere.data.some((row) => row.cid === client.cid)).toBe(false);
-  await page.locator("#react-select-zone_id-input").click();
-  await page.locator("#react-select-zone_id-input").fill(other.name);
+  await page.locator("#zone_id").click();
+  await page.locator("#zone_id").fill(other.name);
   await page.getByRole("option", { name: other.name, exact: true }).click();
   await expectClientRows(page, elsewhere.data);
   await expect(clientRow(page, client)).toHaveCount(0);
@@ -126,10 +126,10 @@ test("FT087-05 Combined SMS recipient filters: match Client ID, status, and netw
   const query = `any=${encodeURIComponent(client.pppoe_username)}&status=${status}&network_id=${client.network.id}`;
   await openClientList(page, staff, template);
   await page.locator("#any").fill(client.pppoe_username);
-  await page.locator("#react-select-status-input").click();
+  await page.locator("#status").click();
   await page.getByRole("option", { name: status === 1 ? "Active" : "Inactive", exact: true }).click();
-  await page.locator("#react-select-network_id-input").click();
-  await page.locator("#react-select-network_id-input").fill(client.network.name);
+  await page.locator("#network_id").click();
+  await page.locator("#network_id").fill(client.network.name);
   await page.getByRole("option", { name: client.network.name, exact: true }).click();
   const expected = await expectFiltered(page, staff, template, query, client);
   expect(expected.data.every((row) => row.status === status && row.network?.id === client.network?.id)).toBe(true);

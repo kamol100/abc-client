@@ -44,3 +44,10 @@ The browser fixture is real Laravel plus Next.js, using SQLite `:memory:` and fa
 The final source-matched run passed all 50 browser/API acceptance cases with no skips or flaky results. Backend product regressions passed 70 tests and 283 assertions; Pint and PHPStan passed on all 17 changed backend files. Product unit tests passed nine tests. Typecheck passed. The full frontend check ran 769 tests: 749 passed and 20 failed; an isolated archive of HEAD reproduced the same 20 failures and failure headings.
 
 The expanded product register records 51 evidence-backed passes (including the separate reseller backend case), one blocked real-database concurrency case, 100% review readiness, 98.08% recorded scenario pass coverage, 96.77% critical coverage, and all six routes executed. The overall release target is **not** marked met because critical database concurrency remains unverified. The global inventory checker separately stops on three existing unmapped Help Management pages, also reproduced against HEAD; product links, hashes, scenario references and route mappings were checked independently.
+
+
+## Test maintenance and confirmed pricing mismatch — 2026-12-04
+
+The stock invoice test now resolves the actual queued line description (`<product> (VAT 10%)`) instead of concluding that no invoice was queued. The user reconfirmed the November 19 rule: quantity 2 at BDT 150 with VAT 10% and a BDT 20 discount must queue base BDT 300 / payable BDT 280. Current `ProductStockService` queues BDT 330 / BDT 310. Keep this regression failing and report the backend mismatch; changing product behavior is a separate task. The temporary VAT-inclusive test expectation used during investigation was rejected and restored before delivery.
+
+Other maintenance updates preserve existing checks: validation failures use 422 and assert stock rollback; the vendor field is `vendor_id`; report totals use the current BDT display; and date selection avoids clearing an already selected default. No product application/backend code changed.

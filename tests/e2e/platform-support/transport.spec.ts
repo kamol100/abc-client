@@ -22,8 +22,8 @@ test("PS-E06 Support image attachment: save one test image through the browser a
       const dialog = page.getByRole("dialog", { name: "Report an issue" });
       await expect(dialog).toBeVisible();
       await expect(dialog.locator("[name=subject]")).toHaveCount(0);
-      await chooseDropdown(page, "category", "Mobile app issue");
-      await chooseDropdown(page, "priority", "Normal");
+      await chooseDropdown(page, "category", "Mobile app issue", false);
+      await chooseDropdown(page, "priority", "Normal", false);
       const message = `Disposable ${fixture.disposableDatabase} ${randomUUID().slice(0, 8)}`;
       const editor = dialog.getByRole("textbox", { name: "Message" });
       await editor.click();

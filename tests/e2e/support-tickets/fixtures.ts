@@ -82,10 +82,10 @@ export function requirePermissions(session: Session, ...permissions: string[]) {
   }
 }
 
-export async function chooseDropdown(page: Page, fieldName: string, label: string) {
-  const input = page.locator(`#react-select-${fieldName}-input`);
+export async function chooseDropdown(page: Page, fieldName: string, label: string, searchable = true) {
+  const input = page.locator(`[id="${fieldName}"]`);
   await input.click();
-  await input.fill(label);
+  if (searchable) await input.fill(label);
   const option = page.getByRole("option", { name: label, exact: true });
   await expect(option).toBeVisible();
   await option.click();
@@ -94,7 +94,7 @@ export async function chooseDropdown(page: Page, fieldName: string, label: strin
 export async function openTicketFilters(page: Page) {
   const input = page.locator("#ticket_id");
   if (!(await input.isVisible())) {
-    await page.getByRole("button").filter({ has: page.locator("svg.lucide-funnel") }).click();
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
   }
   await expect(input).toBeVisible();
 }

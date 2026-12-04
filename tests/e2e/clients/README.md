@@ -6,9 +6,9 @@ Read `tests/e2e/AGENTS.md` and the client specification first.
 
 `npm run test:e2e` runs all root-level `playwright*.config.ts` suites, including legacy, clients (both projects), and support tickets. Each suite retains its own configuration and runs even if another fails; the overall command fails if any suite fails. `npm run test:e2e -- --list` lists every suite. New feature suites must use a root-level `playwright.<feature>.config.ts` file with a distinct test directory and report directory. `npm run test:e2e:ui` opens each suite UI sequentially (close one to open the next).
 
-`npm run test:e2e:clients` selects only the nonmutating client project. The full command includes the four isolated mutation tests: without the prerequisites below, those tests fail explicitly rather than being silently excluded.
+`npm run test:e2e:clients` selects only the nonmutating client project. The full command runs client reads on the configured tenant and provisions a separate scratch app/SQLite fixture for all four mutation tests. Direct Playwright mutation commands still fail explicitly when fixture prerequisites are missing.
 
-`npm run test:e2e:clients:isolated` selects the four mutation tests and still requires the isolated fixture prerequisites below. `npm run test:e2e:legacy` retains the older auth/vendor/zone suite with its existing configuration and prerequisites; it collects only root-level specs, excluding feature suites with their own configs. No existing legacy tests were deleted or claimed passing.
+`npm run test:e2e:clients:isolated` automatically provisions and runs all four mutation tests through `scripts/run-isolated-workflows-e2e.mjs clients`. `npm run test:e2e:legacy` retains the older auth/vendor/zone suite with its existing configuration and prerequisites; it collects only root-level specs, excluding feature suites with their own configs. No existing legacy tests were deleted or claimed passing.
 
 ## Nonmutating local checks
 
@@ -31,10 +31,12 @@ E2E_CLIENT_MUTATIONS=1 E2E_CLIENT_FIXTURE_FILE=/absolute/path/client-fixtures.js
 
 Both variables are required. Without them, mutation preflight fails explicitly before any client mutation. Running config without `--project` selects both projects, including this prerequisite check. No unconditional skips are used.
 
-Use a separately provisioned disposable database, fake router and fake SMS/Telegram/notification adapters. The booleans below are operator attestations, not automatic detection that integrations are fake. Do not assert them for a shared/live setup. Example fixture shape (replace synthetic labels/IDs with actual isolated fixtures):
+Use a separately provisioned disposable database, fake router and fake SMS/Telegram/notification adapters. The standard runner obtains these fields only after the backend TestCase has verified SQLite `:memory:` and installed fake integrations. For manually provisioned targets, the booleans remain operator attestations; the file's app/API origins must match the selected targets. Do not assert them for a shared/live setup. Example fixture shape (replace synthetic labels/IDs with actual isolated fixtures):
 
 ```json
 {
+  "baseURL": "http://cp.isp.test:54321",
+  "backendURL": "http://127.0.0.1:54322",
   "isolatedDatabase": true,
   "fakeRouterAndNotifications": true,
   "tenant": "cp",
@@ -52,7 +54,7 @@ Use a separately provisioned disposable database, fake router and fake SMS/Teleg
 
 No writable company/reseller IDs are allowed in fixture payload. Network/package IDs must belong to selected tenant and use fake transport. Fixture creation generates unique name/PPPoE/password, disables client SMS flags and cable invoice, resolves returned client by unique PPPoE (store API returns a message, not UUID), and creates its own edit target. Teardown deletes only owned client then archived record. Persona needs clients.create/show/edit/delete and archived-clients.delete for those cases. If dependent records prevent cleanup, preserve diagnostic identity and investigate; never delete unrelated data to force cleanup.
 
-Implemented mutation cases: UI create and fresh detail verification; edit hydration/name/billing preservation; cancel edit; optional IP clearing. They remain unexecuted until isolated fixture prerequisites are supplied.
+Implemented mutation cases: UI create and fresh detail verification; edit hydration/name/billing preservation; cancel edit; optional IP clearing. All four were executed successfully with the automated SQLite/fake integration runner on 2026-12-04; see `.ai/report.md` for exact evidence.
 
 ## Limits and diagnostics
 

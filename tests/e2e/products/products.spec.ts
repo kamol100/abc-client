@@ -169,7 +169,7 @@ test("FT051-03-c Competing stock-out requests: prevent total issues from exceedi
   const incoming = await lot(request, headers, product.id);
   const payload = outPayload({ product_id: product.product_id, productin_id: incoming.productin_id }, 7);
   const responses = await Promise.all([request.post(api("products-out"), { headers, data: payload }), request.post(api("products-out"), { headers, data: payload })]);
-  expect(responses.map((r) => r.status()).sort()).toEqual([200, 405]);
+  expect(responses.map((r) => r.status()).sort()).toEqual([200, 422]);
   const result = await request.get(api(`products-out/${product.id}`), { headers });
   expect((await result.json()).data.reports.quantity).toBe(7);
 });
@@ -229,7 +229,11 @@ async function choose(page: Page, id: string, name: string | RegExp) {
 async function pickToday(page: Page, label: RegExp) {
   await page.getByRole("button", { name: label }).click();
   const date = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Dhaka" });
-  await page.locator(`button[data-day="${date}"]`).click();
+  const today = page.locator(`button[data-day="${date}"]`);
+  // Clicking an already selected single date clears it; preserve the actual default.
+  if (await today.getAttribute("data-selected-single") !== "true") await today.click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("grid")).toHaveCount(0);
 }
 
 // ফর্মের স্টক ইন ও আউটে সঠিক পরিমাণ ও খরচ সেভ হয় কিন্তু ইনভয়েস তৈরি হয় না কি না দেখি।
@@ -242,7 +246,7 @@ test("FT051-02-a Stock in and out: save exact quantities and the expense without
   await pickToday(page, /^Purchase Date/);
   await page.locator("#voucher").fill("UI-MOVEMENT-3");
   await choose(page, "expense.expense_type_id", "Product Test Purchase");
-  await choose(page, "expense.vendor_id", "Product Test Vendor");
+  await choose(page, "vendor_id", "Product Test Vendor");
   await page.locator('[id="expense.amount"]').fill("300");
   await page.locator('[id="product.0.brand"]').fill("UI stock");
   await page.locator('[id="product.0.quantity"]').fill("3");
@@ -470,7 +474,7 @@ test("FT051-03-d Invalid serial stock-out: reject reused serials and mismatched 
   expect(snapshot.product_outs.filter((r) => r.product_id === product.product_id)).toHaveLength(1);
 });
 
-// স্টক আউটের ইনভয়েসে অনুমোদিত মূল দাম থেকে ছাড় বাদ দিয়ে হিসাব হয় কি না দেখি।
+// পূর্বে অনুমোদিত নিয়ম অনুযায়ী VAT ছাড়া ২×১৫০ থেকে ২০ টাকা ছাড়ে ২৮০ টাকার ইনভয়েস হয় কি না দেখি।
 test("FT051-02-b Stock-out invoice: calculate the total using base price minus discount", async ({ request }) => {
   const headers = await auth(request);
   const product = await createProduct(request, headers, "Invoice calculation sentinel");
@@ -482,7 +486,7 @@ test("FT051-02-b Stock-out invoice: calculate the total using base price minus d
     product: [{ ...payload.product[0], vat: 10, discount: 20, total_price: 310 }] };
   expect((await request.post(api("products-out"), { headers, data })).status()).toBe(200);
   const snapshot = await state(request);
-  const invoices = snapshot.queuedInvoices.filter((r) => r.client_id === f.client && (r.lines as { description: string }[]).some((line) => line.description === product.name));
+  const invoices = snapshot.queuedInvoices.filter((r) => r.client_id === f.client && (r.lines as { description: string }[]).some((line) => line.description === `${product.name} (VAT 10%)`));
   expect(invoices).toHaveLength(1);
   expect(invoices[0]).toMatchObject({ total_amount: 300, after_discount_amount: 280, line_total_discount: 20 });
   expect(snapshot.product_ins.find((r) => r.id === incoming.productin_id)).toMatchObject({ quantity_remaining: 1 });
@@ -496,7 +500,9 @@ test("FT051-03-e Failed multi-line stock-out: roll back earlier lines and preser
   const incoming = await lot(request, headers, product.id);
   const payload = outPayload({ product_id: product.product_id, productin_id: incoming.productin_id }, 2);
   const data = { ...payload, product: [payload.product[0], payload.product[0]] };
-  expect((await request.post(api("products-out"), { headers, data })).status()).toBe(405);
+  const rejected = await request.post(api("products-out"), { headers, data });
+  expect(rejected.status()).toBe(422);
+  expect(JSON.stringify(await rejected.json())).toContain("product.1.quantity");
   const snapshot = await state(request);
   expect(snapshot.product_outs.filter((r) => r.product_id === product.product_id)).toHaveLength(0);
   expect(snapshot.product_ins.find((r) => r.id === incoming.productin_id)).toMatchObject({ quantity_remaining: 3 });
@@ -566,9 +572,11 @@ test("FT051-10-12 Switch to a restricted product user: keep write controls hidde
 test("FT051-13 Product forms on mobile: support keyboard use, English/Bangla, and light/dark themes", async ({ browser }, testInfo) => {
   const { page, context } = await login(browser);
   await page.setViewportSize({ width: 393, height: 852 });
+  await page.waitForLoadState("networkidle");
   const add = page.getByRole("button", { name: "Add Product", exact: true });
   await add.focus();
-  await page.keyboard.press("Enter");
+  await expect(add).toBeFocused();
+  await add.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Add Product", exact: true });
   await expect(dialog.locator("#name")).toBeFocused();
   const bounds = await dialog.boundingBox();
@@ -698,10 +706,10 @@ test("FT051-06-reports Stock report pagination: retain totals for the complete f
   await page.getByRole("button", { name: "Filter", exact: true }).click();
   await choose(page, "product_id", new RegExp(product.name));
   await expect(page.getByRole("row")).toHaveCount(11);
-  await expect(page.getByText("৳2,400", { exact: true })).toBeVisible();
+  await expect(page.getByText("BDT 2,400.00", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Go to next page", exact: true }).click();
   await expect(page.getByRole("row")).toHaveCount(3);
-  await expect(page.getByText("৳2,400", { exact: true })).toBeVisible();
+  await expect(page.getByText("BDT 2,400.00", { exact: true })).toBeVisible();
   await context.close();
 });
 

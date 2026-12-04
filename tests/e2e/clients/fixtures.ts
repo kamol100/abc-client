@@ -49,7 +49,7 @@ export async function searchClients(page: Page, value: string) {
   if (!(await input.isVisible())) {
     // Desktop filter trigger currently has no accessible name. Scope by its specific
     // rendered icon until the shared FormFilter supplies an aria-label.
-    await page.getByRole("button").filter({ has: page.locator("svg.lucide-funnel") }).click();
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
   }
   await expect(input).toBeVisible();
   await input.fill(value);

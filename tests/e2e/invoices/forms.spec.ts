@@ -49,8 +49,8 @@ test("IV-F04 New invoice: default to Due, today's dates, and no SMS; cancel with
   await createForm(page, staff);
   await expect(page.locator('[id="lines.0.quantity"]')).toHaveValue("1");
   await expect(page.getByRole("radio", { name: "No", exact: true })).toBeChecked();
-  await expect(page.locator("#react-select-status-input").locator("..").locator("..")).toContainText("Due");
-  await expect(page.locator("#react-select-fund_id-input")).toHaveCount(0);
+  await expect(page.locator("#status").locator("..").locator("..")).toContainText("Due");
+  await expect(page.locator("#fund_id")).toHaveCount(0);
   await expect(page.locator("#partial_amount")).toHaveCount(0);
   const today = await page.evaluate(() => new Intl.DateTimeFormat("en-US", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date()));
   // Actual date widget formatting is asserted independently of application helpers.
@@ -67,13 +67,13 @@ for (const [status, label] of [["paid", "Paid"], ["partial_paid", "Partial Paid"
   test(`IV-F07 Invoice status - ${label}: require payment details and hide them when switched to Due`, async ({ page, staff }) => {
     await createForm(page, staff);
     await select(page, "status", label);
-    await expect(page.locator("#react-select-fund_id-input")).toBeVisible();
+    await expect(page.locator("#fund_id")).toBeVisible();
     if (status === "partial_paid") await expect(page.locator("#partial_amount")).toBeVisible();
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Payment method is required", { exact: true })).toBeVisible();
     if (status === "partial_paid") await expect(page.getByText("Amount must be greater than 0", { exact: true })).toHaveCount(2);
     await select(page, "status", "Due");
-    await expect(page.locator("#react-select-fund_id-input")).toHaveCount(0);
+    await expect(page.locator("#fund_id")).toHaveCount(0);
     await expect(page.locator("#partial_amount")).toHaveCount(0);
     await expect(page).toHaveURL(`${staff.baseURL}/invoices/create`);
   });

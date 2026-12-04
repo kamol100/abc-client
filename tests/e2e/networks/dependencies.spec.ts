@@ -93,7 +93,7 @@ test("NW-D04 Network choices: use valid IDs and show saved network names in clie
 });
 
 async function expectDropdownNames(page: Page, names: string[]) {
-  await page.locator("#react-select-network_id-input").click();
+  await page.locator("#network_id").click();
   for (const name of names) {
     await expect(page.getByRole("option", { name, exact: true })).toBeVisible();
   }
@@ -113,7 +113,7 @@ test("NW-R02 Network page on mobile: keep filters, create action, and connection
   await expect(page.getByText(Number(network.status ?? 0) === 1 ? "Active" : "Inactive", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Connected", { exact: true }).or(page.getByText("Disconnected", { exact: true })).first()).toBeVisible();
   await expect(page.getByRole("button").filter({ has: page.locator("svg.lucide-plus") })).toBeVisible();
-  await page.getByRole("button").filter({ has: page.locator("svg.lucide-funnel") }).click();
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
   const name = page.locator("#name");
   await expect(name).toBeVisible();
   await name.focus();

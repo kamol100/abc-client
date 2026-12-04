@@ -381,9 +381,9 @@ test.describe.serial("disposable ISP referral acceptance", () => {
     let failFilteredRequest = true;
     let releaseRequest = () => {};
     const paused = new Promise<void>((resolve) => { releaseRequest = resolve; });
-    await reseller.route("**/referrals", async (route) => {
+    await reseller.route("**/api/proxy/v1/referrals?*", async (route) => {
       const request = route.request();
-      if (!failFilteredRequest || request.method() !== "POST" || !request.postData()?.includes("status=rejected")) {
+      if (!failFilteredRequest || request.method() !== "GET" || new URL(request.url()).searchParams.get("status") !== "rejected") {
         await route.continue();
         return;
       }
@@ -393,7 +393,10 @@ test.describe.serial("disposable ISP referral acceptance", () => {
     });
     const header = reseller.getByRole("heading", { name: "My referrals" });
     const beforeFilter = await header.boundingBox();
-    await reseller.getByLabel("Filter by status").selectOption("rejected");
+    const status = reseller.getByRole("combobox", { name: "Filter by status" });
+    await status.focus();
+    await status.press("ArrowDown");
+    await reseller.getByRole("option", { name: "Rejected", exact: true }).click();
     try {
       await expect.poll(() => heldRequest).toBe(true);
       await expect(referralRow(reseller, directSale)).toBeVisible();
@@ -406,7 +409,7 @@ test.describe.serial("disposable ISP referral acceptance", () => {
     await reseller.getByRole("button", { name: "Retry", exact: true }).click();
     await expect(referralRow(reseller, "RF Rejected Lead")).toBeVisible();
     await expect(referralRow(reseller, directSale)).toHaveCount(0);
-    await reseller.unroute("**/referrals");
+    await reseller.unroute("**/api/proxy/v1/referrals?*");
     const view = referralRow(reseller, "RF Rejected Lead").getByRole("button", { name: "Referral details" });
     const before = await reseller.evaluate(() => window.scrollY);
     await view.focus();

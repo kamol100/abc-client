@@ -124,8 +124,8 @@ export async function expectReportFigures(
   page: Page,
   reports: { total_amount: number; pending_amount: number },
 ) {
-  const total = page.getByText("Total Expense", { exact: true }).locator("..").locator(".sr-only");
-  const pending = page.getByText("Total Pending", { exact: true }).locator("..").locator(".sr-only");
+  const total = page.locator("dl > div").filter({ has: page.locator("dt").getByText("Total Expense", { exact: true }) }).locator("dd .sr-only");
+  const pending = page.locator("dl > div").filter({ has: page.locator("dt").getByText("Total Pending", { exact: true }) }).locator("dd .sr-only");
   await expect(total).toHaveText(bdt(reports.total_amount));
   await expect(pending).toHaveText(bdt(reports.pending_amount));
 }
@@ -133,13 +133,13 @@ export async function expectReportFigures(
 export async function openFilters(page: Page) {
   const search = page.locator("#any");
   if (!(await search.isVisible())) {
-    await page.getByRole("button").filter({ has: page.locator("svg.lucide-funnel") }).click();
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
   }
   await expect(search).toBeVisible();
 }
 
 export async function chooseOption(page: Page, field: string, label: string, searchable = true) {
-  const input = page.locator(`#react-select-${field}-input`);
+  const input = page.locator(`[id="${field}"]`);
   await input.click();
   if (searchable) await input.fill(label);
   const option = page.getByRole("option", { name: label, exact: true });
@@ -148,7 +148,7 @@ export async function chooseOption(page: Page, field: string, label: string, sea
 }
 
 export async function chooseNamedOption(page: Page, field: string, options: Choice[]): Promise<Choice> {
-  const input = page.locator(`#react-select-${field}-input`).last();
+  const input = page.locator(`[id="${field}"]`).last();
   for (const choice of options) {
     await input.click({ force: true });
     await input.fill(choice.name);

@@ -47,8 +47,9 @@ test("FT087-13 Send SMS on mobile: support keyboard use, Bangla, and dark theme"
   await page.getByRole("button", { name: "Customize theme", exact: true }).click();
   await page.getByRole("radio", { name: "Dark", exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await expect(page.getByRole("heading", { name: "Send SMS", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: /themes/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Send SMS", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.getByRole("heading", { name: "Send SMS", exact: true })).toBeVisible();

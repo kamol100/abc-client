@@ -32,7 +32,11 @@ for (const config of configs) {
   const fixtureRunner = fixtureRunners[config];
   const command = fixtureRunner
     ? [fixtureRunner, ...args]
+    : config === "playwright.platform-support.config.ts"
+      ? ["scripts/run-isolated-workflows-e2e.mjs", "platform-support", ...args]
     : [cli, "test", `--config=${config}`, ...args];
+  // Client reads stay on the configured tenant; mutations get a separate scratch app/database.
+  if (config === "playwright.clients.config.ts") command.splice(3, 0, "--project=clients-chromium");
   const result = spawnSync(process.execPath, command, {
     cwd: root,
     env: process.env,
@@ -45,6 +49,15 @@ for (const config of configs) {
   if (result.error) console.error(`Unable to run ${config}: ${result.error.message}`);
   results.push(`${config}: ${succeeded ? "completed" : "failed"}`);
   failed ||= !succeeded;
+  if (config === "playwright.clients.config.ts") {
+    const isolated = spawnSync(process.execPath, ["scripts/run-isolated-workflows-e2e.mjs", "clients", ...args], {
+      cwd: root, env: process.env, stdio: "inherit",
+    });
+    if (isolated.signal === "SIGINT" || isolated.signal === "SIGTERM") process.exit(isolated.signal === "SIGINT" ? 130 : 143);
+    const isolatedSucceeded = !isolated.error && isolated.status === 0;
+    results.push(`clients-isolated: ${isolatedSucceeded ? "completed" : "failed"}`);
+    failed ||= !isolatedSucceeded;
+  }
 }
 
 console.log(`\nPlaywright suite results:\n${results.join("\n")}`);

@@ -22,12 +22,18 @@ test("PS-E14 Help articles: show published content, switch language, and hide un
   await page.getByRole("tab", { name: "Videos" }).click();
   await expect(page.getByText("No video is configured.", { exact: true })).toBeVisible();
 
-  const query = "q".repeat(81);
+  const query = "q".repeat(80);
   await page.goto("/help");
+  await expect(page.locator("#help-search")).toHaveAttribute("maxlength", "80");
+  // Do not rely on overlong typing bypassing the input's own length limit.
+  await page.route("**/api/help/search?*", route => route.fulfill({
+    status: 503, contentType: "application/json", body: JSON.stringify({ success: false, code: "unavailable" }),
+  }));
   await page.locator("#help-search").fill(query);
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.locator("p[role='alert']")).toContainText("Help could not be loaded.");
+  await expect(page.getByRole("alert").filter({ hasText: "Help could not be loaded." })).toBeVisible();
   await expect(page.getByRole("heading", { name: query })).toHaveCount(0);
+  await page.unroute("**/api/help/search?*");
 
   const missing = await page.goto("/help/not-a-published-article");
   expect(missing?.status()).toBe(404);

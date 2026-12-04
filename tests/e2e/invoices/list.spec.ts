@@ -9,7 +9,8 @@ test("IV-L01 Invoice list: show saved invoice details and statuses after reload"
   expect(expected.data.length, "Seed at least one invoice").toBeGreaterThan(0);
   await page.goto("/invoices");
   await assertRows(page, expected.data);
-  await expect(page.getByText(`Invoices (${expected.pagination.total})`, { exact: true })).toBeVisible();
+  const countTitle = `Invoices (${expected.pagination.total})`;
+  await expect(page.getByText(countTitle, { exact: true }).or(page.getByTitle(countTitle, { exact: true }))).toBeVisible();
   for (const item of expected.data) {
     const target = row(page, item);
     const payerName = invoicePayerName(item);
