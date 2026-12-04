@@ -1521,6 +1521,7 @@
                 "deactivate": "নিষ্ক্রিয় করুন"
             },
             "settings": {
+                "open_mode": "ক্লায়েন্ট ভিউ খুলবে",
                 "list_layout": "ক্লায়েন্ট ডিটেইলসের তালিকা",
                 "list_layout_page": "লম্বা পেজ",
                 "list_layout_tabs": "ট্যাব",
@@ -6088,9 +6089,6 @@
             "payment_deadline": {
                 "label": "পেমেন্ট ডেডলাইন",
                 "placeholder": "পেমেন্ট ডেডলাইন নির্বাচন করুন"
-            },
-            "client_view_open_mode": {
-                "label": "ক্লায়েন্ট ভিউ খুলবে"
             },
             "logout_on_browser_close": {
                 "label": "ব্রাউজার বন্ধ করলে স্বয়ংক্রিয়ভাবে লগআউট",

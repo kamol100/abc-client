@@ -20,7 +20,9 @@ vi.mock("next/navigation", () => ({
     useSearchParams: () => new URLSearchParams(nav.search),
 }));
 
-vi.mock("@/context/app-provider", () => ({
+// Only the hooks the test controls are replaced; the rest is the real provider module.
+vi.mock("@/context/app-provider", async (original) => ({
+    ...(await original<typeof import("@/context/app-provider")>()),
     useSettings: () => ({ settings: { client_view_open_mode: app.mode } }),
     usePermissions: () => ({ hasPermission: (name: string) => name === "clients.show" && app.allowed }),
 }));

@@ -10,6 +10,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
+import { isClientViewMode } from "@/components/clients/view-mode/client-view-mode";
 import type {
   AppData,
   AppPermission,
@@ -101,6 +102,7 @@ export function usePermissions(): PermissionsContextValue {
 export const DEFAULT_CLIENT_VIEW_SETTINGS: ClientViewAccountSettings = {
   list_layout: "page",
   button_style: "icons",
+  open_mode: null,
   pinned_clients: [],
 };
 
@@ -111,6 +113,7 @@ export function toClientViewSettings(
   return {
     list_layout: raw?.list_layout === "tabs" ? "tabs" : "page",
     button_style: raw?.button_style === "labels" ? "labels" : "icons",
+    open_mode: isClientViewMode(raw?.open_mode) ? raw.open_mode : null,
     pinned_clients: Array.isArray(raw?.pinned_clients)
       ? raw.pinned_clients.filter((pin) => typeof pin?.id === "string" && pin.id !== "")
       : [],

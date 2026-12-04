@@ -1521,6 +1521,7 @@
                 "deactivate": "Deactivate"
             },
             "settings": {
+                "open_mode": "Open client view in",
                 "list_layout": "Client details lists",
                 "list_layout_page": "Long page",
                 "list_layout_tabs": "Tabs",
@@ -6088,9 +6089,6 @@
             "payment_deadline": {
                 "label": "Payment Deadline",
                 "placeholder": "Select payment deadline"
-            },
-            "client_view_open_mode": {
-                "label": "Open client view in"
             },
             "logout_on_browser_close": {
                 "label": "Log out automatically when the browser is closed",

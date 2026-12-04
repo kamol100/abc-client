@@ -36,7 +36,9 @@ vi.mock("next/link", () => ({
     ),
 }));
 
-vi.mock("@/context/app-provider", () => ({
+// Only the hooks the test controls are replaced; the rest is the real provider module.
+vi.mock("@/context/app-provider", async (original) => ({
+    ...(await original<typeof import("@/context/app-provider")>()),
     usePermissions: () => ({
         hasPermission: (name: string) => name === "clients.show" && permissions.allowed,
     }),

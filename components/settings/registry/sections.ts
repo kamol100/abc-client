@@ -48,7 +48,6 @@ const CLIENT_KEYS: SettingKey[] = [
   "auto_inactive_client_invoice_due",
   "auto_inactive_client_termination_date",
   "auto_inactive_client_time",
-  "client_view_open_mode",
   "client_edit_open_on_new_tab",
   "create_invoice_billing_type_auto",
 ];
