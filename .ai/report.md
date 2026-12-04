@@ -1,3 +1,12 @@
+## Client details: Router Name shows the client's own router brand — 2026-12-04
+
+Uncommitted on `feat/client-router-brand` (both repos). User decisions: brand from the PPPoE caller-id MAC via a bundled IEEE list; the row replaces the MikroTik name.
+
+- `client-router-info.tsx`: the "Router Name" row shows `client_router` (e.g. TP-Link); the MikroTik identity (`router_name`) is no longer shown on the card. `RouterInfo.client_router` added.
+- Needs the backend branch of the same name. Until the maker table is built there (`php artisan mac-vendors:update`), the row shows "—".
+
+Checks: `scripts/ai/check` typecheck passes; 287 files, 1893 tests pass (router info tests now check the brand and that the MikroTik name is not shown). No browser check: no maker table locally.
+
 ## Client details cards: option B, compact, theme tokens — 2026-12-04
 
 Uncommitted on `master`. Frontend only.

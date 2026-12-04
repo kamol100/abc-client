@@ -303,7 +303,7 @@ describe("ClientRouterInfo router name", () => {
     function renderInfo(routerName: string | null) {
         useFetch.mockImplementation(async ({ url }: { url: string }) =>
             url.includes("client-router-info")
-                ? { success: true, data: { ip_address: "10.0.0.8", is_online: true, router_name: routerName } }
+                ? { success: true, data: { ip_address: "10.0.0.8", is_online: true, router_name: "core-mikrotik", client_router: routerName } }
                 : { success: true, data: null },
         );
         render(
@@ -313,11 +313,12 @@ describe("ClientRouterInfo router name", () => {
         );
     }
 
-    // রাউটার তথ্য এলে "শেষ লগআউট" সারির পরে MikroTik-এর নাম (system identity) দেখায়; অনলাইন অবস্থা আর সারিতে নেই।
-    it("Client router info - router name returned: the MikroTik name is shown after the last logout row, and online is not a row", async () => {
-        renderInfo("core-router-01");
+    // রাউটার তথ্য এলে "শেষ লগআউট" সারির পরে ক্লায়েন্টের নিজের রাউটারের ব্র্যান্ড (যেমন TP-Link) দেখায়, MikroTik-এর নাম নয়; অনলাইন অবস্থা আর সারিতে নেই।
+    it("Client router info - client router brand returned: the brand is shown after the last logout row, not the MikroTik name, and online is not a row", async () => {
+        renderInfo("TP-Link");
 
-        expect(await screen.findByText("core-router-01")).toBeInTheDocument();
+        expect(await screen.findByText("TP-Link")).toBeInTheDocument();
+        expect(screen.queryByText("core-mikrotik")).toBeNull();
         const labels = screen
             .getAllByText(/^client\.basic_view\.(is_online|last_logout|router_name)$/)
             .map((node) => node.textContent);
@@ -344,8 +345,8 @@ describe("ClientRouterInfo router name", () => {
         expect(online.className).toContain("theme-badge-success");
     });
 
-    // রাউটার নাম পড়া না গেলে সারিতে "—" দেখায়।
-    it("Client router info - router name missing: a dash is shown", async () => {
+    // ক্লায়েন্টের রাউটারের ব্র্যান্ড জানা না গেলে সারিতে "—" দেখায়।
+    it("Client router info - client router brand unknown: a dash is shown", async () => {
         renderInfo(null);
 
         // The row is there while loading too (with a placeholder), so wait for its value.
