@@ -3914,7 +3914,8 @@
         "summary": {
             "label": "Summary",
             "show_more": "Show more",
-            "show_less": "Show less"
+            "show_less": "Show less",
+            "placeholder": "Search summary"
         }
     },
     "admin_demo_request": {

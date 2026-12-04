@@ -15,6 +15,7 @@ export const ActivityLogRowSchema = z.object({
     description: z.string(),
     updated_at: z.string(),
     changes: ActivityLogChangesSchema.optional(),
+    deletable: z.boolean().optional(),
 }).passthrough();
 
 export type ActivityLogRow = z.infer<typeof ActivityLogRowSchema>;
