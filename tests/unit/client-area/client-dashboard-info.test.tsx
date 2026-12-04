@@ -45,14 +45,15 @@ describe("ClientDashboardInfo", () => {
     expect(screen.getByText("common.active")).toBeInTheDocument();
     expect(screen.getByText("client.basic_view.online")).toBeInTheDocument();
     expect(screen.getByText("client_dashboard.info.not_available")).toBeInTheDocument();
-    expect(screen.getByText("12673")).toBeInTheDocument();
+    // Customer ID and alternate phone were removed from this card.
+    expect(screen.queryByText("12673")).not.toBeInTheDocument();
     expect(screen.getByText("01-Nov-26")).toBeInTheDocument();
     expect(screen.getByText("bns250532")).toBeInTheDocument();
     expect(screen.getByText("Kamol")).toBeInTheDocument();
     expect(screen.getByText("01677217129")).toBeInTheDocument();
     expect(screen.getByText("100.64.150.42")).toBeInTheDocument();
     expect(screen.getByText("Regular-840")).toBeInTheDocument();
-    expect(screen.getAllByText("—")).toHaveLength(2);
+    expect(screen.getAllByText("—")).toHaveLength(1);
   });
 
   // গ্রাহকের পোর্টাল যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows inactive and offline states»।

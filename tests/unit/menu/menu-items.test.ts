@@ -31,7 +31,6 @@ describe("admin menu order", () => {
       "/dashboard",
       "/clients",
       "#",
-      "/referrals",
       "#",
       "/platform-support-admin",
       "#",
@@ -59,6 +58,7 @@ describe("admin menu order", () => {
       "/archived-clients",
       "#",
       "/platform-support",
+      "/referrals",
       "#",
     ]);
     expect(urls(items)).toEqual([
@@ -67,7 +67,6 @@ describe("admin menu order", () => {
       "/tickets",
       "/subjects",
       "/tags",
-      "/referrals",
       "/platform-referrals",
       "/platform-referral-sellers",
       "/platform-support-admin?kind=issue",
@@ -141,6 +140,7 @@ describe("admin menu order", () => {
       "/platform-support?kind=issue",
       "/platform-support?kind=chat",
       "/help",
+      "/referrals",
       "/settings/general",
       "/settings/dashboard",
       "/settings/sms",

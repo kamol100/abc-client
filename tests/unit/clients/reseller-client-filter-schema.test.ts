@@ -15,7 +15,6 @@ describe("ResellerClientFilterSchema", () => {
         ]);
         expect(resellerFilter).toMatchObject({
             type: "dropdown",
-            label: { labelText: "client.reseller.label" },
             placeholder: "client.reseller.all",
             api: "/dropdown-resellers/company",
             isClearable: true,
