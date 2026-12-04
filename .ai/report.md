@@ -1,3 +1,9 @@
+## Client view toolbar follows the theme canvas — 2026-12-04
+
+Uncommitted on `fix/client-toolbar-canvas`. The sticky toolbar of the full client page painted a flat `bg-background` over the theme's gradient canvas (gradients on), so it showed as a band. `client-view-frame.tsx` now gives it `theme-canvas` on the page (the same gradient, fixed to the screen, as the page container), over `bg-background` when gradients are off. In the modal / drawer the panel is flat and so is the bar (unchanged). The loading skeleton uses the same frame.
+
+Checks: `scripts/ai/check` passes (288 files, 1894 tests). Browser (vp): scrolled page with gradients on (Jomuna light and dark) shows the bar in the same gradient as the page; gradients off it is the plain background.
+
 ## "Open client view in" is a staff profile setting — 2026-12-04
 
 Uncommitted on `feat/staff-client-view-open-mode` (both repos). No migration.
