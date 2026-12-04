@@ -16,6 +16,8 @@ type Props = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<ClientRow>;
+  /** Inside a drawer on the client details page: called instead of going to the client list. */
+  onClose?: () => void;
 };
 
 const CLIENT_IMAGE_KEYS = ["photo", "nid_front", "nid_back"] as const;
@@ -33,6 +35,7 @@ const ClientForm: FC<Props> = ({
   api = "/clients",
   method = "POST",
   data,
+  onClose,
 }) => {
   const router = useRouter();
   const { t } = useTranslation();
@@ -76,7 +79,7 @@ const ClientForm: FC<Props> = ({
       schema={ClientFormSchema}
       method={method}
       queryKey="clients"
-      fullPage
+      fullPage={!onClose}
       actionButtonClass="justify-center"
       transformPayload={omitClientImages}
       // The API moved the setting forward; keep the loaded settings (settings page) the same.
@@ -86,7 +89,7 @@ const ClientForm: FC<Props> = ({
       sectionSlots={{
         client_images: <ClientImageFields />,
       }}
-      onClose={() => router.push("/clients")}
+      onClose={onClose ?? (() => router.push("/clients"))}
     />
   );
 

@@ -577,7 +577,8 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
     return (
         <div className="space-y-0 px-3 py-3">
             <InfoRow label={t("client.basic_view.up_down")}>
-                <ClientSpeedWidget clientId={clientId} />
+                {/* The key starts a fresh 30 seconds when another client is loaded. */}
+                <ClientSpeedWidget key={clientId} clientId={clientId} autoPause />
             </InfoRow>
             <ClientDataUsage clientId={clientId} />
             <InfoRow label={t("client.ip_address.label")}>

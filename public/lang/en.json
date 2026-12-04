@@ -346,7 +346,6 @@
             "price": "Price",
             "status": "Status",
             "summary": "Invoice Summary",
-            "total_due": "Total Due",
             "total_discount": "Total Discount",
             "invoice_count": "Invoices",
             "invoices": "Invoices",
@@ -1504,6 +1503,49 @@
             "searching": "Searching…",
             "current": "Open now"
         },
+        "workspace": {
+            "clear_pins_title": "Remove all pins?",
+            "clear_pins_description": "Every pinned client will be removed from your list.",
+            "sms_history": "SMS history",
+            "short": {
+                "invoice": "Invoice",
+                "ticket": "Ticket",
+                "sms": "SMS"
+            },
+            "status_confirm": {
+                "activate_title": "Activate this client?",
+                "activate_description": "The client will be set to active.",
+                "activate": "Activate",
+                "deactivate_title": "Deactivate this client?",
+                "deactivate_description": "The client will be set to inactive.",
+                "deactivate": "Deactivate"
+            },
+            "settings": {
+                "list_layout": "Client details lists",
+                "list_layout_page": "Long page",
+                "list_layout_tabs": "Tabs",
+                "button_style": "Client details buttons",
+                "button_style_icons": "Icons only",
+                "button_style_labels": "With labels (plus more)",
+                "failed": "Could not save the setting"
+            },
+            "pin": "Pin client",
+            "unpin": "Unpin client",
+            "pin_current": "Pin this client",
+            "pinned_title": "Pinned clients ({{count}})",
+            "show_pins": "Show pinned clients ({{count}})",
+            "clear_pins": "Remove all pins",
+            "remove_pin": "Remove pin",
+            "pin_limit": "You can pin up to {{count}} clients. Remove one first.",
+            "back": "Back to clients",
+            "more_actions": "More actions",
+            "total_due": "Total due",
+            "records": "Client records",
+            "issue_product": "Issue product",
+            "issue_product_title": "Issue product to {{name}}",
+            "issue_product_description": "Give stock to this client. Turn on Create invoice to bill it.",
+            "ticket_title": "Ticket {{code}}"
+        },
         "bulk_recharge": {
             "expiring_days": "Choose how many days ahead",
             "buying_price": "Buying price",
@@ -1973,7 +2015,9 @@
         "speed": {
             "title": "Speed",
             "upload": "Upload",
-            "download": "Download"
+            "download": "Download",
+            "resume": "Show live speed again",
+            "paused": "Live speed paused"
         },
         "mac_address": {
             "label": "MAC Address",

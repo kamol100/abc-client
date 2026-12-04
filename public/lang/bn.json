@@ -346,7 +346,6 @@
             "price": "মূল্য",
             "status": "স্ট্যাটাস",
             "summary": "ইনভয়েস সারসংক্ষেপ",
-            "total_due": "মোট বকেয়া",
             "total_discount": "মোট ছাড়",
             "invoice_count": "ইনভয়েস",
             "invoices": "ইনভয়েস সমূহ",
@@ -1504,6 +1503,49 @@
             "searching": "খোঁজা হচ্ছে…",
             "current": "এখন খোলা"
         },
+        "workspace": {
+            "clear_pins_title": "সব পিন সরাবেন?",
+            "clear_pins_description": "আপনার তালিকা থেকে পিন করা সব ক্লায়েন্ট সরে যাবে।",
+            "sms_history": "এসএমএস ইতিহাস",
+            "short": {
+                "invoice": "ইনভয়েস",
+                "ticket": "টিকিট",
+                "sms": "এসএমএস"
+            },
+            "status_confirm": {
+                "activate_title": "এই ক্লায়েন্ট সক্রিয় করবেন?",
+                "activate_description": "ক্লায়েন্টটি সক্রিয় করা হবে।",
+                "activate": "সক্রিয় করুন",
+                "deactivate_title": "এই ক্লায়েন্ট নিষ্ক্রিয় করবেন?",
+                "deactivate_description": "ক্লায়েন্টটি নিষ্ক্রিয় করা হবে।",
+                "deactivate": "নিষ্ক্রিয় করুন"
+            },
+            "settings": {
+                "list_layout": "ক্লায়েন্ট ডিটেইলসের তালিকা",
+                "list_layout_page": "লম্বা পেজ",
+                "list_layout_tabs": "ট্যাব",
+                "button_style": "ক্লায়েন্ট ডিটেইলসের বাটন",
+                "button_style_icons": "শুধু আইকন",
+                "button_style_labels": "লেবেলসহ (বাকিগুলো মেনুতে)",
+                "failed": "সেটিং সেভ করা যায়নি"
+            },
+            "pin": "ক্লায়েন্ট পিন করুন",
+            "unpin": "পিন সরান",
+            "pin_current": "এই ক্লায়েন্টকে পিন করুন",
+            "pinned_title": "পিন করা ক্লায়েন্ট ({{count}})",
+            "show_pins": "পিন করা ক্লায়েন্ট দেখুন ({{count}})",
+            "clear_pins": "সব পিন সরান",
+            "remove_pin": "পিন সরান",
+            "pin_limit": "সর্বোচ্চ {{count}} জন ক্লায়েন্ট পিন করা যায়। আগে একটি সরান।",
+            "back": "ক্লায়েন্ট তালিকায় ফিরুন",
+            "more_actions": "আরও অ্যাকশন",
+            "total_due": "মোট বকেয়া",
+            "records": "ক্লায়েন্টের রেকর্ড",
+            "issue_product": "পণ্য দিন",
+            "issue_product_title": "{{name}}-কে পণ্য দিন",
+            "issue_product_description": "এই ক্লায়েন্টকে স্টক থেকে পণ্য দিন। বিল করতে ইনভয়েস তৈরি চালু করুন।",
+            "ticket_title": "টিকিট {{code}}"
+        },
         "bulk_recharge": {
             "expiring_days": "কত দিনের মধ্যে তা বেছে নিন",
             "buying_price": "ক্রয় মূল্য",
@@ -2060,7 +2102,9 @@
         "speed": {
             "title": "স্পিড",
             "upload": "আপলোড",
-            "download": "ডাউনলোড"
+            "download": "ডাউনলোড",
+            "resume": "আবার লাইভ স্পিড দেখান",
+            "paused": "লাইভ স্পিড থেমে আছে"
         }
     },
     "reseller_bill": {

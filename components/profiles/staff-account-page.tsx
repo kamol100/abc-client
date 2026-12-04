@@ -20,6 +20,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import ClientViewSettingFields from "@/components/clients/workspace/client-view-setting-fields";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useProfile } from "@/context/app-provider";
@@ -211,6 +212,7 @@ export default function StaffAccountPage() {
         onRemove={() => setConfirmOpen(true)}
         savingSettings={saveSettings.isPending}
         onSaveSettings={submitSettings}
+        moreSettings={<ClientViewSettingFields />}
       />
       <MyDialog
         open={confirmOpen}
@@ -242,6 +244,7 @@ export function StaffAccountView({
   onRemove,
   savingSettings,
   onSaveSettings,
+  moreSettings,
 }: {
   account: StaffAccount;
   photo: string | null;
@@ -255,6 +258,8 @@ export function StaffAccountView({
   onRemove: () => void;
   savingSettings: boolean;
   onSaveSettings: (mobileSearch: MobileSearchSetting) => Promise<boolean>;
+  /** Setting groups that save themselves, shown under the mobile search (client details page). */
+  moreSettings?: ReactNode;
 }) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -483,6 +488,7 @@ export function StaffAccountView({
               saving={savingSettings}
               onSave={onSaveSettings}
             />
+            {moreSettings}
           </section>
         </Card>
       </div>

@@ -179,8 +179,15 @@ export default function ClientViewOverlay({
                             </div>
                         )}
                     </div>
-                    <div ref={setScrollRoot} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-5">
-                        <LazyClientView clientId={clientId} variant="overlay" scrollRoot={scrollRoot} onNavigate={onNavigate} />
+                    {/* No padding here: the view brings its own, so its header can stay at the top, edge to edge. */}
+                    <div ref={setScrollRoot} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                        <LazyClientView
+                            clientId={clientId}
+                            variant="overlay"
+                            scrollRoot={scrollRoot}
+                            onNavigate={onNavigate}
+                            onClose={onClose}
+                        />
                     </div>
                 </DialogPrimitive.Content>
             </DialogPortal>

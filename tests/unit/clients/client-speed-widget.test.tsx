@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ClientSpeedWidget, { CLIENT_SPEED_REFRESH_MS } from "@/components/clients/client-speed-widget";
+import ClientSpeedWidget, { CLIENT_SPEED_LIVE_MS, CLIENT_SPEED_REFRESH_MS } from "@/components/clients/client-speed-widget";
 
 const useFetch = vi.hoisted(() => vi.fn());
 
@@ -16,7 +16,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-function renderWidget(props: { clientId?: string; url?: string }) {
+function renderWidget(props: { clientId?: string; url?: string; autoPause?: boolean }) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -96,5 +96,53 @@ describe("ClientSpeedWidget", () => {
     expect(await screen.findByText("2.40 Mbps")).toBeInTheDocument();
     expect(screen.getByText("9.10 Mbps")).toBeInTheDocument();
     expect(useFetch).toHaveBeenCalledTimes(2);
+  });
+
+  // ৩০ সেকেন্ড পর লাইভ স্পিড আনা বন্ধ হয়ে রিফ্রেশ বাটন দেখায়, আর বাটনে ক্লিক করলে আবার ৩০ সেকেন্ড চলে কি না যাচাই করি।
+  it("Client speed widget: stops reading after 30 seconds, shows a refresh button, and a click reads live for 30 more seconds", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderWidget({ clientId: "client-uuid", autoPause: true });
+    await screen.findByText("1.20 Mbps");
+    expect(CLIENT_SPEED_LIVE_MS).toBe(30_000);
+    expect(screen.getByTestId("client-speed-resume")).toBeDisabled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CLIENT_SPEED_LIVE_MS);
+    });
+    expect(screen.getByTestId("client-speed-resume")).toBeEnabled();
+    const callsWhenPaused = useFetch.mock.calls.length;
+    expect(callsWhenPaused).toBeGreaterThan(20);
+
+    // Paused: ten more seconds ask the router nothing.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(useFetch).toHaveBeenCalledTimes(callsWhenPaused);
+
+    fireEvent.click(screen.getByTestId("client-speed-resume"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_000);
+    });
+    expect(screen.getByTestId("client-speed-resume")).toBeDisabled();
+    expect(useFetch.mock.calls.length).toBeGreaterThan(callsWhenPaused + 3);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CLIENT_SPEED_LIVE_MS);
+    });
+    expect(screen.getByTestId("client-speed-resume")).toBeEnabled();
+  });
+
+  // সময়সীমা না দিলে (ক্লায়েন্ট পোর্টাল) স্পিড থামে না এবং রিফ্রেশ বাটন থাকে না কি না যাচাই করি।
+  it("Client speed widget: without a time limit it keeps reading and has no refresh button", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderWidget({ url: "client-dashboard-speed" });
+    await screen.findByText("1.20 Mbps");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CLIENT_SPEED_LIVE_MS + 5_000);
+    });
+
+    expect(screen.queryByTestId("client-speed-resume")).toBeNull();
+    expect(useFetch.mock.calls.length).toBeGreaterThan(30);
   });
 });

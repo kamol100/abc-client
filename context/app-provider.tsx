@@ -13,6 +13,7 @@ import {
 import type {
   AppData,
   AppPermission,
+  ClientViewAccountSettings,
   ImpersonationState,
   Profile,
   Settings,
@@ -96,6 +97,38 @@ export function usePermissions(): PermissionsContextValue {
   return ctx;
 }
 
+// ─── Client view (the signed-in user's own preferences and pins) ────
+export const DEFAULT_CLIENT_VIEW_SETTINGS: ClientViewAccountSettings = {
+  list_layout: "page",
+  button_style: "icons",
+  pinned_clients: [],
+};
+
+/** The API's value, with anything missing or unknown replaced by the default. */
+export function toClientViewSettings(
+  raw: Partial<ClientViewAccountSettings> | null | undefined
+): ClientViewAccountSettings {
+  return {
+    list_layout: raw?.list_layout === "tabs" ? "tabs" : "page",
+    button_style: raw?.button_style === "labels" ? "labels" : "icons",
+    pinned_clients: Array.isArray(raw?.pinned_clients)
+      ? raw.pinned_clients.filter((pin) => typeof pin?.id === "string" && pin.id !== "")
+      : [],
+  };
+}
+
+interface ClientViewSettingsContextValue {
+  clientView: ClientViewAccountSettings;
+  setClientView: React.Dispatch<React.SetStateAction<ClientViewAccountSettings>>;
+}
+
+const ClientViewSettingsContext = createContext<ClientViewSettingsContextValue | null>(null);
+
+/** Null outside <AppProvider> (isolated component tests): callers fall back to the defaults. */
+export function useClientViewSettingsContext(): ClientViewSettingsContextValue | null {
+  return useContext(ClientViewSettingsContext);
+}
+
 // ─── Impersonation ──────────────────────────────────────────────────
 const ORIGINAL_TOKEN_KEY = "isp_original_token";
 const IMPERSONATION_STATE_KEY = "isp_impersonation_state";
@@ -156,6 +189,9 @@ export default function AppProvider({
   );
   const [subscription, setSubscription] = useState<SubscriptionSummary | null>(
     initialData.subscription ?? null
+  );
+  const [clientView, setClientView] = useState<ClientViewAccountSettings>(() =>
+    toClientViewSettings(initialData.account_settings?.client_view)
   );
   // Start from the default, the same as the server render, so hydration
   // matches. The saved state is applied right after hydration, before the
@@ -240,6 +276,11 @@ export default function AppProvider({
     [subscription]
   );
 
+  const clientViewValue = useMemo<ClientViewSettingsContextValue>(
+    () => ({ clientView, setClientView }),
+    [clientView]
+  );
+
   const impersonationValue = useMemo<ImpersonationContextValue>(
     () => ({
       impersonation,
@@ -258,7 +299,9 @@ export default function AppProvider({
         <PermissionsContext.Provider value={permissionsValue}>
           <SubscriptionContext.Provider value={subscriptionValue}>
             <ImpersonationContext.Provider value={impersonationValue}>
-              {children}
+              <ClientViewSettingsContext.Provider value={clientViewValue}>
+                {children}
+              </ClientViewSettingsContext.Provider>
             </ImpersonationContext.Provider>
           </SubscriptionContext.Provider>
         </PermissionsContext.Provider>

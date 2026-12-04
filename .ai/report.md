@@ -1,3 +1,31 @@
+## Client view is now the support workspace (prototype approved and implemented) — 2026-12-04
+
+Uncommitted on `feat/client-view-workspace-prototype` (frontend) and `feat/client-view-workspace` (backend, unchanged since the prototype). No migration. The prototype route `/clients/view-next/{id}`, its "Try the new view" / "Old view" links and their keys are removed; `/clients/view/{id}`, the modal and the drawer all show the new view.
+
+- `components/clients/client-view.tsx` is the workspace, with the same props as before (`variant`, `scrollRoot`, `onNavigate`) plus `onClose` (the modal / drawer closes after the client is deleted).
+  - Header: back (page only), Active / Inactive switch that asks first, search with pins, actions. No visible title (an `h1` stays for screen readers).
+  - Buttons per staff: icons (default) or labelled Pay / Invoice / Ticket / SMS plus a "more" menu. Lists per staff: long page (default, a list loads when scrolled near) or tabs (a list loads when its tab is first opened). Lists: Invoices, Payments, Products, Tickets, SMS history, History.
+  - In place: invoice edit, ticket conversation, product issue, client edit (drawer; was a link to `/clients/edit/{id}`, which still exists), delete, advance payment / recharge, MikroTik sync. Every dialog loads on first use.
+- Structure, one place per rule (`components/clients/workspace/`):
+  - `client-view-frame.tsx`: the layout (scrolling, sticky header, paddings per variant), used by the view and by `client-view-skeleton.tsx`. The modal / drawer body no longer has padding of its own.
+  - `client-view-action-keys.ts`: which header actions a user gets and their order; the view builds its buttons from it and the skeleton counts them. `client-lock-permission.ts` holds the lock rule (re-exported from the lock dialog).
+  - `client-pin-search.tsx` replaces `client-view-search.tsx` (deleted; its constants moved, its tests merged). `use-client-pins.ts`, `use-client-view-settings.ts`, `client-view-setting-fields.tsx`, dialogs and the SMS list as in the prototype. "Pin this client" row on the empty search box.
+- Live speed (`client-speed-widget.tsx`, `autoPause` from `client-router-info.tsx`): reads every second for 30 s, then waits for the refresh button. Badges stack in a narrow card instead of being cut off (also in the client portal, which is not paused).
+- Theme: only tokens and shared components (`bg-background`, `border`, `bg-muted`, `text-primary`, `text-destructive`, `MyButton`, `MyBadge`, `Card`, `Skeleton`, `Switch`); no fixed colours or inline styles.
+- Tests: the two client view tests now replace only `usePermissions` / `useProfile` / `useSettings` on the real provider module, so new provider exports cannot break them. The header button test looks inside the header (`client-view-actions`), because the SMS list has its own send button.
+
+Checks run:
+- `scripts/ai/check`: typecheck passes; 285 files, 1888 tests pass. Lint not run (config is broken).
+- Backend: not rerun in this step (no backend change since 34 tests passed on the four files).
+- Browser (Chromium, vp tenant, dev server, account set to tabs + labelled buttons):
+  - Page: 13 API requests on load, no visible title, no prototype links, `/clients/view-next/{id}` is 404; Edit opens the drawer without leaving the page; a search result loads `/clients/view/{id}` of the other client; no sideways scroll at 390 px.
+  - Drawer (`/clients?view_client=`): opens, no back arrow, header stays at the top of the drawer body while it scrolls (offset 0 before and after), Edit stacks on top and Esc closes only it, a search result changes the client inside the drawer.
+  - Themes: default light, dark, Jomuna light and Jomuna dark looked at in screenshots; header, switch, search, pins list, tabs and cards follow the theme colours.
+  - Speed: stops at 30 s, nothing asked while paused, resumes on click; refresh button inside the card at 1920, 1440, 1280 and 390 px.
+- Not checked: the modal mode in the browser (same component as the drawer, only the panel differs); saving any form; the ticket dialog (test clients have no ticket); a reseller login; a login without a staff profile; a live router session; Playwright e2e; production build size.
+
+Unrelated changes in the tree: none.
+
 ## Client view: search box in the header that loads another client — 2026-12-04
 
 Uncommitted on `master`. No backend change: it uses the client list's `any` search (name, phone, PPPoE username, SID with prefix, address, email, note).

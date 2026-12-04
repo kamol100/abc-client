@@ -13,12 +13,7 @@ import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 
-export function useCanLockClients(): boolean {
-    const { settings } = useSettings();
-    return (settings.roles ?? []).some(
-        (role) => role === "Admin" || role === "Super Admin",
-    );
-}
+export { useCanLockClients } from "@/components/clients/client-lock-permission";
 
 interface ClientLockDialogProps {
     clientId: string;

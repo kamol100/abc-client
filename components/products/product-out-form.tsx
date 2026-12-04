@@ -21,11 +21,17 @@ type ProductOutFormProps = {
     mode?: "create" | "edit";
     data?: Record<string, unknown>;
     productId?: string;
+    /** Inside a dialog for this client (numeric id): the client is fixed and its field is hidden. */
+    clientId?: number;
+    /** Dialog use: called instead of going to the product list. */
+    onClose?: () => void;
+    onSuccess?: () => void;
 };
 
 type ProductOutContentProps = {
     formSchema: FormFieldConfig[];
     renderField: (field: FormFieldConfig) => ReactNode;
+    hideClient?: boolean;
 };
 
 const defaultValues: ProductOutFormState = {
@@ -89,6 +95,7 @@ const ProductOutTotals: FC = () => {
 const ProductOutFormContent: FC<ProductOutContentProps> = ({
     formSchema,
     renderField,
+    hideClient = false,
 }) => {
     const fieldMap = useMemo(() => {
         const map = new Map<string, FormFieldConfig>();
@@ -107,7 +114,7 @@ const ProductOutFormContent: FC<ProductOutContentProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {field("out_date")}
                     {field("received_by")}
-                    {field("client_id")}
+                    {!hideClient && field("client_id")}
                 </div>
                 <div>{field("create_invoice")}</div>
 
@@ -119,14 +126,18 @@ const ProductOutFormContent: FC<ProductOutContentProps> = ({
     );
 };
 
-const ProductOutForm: FC<ProductOutFormProps> = ({ mode = "create", data, productId }) => {
+const ProductOutForm: FC<ProductOutFormProps> = ({ mode = "create", data, productId, clientId, onClose, onSuccess }) => {
     const router = useRouter();
     const { hasPermission } = usePermissions();
     const formSchema = ProductOutFormFieldSchema();
     const formData = useMemo(() => {
         if (mode === "edit" && data) return data;
 
-        const createDefaults = { ...defaultValues, out_date: new Date() };
+        const createDefaults = {
+            ...defaultValues,
+            out_date: new Date(),
+            ...(clientId !== undefined ? { client_id: clientId } : {}),
+        };
         const selectedProductId = resolveProductInProductId(productId);
         if (selectedProductId === 0) return createDefaults;
 
@@ -139,7 +150,8 @@ const ProductOutForm: FC<ProductOutFormProps> = ({ mode = "create", data, produc
                 },
             ],
         };
-    }, [data, mode, productId]);
+    }, [data, mode, productId, clientId]);
+    const embedded = clientId !== undefined;
 
     if (!hasPermission("products-out.create")) return <ProductFeedback denied />;
 
@@ -156,14 +168,16 @@ const ProductOutForm: FC<ProductOutFormProps> = ({ mode = "create", data, produc
                 schema={ProductOutFormSchema}
                 method="POST"
                 queryKey="products,products-out"
-                fullPage
+                fullPage={!embedded}
                 actionButtonClass="justify-end"
-                onClose={() => router.push("/products")}
+                onClose={onClose ?? (() => router.push("/products"))}
+                onSuccess={onSuccess}
             >
                 {(renderField) => (
                     <ProductOutFormContent
                         formSchema={formSchema}
                         renderField={renderField}
+                        hideClient={embedded}
                     />
                 )}
             </FormBuilder>

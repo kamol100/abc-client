@@ -2,7 +2,12 @@
 
 import Card from "@/components/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePermissions, useProfile, useSettings } from "@/context/app-provider";
+import { useClientViewSettingsContext, usePermissions } from "@/context/app-provider";
+import ClientViewFrame, { type ClientViewVariant } from "@/components/clients/workspace/client-view-frame";
+import {
+    CLIENT_VIEW_DEVICE_BUTTONS,
+    useClientViewActionKeys,
+} from "@/components/clients/workspace/client-view-action-keys";
 import { cn } from "@/lib/utils";
 
 /** Row heights (px) of the three info cards in ClientBasicView: a text row is 32, the SMS icon row 33, a row with a badge or icon buttons 34. */
@@ -10,29 +15,27 @@ const BASIC_ROWS = [32, 34, 32, 32, 32, 32, 32, 32];
 const BILLING_ROWS = [32, 32, 32, 32, 32, 32, 32, 32, 33];
 const SERVER_ROWS = [34, 34, 32, 32, 32, 32, 34, 32, 32];
 
-const ROW_CLASS: Record<number, string> = { 32: "h-8", 33: "h-[33px]", 34: "h-[34px]" };
+const ROW_CLASS: Record<number, string> = {
+    32: "h-8",
+    33: "h-[33px]",
+    34: "h-[34px]",
+};
 
-/** How many icon buttons the header of ClientView shows for this user (same rules as its JSX). */
-function useHeaderButtonCount(): number {
-    const { hasPermission } = usePermissions();
-    const { profile } = useProfile();
-    const { settings } = useSettings();
-    const canLock = (settings.roles ?? []).some((role) => role === "Admin" || role === "Super Admin");
+/** How many buttons the header of ClientView shows for this user: `named` carry a name, `icons` do not. */
+function useHeaderButtons(): { named: number; icons: number } {
+    const { main, others } = useClientViewActionKeys();
+    const labelled = useClientViewSettingsContext()?.clientView.button_style === "labels";
 
-    return [
-        hasPermission("invoices.pay"),
-        hasPermission("clients.edit"),
-        hasPermission("clients.switch.reseller") && !profile?.reseller,
-        true, // reset session
-        true, // change package
-        hasPermission("clients.map.add"),
-        hasPermission("tickets.create"),
-        hasPermission("invoices.create"),
-        hasPermission("sms-send.access"),
-        canLock,
-        true, // ping
-        true, // open device
-    ].filter(Boolean).length;
+    // Labelled buttons: the main ones carry a name and the others are behind one "more" button.
+    if (labelled)
+        return {
+            named: main.length,
+            icons: CLIENT_VIEW_DEVICE_BUTTONS + (others.length > 0 ? 1 : 0),
+        };
+    return {
+        named: 0,
+        icons: main.length + others.length + CLIENT_VIEW_DEVICE_BUTTONS,
+    };
 }
 
 function InfoCardSkeleton({ rows, withAction = false }: { rows: number[]; withAction?: boolean }) {
@@ -64,26 +67,37 @@ export default function ClientViewSkeleton({
     variant = "page",
 }: {
     /** "overlay": no back button and no own scroll, as in ClientView. */
-    variant?: "page" | "overlay";
+    variant?: ClientViewVariant;
 }) {
-    const buttonCount = useHeaderButtonCount();
+    const buttons = useHeaderButtons();
+    const { hasPermission } = usePermissions();
 
     return (
-        <div className={cn("space-y-6", variant === "page" && "overflow-auto pr-3")} aria-busy="true">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-3">
-                    {variant === "page" && <Skeleton className="h-9 w-9 shrink-0 rounded-md" />}
-                    {/* As high as the title's line. */}
-                    <Skeleton className="h-7 w-28" />
-                    <Skeleton className="h-[22px] w-14 rounded-full" />
-                </div>
-                <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto">
-                    {Array.from({ length: buttonCount }).map((_, index) => (
-                        <Skeleton key={index} className="h-9 w-9 rounded-md" />
-                    ))}
-                </div>
-            </div>
-
+        <ClientViewFrame
+            variant={variant}
+            aria-busy="true"
+            header={
+                <>
+                    <div className="flex min-h-9 shrink-0 items-center gap-3">
+                        {variant === "page" && <Skeleton className="h-9 w-9 shrink-0 rounded-md" />}
+                        <Skeleton className="h-9 w-[7.25rem] rounded-md" />
+                    </div>
+                    {hasPermission("clients.access") && (
+                        <div className="min-w-0 flex-1 basis-64">
+                            <Skeleton className="h-9 w-full rounded-md" />
+                        </div>
+                    )}
+                    <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
+                        {Array.from({ length: buttons.named }).map((_, index) => (
+                            <Skeleton key={`named-${index}`} className="h-9 w-[5.5rem] rounded-md" />
+                        ))}
+                        {Array.from({ length: buttons.icons }).map((_, index) => (
+                            <Skeleton key={index} className="h-9 w-9 rounded-md" />
+                        ))}
+                    </div>
+                </>
+            }
+        >
             <div className="w-full">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <InfoCardSkeleton rows={BASIC_ROWS} withAction />
@@ -91,6 +105,6 @@ export default function ClientViewSkeleton({
                     <InfoCardSkeleton rows={SERVER_ROWS} />
                 </div>
             </div>
-        </div>
+        </ClientViewFrame>
     );
 }
