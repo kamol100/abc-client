@@ -18,3 +18,23 @@ describe("ClientFilterSchema", () => {
         });
     });
 });
+
+describe("ClientFilterSchema network and package filters", () => {
+    // কোম্পানিতে একাধিক নেটওয়ার্ক থাকলে নেটওয়ার্ক ফিল্টার দেখায়, একটি থাকলে লুকায়।
+    it("Build client filters - one or many networks: the network dropdown shows only for many", () => {
+        const names = (showNetwork: boolean) => ClientFilterSchema({ showNetwork }).map((field) => field.name);
+
+        expect(names(true)).toContain("network_id");
+        expect(names(false)).not.toContain("network_id");
+    });
+
+    // প্যাকেজ ফিল্টার তালিকার ক্লায়েন্টদের প্যাকেজ নিয়ে আসে এবং মুছে ফেলা যায়।
+    it("Build client filters - package dropdown: loads the listed clients' packages and can be cleared", () => {
+        expect(ClientFilterSchema().find((field) => field.name === "package_id")).toMatchObject({
+            type: "dropdown",
+            placeholder: "client.package.filter_placeholder",
+            api: "/dropdown-client-packages",
+            isClearable: true,
+        });
+    });
+});

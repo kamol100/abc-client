@@ -57,6 +57,11 @@ vi.mock("@/hooks/use-api-query", () => ({
     },
 }));
 
+// The company has several networks, so the network filter is shown.
+vi.mock("@/components/clients/use-has-many-networks", () => ({
+    useHasManyNetworks: () => true,
+}));
+
 vi.mock("@/components/settings/ui/settings-button", () => ({
     SettingsButton: () => null,
 }));
@@ -97,7 +102,7 @@ describe("ClientTable reseller report", () => {
         });
         expect(screen.getByText("menu.reports.reseller_clients.title (3)")).toBeInTheDocument();
         expect(screen.getByText("report-only")).toBeInTheDocument();
-        expect(screen.getByText("any,network_id,zone_id,billing_type,status,reseller_id")).toBeInTheDocument();
+        expect(screen.getByText("any,network_id,package_id,zone_id,billing_type,status,reseller_id")).toBeInTheDocument();
         expect(screen.getByText("simple-search-off")).toBeInTheDocument();
         expect(queryCalls[0]?.params).toBeUndefined();
     });
@@ -164,7 +169,7 @@ describe("ClientTable reseller report", () => {
         });
         expect(screen.getByText("client.title_plural (3)")).toBeInTheDocument();
         expect(screen.getByText("has-create")).toBeInTheDocument();
-        expect(screen.getByText("any,network_id,zone_id,billing_type,status")).toBeInTheDocument();
+        expect(screen.getByText("any,network_id,package_id,zone_id,billing_type,status")).toBeInTheDocument();
         expect(screen.getByText("simple-search-on")).toBeInTheDocument();
     });
 

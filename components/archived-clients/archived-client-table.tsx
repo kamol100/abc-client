@@ -8,10 +8,12 @@ import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/too
 import { useArchivedClientColumns } from "@/components/archived-clients/archived-client-column";
 import { ArchivedClientRow } from "@/components/archived-clients/archived-client-type";
 import ClientFilterSchema from "@/components/clients/client-filter-schema";
+import { useHasManyNetworks } from "@/components/clients/use-has-many-networks";
 
 const ArchivedClientTable: FC = () => {
     const { t } = useTranslation();
     const columns = useArchivedClientColumns();
+    const showNetwork = useHasManyNetworks();
     const [filterValue, setFilter] = useState<string | null>(null);
     const params = useMemo(
         () =>
@@ -39,7 +41,7 @@ const ArchivedClientTable: FC = () => {
         page: "archived_clients",
         features: {
             columns: true,
-            filter: { filter: ClientFilterSchema() },
+            filter: { filter: ClientFilterSchema({ showNetwork }) },
         },
     };
 

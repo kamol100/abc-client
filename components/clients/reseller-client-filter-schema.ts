@@ -1,9 +1,12 @@
-import ClientFilterSchema from "@/components/clients/client-filter-schema";
+import ClientFilterSchema, { CLIENT_PACKAGE_FILTER_API, type ClientFilterOptions } from "@/components/clients/client-filter-schema";
 import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
-export const ResellerClientFilterSchema = (): FieldConfig[] => {
+export const ResellerClientFilterSchema = (
+    options: Pick<ClientFilterOptions, "showNetwork"> = {},
+): FieldConfig[] => {
     return [
-        ...ClientFilterSchema(),
+        // Packages of the resellers' clients, not the company's own.
+        ...ClientFilterSchema({ ...options, packageApi: `${CLIENT_PACKAGE_FILTER_API}/reseller` }),
         {
             type: "dropdown",
             name: "reseller_id",

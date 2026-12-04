@@ -1,3 +1,26 @@
+## Client filters: network dropdown only with several networks, new package dropdown — 2026-12-04
+
+Uncommitted on `feat/client-package-filter` in both repos.
+
+- Backend (`isp-backend`):
+  - New client filter `PackageId` in the shared client pipeline. It applies to the clients list, archived clients and the company's reseller clients report.
+  - New `GET /dropdown-client-packages/{scope?}` lists the packages the listed clients are on, archived clients included.
+  - The default lists the user's own visible clients, with the assigned-zone limit. `reseller` lists the company's resellers' clients, and only for company staff.
+  - It sits with the other dropdown routes, so no permission change is needed.
+- Frontend:
+  - `ClientFilterSchema({ showNetwork, packageApi })` gets a clearable `package_id` dropdown after network. `ResellerClientFilterSchema` points that dropdown at `/dropdown-client-packages/reseller`.
+  - New `useHasManyNetworks()` reads `/dropdown-networks` (cached for 5 minutes). The network filter shows only when there is more than one network. While that list loads the filter stays hidden, so a one-network company never sees it flash.
+  - Used by `client-table.tsx` and `archived-client-table.tsx`.
+  - New key `client.package.filter_placeholder` in `en.json` and `bn.json`.
+
+Checks:
+- Backend: `ClientPackageFilterTest`, 3 new tests pass. The `Client|Package` filter runs 980 tests, all pass. Pint passes. PHPStan on `PackagesController` shows only the errors that were already there.
+- Frontend: `scripts/ai/typecheck` passes; full Vitest run, 282 files / 1848 tests pass. `reseller-client-table.test.tsx` now mocks the network hook and expects `package_id`.
+- Browser:
+  - vp (1 network): no network dropdown. The package dropdown shows 3 packages; picking one sends `package_id` and lists 9 clients.
+  - CP (2 networks): the network dropdown shows. The package dropdown shows 4 packages; picking one lists 3 clients.
+- Not checked in the browser: archived clients, the reseller clients report, dark theme, Bangla.
+
 ## Activity logs: summary, reseller, subject, action by and date filters — 2026-12-04
 
 Uncommitted on `feat/activity-log-filters` in both repos. The old text filters (subject, action by) are replaced by five fields: summary search, reseller, subject, action by, and date (one day or a range).

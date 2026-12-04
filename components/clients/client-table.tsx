@@ -12,6 +12,7 @@ import MyButton from "@/components/my-button";
 import { useClientColumns } from "@/components/clients/client-column";
 import ClientFilterSchema from "@/components/clients/client-filter-schema";
 import ResellerClientFilterSchema from "@/components/clients/reseller-client-filter-schema";
+import { useHasManyNetworks } from "@/components/clients/use-has-many-networks";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
 import MissingInvoiceButton from "@/components/invoices/missing-invoice-button";
 import BulkRechargeButton, { useCanBulkRecharge } from "@/components/clients/bulk-recharge/bulk-recharge-button";
@@ -50,6 +51,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
     const { isMobile } = useSidebar();
     const columns = useClientColumns();
     const isResellerReport = variant === "reseller-clients";
+    const showNetwork = useHasManyNetworks();
     const canListClients = isResellerReport || hasPermission("clients.access");
     const canCreateClient = !isResellerReport && hasPermission("clients.create");
     // Company staff bill the company's own clients, reseller staff their reseller's clients.
@@ -130,7 +132,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
         features: {
             columns: true,
             filter: {
-                filter: isResellerReport ? ResellerClientFilterSchema() : ClientFilterSchema(),
+                filter: isResellerReport ? ResellerClientFilterSchema({ showNetwork }) : ClientFilterSchema({ showNetwork }),
                 simpleSearch: variant === "default",
             },
             add: canCreateClient ? FormLink : undefined,
