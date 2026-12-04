@@ -2359,6 +2359,7 @@
             "total_due": "মোট বাকি",
             "other_due": "অন্যান্য বাকি",
             "advance_in_hand": "অগ্রিম জমা আছে",
+            "previous_advance": "আগের অগ্রিম",
             "previous_paid": "আগে পরিশোধিত",
             "taka": "টাকা",
             "help": "হেল্প"

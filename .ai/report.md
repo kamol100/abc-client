@@ -1,3 +1,26 @@
+## Invoice print: a bill cleared by an Advance Payment shows that payment — 2026-12-04
+
+Uncommitted on `feat/advance-receipt-grouped` in both repos. The frontend work is in the worktree `shadcn-client/.claude/worktrees/advance-receipt`, because the main checkout is on `codex/fix-playwright-staff-sessions` with someone else's uncommitted e2e changes.
+
+User decisions: when one payment cleared several bills, each bill's print shows the whole payment; "Advance in Hand" is the amount at the time of the payment; no backfill.
+
+- Backend (`isp-backend`):
+  - Migration `2026_12_08_100000_link_advance_deductions_to_their_payment` adds two nullable columns to `wallet_transactions`. `recharge_payment_id` goes on the deduction a due bill took. `advance_before` goes on the payment's wallet deposit and holds what the wallet held before, in paisa.
+  - `ClientAdvancePayment::receive()` sets both. `ClientWalletLedger::adjustInvoice()`/`deductAdvance()` take an optional `$rechargePaymentId`.
+  - `Invoices::loadAdvancePayments()` adds `advance_payment` `{received, previous_advance, bill, due, advance_left, invoices[]}` to the staff invoice list, the invoice show endpoint and the client portal list. The totals always add up: bill − previous_advance − received = due − advance_left.
+  - Bills that used an older advance, plain recharges, cash payments and old rows get no `advance_payment`.
+- Frontend:
+  - `InvoiceAdvancePaymentSchema` on the invoice row.
+  - In the basic receipt, when every bill has `advance_payment`, the rows show Total Bill = `bill` (every bill the payment cleared), Paid & Discount = `received` (without "(Adv.)"), Total Due = `due` and Advance in Hand = `advance_left`. A "Previous Advance" row appears only when it is above 0. The header lists every invoice the payment cleared.
+  - The include-due rows leave out bills of the same payment.
+  - The advanced layout is unchanged.
+  - New key `invoice.receipt.previous_advance` in `en.json` and `bn.json`.
+
+Checks:
+- Backend: 5 new tests in `WalletMoneyFlowsTest`. The full suite passes: 3849 tests. Pint passes. PHPStan: the new errors are the same magic-property and Pest patterns these files already have.
+- Frontend: `scripts/ai/typecheck` passes. The full Vitest run passes: 282 files, 1855 tests, 7 of them new in `invoice-receipt-advance.test.tsx`.
+- Not done: the migration is not run, no browser check, nothing committed.
+
 ## Client filters: network dropdown only with several networks, new package dropdown — 2026-12-04
 
 Uncommitted on `feat/client-package-filter` in both repos.

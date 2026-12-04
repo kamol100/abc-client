@@ -111,6 +111,28 @@ export const InvoiceReportsSchema = z.object({
     amount_paid: z.coerce.number().nullable().optional(),
 });
 
+/**
+ * The staff Advance Payment that cleared a bill from the wallet, for the print. One
+ * payment can clear several bills; each of them carries the whole payment.
+ * bill - previous_advance - received = due - advance_left.
+ */
+export const InvoiceAdvancePaymentSchema = z.object({
+    /** The money that came in. */
+    received: z.coerce.number(),
+    /** What the wallet already held before it. */
+    previous_advance: z.coerce.number().default(0),
+    /** What the bills it cleared had to pay then. */
+    bill: z.coerce.number(),
+    /** What those bills still have to pay. */
+    due: z.coerce.number().default(0),
+    /** What the payment left in the wallet. */
+    advance_left: z.coerce.number().default(0),
+    /** The trackIDs of the bills it cleared. */
+    invoices: z.array(z.string()).default([]),
+});
+
+export type InvoiceAdvancePayment = z.infer<typeof InvoiceAdvancePaymentSchema>;
+
 export const InvoiceRowSchema = z.object({
     id: z.coerce.number().nullable().optional(),
     uuid: z.string().nullable().optional(),
@@ -132,6 +154,8 @@ export const InvoiceRowSchema = z.object({
      * list sends it with every row, because the print opens straight from a row.
      */
     wallet_balance: z.coerce.number().nullable().optional(),
+    /** Set on a bill cleared by a staff Advance Payment; the basic print shows that payment. */
+    advance_payment: InvoiceAdvancePaymentSchema.nullable().optional(),
     discount: z.coerce.number().nullable().optional(),
     line_total_discount: z.coerce.number().nullable().optional(),
     partial_amount: z.coerce.number().nullable().optional(),
