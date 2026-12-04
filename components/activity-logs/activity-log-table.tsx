@@ -4,9 +4,9 @@ import { FC, useEffect, useMemo, useState } from "react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import useApiQuery, { PaginatedApiResponse } from "@/hooks/use-api-query";
-import { useSetting } from "@/context/app-provider";
+import { useProfile, useSetting } from "@/context/app-provider";
 import { getActivityLogColumns } from "./activity-log-column";
-import ActivityLogFilterSchema from "./activity-log-filter-schema";
+import ActivityLogFilterSchema, { ACTIVITY_LOG_WATCH_FIELDS } from "@/components/activity-logs/activity-log-filter-schema";
 import type { ActivityLogRow } from "./activity-log-type";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +15,8 @@ const ActivityLogTable: FC = () => {
     const [filterValue, setFilter] = useState<string | null>(null);
     const roles = useSetting("roles") ?? [];
     const isSuperAdmin = Array.isArray(roles) && roles.includes("Super Admin");
+    const { profile } = useProfile();
+    const isResellerStaff = Boolean(profile?.reseller);
 
     const params = useMemo(
         () =>
@@ -59,10 +61,10 @@ const ActivityLogTable: FC = () => {
 
     const toolbarOptions = useMemo(
         () => ({
-            filter: ActivityLogFilterSchema(),
-            watchFields: ["log_name", "description"],
+            filter: ActivityLogFilterSchema(!isResellerStaff),
+            watchFields: ACTIVITY_LOG_WATCH_FIELDS,
         }),
-        []
+        [isResellerStaff]
     );
 
     const toolbar: DataTableToolbarConfig = {

@@ -1,3 +1,29 @@
+## Activity logs: summary, reseller, subject, action by and date filters — 2026-12-04
+
+Uncommitted on `feat/activity-log-filters` in both repos. The old text filters (subject, action by) are replaced by five fields: summary search, reseller, subject, action by, and date (one day or a range).
+
+- Backend (`isp-backend`):
+  - New filters `Summary` (matches the stored properties the summary column is built from), `ResellerId` and `CauserId`.
+  - `LogName` is now an exact match, because the dropdown sends one name. The old test that matched `bill` to `billing` now sends `billing`.
+  - `CreatedAt` reuses `DateRangeFilter`. The old version compared a timestamp with `=`, so a single day matched nothing.
+  - New `GET /activity-logs/subjects` and `GET /activity-logs/causers` list the subjects and users of the rows the user can see. Both are aliased to `activity-logs.access`, so `update:permission` is not needed.
+  - Company staff still see only company rows by default. When they pick a reseller, they see that reseller's rows in their own company.
+  - Delete rules are unchanged. The resource returns `deletable`, and the list hides the delete button on rows the API would not delete.
+- Frontend:
+  - `activity-log-filter-schema.ts` builds the five fields. The reseller dropdown is hidden for reseller staff.
+  - The table watches every field. The actions cell checks `deletable`.
+  - One new translation key, `activity_log.summary.placeholder`, in `en.json` and `bn.json`.
+
+Checks:
+- Backend: `ActivityLog` tests, 37 pass (9 new); pint passes; PHPStan on the changed files passes.
+- Frontend: `scripts/ai/typecheck` passes; full Vitest run, 282 files / 1845 tests pass (3 new).
+- Browser, vp tenant, 1440px wide:
+  - The five fields render on one row.
+  - Summary, subject and action by send `summary`, `log_name` and `causer_id`.
+  - The dropdowns load 2 resellers, 31 subjects and 6 users.
+  - At 390px wide there is no sideways scroll.
+- Not checked in the browser: picking a reseller or a date, dark theme, Bangla.
+
 ## Fund view dialog toolbar: only add, filter and columns — 2026-12-04
 
 Committed on `fix/fund-dialog-minimal-toolbar`, merged locally into `master`, not pushed. The fund transactions table inside the fund view dialog (`fund-column.tsx`) passes a new `minimalToolbar` prop, which turns off the ⚙ list settings button and the layout toggle. To hide ⚙ without losing the page's filter position (below panel), `ToolbarFeatures` gets `settings?: boolean` (default true); `data-table-toolbar.tsx` renders ⚙ only when it is not false. The full fund transactions page is unchanged.

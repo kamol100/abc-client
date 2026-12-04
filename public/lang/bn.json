@@ -3914,7 +3914,8 @@
         "summary": {
             "label": "সারাংশ",
             "show_more": "আরও দেখুন",
-            "show_less": "কম দেখুন"
+            "show_less": "কম দেখুন",
+            "placeholder": "সারাংশে খুঁজুন"
         }
     },
     "admin_demo_request": {

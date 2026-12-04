@@ -17,7 +17,8 @@ export const ActivityLogActionsCell: FC<Props> = ({ row }) => {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
     const [viewOpen, setViewOpen] = useState(false);
-    const canDelete = hasPermission("activity-logs.delete");
+    // The API only deletes rows of the user's own owner (see `deletable`).
+    const canDelete = hasPermission("activity-logs.delete") && row.deletable !== false;
     const changes = row.changes ?? {};
 
     return (
