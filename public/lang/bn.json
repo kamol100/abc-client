@@ -5859,6 +5859,7 @@
             "prefix_description": "নতুন আইডির শুরুতে ব্যবহৃত হয়।"
         },
         "groups": {
+            "notification_bell": "নোটিফিকেশন বেল",
             "filter": "ফিল্টার",
             "security": "নিরাপত্তা",
             "id_prefixes": "আইডি প্রিফিক্স",
@@ -5998,6 +5999,9 @@
             }
         },
         "fields": {
+            "notification_bell_limit": {
+                "label": "বেলে কয়টি নোটিফিকেশন দেখাবে"
+            },
             "filter_position": {
                 "label": "ফিল্টারের অবস্থান"
             },

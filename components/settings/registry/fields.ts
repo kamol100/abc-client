@@ -32,6 +32,9 @@ import {
   SMS_CLIENT_NAME_LENGTH,
   SMS_SCHEDULE_OPTIONS,
   FILTER_POSITION_OPTIONS,
+  DEFAULT_NOTIFICATION_BELL_LIMIT,
+  NOTIFICATION_BELL_LIMIT_OPTIONS,
+  toNotificationBellLimit,
 } from "@/components/settings/registry/options";
 import {
   DEFAULT_FILTER_POSITION,
@@ -199,6 +202,14 @@ export const SETTINGS = {
 
   // ── Telegram ───────────────────────────────────────────────────────
   telegram_bot_token: text(),
+
+  // ── Notifications page ⚙: how many notifications the header bell lists ──
+  notification_bell_limit: select({
+    options: NOTIFICATION_BELL_LIMIT_OPTIONS,
+    default: DEFAULT_NOTIFICATION_BELL_LIMIT,
+    strict: true,
+    read: toNotificationBellLimit,
+  }),
 
   // ── Dashboard cards ────────────────────────────────────────────────
   ...dashboardSettings,

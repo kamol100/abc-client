@@ -28,6 +28,7 @@ const LIST_EXTRA: Record<string, string[]> = {
   tickets: ["ticket_code_prefix"],
   olts: ["olt_poll_interval", "onu_rx_power_low_dbm"],
   telegram: ["telegram_bot_token"],
+  notifications: ["notification_bell_limit"],
 };
 const LIST_EXPECTED = Object.fromEntries(
   LIST_PAGE_IDS.map((page) => [listSettingsSection(page), [...(LIST_EXTRA[page] ?? []), filterPositionKey(page)]]),

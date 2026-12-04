@@ -129,6 +129,7 @@ const LIST_PAGE_GROUPS: Partial<Record<ListPageId, SettingsGroup[]>> = {
   tickets: [{ keys: ["ticket_code_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   olts: OLT_SECTION.groups,
   telegram: TELEGRAM_SECTION.groups,
+  notifications: [{ title: "settings.groups.notification_bell", keys: ["notification_bell_limit"] }],
 };
 
 /** The ⚙ dialog of a list page: its own settings, then where its filter opens. */

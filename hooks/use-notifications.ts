@@ -1,6 +1,8 @@
 "use client";
 
 import { useFetch } from "@/app/actions";
+import { toNotificationBellLimit } from "@/components/settings/registry/options";
+import { useOptionalSettings } from "@/context/app-provider";
 import type { NotificationRow } from "@/components/notifications/notification-catalog";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 import { parseApiError } from "@/lib/helper/helper";
@@ -51,8 +53,11 @@ export function useUnreadCount() {
 }
 
 export function useRecentNotifications(unreadCount: number) {
+    // The API reads the same setting; it is in the key so a changed limit loads again at once.
+    const limit = toNotificationBellLimit(useOptionalSettings()?.notification_bell_limit);
+
     return useApiQuery<ApiResponse<NotificationRow[]>>({
-        queryKey: [NOTIFICATIONS_QUERY_KEY, "recent", unreadCount],
+        queryKey: [NOTIFICATIONS_QUERY_KEY, "recent", unreadCount, limit],
         url: "notifications/recent",
         pagination: false,
         ...notificationLiveQuery,
