@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import ClientRouterInfo, { ClientIpPingButton } from "@/components/clients/client-router-info";
+import ClientRouterInfo, { ClientConnectionStatus, ClientIpPingButton } from "@/components/clients/client-router-info";
 import { ClientRow } from "@/components/clients/client-type";
 
 const useFetch = vi.hoisted(() => vi.fn());
@@ -313,13 +313,35 @@ describe("ClientRouterInfo router name", () => {
         );
     }
 
-    // রাউটার তথ্য এলে "অনলাইন" সারির পরে MikroTik-এর নাম (system identity) দেখায়।
-    it("Client router info - router name returned: the MikroTik name is shown after the online row", async () => {
+    // রাউটার তথ্য এলে "শেষ লগআউট" সারির পরে MikroTik-এর নাম (system identity) দেখায়; অনলাইন অবস্থা আর সারিতে নেই।
+    it("Client router info - router name returned: the MikroTik name is shown after the last logout row, and online is not a row", async () => {
         renderInfo("core-router-01");
 
         expect(await screen.findByText("core-router-01")).toBeInTheDocument();
-        const labels = screen.getAllByText(/^client\.basic_view\.(is_online|router_name)$/).map((node) => node.textContent);
-        expect(labels).toEqual(["client.basic_view.is_online", "client.basic_view.router_name"]);
+        const labels = screen
+            .getAllByText(/^client\.basic_view\.(is_online|last_logout|router_name)$/)
+            .map((node) => node.textContent);
+        expect(labels).toEqual(["client.basic_view.last_logout", "client.basic_view.router_name"]);
+    });
+
+    // সার্ভার কার্ডের শিরোনামে সংযোগের ধরন (PPPOE) ও সবুজ ওয়াই-ফাই আইকনসহ অনলাইন অবস্থা দেখায় কি না যাচাই করি।
+    it("Client connection status: shows the connection type and Online with a green Wi-Fi icon", async () => {
+        useFetch.mockImplementation(async ({ url }: { url: string }) =>
+            url.includes("client-router-info")
+                ? { success: true, data: { ip_address: "10.0.0.8", is_online: true } }
+                : { success: true, data: null },
+        );
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <ClientConnectionStatus client={client} />
+            </QueryClientProvider>,
+        );
+
+        expect(screen.getByText("PPPOE")).toBeInTheDocument();
+        const online = await screen.findByLabelText("client.basic_view.is_online: client.basic_view.online");
+        expect(online).toHaveTextContent("client.basic_view.online");
+        expect(online.querySelector("svg.lucide-wifi")).not.toBeNull();
+        expect(online.className).toContain("theme-badge-success");
     });
 
     // রাউটার নাম পড়া না গেলে সারিতে "—" দেখায়।
@@ -329,5 +351,26 @@ describe("ClientRouterInfo router name", () => {
         // The row is there while loading too (with a placeholder), so wait for its value.
         const label = await screen.findByText("client.basic_view.router_name");
         await waitFor(() => expect(label.parentElement?.textContent).toContain("—"));
+    });
+});
+
+describe("Client connection status offline", () => {
+    // অফলাইন হলে কাটা ওয়াই-ফাই আইকন ও লাল (danger) রঙে "অফলাইন" দেখায় কি না যাচাই করি।
+    it("Client connection status: shows Offline with a crossed-out Wi-Fi icon in the danger colour", async () => {
+        useFetch.mockReset();
+        useFetch.mockImplementation(async ({ url }: { url: string }) =>
+            url.includes("client-router-info")
+                ? { success: true, data: { ip_address: "10.0.0.8", is_online: false } }
+                : { success: true, data: null },
+        );
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <ClientConnectionStatus client={client} />
+            </QueryClientProvider>,
+        );
+
+        const offline = await screen.findByLabelText("client.basic_view.is_online: client.basic_view.offline");
+        expect(offline.querySelector("svg.lucide-wifi-off")).not.toBeNull();
+        expect(offline.className).toContain("theme-badge-danger-solid");
     });
 });

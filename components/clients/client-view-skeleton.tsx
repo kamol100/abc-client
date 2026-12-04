@@ -1,6 +1,6 @@
 "use client";
 
-import Card from "@/components/card";
+import { CLIENT_INFO_ROWS, ClientInfoCardSkeleton } from "@/components/clients/client-info-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClientViewSettingsContext, usePermissions } from "@/context/app-provider";
 import ClientViewFrame, { type ClientViewVariant } from "@/components/clients/workspace/client-view-frame";
@@ -9,17 +9,6 @@ import {
     useClientViewActionKeys,
 } from "@/components/clients/workspace/client-view-action-keys";
 import { cn } from "@/lib/utils";
-
-/** Row heights (px) of the three info cards in ClientBasicView: a text row is 32, the SMS icon row 33, a row with a badge or icon buttons 34. */
-const BASIC_ROWS = [32, 34, 32, 32, 32, 32, 32, 32];
-const BILLING_ROWS = [32, 32, 32, 32, 32, 32, 32, 32, 33];
-const SERVER_ROWS = [34, 34, 32, 32, 32, 32, 34, 32, 32];
-
-const ROW_CLASS: Record<number, string> = {
-    32: "h-8",
-    33: "h-[33px]",
-    34: "h-[34px]",
-};
 
 /** How many buttons the header of ClientView shows for this user: `named` carry a name, `icons` do not. */
 function useHeaderButtons(): { named: number; icons: number } {
@@ -36,26 +25,6 @@ function useHeaderButtons(): { named: number; icons: number } {
         named: 0,
         icons: main.length + others.length + CLIENT_VIEW_DEVICE_BUTTONS,
     };
-}
-
-function InfoCardSkeleton({ rows, withAction = false }: { rows: number[]; withAction?: boolean }) {
-    return (
-        <Card className="overflow-hidden rounded-xl">
-            <div className="flex items-center justify-between border-b bg-[hsl(var(--table-header))] px-3 py-2.5">
-                <Skeleton className="h-6 w-40" />
-                {withAction && <Skeleton className="h-7 w-7 rounded" />}
-            </div>
-            <div className="px-3 py-3">
-                {rows.map((height, index) => (
-                    <div key={index} className={cn("flex items-center gap-2", ROW_CLASS[height])}>
-                        <Skeleton className="h-4 w-24 shrink-0" />
-                        <Skeleton className="h-4 w-1 shrink-0" />
-                        <Skeleton className="h-4 w-24" />
-                    </div>
-                ))}
-            </div>
-        </Card>
-    );
 }
 
 /**
@@ -100,9 +69,12 @@ export default function ClientViewSkeleton({
         >
             <div className="w-full">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <InfoCardSkeleton rows={BASIC_ROWS} withAction />
-                    <InfoCardSkeleton rows={BILLING_ROWS} />
-                    <InfoCardSkeleton rows={SERVER_ROWS} />
+                    <ClientInfoCardSkeleton rows={CLIENT_INFO_ROWS.basic} />
+                    <ClientInfoCardSkeleton rows={CLIENT_INFO_ROWS.billing} />
+                    <ClientInfoCardSkeleton
+                        rows={CLIENT_INFO_ROWS.server}
+                        action={<Skeleton className="h-[22px] w-32 rounded-md" />}
+                    />
                 </div>
             </div>
         </ClientViewFrame>

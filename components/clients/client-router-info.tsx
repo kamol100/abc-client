@@ -2,7 +2,8 @@
 
 import { FC, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LogIn, Network, Radio, RefreshCw } from "lucide-react";
+import { LogIn, Radio, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import MyBadge from "@/components/my-badge";
 import { useFetch } from "@/app/actions";
 import MyTooltip from "@/components/my-tooltip";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,12 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { ClientRow, ClientUsage, getClientId, RouterInfo } from "@/components/clients/client-type";
+import TruncatedText from "@/components/truncated-text";
+import {
+    ClientInfoEmpty,
+    ClientInfoRow,
+    ClientInfoValuePlaceholder,
+} from "@/components/clients/client-info-card";
 import ClientSpeedWidget from "@/components/clients/client-speed-widget";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { formatDataUsage } from "@/lib/helper/helper";
@@ -31,18 +38,12 @@ interface Props {
     client?: ClientWithRouter;
 }
 
-/** As high as one line of value text, so a row keeps its height when the value arrives. */
-const ValuePlaceholder: FC<{ className?: string }> = ({ className }) => (
-    <Skeleton className={cn("inline-block h-4 w-24 align-middle", className)} />
-);
+const ValuePlaceholder = ClientInfoValuePlaceholder;
+const InfoRow = ClientInfoRow;
 
-const InfoRow: FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-    <div className="flex items-start gap-2 py-1.5 text-sm">
-        <span className="w-28 shrink-0 font-medium text-muted-foreground">{label}</span>
-        <span className="shrink-0 font-medium text-foreground">:</span>
-        <span className="min-w-0 break-words text-foreground">{children}</span>
-    </div>
-);
+/** A text value: cut with a tooltip when too long, a dash when missing. */
+const text = (value?: string | null) =>
+    typeof value === "string" && value.trim() !== "" ? <TruncatedText text={value} /> : <ClientInfoEmpty />;
 
 const ROUTER_INFO_STALE_MS = 30_000;
 const CLIENT_USAGE_STALE_MS = 60_000;
@@ -546,14 +547,13 @@ function ClientDataUsage({ clientId }: { clientId: string }) {
     // The row is always there ("—" without usage): a row that comes and goes moves the rows under it.
     return (
         <InfoRow label={t("client.basic_view.data_usage")}>
-            {/* As high as the usage badges in every state. */}
-            <span className="flex min-h-[22px] items-center" aria-busy={showLoading}>
+            <span className="flex min-w-0 items-center justify-end" aria-busy={showLoading}>
                 {showLoading || clientId.length === 0 ? (
                     <ValuePlaceholder />
                 ) : hasVisibleUsage && usage ? (
                     <ClientUsageFigures usage={usage} />
                 ) : (
-                    "—"
+                    <ClientInfoEmpty />
                 )}
             </span>
         </InfoRow>
@@ -574,40 +574,60 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
     const loading = clientId.length === 0 || (isRouterInfoLoading && !isRouterInfoError);
     const value = (content: React.ReactNode) => (loading ? <ValuePlaceholder /> : content);
 
+    // Rows only: the card around them (ClientInfoCard) is the caller's.
     return (
-        <div className="space-y-0 px-3 py-3">
+        <>
             <InfoRow label={t("client.basic_view.up_down")}>
                 {/* The key starts a fresh 30 seconds when another client is loaded. */}
-                <ClientSpeedWidget key={clientId} clientId={clientId} autoPause />
+                <ClientSpeedWidget key={clientId} clientId={clientId} autoPause appearance="text" />
             </InfoRow>
             <ClientDataUsage clientId={clientId} />
-            <InfoRow label={t("client.ip_address.label")}>
-                {value(routerData?.ip_address?.trim() ? routerData.ip_address : "—")}
+            <InfoRow label={t("client.ip_address.label")}>{value(text(routerData?.ip_address))}</InfoRow>
+            <InfoRow label={t("client.basic_view.router_mac")}>{value(text(routerData?.user_mac_address))}</InfoRow>
+            <InfoRow label={t("client.basic_view.uptime")}>{value(text(routerData?.uptime))}</InfoRow>
+            <InfoRow label={t("client.basic_view.last_logout")}>{value(text(routerData?.last_logout))}</InfoRow>
+            <InfoRow label={t("client.basic_view.router_name")}>{value(text(routerData?.router_name))}</InfoRow>
+            <InfoRow label={t("client.network.label")}>
+                {client ? text(client.network?.name) : <ValuePlaceholder />}
             </InfoRow>
-            <InfoRow label={t("client.basic_view.router_mac")}>
-                {value(routerData?.user_mac_address ?? "—")}
-            </InfoRow>
-            <InfoRow label={t("client.basic_view.uptime")}>{value(routerData?.uptime ?? "—")}</InfoRow>
-            <InfoRow label={t("client.basic_view.last_logout")}>
-                {value(routerData?.last_logout ?? "—")}
-            </InfoRow>
-            <InfoRow label={t("client.basic_view.is_online")}>
-                {loading ? (
-                    // The badge itself, empty: the row is as high as with "Online" / "Offline".
-                    <Badge variant="secondary" className="w-16 animate-pulse" aria-hidden>&nbsp;</Badge>
-                ) : routerData?.is_online ? (
-                    <Badge variant="default" className="theme-badge-success-solid gap-1">
-                        <Network className="h-3.5 w-3.5" />
-                        {t("client.basic_view.online")}
-                    </Badge>
-                ) : (
-                    <Badge variant="destructive">{t("client.basic_view.offline")}</Badge>
-                )}
-            </InfoRow>
-            <InfoRow label={t("client.basic_view.router_name")}>
-                {value(routerData?.router_name?.trim() ? routerData.router_name : "—")}
-            </InfoRow>
-            <InfoRow label={t("client.network.label")}>{client ? client.network?.name ?? "—" : <ValuePlaceholder />}</InfoRow>
+        </>
+    );
+};
+
+/**
+ * The client's connection, for the Server card's title bar: the type (PPPoE), then a green Wi-Fi icon and
+ * "Online", or a crossed-out Wi-Fi icon and "Offline" in the theme's danger colour.
+ * Reads the same router information as the rows (one request, shared cache). The badge has one width
+ * for loading, Online and Offline, so the title bar keeps its look when the answer arrives.
+ */
+export const ClientConnectionStatus: FC<Props> = ({ client }) => {
+    const { t } = useTranslation();
+    const clientId = (client && getClientId(client)) ?? "";
+    const { data, isLoading, isError } = useClientRouterInfo(clientId);
+    const loading = clientId.length === 0 || (isLoading && !isError);
+    const isOnline = data?.data?.is_online === true;
+
+    return (
+        <div className="flex shrink-0 items-center gap-1.5" data-client-connection-status>
+            <Badge variant="outline" className="font-medium text-muted-foreground">
+                PPPOE
+            </Badge>
+            {loading ? (
+                <Badge variant="secondary" className="w-[4.75rem] animate-pulse" aria-hidden>&nbsp;</Badge>
+            ) : (
+                <MyBadge
+                    type={isOnline ? "success" : "error"}
+                    // Offline is solid: the theme's dark-mode red is a background colour, too dark for text.
+                    variant={isOnline ? "soft" : "default"}
+                    size="sm"
+                    icon={isOnline ? Wifi : WifiOff}
+                    className="w-[4.75rem] justify-center"
+                    aria-label={`${t("client.basic_view.is_online")}: ${t(isOnline ? "client.basic_view.online" : "client.basic_view.offline")}`}
+                    data-online={isOnline ? "true" : "false"}
+                >
+                    {t(isOnline ? "client.basic_view.online" : "client.basic_view.offline")}
+                </MyBadge>
+            )}
         </div>
     );
 };
