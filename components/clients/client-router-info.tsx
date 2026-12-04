@@ -586,7 +586,8 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
             <InfoRow label={t("client.basic_view.router_mac")}>{value(text(routerData?.user_mac_address))}</InfoRow>
             <InfoRow label={t("client.basic_view.uptime")}>{value(text(routerData?.uptime))}</InfoRow>
             <InfoRow label={t("client.basic_view.last_logout")}>{value(text(routerData?.last_logout))}</InfoRow>
-            <InfoRow label={t("client.basic_view.router_name")}>{value(text(routerData?.router_name))}</InfoRow>
+            {/* The client's own router (its brand), not the MikroTik the client dials in to. */}
+            <InfoRow label={t("client.basic_view.router_name")}>{value(text(routerData?.client_router))}</InfoRow>
             <InfoRow label={t("client.network.label")}>
                 {client ? text(client.network?.name) : <ValuePlaceholder />}
             </InfoRow>

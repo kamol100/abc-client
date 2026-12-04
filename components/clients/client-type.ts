@@ -252,6 +252,8 @@ export interface RouterInfo {
     is_online?: boolean;
     /** The MikroTik's system identity, read from the router. */
     router_name?: string | null;
+    /** Brand of the client's own router, from the MAC it dials in with (e.g. "TP-Link"); null when unknown. */
+    client_router?: string | null;
 }
 
 export interface ClientUsagePeriod {
