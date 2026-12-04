@@ -1,13 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "@/tests/e2e/helpers/legacy-fixtures";
 import {
   openCreateForm,
   selectFirstReactSelectOption,
   submitFormDialog,
 } from "@/tests/e2e/helpers/forms";
-
-const authFile = "playwright/.auth/user.json";
-
-test.use({ storageState: authFile });
 
 test.describe("zones", () => {
   test.beforeEach(async ({ page }) => {

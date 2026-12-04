@@ -1,7 +1,9 @@
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { backendURL, tenantCredentials, type TenantName } from "@/tests/e2e/clients/environment";
+import { type TenantName } from "@/tests/e2e/clients/environment";
+
+import { authenticateStaff, authenticatedStaffPage } from "@/tests/e2e/helpers/staff-session";
 
 const NamedSchema = z.object({ id: z.coerce.number().int().positive(), name: z.string() }).passthrough();
 const TicketSchema = z.object({
@@ -24,14 +26,6 @@ const MessageSchema = z.object({
   client: NamedSchema.nullable().optional(),
   created_at: z.string().nullable().optional(),
 }).passthrough();
-const ProfileSchema = z.object({
-  profile: z.object({
-    username: z.string(),
-    name: z.string().optional(),
-    company: z.object({ domain: z.string() }),
-  }),
-  permissions: z.array(z.string()),
-});
 const ListSchema = z.object({
   data: z.array(TicketSchema),
   pagination: z.object({
@@ -67,77 +61,17 @@ export function uniqueNamed(rows: NamedChoice[], kind: string): NamedChoice {
 }
 
 export async function authenticate(browser: Browser, tenant: TenantName) {
-  const credentials = tenantCredentials(tenant);
-  const context = await browser.newContext({
-    baseURL: credentials.baseURL,
-    locale: "en-US",
-    timezoneId: "Asia/Dhaka",
-    serviceWorkers: "block",
-  });
-  try {
-    const page = await context.newPage();
-    await page.goto("/admin");
-    await page.locator("#username").fill(credentials.username);
-    await page.locator("#password").fill(credentials.password);
-    await page.getByRole("button", { name: /^login$/i }).click();
-    await expect(page).toHaveURL(`${credentials.baseURL}/dashboard`, { timeout: 30_000 });
-    await expect(page.getByRole("button", { name: /user menu/i })).toBeVisible();
-    const login = await context.request.post(`${backendURL()}auth/login`, {
-      data: {
-        username: credentials.username,
-        password: credentials.password,
-        host: new URL(credentials.baseURL).hostname,
-      },
-    });
-    if (!login.ok()) throw new Error(`Backend ${tenant} authentication failed (${login.status()}).`);
-    const result: unknown = await login.json();
-    const { token } = z.object({ success: z.literal(true), token: z.string().min(1) }).parse(result);
-    const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
-    const call = async (path: string, method = "GET", data?: unknown) => {
-      const response = await context.request.fetch(`${backendURL()}${path.replace(/^\//, "")}`, {
-        method,
-        headers,
-        data,
-      });
-      const body: unknown = await response.json().catch(() => null);
-      return { status: response.status(), body };
-    };
-    const get = async (path: string) => {
-      const response = await call(path);
-      if (response.status !== 200) throw new Error(`Backend read ${path.split("?")[0]} failed (${response.status}).`);
-      return z.object({ success: z.literal(true), data: z.unknown() }).parse(response.body).data;
-    };
-    const profile = ProfileSchema.parse(await get("user-settings"));
-    expect(profile.profile.username).toBe(credentials.username);
-    expect(profile.profile.company.domain).toBe(new URL(credentials.baseURL).hostname);
-    const state = await context.storageState();
-    await page.close();
-    return {
-      tenant,
-      baseURL: credentials.baseURL,
-      state,
-      profile,
-      get,
-      call,
-      tickets: async (params = "") => ListSchema.parse(await get(`tickets${params ? `?${params}` : ""}`)),
-      ticket: async (id: string) => TicketSchema.parse(await get(`tickets/${id}`)),
-      messages: async (id: string) => {
-        const data = await get(`tickets/${id}/messages`);
-        const wrapped = z.object({ data: z.array(MessageSchema) }).safeParse(data);
-        return wrapped.success ? wrapped.data.data : z.array(MessageSchema).parse(data);
-      },
-      dispose: async () => {
-        try {
-          await context.request.post(`${backendURL()}logout`, { headers });
-        } finally {
-          await context.close();
-        }
-      },
-    };
-  } catch (error) {
-    await context.close();
-    throw error;
-  }
+  const session = await authenticateStaff(browser, tenant);
+  return {
+    ...session,
+    tickets: async (params = "") => ListSchema.parse(await session.get(`tickets${params ? `?${params}` : ""}`)),
+    ticket: async (id: string) => TicketSchema.parse(await session.get(`tickets/${id}`)),
+    messages: async (id: string) => {
+      const data = await session.get(`tickets/${id}/messages`);
+      const wrapped = z.object({ data: z.array(MessageSchema) }).safeParse(data);
+      return wrapped.success ? wrapped.data.data : z.array(MessageSchema).parse(data);
+    },
+  };
 }
 
 export function requirePermissions(session: Session, ...permissions: string[]) {
@@ -223,9 +157,7 @@ export const test = base.extend<{}, { staff: Session }>({
       await session.dispose();
     }
   }, { scope: "worker" }],
-  storageState: async ({ staff }, use) => {
-    await use(staff.state);
-  },
+  page: authenticatedStaffPage,
 });
 
 export { expect };

@@ -10,58 +10,20 @@ const ClientRowSchema = z.object({
   network: RefSchema.nullable().optional(), billing_term: z.string().nullable().optional(),
   billing_type: z.string().nullable().optional(), payment_deadline: z.union([z.number(), z.string(), z.null()]).optional(),
 }).passthrough();
-import { backendURL, tenantCredentials, isolatedFixtures, type TenantName } from "@/tests/e2e/clients/environment";
+import { isolatedFixtures, type TenantName } from "@/tests/e2e/clients/environment";
 
-const ProfileSchema = z.object({ profile: z.object({ username: z.string(), company: z.object({ domain: z.string() }) }), permissions: z.array(z.string()), settings: z.record(z.unknown()) });
+import { authenticateStaff, authenticatedStaffPage } from "@/tests/e2e/helpers/staff-session";
 const ListSchema = z.object({ data: z.array(ClientRowSchema), pagination: z.object({ total: z.coerce.number(), total_pages: z.coerce.number(), current_page: z.coerce.number() }).passthrough() });
 export type Client = z.infer<typeof ClientRowSchema>;
 export type Session = Awaited<ReturnType<typeof authenticate>>;
 
 export async function authenticate(browser: Browser, tenant: TenantName) {
-  const credentials = tenantCredentials(tenant);
-  const context = await browser.newContext({ baseURL: credentials.baseURL, locale: "en-US", serviceWorkers: "block" });
-  try {
-    const page = await context.newPage();
-    await page.goto("/admin", { timeout: 30_000 });
-    if (await page.getByRole("heading", { name: "502 Bad Gateway" }).isVisible().catch(() => false)) {
-      await page.reload({ timeout: 30_000 });
-    }
-    await page.locator("#username").fill(credentials.username);
-    await page.locator("#password").fill(credentials.password);
-    await page.getByRole("button", { name: /^login$/i }).click();
-    await expect(page).toHaveURL(`${credentials.baseURL}/dashboard`, { timeout: 30_000 });
-    await expect(page.getByRole("button", { name: /user menu/i })).toBeVisible();
-    // Obtain independent API verification session without exposing bearer tokens to browser JS.
-    const login = await context.request.post(`${backendURL()}auth/login`, { data: { username: credentials.username, password: credentials.password, host: new URL(credentials.baseURL).hostname } });
-    if (!login.ok()) throw new Error(`Backend ${tenant} authentication failed (${login.status()}).`);
-    const result: unknown = await login.json();
-    const { token } = z.object({ success: z.literal(true), token: z.string().min(1) }).parse(result);
-    const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
-    const call = async (path: string, method = "GET", data?: unknown) => {
-      const response = await context.request.fetch(`${backendURL()}${path.replace(/^\//, "")}`, { method, headers, data });
-      const body: unknown = await response.json();
-      return { status: response.status(), body };
-    };
-    const get = async (path: string) => {
-      const response = await call(path);
-      if (response.status !== 200) throw new Error(`Backend read ${path.split("?")[0]} failed (${response.status}).`);
-      return z.object({ success: z.literal(true), data: z.unknown() }).parse(response.body).data;
-    };
-    const profile = ProfileSchema.parse(await get("user-settings"));
-    expect(profile.profile.username).toBe(credentials.username);
-    expect(profile.profile.company.domain).toBe(new URL(credentials.baseURL).hostname);
-    const state = await context.storageState();
-    await page.close();
-    return {
-      tenant, baseURL: credentials.baseURL, state, profile, get, call,
-      list: async (params = "") => ListSchema.parse(await get(`clients${params ? `?${params}` : ""}`)),
-      detail: async (id: string) => ClientRowSchema.parse(await get(`clients/${id}`)),
-      dispose: async () => {
-        // Revoke the separate REST verification token; browser-login token follows app lifecycle.
-        try { await context.request.post(`${backendURL()}logout`, { headers }); } finally { await context.close(); }
-      },
-    };
-  } catch (error) { await context.close(); throw error; }
+  const session = await authenticateStaff(browser, tenant);
+  return {
+    ...session,
+    list: async (params = "") => ListSchema.parse(await session.get(`clients${params ? `?${params}` : ""}`)),
+    detail: async (id: string) => ClientRowSchema.parse(await session.get(`clients/${id}`)),
+  };
 }
 
 export function clientId(client: Client): string {
@@ -98,7 +60,7 @@ export const test = base.extend<{ ownedClient: Client }, { staff: Session }>({
     const session = await authenticate(browser, tenant);
     try { await use(session); } finally { await session.dispose(); }
   }, { scope: "worker" }],
-  storageState: async ({ staff }, use) => use(staff.state),
+  page: authenticatedStaffPage,
   ownedClient: async ({ staff }, use) => {
     const fixture = isolatedFixtures(staff.tenant);
     requirePermissions(staff, "clients.create", "clients.delete", "archived-clients.delete");

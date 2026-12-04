@@ -6,7 +6,7 @@ if (selected !== "cp" && selected !== "mk") throw new Error("E2E_TENANT must be 
 const { baseURL } = tenantCredentials(selected);
 const artifactRoot = process.env.E2E_CLIENT_ARTIFACT_DIR ?? "playwright-report/client-suite";
 
-// Deliberately independent of the preexisting config/global setup and tracked auth file.
+// Independent report/project selection; authentication never uses the tracked auth file.
 export default defineConfig({
   testDir: "./tests/e2e/clients",
   outputDir: `${artifactRoot}/artifacts`,
@@ -18,7 +18,7 @@ export default defineConfig({
   reporter: [["list"], ["html", { outputFolder: `${artifactRoot}/html`, open: "never" }], ["json", { outputFile: `${artifactRoot}/results.json` }]],
   use: { ...devices["Desktop Chrome"], baseURL, locale: "en-US", timezoneId: "Asia/Dhaka", serviceWorkers: "block", trace: "off", screenshot: "off", video: "off" },
   projects: [
-    { name: "clients-chromium", testMatch: /read-only\.spec\.ts/ },
+    { name: "clients-chromium", testMatch: /(?:read-only|staff-session)\.spec\.ts/ },
     { name: "clients-isolated", testMatch: /isolated\.spec\.ts/ },
   ],
 });

@@ -24,7 +24,8 @@ export default defineConfig({
     locale: "en-US",
     timezoneId: "Asia/Dhaka",
     serviceWorkers: "block",
-    trace: "retain-on-failure",
+    // Per-test UI sign-in includes credentials; never record its network payload.
+    trace: "off",
     screenshot: "only-on-failure",
     video: "off",
   },

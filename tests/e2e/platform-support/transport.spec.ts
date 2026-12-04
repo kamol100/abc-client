@@ -15,15 +15,9 @@ test("PS-E06 Support image attachment: save one test image through the browser a
   const session = await authenticate(browser, tenant);
   try {
     requirePermissions(session, "platform-support.access", "platform-support.create", "platform-support.upload");
-    const context = await browser.newContext({
-      baseURL: session.baseURL,
-      storageState: session.state,
-      locale: "en-US",
-      timezoneId: "Asia/Dhaka",
-      serviceWorkers: "block",
-    });
+    const context = await session.newContext({ locale: "en-US", timezoneId: "Asia/Dhaka", serviceWorkers: "block" });
     try {
-      const page = await context.newPage();
+      const page = context.pages()[0];
       await page.goto("/platform-support?kind=issue&compose=issue");
       const dialog = page.getByRole("dialog", { name: "Report an issue" });
       await expect(dialog).toBeVisible();

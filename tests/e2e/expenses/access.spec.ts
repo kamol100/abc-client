@@ -57,14 +57,9 @@ test("EX-A03 Expense privacy: prevent another company from reading or searching 
     }
     const own = ownList.data[0];
     if (own?.expense_id && !foreignList.data.some((row) => row.expense_id === own.expense_id)) {
-      const context = await browser.newContext({
-        baseURL: other.baseURL,
-        storageState: other.state,
-        locale: "en-US",
-        serviceWorkers: "block",
-      });
+      const context = await other.newContext({ locale: "en-US", serviceWorkers: "block" });
       try {
-        const foreignPage = await context.newPage();
+        const foreignPage = context.pages()[0];
         await foreignPage.goto("/expenses");
         await expect(foreignPage.getByText(own.expense_id, { exact: true })).toHaveCount(0);
       } finally {
@@ -102,14 +97,9 @@ test("EX-A05 Expense list after logout: keep it inaccessible after browser back 
     const foreignList = await expenses(other);
     expect(foreignList.data.some((row) => row.id === expense.id)).toBe(false);
     if (!foreignList.data.some((row) => row.expense_id === identity)) {
-      const context = await browser.newContext({
-        baseURL: other.baseURL,
-        storageState: other.state,
-        locale: "en-US",
-        serviceWorkers: "block",
-      });
+      const context = await other.newContext({ locale: "en-US", serviceWorkers: "block" });
       try {
-        const foreignPage = await context.newPage();
+        const foreignPage = context.pages()[0];
         await foreignPage.goto("/expenses");
         await expect(foreignPage.getByText(identity, { exact: true })).toHaveCount(0);
       } finally {

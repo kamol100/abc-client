@@ -1,12 +1,9 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@/tests/e2e/helpers/legacy-fixtures";
 import {
   openCreateForm,
   submitFormDialog,
 } from "@/tests/e2e/helpers/forms";
-
-const authFile = "playwright/.auth/user.json";
-
-test.use({ storageState: authFile });
 
 function getVendorRow(page: Page, vendorName: string): Locator {
   return page.getByRole("row").filter({ hasText: vendorName });

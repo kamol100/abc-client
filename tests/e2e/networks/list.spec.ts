@@ -145,15 +145,9 @@ test("NW-L05 Network columns: toggle supported columns and restore defaults in a
   await expect(page.getByRole("columnheader", { name: "Name", exact: true })).toBeVisible();
   await expect(networkRow(page, network).getByRole("button").filter({ has: page.locator("svg.lucide-square-pen") })).toBeVisible();
 
-  const context = await browser.newContext({
-    baseURL: staff.baseURL,
-    storageState: staff.state,
-    locale: "en-US",
-    timezoneId: "Asia/Dhaka",
-    serviceWorkers: "block",
-  });
+  const context = await staff.newContext({ locale: "en-US", timezoneId: "Asia/Dhaka", serviceWorkers: "block" });
   try {
-    const fresh = await context.newPage();
+    const fresh = context.pages()[0];
     await fresh.goto("/networks");
     await expect(fresh.getByRole("columnheader", { name: "IP Address", exact: true })).toBeVisible();
     await expect(fresh.getByRole("columnheader", { name: "Name", exact: true })).toBeVisible();

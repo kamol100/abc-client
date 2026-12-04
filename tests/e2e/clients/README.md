@@ -17,7 +17,7 @@ Read `tests/e2e/AGENTS.md` and the client specification first.
 E2E_TENANT=mk ./node_modules/.bin/playwright test --config=playwright.clients.config.ts --project=clients-chromium
 ```
 
-The independent config loads only required credential/backend keys from ignored local environment files, defaults to CP, refuses unsupported hosts, and does not run the existing global setup or alter the tracked auth file. CP/MK UI login is verified against same-origin dashboard and an authenticated landmark; independent REST authentication verifies profile username/company domain. API reads verify UI identity/filter results. REST verification tokens are revoked on teardown. Browser auth state lives only in memory and is isolated by host/persona.
+The independent config loads only required credential/backend keys from ignored local environment files, defaults to CP, refuses unsupported hosts, and does not write or replay the tracked auth file. Each protected test signs in through the real UI in its own context and keeps that actual tab alive until teardown. Login is verified against same-origin dashboard, an authenticated landmark, and the UI session's username/company; independent REST authentication verifies profile username/company domain. API reads verify UI identity/filter results. REST verification tokens are revoked on teardown. Browser auth state lives only in memory and is isolated by host/persona/test. Additional authenticated contexts use `staff.newContext(options)` and the existing `context.pages()[0]` sign-in tab, rather than restoring cookies into a new tab. The fixture never automatically signs back in after logout or disables browser-close logout.
 
 These tests read the supplied local dataset, which must have at least one named visible client with PPPoE ID and phone. They do not provision/reset the database, submit valid client saves, change user preferences, or perform payment/device actions. API snapshots test UI/backend agreement, not independent correctness of backend business calculations. Dynamic local data can change between snapshot and browser read; use controlled seeded data for CI. List rendering can trigger the application's normal read/poll behavior; no explicit router mutation is exercised.
 
@@ -62,4 +62,14 @@ The backend returns numeric SID/payment deadline despite the application ClientR
 
 No subscriber/restricted staff/reseller/zone credentials or financial/router/image failure fixture controls were supplied. Those scenario variants remain explicitly tracked in the implementation status document. Backend direct authorization coverage remains necessary; successful CP/MK read denial alone does not prove complete tenant isolation.
 
-Default reports: `playwright-report/client-suite/html/` and `playwright-report/client-suite/results.json`; artifacts live in the sibling `artifacts/` directory. Set E2E_CLIENT_ARTIFACT_DIR to a private run-specific folder to protect evidence from other test commands. Recorded final runs use `/tmp/isp-client-e2e-cp/` and `/tmp/isp-client-e2e-mk/`. Traces/screenshots/video are disabled to avoid capturing login secrets/private client fields; browser actions in worker login are not traced. Treat generated reports/error contexts as private local artifacts. Tests must not print bearer tokens or passwords.
+Default reports: `playwright-report/client-suite/html/` and `playwright-report/client-suite/results.json`; artifacts live in the sibling `artifacts/` directory. Set E2E_CLIENT_ARTIFACT_DIR to a private run-specific folder to protect evidence from other test commands. Recorded final runs use `/tmp/isp-client-e2e-cp/` and `/tmp/isp-client-e2e-mk/`. Traces/screenshots/video are disabled to avoid capturing login secrets/private client fields; UI login occurs in the actual per-test tab, with traces disabled. Treat generated reports/error contexts as private local artifacts. Tests must not print bearer tokens or passwords.
+
+## Staff session regressions
+
+The `clients-chromium` project also collects `staff-session.spec.ts` (FT006-02 slices). Run against CP with browser-close logout already enabled:
+
+```bash
+E2E_TENANT=cp npx playwright test --config=playwright.clients.config.ts --project=clients-chromium staff-session.spec.ts
+```
+
+The four cases check reload/new tabs, independent contexts, explicit logout, and reopening with old cookies after every authenticated tab closes. Only the last negative test replays cookies, entirely in memory. No marker is injected or tenant setting changed. These checks do not represent coverage of password reset, expiry or credential changes.

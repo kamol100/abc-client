@@ -594,7 +594,24 @@
       "ticket": "authentication/AUTHENTICATION-001.md",
       "review": "pending",
       "status": "draft",
-      "test_refs": [],
+      "test_refs": [
+        {
+          "path": "tests/e2e/clients/staff-session.spec.ts",
+          "title": "FT006-02 Staff session with an open tab: stay signed in after reload and opening another tab"
+        },
+        {
+          "path": "tests/e2e/clients/staff-session.spec.ts",
+          "title": "FT006-02 Separate staff browser contexts: keep the original session after another context signs out"
+        },
+        {
+          "path": "tests/e2e/clients/staff-session.spec.ts",
+          "title": "FT006-02 Explicit staff logout: stay signed out when reopening and reloading the dashboard"
+        },
+        {
+          "path": "tests/e2e/clients/staff-session.spec.ts",
+          "title": "FT006-02 Browser-close logout enabled: reject saved cookies after every authenticated tab closes"
+        }
+      ],
       "last_run": null
     },
     {

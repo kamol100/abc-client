@@ -9,3 +9,7 @@ npm run test:e2e:tickets
 Creates and deletes tickets owned by the run. Ticket creation writes in-app staff notifications; it does not send customer SMS. Review-blocked scenarios are not implemented.
 
 Subscriber session checks are not included: no subscriber credentials were supplied.
+
+## Browser session lifecycle
+
+Shared staff authentication is implemented in `tests/e2e/helpers/staff-session.ts`. The REST verification token is separate from the browser session. Each protected test performs a real UI sign-in in its own page; extra tenant contexts use `session.newContext(options)` and its existing `context.pages()[0]` sign-in tab. No saved authenticated cookies are replayed and browser-close logout stays enabled. A test that signs out stays signed out; the fixture does not automatically reauthenticate.

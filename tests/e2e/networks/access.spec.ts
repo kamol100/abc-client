@@ -64,15 +64,9 @@ test("NW-A04 Network privacy: block another company from reading, probing, chang
     await expect(page.getByText(foreign.name, { exact: true })).toHaveCount(0);
     expect(await page.evaluate((secret) => document.body.innerText.includes(secret), foreign.mikrotik_password ?? "")).toBe(false);
 
-    const context = await browser.newContext({
-      baseURL: other.baseURL,
-      storageState: other.state,
-      locale: "en-US",
-      timezoneId: "Asia/Dhaka",
-      serviceWorkers: "block",
-    });
+    const context = await other.newContext({ locale: "en-US", timezoneId: "Asia/Dhaka", serviceWorkers: "block" });
     try {
-      const foreignPage = await context.newPage();
+      const foreignPage = context.pages()[0];
       await foreignPage.goto("/networks");
       await expect(foreignPage.getByText(own.name, { exact: true })).toHaveCount(0);
       await expect(foreignPage.getByText(foreign.name, { exact: true })).toBeVisible();
@@ -127,15 +121,9 @@ test("NW-A07 Network access after logout: block back and reload, and keep the ne
     await expect(page.locator("#username")).toBeVisible();
     await expect(page.getByText(own.name, { exact: true })).toHaveCount(0);
 
-    const context = await browser.newContext({
-      baseURL: other.baseURL,
-      storageState: other.state,
-      locale: "en-US",
-      timezoneId: "Asia/Dhaka",
-      serviceWorkers: "block",
-    });
+    const context = await other.newContext({ locale: "en-US", timezoneId: "Asia/Dhaka", serviceWorkers: "block" });
     try {
-      const foreignPage = await context.newPage();
+      const foreignPage = context.pages()[0];
       await foreignPage.goto("/networks");
       await expect(foreignPage.getByText(foreign.name, { exact: true })).toBeVisible();
       await expect(foreignPage.getByText(own.name, { exact: true })).toHaveCount(0);

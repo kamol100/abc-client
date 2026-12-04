@@ -81,44 +81,36 @@ test("PS-E06 Support image upload while signed out: reject the request without c
 });
 
 // লগআউটের পর স্টাফ পেজ সুরক্ষিত থাকে এবং মোবাইলে হেল্প ব্যবহার করা যায় কি না দেখি।
-test("PS-E16 Support access after logout: keep staff pages protected while mobile help remains available", async ({ browser, staff, baseURL }) => {
+test("PS-E16 Support access after logout: keep staff pages protected while mobile help remains available", async ({ staff }) => {
   requirePermissions(staff, "platform-support.access");
-  const mobile = await browser.newContext({
-    baseURL,
-    storageState: staff.state,
-    viewport: { width: 390, height: 800 },
-    locale: "en-US",
-    serviceWorkers: "block",
-  });
+  const mobile = await staff.newContext({ viewport: { width: 390, height: 800 }, locale: "en-US", serviceWorkers: "block" });
   try {
-    const small = await mobile.newPage();
-    await small.goto("/dashboard", { waitUntil: "domcontentloaded" });
+    const small = mobile.pages()[0];
+    await expect(small).toHaveURL(`${staff.baseURL}/dashboard`);
     const launcher = small.getByTestId("platform-support-launcher");
     await expect(launcher).toBeVisible();
-    await launcher.evaluate((node) => {
-      if (node instanceof HTMLButtonElement) node.click();
-    });
+    await launcher.click();
     await expect(small.getByTestId("help-launcher-panel")).toBeVisible();
   } finally {
     await mobile.close();
   }
 
-  const pageContext = await browser.newContext({
-    baseURL,
-    storageState: staff.state,
-    locale: "en-US",
-    serviceWorkers: "block",
-  });
+  const pageContext = await staff.newContext({ locale: "en-US", serviceWorkers: "block" });
   try {
-    const page = await pageContext.newPage();
-    await page.goto("/help", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Help", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: /user menu/i }).click();
-    await page.getByText("Sign out", { exact: true }).click();
-    await expect(page).toHaveURL(/\/admin$/);
-    await page.goto("/help", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("#username")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Help", exact: true })).toHaveCount(0);
+    const page = pageContext.pages()[0];
+    await test.step("Open Help and wait for its menu to hydrate", async () => {
+      await page.goto("/help");
+      await expect(page.getByRole("heading", { name: "Help", exact: true })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+    });
+    await test.step("Sign out through the user menu and deny reopening Help", async () => {
+      await page.getByRole("button", { name: /user menu/i }).click();
+      await page.getByText("Sign out", { exact: true }).click();
+      await expect(page).toHaveURL(/\/admin$/);
+      await page.goto("/help", { waitUntil: "domcontentloaded" });
+      await expect(page.locator("#username")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Help", exact: true })).toHaveCount(0);
+    });
   } finally {
     await pageContext.close();
   }

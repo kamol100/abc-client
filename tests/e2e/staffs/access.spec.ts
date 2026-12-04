@@ -95,14 +95,9 @@ test("FT090-09 Staff privacy: prevent another company from reading or changing a
     }
     const own = ownList.data.find((row) => row.user?.username);
     if (own?.user?.username && !foreignList.data.some((row) => row.user?.username === own.user?.username)) {
-      const context = await browser.newContext({
-        baseURL: other.baseURL,
-        storageState: other.state,
-        locale: "en-US",
-        serviceWorkers: "block",
-      });
+      const context = await other.newContext({ locale: "en-US", serviceWorkers: "block" });
       try {
-        const foreignPage = await context.newPage();
+        const foreignPage = context.pages()[0];
         await foreignPage.goto("/staffs");
         await expect(foreignPage.getByText(own.user.username, { exact: true })).toHaveCount(0);
       } finally {

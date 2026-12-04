@@ -1,44 +1,20 @@
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { tenantCredentials } from "@/tests/e2e/clients/environment";
+import { loginStaff, type StaffCredentials } from "@/tests/e2e/helpers/staff-session";
 
-export const authUsername = process.env.E2E_AUTH_USERNAME ?? "vp";
-export const authPassword = process.env.E2E_AUTH_PASSWORD ?? "12345678";
+export function legacyCredentials(baseURL: string): StaffCredentials {
+  const hostname = new URL(baseURL).hostname;
+  const tenant = hostname === "cp.isp.test" ? "cp" : hostname === "mk.isp.test" ? "mk" : hostname === "vp.isp.test" ? "vp" : undefined;
+  if (!tenant) throw new Error("Legacy browser tests require a registered CP, MK or VP tenant host.");
+  const { E2E_AUTH_USERNAME: username, E2E_AUTH_PASSWORD: password } = process.env;
+  if (username || password) {
+    if (!username || !password) throw new Error("Supply both E2E_AUTH_USERNAME and E2E_AUTH_PASSWORD.");
+    return { baseURL, username, password };
+  }
+  return { ...tenantCredentials(tenant), baseURL };
+}
 
 export async function loginAsAdmin(page: Page): Promise<void> {
-  let lastError: unknown;
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    await page.goto("/admin");
-
-    const usernameInput = page.locator("#username");
-    const passwordInput = page.locator("#password");
-    await expect(usernameInput).toBeVisible({ timeout: 30000 });
-    await expect(passwordInput).toBeVisible({ timeout: 30000 });
-
-    await usernameInput.fill(authUsername);
-    await passwordInput.fill(authPassword);
-
-    const authCallbackResponse = page.waitForResponse(
-      (response) =>
-        response.url().includes("/api/auth/callback/credentials") &&
-        response.request().method() === "POST"
-    );
-
-    await page.getByRole("button", { name: /login/i }).click();
-
-    const callbackResponse = await authCallbackResponse;
-    expect(callbackResponse.ok()).toBe(true);
-
-    try {
-      await expect(page).toHaveURL(/\/dashboard/, { timeout: 20000 });
-      return;
-    } catch (error) {
-      lastError = error;
-      const csrfMismatch = page.url().includes("error=MissingCSRF");
-      if (!csrfMismatch || attempt === 1) {
-        throw error;
-      }
-    }
-  }
-
-  throw lastError;
+  await page.goto("/admin");
+  await loginStaff(page, legacyCredentials(new URL(page.url()).origin));
 }

@@ -1,6 +1,6 @@
 # AUTHENTICATION-001 — Authentication
 
-- Status: Source-inventoried draft; business and detailed backend review pending; no tests implemented.
+- Status: Source-inventoried draft; business and detailed backend review pending; four staff-session regression slices implemented (the complete draft scenarios remain unverified).
 - Date: 2026-11-12.
 - Workflow: investigate → specify → review → implement → verify.
 - Scope routes: `/client/login`, `/login`, `/admin`, `/forgot-password`, `/reset-password`
@@ -42,4 +42,15 @@ Use semantic locators scoped to correct row/dialog and exact UUID/relation types
 
 Each case needs reviewed expected values, linked spec/test title, executed run evidence and final status. Blocked/skipped/failing cases remain uncovered. Document backend contract/security gaps separately. Run appropriate checks and record environment/commands/results/artifacts and .ai/report.md. No installs/push/deploy without required approval.
 
-Current verification: source inventory and documentation checks only; no application/test/runtime changes or test runs.
+## Reviewed staff-session regression slices — 2026-12-04
+
+The user authorized repairing Playwright authentication while preserving the implemented staff logout/browser-close feature. `tests/e2e/clients/staff-session.spec.ts` adds four narrowly scoped FT006-02 slices:
+
+- Given a real UI login in the current tab, reload and open a second tab while the first remains open; both must retain the same verified username/company.
+- Given two independently signed-in contexts, including a mobile context, sign out of one; the original context must remain authenticated after reload.
+- Given an authenticated test page, use the real Sign out action; reopening/reloading the dashboard must remain at staff login and the protected profile proxy must return 401. Fixtures must not log back in automatically.
+- Given browser-close logout already enabled, close every authenticated tab/context, then reopen with only old cookies in memory; the application must sign out, show staff login after reload, and deny the protected proxy. Do not inject sessionStorage markers or change the setting.
+
+Run with `E2E_TENANT=cp npx playwright test --config=playwright.clients.config.ts --project=clients-chromium staff-session.spec.ts`. Four cases passed on local CP with its existing browser-close setting enabled; see `.ai/report.md` for current branch and private artifacts. No application changes were required. This is browser-context closure/reopen coverage, not real OS crash/session-restore coverage.
+
+The parent FT006-02 retains pending review/draft status because expiry, password resets and credential-change variants are not covered by these slices. Other draft authentication scenarios are unchanged.

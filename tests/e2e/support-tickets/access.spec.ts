@@ -53,14 +53,9 @@ test.describe("support ticket access", () => {
           expect([403, 404]).toContain(listed.status);
         }
 
-        const context = await browser.newContext({
-          baseURL: mk.baseURL,
-          storageState: mk.state,
-          locale: "en-US",
-          serviceWorkers: "block",
-        });
+        const context = await mk.newContext({ locale: "en-US", serviceWorkers: "block" });
         try {
-          const page = await context.newPage();
+          const page = context.pages()[0];
           await page.goto(`/tickets/view/${ticket.id}`);
           await expect(page.getByText(ticket.message, { exact: true })).toHaveCount(0);
           await expect(page.getByRole("heading", { name: `Ticket ${ticket.ticket_code}` })).toHaveCount(0);

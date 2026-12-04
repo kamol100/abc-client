@@ -4,6 +4,8 @@ import { test as base, expect } from "@playwright/test";
 import { z } from "zod";
 import { authenticate, requirePermissions, type Session } from "@/tests/e2e/support-tickets/fixtures";
 
+import { authenticatedStaffPage } from "@/tests/e2e/helpers/staff-session";
+
 const selected = process.env.E2E_TENANT === "mk" ? "mk" : "cp";
 
 const DisposableSchema = z.object({
@@ -36,9 +38,7 @@ export const test = base.extend<{}, { staff: Session }>({
       await session.dispose();
     }
   }, { scope: "worker" }],
-  storageState: async ({ staff }, use) => {
-    await use(staff.state);
-  },
+  page: authenticatedStaffPage,
 });
 
 export { expect, requirePermissions };

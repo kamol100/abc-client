@@ -59,14 +59,9 @@ test("RS-A03 Reseller privacy: prevent another company from reading or searching
       await expect(page.getByText(foreignList.data[0].name, { exact: true })).toHaveCount(0);
     }
     if (ownList.data[0]) {
-      const context = await browser.newContext({
-        baseURL: other.baseURL,
-        storageState: other.state,
-        locale: "en-US",
-        serviceWorkers: "block",
-      });
+      const context = await other.newContext({ locale: "en-US", serviceWorkers: "block" });
       try {
-        const foreignPage = await context.newPage();
+        const foreignPage = context.pages()[0];
         await foreignPage.goto(`/resellers/view/${ownList.data[0].id}`);
         await expect(foreignPage.getByRole("heading", { name: "Profile Information" })).toHaveCount(0);
         await expect(foreignPage.getByText(ownList.data[0].name, { exact: true })).toHaveCount(0);
