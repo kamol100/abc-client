@@ -1,3 +1,4 @@
+import type { ClientViewMode } from "@/components/clients/view-mode/client-view-mode";
 export interface Settings {
   auto_inactive_client_invoice_due?: number;
   auto_inactive_client_time?: number | string | null;
@@ -99,6 +100,8 @@ export interface ClientViewAccountSettings {
   list_layout: "page" | "tabs";
   /** "icons": a row of icon buttons. "labels": the main actions with a label, the rest in a menu. */
   button_style: "icons" | "labels";
+  /** How "view client" links open for this user. Null: the company's (or reseller's) setting decides. */
+  open_mode: ClientViewMode | null;
   pinned_clients: PinnedClient[];
 }
 

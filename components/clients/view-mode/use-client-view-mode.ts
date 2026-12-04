@@ -1,10 +1,14 @@
 "use client";
 
-import { useSettings } from "@/context/app-provider";
+import { useClientViewSettingsContext, useSettings } from "@/context/app-provider";
 import { clientViewModeFromSettings, type ClientViewMode } from "@/components/clients/view-mode/client-view-mode";
 
-/** How "view client" links open, from the company (or reseller) settings. */
+/**
+ * How "view client" links open for the signed-in user: their own choice (staff profile), else the
+ * company's (or reseller's) setting, else the full page.
+ */
 export function useClientViewMode(): ClientViewMode {
     const { settings } = useSettings();
-    return clientViewModeFromSettings(settings);
+    const own = useClientViewSettingsContext()?.clientView.open_mode;
+    return own ?? clientViewModeFromSettings(settings);
 }

@@ -1,7 +1,6 @@
-import type { SettingOption } from "@/components/settings/registry/define";
-
 /**
- * How a "view client" link opens the client view (company setting `client_view_open_mode`).
+ * How a "view client" link opens the client view: the staff member's own choice (staff profile), else the
+ * company's / reseller's setting `client_view_open_mode` (no longer shown in the settings pages).
  * - modal / drawer: over the current page, with `?view_client={id}` in the URL
  * - page: the full page in this tab (the default)
  * - new_tab: the full page in a new browser tab
@@ -16,11 +15,6 @@ export const DEFAULT_CLIENT_VIEW_MODE: ClientViewMode = "page";
 
 /** Query parameter that opens the client view as a modal or drawer over the current page. */
 export const CLIENT_VIEW_PARAM = "view_client";
-
-export const CLIENT_VIEW_MODE_OPTIONS: SettingOption[] = CLIENT_VIEW_MODES.map((mode) => ({
-    value: mode,
-    label: `settings.options.client_view_open_mode_${mode}`,
-}));
 
 export function isClientViewMode(value: unknown): value is ClientViewMode {
     return typeof value === "string" && (CLIENT_VIEW_MODES as readonly string[]).includes(value);

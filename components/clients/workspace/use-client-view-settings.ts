@@ -16,6 +16,8 @@ type SavePayload = {
     client_view: {
         list_layout?: ClientViewAccountSettings["list_layout"];
         button_style?: ClientViewAccountSettings["button_style"];
+        /** Null hands the choice back to the company's setting. */
+        open_mode?: ClientViewAccountSettings["open_mode"];
         /** Client uuids, in the shown order. */
         pinned_clients?: string[];
     };

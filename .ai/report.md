@@ -1,3 +1,14 @@
+## "Open client view in" is a staff profile setting — 2026-12-04
+
+Uncommitted on `feat/staff-client-view-open-mode` (both repos). No migration.
+
+- Removed from the Client / General settings pages (`registry/fields.ts`, `sections.ts`, the field label key, `CLIENT_VIEW_MODE_OPTIONS`).
+- Staff profile → Account settings → "Open client view in" (Modal / Drawer / Same page / New tab) in `client-view-setting-fields.tsx`, saved at once on the staff account (`client_view.open_mode`).
+- `useClientViewMode()`: the staff member's choice, else the company's / reseller's stored `client_view_open_mode` (kept in the database, no longer editable), else the full page. So nobody's behaviour changes until they pick. Staff without a staff profile (no account to save on) keep the company setting.
+- Tests that replaced the whole app-provider module now replace only the hooks they control (6 files); the removed key left the settings list tests and the value fixture. New `client-view-open-mode-setting.test.tsx` (2).
+
+Checks: `scripts/ai/check` typecheck passes; 288 files, 1894 tests pass. Browser (vp): the field is gone from /settings/clients and /settings/general; the staff profile shows the company's current value (drawer); picking Modal makes a client link open a modal and survives a reload; set back to Drawer after the check (the account now stores "drawer", same as the company value). e2e `tests/e2e/clients/read-only.spec.ts` still reads the company value to know the mode; correct only while the staff member has not picked one.
+
 ## Client details: Router Name shows the client's own router brand — 2026-12-04
 
 Uncommitted on `feat/client-router-brand` (both repos). User decisions: brand from the PPPoE caller-id MAC via a bundled IEEE list; the row replaces the MikroTik name.
