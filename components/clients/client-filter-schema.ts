@@ -1,6 +1,18 @@
 import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
-export const ClientFilterSchema = (): FieldConfig[] => {
+export type ClientFilterOptions = {
+    /** Hidden when the company has one network: the filter would not narrow anything. */
+    showNetwork?: boolean;
+    /** Packages of the listed clients; the reseller clients report passes its own list. */
+    packageApi?: string;
+};
+
+export const CLIENT_PACKAGE_FILTER_API = "/dropdown-client-packages";
+
+export const ClientFilterSchema = ({
+    showNetwork = true,
+    packageApi = CLIENT_PACKAGE_FILTER_API,
+}: ClientFilterOptions = {}): FieldConfig[] => {
     return [
         {
             type: "text",
@@ -9,12 +21,24 @@ export const ClientFilterSchema = (): FieldConfig[] => {
             permission: true,
             watchForFilter: true,
         },
+        ...(showNetwork
+            ? [
+                {
+                    type: "dropdown",
+                    name: "network_id",
+                    placeholder: "client.network.placeholder",
+                    permission: true,
+                    api: "/dropdown-networks",
+                } satisfies FieldConfig,
+            ]
+            : []),
         {
             type: "dropdown",
-            name: "network_id",
-            placeholder: "client.network.placeholder",
+            name: "package_id",
+            placeholder: "client.package.filter_placeholder",
             permission: true,
-            api: "/dropdown-networks",
+            api: packageApi,
+            isClearable: true,
         },
         {
             type: "dropdown",

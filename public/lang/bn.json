@@ -1656,6 +1656,7 @@
         "package": {
             "label": "নেটওয়ার্ক প্যাকেজ",
             "placeholder": "নেটওয়ার্ক প্যাকেজ",
+            "filter_placeholder": "প্যাকেজ",
             "errors": {
                 "required": "প্যাকেজ নির্বাচন করুন।"
             }

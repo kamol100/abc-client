@@ -1656,6 +1656,7 @@
         "package": {
             "label": "Network Package",
             "placeholder": "Select network package",
+            "filter_placeholder": "Package",
             "errors": {
                 "required": "Please select a package."
             }
