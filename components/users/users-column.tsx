@@ -8,11 +8,10 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import MyBadge from "@/components/my-badge";
 import { UserRow } from "@/components/users/user-type";
 import UserForm from "@/components/users/user-form";
-import { DeleteModal } from "@/components/delete-modal";
-import { ShieldCheck } from "lucide-react";
+import { Edit, Plus, ShieldCheck } from "lucide-react";
 import { usePermissions } from "@/context/app-provider";
-import Link from "next/link";
-import MyButton from "@/components/my-button";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 
 function UserStatusCell({ status }: { status: 0 | 1 }) {
   const { t } = useTranslation();
@@ -24,6 +23,59 @@ function UserStatusCell({ status }: { status: 0 | 1 }) {
     >
       {status === 1 ? t("common.active") : t("common.inactive")}
     </MyBadge>
+  );
+}
+
+/**
+ * A user row's actions (⚙ → Row actions on the users list). Edit and delete carry
+ * no permission check, as before. A user already enrolled as a referral seller
+ * shows the disabled "enrolled as …" marker instead of the enroll action.
+ */
+function UserRowActions({ user }: { user: UserRow }) {
+  const { permissions, hasPermission } = usePermissions();
+  const canEnroll = hasPermission("platform-referral-sellers.create") && typeof user.id === "string";
+  const userUuid = typeof user.id === "string" ? user.id : undefined;
+
+  const actions: RowAction[] = [
+    {
+      key: "edit",
+      label: "user.edit_title",
+      icon: Edit,
+      dialog: (state) => <UserForm mode="edit" data={{ id: user.id }} api="/users" method="PUT" {...state} />,
+    },
+    {
+      key: "enroll_referral_seller",
+      label: "referral.actions.enroll",
+      icon: Plus,
+      showLabel: true,
+      permitted: canEnroll,
+      visible: !user.is_referral_seller,
+      dialog: (state) => <ReferralEnrollmentForm userUuid={userUuid} {...state} />,
+    },
+    {
+      key: "permissions",
+      label: "permission.title_plural",
+      icon: ShieldCheck,
+      permitted: permissions?.includes("users.edit") === true,
+      href: `/permissions/${user.id}?type=user`,
+    },
+    deleteRowAction({
+      api_url: `/users/${user.id}`,
+      keys: "users",
+      confirmMessage: "user.delete_confirmation",
+      buttonText: "common.confirm_delete",
+    }),
+  ];
+
+  return (
+    <RowActions
+      actions={actions}
+      defaultStyle="icons"
+      className="mr-3"
+      adornment={canEnroll && user.is_referral_seller ? (
+        <ReferralEnrollmentForm userUuid={userUuid} enrolled sellerType={user.referral_seller_type} />
+      ) : undefined}
+    />
   );
 }
 
@@ -125,31 +177,6 @@ export const UsersColumns: ColumnDef<UserRow>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} className="flex justify-end capitalize mr-3" title="common.actions" />
     ),
-    cell: ({ row }) => {
-      const data = row.original;
-      const { permissions, hasPermission } = usePermissions();
-      return (
-        <div className="flex items-end justify-end gap-2 mr-3">
-          <UserForm mode="edit" data={{ id: data.id }} api="/users" method="PUT" />
-          <DeleteModal
-            api_url={`/users/${data.id}`}
-            keys="users"
-            confirmMessage="user.delete_confirmation"
-            buttonText="common.confirm_delete"
-          >
-          </DeleteModal>
-          {hasPermission("platform-referral-sellers.create") && typeof data.id === "string" && (
-            <ReferralEnrollmentForm userUuid={data.id} enrolled={data.is_referral_seller} sellerType={data.referral_seller_type} />
-          )}
-          {permissions?.includes("users.edit") && (
-            <>
-              <MyButton url={`/permissions/${data?.id}?type=user`}>
-                <ShieldCheck className="m" />
-              </MyButton>
-            </>
-          )}
-        </div>
-      );
-    },
+    cell: ({ row }) => <UserRowActions user={row.original} />,
   },
 ];

@@ -1,24 +1,15 @@
 "use client";
 
 import { useFetch } from "@/app/actions";
-import { usePermissions } from "@/context/app-provider";
 import { parseApiError } from "@/lib/helper/helper";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import MyButton from "@/components/my-button";
 
-interface CommunicationQueueResendButtonProps {
-  smsId: string;
-}
-
-export function CommunicationQueueResendButton({
-  smsId,
-}: CommunicationQueueResendButtonProps) {
+/** Resends one stopped or failed SMS right away (no confirm). The row action shows its spinner. */
+export function useCommunicationQueueResend(smsId: string) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { hasPermission } = usePermissions();
 
   const { mutate: resend, isPending } = useMutation({
     mutationFn: async () => {
@@ -40,24 +31,5 @@ export function CommunicationQueueResendButton({
     },
   });
 
-  const canResend = hasPermission("communication-queue.resend");
-
-  if (!canResend) return null;
-
-  return (
-    <MyButton
-      onClick={() => resend()}
-      disabled={isPending}
-      variant="outline"
-      size="icon"
-      tooltip={t("communication_queue.resend")}
-      aria-label={t("communication_queue.resend")}
-    >
-      {isPending ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
-      ) : (
-        <RefreshCw className="h-4 w-4" />
-      )}
-    </MyButton>
-  );
+  return { resend, isPending };
 }

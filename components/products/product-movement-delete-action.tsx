@@ -2,7 +2,8 @@
 
 import { FC } from "react";
 import { usePermissions } from "@/context/app-provider";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import type { ProductMovementMode } from "@/components/products/product-movement-filter-schema";
 
 /**
@@ -22,22 +23,26 @@ type ProductMovementDeleteActionProps = {
 
 const ProductMovementDeleteAction: FC<ProductMovementDeleteActionProps> = ({ mode, id }) => {
     const { hasPermission } = usePermissions();
-    if (!hasPermission(productMovementDeletePermission(mode))) return null;
 
     return (
-        <div className="flex justify-end mr-2">
-            <DeleteModal
-                api_url={`${mode === "in" ? "/products-in" : "/products-out"}/${id}`}
-                keys={PRODUCT_MOVEMENT_INVALIDATE_KEYS}
-                confirmMessage={
-                    mode === "in"
-                        ? "product_movement.actions.delete_in_confirmation"
-                        : "product_movement.actions.delete_out_confirmation"
-                }
-                buttonText="common.confirm_delete"
-                withReason
-            />
-        </div>
+        <RowActions
+            defaultStyle="icons"
+            className="mr-2"
+            empty={null}
+            actions={[
+                deleteRowAction({
+                    permitted: hasPermission(productMovementDeletePermission(mode)),
+                    api_url: `${mode === "in" ? "/products-in" : "/products-out"}/${id}`,
+                    keys: PRODUCT_MOVEMENT_INVALIDATE_KEYS,
+                    confirmMessage:
+                        mode === "in"
+                            ? "product_movement.actions.delete_in_confirmation"
+                            : "product_movement.actions.delete_out_confirmation",
+                    buttonText: "common.confirm_delete",
+                    withReason: true,
+                }),
+            ]}
+        />
     );
 };
 

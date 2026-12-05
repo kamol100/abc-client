@@ -41,6 +41,7 @@ const PaymentGatewayTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "payment_gateways",
     features: {
       columns: true,
       add: hasPermission("payment-gateways.create") ? PaymentGatewayForm : undefined,

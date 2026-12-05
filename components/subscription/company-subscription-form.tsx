@@ -70,6 +70,9 @@ type CompanySubscriptionFormProps = {
   api?: string;
   method?: "POST" | "PUT";
   data?: CompanySubscriptionRow;
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export default function CompanySubscriptionForm({
@@ -77,12 +80,16 @@ export default function CompanySubscriptionForm({
   api = "/company-subscriptions",
   method = "POST",
   data,
+  open,
+  onOpenChange,
 }: CompanySubscriptionFormProps) {
   return (
     <MyDialog
       size="xl"
       title={mode === "create" ? "subscription.company.assign" : "subscription.company.edit"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={fields(mode)}

@@ -1,14 +1,13 @@
 "use client";
 
-import { FC, useState } from "react";
-import { Eye } from "lucide-react";
+import { FC } from "react";
+import { Edit, Eye } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
-import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/context/app-provider";
 import { cellIndex, toNumber } from "@/lib/helper/helper";
-import MyButton from "@/components/my-button";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import { MyDialog } from "@/components/my-dialog";
 import FundTransactionTable from "@/components/fund-transactions/fund-transaction-table";
 import FundForm from "./fund-form";
@@ -18,69 +17,62 @@ import MyBadge from "../my-badge";
 
 type GetPagination = () => Pagination | undefined;
 
+/** A fund row's actions (⚙ → Row actions on the funds list). */
 const FundActionsCell: FC<{ fund: FundRow }> = ({ fund }) => {
-  const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const [openTransactions, setOpenTransactions] = useState(false);
 
-  const canEdit = hasPermission("funds.edit");
-  const canViewTransactions = hasPermission("fund-transactions.show");
-  const canDelete = hasPermission("funds.delete");
-
-  return (
-    <div className="flex items-center justify-end gap-2 mr-2">
-      {canEdit && (
+  const actions: RowAction[] = [
+    {
+      key: "edit",
+      label: "fund.edit_title",
+      icon: Edit,
+      permitted: hasPermission("funds.edit"),
+      dialog: (state) => (
         <FundForm
           mode="edit"
           data={{ id: fund.id }}
           api="/funds"
           method="PUT"
+          {...state}
         />
-      )}
+      ),
+    },
+    {
+      key: "view",
+      label: "common.view",
+      icon: Eye,
+      permitted: hasPermission("fund-transactions.show"),
+      dialog: (state) => (
+        <MyDialog
+          {...state}
+          size="5xl"
+          title="fund_transaction.title_plural"
+        >
+          <FundTransactionTable
+            apiUrl={`fund-transactions/${fund.id}`}
+            queryKey={`fund-transactions-${fund.id}`}
+            includeFundFilter={false}
+            showFundColumn={false}
+            minimalToolbar
+            fund={{
+              id: fund.id,
+              name: fund.name,
+              balance: fund.balance,
+            }}
+          />
+        </MyDialog>
+      ),
+    },
+    deleteRowAction({
+      api_url: `/funds/${fund.id}`,
+      keys: "funds",
+      confirmMessage: "fund.delete_confirmation",
+      permitted: hasPermission("funds.delete"),
+      visible: fund.deletable > 0,
+    }),
+  ];
 
-      {canViewTransactions && (
-        <>
-          <MyButton
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => setOpenTransactions(true)}
-            title={t("common.view")}
-          >
-            <Eye className="h-4 w-4" />
-          </MyButton>
-
-          <MyDialog
-            open={openTransactions}
-            onOpenChange={setOpenTransactions}
-            size="5xl"
-            title="fund_transaction.title_plural"
-          >
-            <FundTransactionTable
-              apiUrl={`fund-transactions/${fund.id}`}
-              queryKey={`fund-transactions-${fund.id}`}
-              includeFundFilter={false}
-              showFundColumn={false}
-              minimalToolbar
-              fund={{
-                id: fund.id,
-                name: fund.name,
-                balance: fund.balance,
-              }}
-            />
-          </MyDialog>
-        </>
-      )}
-
-      {canDelete && fund.deletable > 0 && (
-        <DeleteModal
-          api_url={`/funds/${fund.id}`}
-          keys="funds"
-          confirmMessage="fund.delete_confirmation"
-        />
-      )}
-    </div>
-  );
+  return <RowActions actions={actions} defaultStyle="icons" empty={null} className="mr-2" />;
 };
 
 export const getFundColumns = (

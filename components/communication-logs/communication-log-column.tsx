@@ -5,7 +5,8 @@ import { ColumnDef } from "@tanstack/react-table";
 import { FlaskConical, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
 import { cellIndex } from "@/lib/helper/helper";
 import { usePermissions } from "@/context/app-provider";
@@ -252,21 +253,22 @@ function CommunicationLogActionsCell({
   log: CommunicationLogRow;
 }) {
   const { hasPermission } = usePermissions();
-  const canDelete = hasPermission("communication-logs.delete");
   const logId = typeof log.id === "number" ? log.id : String(log.id);
 
-  if (!canDelete) {
-    return <span className="text-muted-foreground">—</span>;
-  }
-
   return (
-    <div className="flex items-center justify-end gap-2 mr-3">
-      <DeleteModal
-        api_url={`communication-logs/${logId}`}
-        keys="communicationLogs"
-        confirmMessage="communication_log.delete_confirmation"
-        buttonText="common.confirm_delete"
-      />
-    </div>
+    <RowActions
+      defaultStyle="icons"
+      className="mr-3"
+      empty="—"
+      actions={[
+        deleteRowAction({
+          permitted: hasPermission("communication-logs.delete"),
+          api_url: `communication-logs/${logId}`,
+          keys: "communicationLogs",
+          confirmMessage: "communication_log.delete_confirmation",
+          buttonText: "common.confirm_delete",
+        }),
+      ]}
+    />
   );
 }

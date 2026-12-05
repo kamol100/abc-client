@@ -123,6 +123,8 @@ export const TransactionsTable: FC<TransactionsTableProps> = ({ walletId, myWall
       setFilter={setFilter}
       columns={columns}
       toolbar={toolbar}
+      // A client wallet's transactions (view dialog of the client wallets list) follow that list's row actions setting.
+      rowActionsPage={myWallet ? undefined : "client_wallets"}
       pagination={pagination}
       setCurrentPage={setCurrentPage}
       isLoading={isLoading}

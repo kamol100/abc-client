@@ -53,7 +53,8 @@ describe("InvoiceRowActions view", () => {
 
         await user.click(screen.getByRole("button", { name: "invoice.actions.view" }));
 
-        expect(screen.getByText("invoice-view-open")).toBeInTheDocument();
+        // The dialog mounts closed and opens on the next frame.
+        expect(await screen.findByText("invoice-view-open")).toBeInTheDocument();
         expect(useFetch).not.toHaveBeenCalled();
         expect(screen.getByRole("button", { name: "invoice.actions.pay" })).toBeInTheDocument();
     });

@@ -2,22 +2,21 @@
 
 import { type ReactNode } from "react";
 import { ArrowLeft, Eye, FileText, Flag, Headset, Inbox, MessageCircle, type LucideIcon } from "lucide-react";
-import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import Card from "@/components/card";
 import MyButton from "@/components/my-button";
 import { cn } from "@/lib/utils";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
 
 export const supportPageClass = "mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-5 pb-16 sm:gap-6 [&>*]:shrink-0";
 
+/** A support row's only action: open the conversation (⚙ → Row actions on the support lists). */
 export function SupportViewLink({ href }: { href: string }) {
-    const { t } = useTranslation();
     return (
-        <MyButton asChild variant="outline" size="icon" className="size-8" tooltip="common.view">
-            <Link href={href} aria-label={t("common.view")}>
-                <Eye aria-hidden className="size-4" />
-            </Link>
-        </MyButton>
+        <RowActions
+            defaultStyle="icons"
+            actions={[{ key: "view", label: "common.view", icon: Eye, href }]}
+        />
     );
 }
 

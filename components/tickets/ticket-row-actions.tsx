@@ -1,24 +1,21 @@
 "use client";
 
-import MyTooltip from "@/components/my-tooltip";
-import { DeleteModal } from "@/components/delete-modal";
 import { usePermissions } from "@/context/app-provider";
 import { Row } from "@tanstack/react-table";
-import { Eye, MessageSquare, Pencil } from "lucide-react";
-import Link from "next/link";
+import { Edit, Eye, MessageSquare } from "lucide-react";
 import { FC } from "react";
-import { useTranslation } from "react-i18next";
 import { TicketRow } from "./ticket-type";
-import MyButton from "../my-button";
 import TicketForm from "./ticket-form";
 import { useInPageActions } from "@/components/clients/workspace/in-page-actions";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 
 interface TicketRowActionsProps {
     row: Row<TicketRow>;
 }
 
+/** A ticket row's actions. Shown as icons or a ⋯ menu (⚙ → Row actions on the tickets list). */
 const TicketRowActions: FC<TicketRowActionsProps> = ({ row }) => {
-    const { t } = useTranslation();
     const { hasPermission } = usePermissions();
     // Client workspace: the ticket opens in a dialog there, not on its own page.
     const openInPage = useInPageActions()?.openTicket;
@@ -27,72 +24,49 @@ const TicketRowActions: FC<TicketRowActionsProps> = ({ row }) => {
     const viewUrl = `/tickets/view/${ticket.id}`;
     const canDeleteAsClient = hasPermission("client.tickets.delete") && ticket.messages_count === 0;
     const deleteUrl = canDeleteAsClient ? `/client-tickets/${ticketId}` : `/tickets/${ticketId}`;
+    const openTarget = openInPage
+        ? { onSelect: () => openInPage(ticket) }
+        : { href: viewUrl };
 
     return (
-        <div className="flex items-center justify-end gap-2 mr-3">
-            {(hasPermission("tickets.show") || hasPermission("tickets.access")) && (
-                <MyTooltip content="common.view" placement="top" delay={0}>
-                    {openInPage ? (
-                        <MyButton
-                            variant="outline"
-                            size="icon"
-                            className="h-8 w-8"
-                            type="button"
-                            icon={false}
-                            onClick={() => openInPage(ticket)}
-                            aria-label={t("common.view")}
-                        >
-                            <Eye className="h-4 w-4" />
-                        </MyButton>
-                    ) : (
-                        <MyButton variant="outline" size="icon" className="h-8 w-8" asChild>
-                            <Link href={viewUrl} aria-label={t("common.view")}>
-                                <Eye className="h-4 w-4" />
-                            </Link>
-                        </MyButton>
-                    )}
-                </MyTooltip>
-            )}
-            {hasPermission("tickets.edit") && (
-                <TicketForm
-                    mode="edit"
-                    data={{ id: ticket.id }}
-                    api="/tickets"
-                    method="PUT"
-                />
-            )}
-            {(hasPermission("tickets.reply") || hasPermission("client.tickets.reply")) && (
-                <MyTooltip content="ticket.reply.title" placement="top" delay={0}>
-                    {openInPage ? (
-                        <MyButton
-                            variant="outline"
-                            size="icon"
-                            className="h-8 w-8"
-                            type="button"
-                            icon={false}
-                            onClick={() => openInPage(ticket)}
-                            aria-label={t("ticket.reply.title")}
-                        >
-                            <MessageSquare className="h-4 w-4" />
-                        </MyButton>
-                    ) : (
-                        <MyButton variant="outline" size="icon" className="h-8 w-8" asChild>
-                            <Link href={viewUrl} aria-label={t("ticket.reply.title")}>
-                                <MessageSquare className="h-4 w-4" />
-                            </Link>
-                        </MyButton>
-                    )}
-                </MyTooltip>
-            )}
-            {(hasPermission("tickets.delete") || canDeleteAsClient) && (
-                <DeleteModal
-                    api_url={deleteUrl}
-                    keys="tickets"
-                    confirmMessage="ticket.delete_confirmation"
-                    buttonText="common.confirm_delete"
-                />
-            )}
-        </div>
+        <RowActions
+            defaultStyle="icons"
+            className="mr-3"
+            actions={[
+                {
+                    key: "view",
+                    label: "common.view",
+                    icon: Eye,
+                    permitted: hasPermission("tickets.show") || hasPermission("tickets.access"),
+                    ...openTarget,
+                },
+                {
+                    key: "edit",
+                    label: "ticket.edit_title",
+                    icon: Edit,
+                    permitted: hasPermission("tickets.edit"),
+                    dialog: (state) => (
+                        <TicketForm mode="edit" data={{ id: ticket.id }} api="/tickets" method="PUT" {...state} />
+                    ),
+                },
+                {
+                    key: "reply",
+                    label: "ticket.reply.title",
+                    icon: MessageSquare,
+                    permitted: hasPermission("tickets.reply") || hasPermission("client.tickets.reply"),
+                    ...openTarget,
+                },
+                deleteRowAction({
+                    // Staff delete any ticket; a client deletes its own only while it has no replies.
+                    permitted: hasPermission("tickets.delete") || hasPermission("client.tickets.delete"),
+                    visible: hasPermission("tickets.delete") || canDeleteAsClient,
+                    api_url: deleteUrl,
+                    keys: "tickets",
+                    confirmMessage: "ticket.delete_confirmation",
+                    buttonText: "common.confirm_delete",
+                }),
+            ]}
+        />
     );
 };
 

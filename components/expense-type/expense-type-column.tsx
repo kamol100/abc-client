@@ -1,10 +1,40 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { DeleteModal } from "../delete-modal";
-import ExpenseTypeForm from "./expense-type-form";
-import { ExpenseTypeRow } from "./expense-type-type";
+import { Edit } from "lucide-react";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import ExpenseTypeForm from "@/components/expense-type/expense-type-form";
+import { ExpenseTypeRow } from "@/components/expense-type/expense-type-type";
+
+/** An expense type row's actions (⚙ → Row actions on the expense types list). No permission checks, as before. */
+function ExpenseTypeRowActions({ expenseType }: { expenseType: ExpenseTypeRow }) {
+    const actions: RowAction[] = [
+        {
+            key: "edit",
+            label: "expense_type.edit_title",
+            icon: Edit,
+            dialog: (state) => (
+                <ExpenseTypeForm
+                    mode="edit"
+                    data={{ id: expenseType.id }}
+                    api="/expense-types"
+                    method="PUT"
+                    {...state}
+                />
+            ),
+        },
+        deleteRowAction({
+            api_url: `/expense-types/${expenseType.id}`,
+            keys: "expense-types",
+            confirmMessage: "expense_type.delete_confirmation",
+            buttonText: "common.confirm_delete",
+        }),
+    ];
+
+    return <RowActions actions={actions} defaultStyle="icons" className="mr-3" />;
+}
 
 export const ExpenseTypeColumns: ColumnDef<ExpenseTypeRow>[] = [
     {
@@ -37,24 +67,6 @@ export const ExpenseTypeColumns: ColumnDef<ExpenseTypeRow>[] = [
                 title="common.actions"
             />
         ),
-        cell: ({ row }) => {
-            const expenseType = row.original;
-            return (
-                <div className="flex items-end justify-end gap-2 mr-3">
-                    <ExpenseTypeForm
-                        mode="edit"
-                        data={{ id: expenseType.id }}
-                        api="/expense-types"
-                        method="PUT"
-                    />
-                    <DeleteModal
-                        api_url={`/expense-types/${expenseType.id}`}
-                        keys="expense-types"
-                        confirmMessage="expense_type.delete_confirmation"
-                        buttonText="common.confirm_delete"
-                    />
-                </div>
-            );
-        },
+        cell: ({ row }) => <ExpenseTypeRowActions expenseType={row.original} />,
     },
 ];

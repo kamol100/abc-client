@@ -13,15 +13,20 @@ import FormTrigger from "@/components/form-trigger";
 
 type Props = {
     row: DemoRequestRow;
+    /** Controlled (e.g. from a row action): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
-const DemoRequestStatusForm: FC<Props> = ({ row }) => {
+const DemoRequestStatusForm: FC<Props> = ({ row, open, onOpenChange }) => {
     const { t } = useTranslation();
     return (
         <MyDialog
             size="3xl"
             title="admin_demo_request.edit_title"
-            trigger={<FormTrigger mode="edit" aria-label={t("admin_demo_request.edit_title")} />}
+            trigger={open === undefined ? <FormTrigger mode="edit" aria-label={t("admin_demo_request.edit_title")} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={DemoRequestAdminFormFieldSchema()}

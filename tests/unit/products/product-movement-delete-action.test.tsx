@@ -1,4 +1,4 @@
-import { render, renderHook, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ProductMovementDeleteAction, {
     PRODUCT_MOVEMENT_INVALIDATE_KEYS,
@@ -39,11 +39,13 @@ describe("PRODUCTS-003 movement delete action", () => {
     });
 
     // পণ্য ও স্টকের হিসাব যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «deletes a stock-out by uuid and refreshes stock lists and reports»।
-    it("Product movement delete action: deletes a stock-out by uuid and refreshes stock lists and reports", () => {
+    it("Product movement delete action: deletes a stock-out by uuid and refreshes stock lists and reports", async () => {
         permissions.granted = ["products-out.delete"];
         render(<ProductMovementDeleteAction mode="out" id={uuid} />);
 
-        const button = screen.getByTestId("delete");
+        // The delete dialog is mounted when its row action is clicked.
+        fireEvent.click(screen.getByRole("button", { name: "common.delete" }));
+        const button = await screen.findByTestId("delete");
         expect(button.dataset.url).toBe(`/products-out/${uuid}`);
         expect(button.dataset.keys).toBe(PRODUCT_MOVEMENT_INVALIDATE_KEYS);
         expect(button.dataset.confirm).toBe("product_movement.actions.delete_out_confirmation");
@@ -54,11 +56,13 @@ describe("PRODUCTS-003 movement delete action", () => {
     });
 
     // পণ্য ও স্টকের হিসাব যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «deletes a stock-in with its own permission and endpoint»।
-    it("Product movement delete action: deletes a stock-in with its own permission and endpoint", () => {
+    it("Product movement delete action: deletes a stock-in with its own permission and endpoint", async () => {
         permissions.granted = ["products-in.delete"];
         render(<ProductMovementDeleteAction mode="in" id={uuid} />);
 
-        const button = screen.getByTestId("delete");
+        // The delete dialog is mounted when its row action is clicked.
+        fireEvent.click(screen.getByRole("button", { name: "common.delete" }));
+        const button = await screen.findByTestId("delete");
         expect(button.dataset.url).toBe(`/products-in/${uuid}`);
         expect(button.dataset.confirm).toBe("product_movement.actions.delete_in_confirmation");
     });
@@ -68,6 +72,7 @@ describe("PRODUCTS-003 movement delete action", () => {
         permissions.granted = ["products-in.delete"];
         render(<ProductMovementDeleteAction mode="out" id={uuid} />);
 
+        expect(screen.queryByRole("button", { name: "common.delete" })).toBeNull();
         expect(screen.queryByTestId("delete")).toBeNull();
     });
 

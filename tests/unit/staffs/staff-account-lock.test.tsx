@@ -170,7 +170,7 @@ describe("staff reset password action", () => {
 
     await user.click(screen.getByRole("button", { name: "staff.reset_password.title" }));
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("Ada")).toBeInTheDocument();
     expect(
       screen.getByPlaceholderText("staff.reset_password.password.placeholder")
@@ -189,7 +189,7 @@ describe("staff reset password action", () => {
 
     await user.click(screen.getByRole("button", { name: "staff.reset_password.title" }));
     await user.type(
-      screen.getByPlaceholderText("staff.reset_password.password.placeholder"),
+      await screen.findByPlaceholderText("staff.reset_password.password.placeholder"),
       "new-secret-1"
     );
     await user.click(screen.getByRole("button", { name: "staff.reset_password.submit" }));

@@ -35,6 +35,7 @@ const ProductCategoryTable: FC = () => {
         : t("product_category.title_plural");
 
     const toolbar: DataTableToolbarConfig = {
+        page: "product_categories",
         title: toolbarTitle,
         features: {
             columns: true,

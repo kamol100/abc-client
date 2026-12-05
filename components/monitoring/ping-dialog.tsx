@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Radio } from "lucide-react";
 import { MyDialog } from "@/components/my-dialog";
@@ -18,13 +18,21 @@ const INVALIDATE_KEYS = "olts,device-monitoring,device-checks,noc";
 interface Props {
     deviceId: string;
     deviceName: string;
+    /**
+     * Controlled: the dialog opens from elsewhere (e.g. a row action) and shows no
+     * button of its own; it pings each time it opens. Leave both unset for the usual ping button.
+     */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
 /** Ping icon button that opens the Ping dialog and pings right away. Hidden without `devices.ping`. */
-export default function PingDialog({ deviceId, deviceName }: Props) {
+export default function PingDialog({ deviceId, deviceName, open: controlledOpen, onOpenChange }: Props) {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
-    const [open, setOpen] = useState(false);
+    const controlled = controlledOpen !== undefined;
+    const [ownOpen, setOwnOpen] = useState(false);
+    const open = controlled ? controlledOpen : ownOpen;
     const { mutate: ping, data: result, isPending, isError, reset } = useApiMutation<PingResult>({
         url: `/devices/${deviceId}/ping`,
         method: "POST",
@@ -32,10 +40,25 @@ export default function PingDialog({ deviceId, deviceName }: Props) {
         defaultErrorMessage: "monitoring.ping.failed",
     });
 
+    // Controlled: ping when the parent opens the dialog (closed → open).
+    const wasOpen = useRef(false);
+    useEffect(() => {
+        if (!controlled) return;
+        if (controlledOpen && !wasOpen.current) {
+            reset();
+            ping();
+        }
+        wasOpen.current = controlledOpen;
+    }, [controlled, controlledOpen, ping, reset]);
+
     if (!hasPermission("devices.ping")) return null;
 
     const handleOpenChange = (next: boolean) => {
-        setOpen(next);
+        if (controlled) {
+            onOpenChange?.(next);
+            return;
+        }
+        setOwnOpen(next);
         if (next) {
             reset();
             ping();
@@ -46,16 +69,18 @@ export default function PingDialog({ deviceId, deviceName }: Props) {
 
     return (
         <>
-            <MyButton
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={t("monitoring.ping.button")}
-                tooltip={t("monitoring.ping.button")}
-                onClick={() => handleOpenChange(true)}
-            >
-                <Radio className="h-4 w-4" />
-            </MyButton>
+            {!controlled && (
+                <MyButton
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={t("monitoring.ping.button")}
+                    tooltip={t("monitoring.ping.button")}
+                    onClick={() => handleOpenChange(true)}
+                >
+                    <Radio className="h-4 w-4" />
+                </MyButton>
+            )}
             <MyDialog
                 open={open}
                 onOpenChange={handleOpenChange}

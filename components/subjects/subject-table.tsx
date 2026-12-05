@@ -25,6 +25,7 @@ const SubjectTable: FC = () => {
         : t("subject.title_plural");
 
     const toolbar: DataTableToolbarConfig = {
+        page: "subjects",
         title: toolbarTitle,
         features: {
             columns: true,

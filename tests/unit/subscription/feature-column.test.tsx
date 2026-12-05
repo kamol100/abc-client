@@ -6,6 +6,10 @@ import type { FeatureRow } from "@/components/subscription/feature-type";
 
 const allowed = vi.hoisted(() => ({ names: new Set<string>() }));
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
 vi.mock("@/context/app-provider", () => ({
   usePermissions: () => ({
     hasPermission: (name: string) => allowed.names.has(name),
@@ -54,9 +58,9 @@ describe("FeatureColumns", () => {
     allowed.names = new Set();
     renderActions();
 
-    expect(screen.queryByRole("button", { name: "permissions" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "edit" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "delete" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "subscription.feature.permissions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "subscription.feature.edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "common.delete" })).not.toBeInTheDocument();
   });
 
   // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows permission, edit, and delete actions when allowed»।
@@ -64,8 +68,8 @@ describe("FeatureColumns", () => {
     allowed.names = new Set(["features.permissions", "features.edit", "features.delete"]);
     renderActions();
 
-    expect(screen.getByRole("button", { name: "permissions" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "edit" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "delete" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "subscription.feature.permissions" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "subscription.feature.edit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "common.delete" })).toBeInTheDocument();
   });
 });

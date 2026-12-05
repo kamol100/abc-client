@@ -13,13 +13,24 @@ import {
 } from "@/components/referrals/referral-form-schema";
 import type { ReferralRow } from "@/components/referrals/referral-type";
 
-export function ReferralCaptureForm({ assisted = false, demoId }: { assisted?: boolean; demoId?: number }) {
+/** Controlled (e.g. from a row action): the dialog shows no trigger button of its own. */
+type ControlledDialogProps = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export function ReferralCaptureForm({ assisted = false, demoId, open, onOpenChange }: { assisted?: boolean; demoId?: number } & ControlledDialogProps) {
   const title = assisted ? "referral.actions.attribute" : "referral.actions.add";
   const fields = useMemo(() => captureFields(assisted, demoId !== undefined), [assisted, demoId]);
   const api = assisted ? "platform-referrals" : "referrals";
 
   return (
-    <MyDialog title={title} trigger={<MyButton action="add" variant="default" title={title} />}>
+    <MyDialog
+      title={title}
+      trigger={open === undefined ? <MyButton action="add" variant="default" title={title} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <FormBuilder
         formSchema={fields}
         schema={assisted ? assistedReferralSchema : referralCaptureSchema}
@@ -54,7 +65,10 @@ const operationForms = {
   payout: { fields: payoutFields, schema: payoutFormSchema },
 };
 
-export function ReferralDecisionForm({ row, operation }: { row: ReferralRow; operation: keyof typeof operationForms }) {
+export function ReferralDecisionForm({ row, operation, open, onOpenChange }: {
+  row: ReferralRow;
+  operation: keyof typeof operationForms;
+} & ControlledDialogProps) {
   const { t, i18n } = useTranslation();
   const { fields, schema } = operationForms[operation];
   const label = `referral.actions.${operation}`;
@@ -63,7 +77,11 @@ export function ReferralDecisionForm({ row, operation }: { row: ReferralRow; ope
     <MyDialog
       title={label}
       description={operation === "payout" ? "referral.payout_help" : undefined}
-      trigger={<MyButton size="sm" variant={operation === "reject" ? "outline" : "default"} icon={false} title={label} />}
+      trigger={open === undefined
+        ? <MyButton size="sm" variant={operation === "reject" ? "outline" : "default"} icon={false} title={label} />
+        : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <p className="mb-3 break-words text-sm font-medium">{row.prospect_name}</p>
       {operation === "payout" && row.commission_amount_minor !== null && (

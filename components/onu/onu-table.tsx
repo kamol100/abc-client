@@ -67,6 +67,8 @@ export default function OnuTable({ filterValue, tableToolBar = true, showOlt = t
             isLoading={isLoading}
             isFetching={isFetching}
             queryKey="onus"
+            // Embedded on the OLT page (no toolbar): rows still follow the ONU list's row-actions setting.
+            rowActionsPage="onus"
         />
     );
 }

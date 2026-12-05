@@ -10,6 +10,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<TagRow> & { id: number };
+    /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const TagForm: FC<Props> = ({
@@ -17,12 +20,16 @@ const TagForm: FC<Props> = ({
     api = "/tags",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "tag.create_title" : "tag.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={TagFormFieldSchema()}

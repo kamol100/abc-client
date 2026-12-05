@@ -38,6 +38,7 @@ const ClientSmsHistory: FC<{
             data={data?.data?.data ?? []}
             columns={columns}
             toolbar={false}
+            rowActionsPage="communication_logs"
             pagination={pagination}
             setCurrentPage={setCurrentPage}
             isLoading={isLoading}

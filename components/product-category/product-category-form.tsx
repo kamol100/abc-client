@@ -10,6 +10,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<ProductCategoryRow> & { id: number };
+    /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const ProductCategoryForm: FC<Props> = ({
@@ -17,12 +20,16 @@ const ProductCategoryForm: FC<Props> = ({
     api = "/product-categories",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "product_category.create_title" : "product_category.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={ProductCategoryFormFieldSchema()}

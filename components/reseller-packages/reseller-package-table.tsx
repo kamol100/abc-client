@@ -47,6 +47,7 @@ const ResellerPackageTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "reseller_packages",
     features: {
       columns: true,
       add: canCreate ? FormComponent : undefined,

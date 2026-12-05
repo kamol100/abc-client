@@ -5,7 +5,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../data-table/data-table-column-header";
 import { CompanyRow } from "./company-type";
 import CompanyForm from "./company-form";
-import { DeleteModal } from "../delete-modal";
+import { Edit, Wallet } from "lucide-react";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import CompanyWalletForm from "@/components/company-wallets/company-wallet-form";
 import { usePermissions, useSetting } from "@/context/app-provider";
 import { formatMoney, toNumber } from "@/lib/helper/helper";
@@ -19,27 +21,33 @@ const CompanyActionsCell: FC<{ company: CompanyRow }> = ({ company }) => {
     const roles = useSetting("roles");
     const canTopUpWallet = Array.isArray(roles) && roles.includes("Super Admin");
 
-    return (
-        <div className="flex items-end justify-end gap-2 mr-3">
-            {canEdit && (
-                <CompanyForm
-                    mode="edit"
-                    data={{ id: company.id }}
-                    api="companies"
-                    method="PUT"
-                />
-            )}
-            {canTopUpWallet && <CompanyWalletForm company={company} />}
-            {canDelete && (
-                <DeleteModal
-                    api_url={`companies/${company.id}`}
-                    keys="companies"
-                    confirmMessage="company.delete_confirmation"
-                    buttonText="common.confirm_delete"
-                />
-            )}
-        </div>
-    );
+    const actions: RowAction[] = [
+        {
+            key: "edit",
+            label: "company.edit_title",
+            icon: Edit,
+            permitted: canEdit,
+            dialog: (state) => <CompanyForm mode="edit" data={{ id: company.id }} api="companies" method="PUT" {...state} />,
+        },
+        {
+            key: "wallet_top_up",
+            label: "company_wallet.recharge_action",
+            icon: Wallet,
+            permitted: canTopUpWallet,
+            // The form has nothing to top up without a wallet.
+            visible: !!company.wallet?.id,
+            dialog: (state) => <CompanyWalletForm company={company} {...state} />,
+        },
+        deleteRowAction({
+            permitted: canDelete,
+            api_url: `companies/${company.id}`,
+            keys: "companies",
+            confirmMessage: "company.delete_confirmation",
+            buttonText: "common.confirm_delete",
+        }),
+    ];
+
+    return <RowActions actions={actions} defaultStyle="icons" className="mr-3" />;
 };
 
 export const CompaniesColumns: ColumnDef<CompanyRow>[] = [

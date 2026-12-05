@@ -32,17 +32,23 @@ import {
   SMS_CLIENT_NAME_LENGTH,
   SMS_SCHEDULE_OPTIONS,
   FILTER_POSITION_OPTIONS,
+  ROW_ACTIONS_OPTIONS,
   DEFAULT_NOTIFICATION_BELL_LIMIT,
   NOTIFICATION_BELL_LIMIT_OPTIONS,
   toNotificationBellLimit,
 } from "@/components/settings/registry/options";
 import {
   DEFAULT_FILTER_POSITION,
-  LIST_PAGE_IDS,
+  FILTER_PAGE_IDS,
+  ROW_ACTION_PAGES,
+  ROW_ACTION_PAGE_IDS,
   filterPositionKey,
+  rowActionsKey,
   toFilterPosition,
   type FilterPositionSettingKey,
+  type RowActionsSettingKey,
 } from "@/components/data-table/toolbar/list-pages";
+import { toRowActionsStyle } from "@/components/data-table/row-actions/row-actions-style";
 
 /** One "show on dashboard" switch per dashboard card. On until turned off; hidden without the card's permission. */
 const dashboardSettings = Object.fromEntries(
@@ -52,9 +58,9 @@ const dashboardSettings = Object.fromEntries(
   ]),
 ) as Record<DashboardVisibilitySettingKey, ToggleSetting>;
 
-/** One "filter position" per list page (inline in the toolbar, or a panel below it). */
+/** One "filter position" per list page with a filter (inline in the toolbar, or a panel below it). */
 const filterPositionSettings = Object.fromEntries(
-  LIST_PAGE_IDS.map((page) => [
+  FILTER_PAGE_IDS.map((page) => [
     filterPositionKey(page),
     select({
       options: FILTER_POSITION_OPTIONS,
@@ -65,6 +71,24 @@ const filterPositionSettings = Object.fromEntries(
     }),
   ]),
 ) as Record<FilterPositionSettingKey, SelectSetting>;
+
+/** One "row actions" style per list page with row actions; the default is the page's look before the setting. */
+const rowActionsSettings = Object.fromEntries(
+  ROW_ACTION_PAGE_IDS.map((page) => {
+    const fallback = ROW_ACTION_PAGES[page] ?? "dropdown";
+    return [
+      rowActionsKey(page),
+      select({
+        options: ROW_ACTIONS_OPTIONS,
+        default: fallback,
+        strict: true,
+        read: (raw) => toRowActionsStyle(raw, fallback),
+        label: "settings.fields.row_actions.label",
+        description: "settings.fields.row_actions.description",
+      }),
+    ];
+  }),
+) as Record<RowActionsSettingKey, SelectSetting>;
 
 export const SETTINGS = {
   // ── General: ID prefixes ───────────────────────────────────────────
@@ -204,6 +228,7 @@ export const SETTINGS = {
 
   // ── List pages: where the desktop filter opens ─────────────────────
   ...filterPositionSettings,
+  ...rowActionsSettings,
 } satisfies Record<string, SettingDefinition>;
 
 export type SettingKey = keyof typeof SETTINGS;

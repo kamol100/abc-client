@@ -10,6 +10,9 @@ type Props = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<NetworkRow> & { id: number };
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const NetworkForm: FC<Props> = ({
@@ -17,12 +20,16 @@ const NetworkForm: FC<Props> = ({
   api = "/networks",
   method = "POST",
   data = undefined,
+  open,
+  onOpenChange,
 }) => {
   return (
     <MyDialog
       size="3xl"
       title={mode === "create" ? "network.create_title" : "network.edit_title"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={NetworkFormFieldSchema()}

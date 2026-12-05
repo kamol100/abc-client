@@ -1,10 +1,12 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { ZoneRow } from "./zone-type";
-import ZoneForm from "./zone-form";
-import { DeleteModal } from "../delete-modal";
+import { Edit } from "lucide-react";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { ZoneRow } from "@/components/zones/zone-type";
+import ZoneForm from "@/components/zones/zone-form";
 
 export const ZonesColumns: ColumnDef<ZoneRow>[] = [
     {
@@ -45,20 +47,26 @@ export const ZonesColumns: ColumnDef<ZoneRow>[] = [
         cell: ({ row }) => {
             const zone = row.original;
             return (
-                <div className="flex items-end justify-end gap-2 mr-3">
-                    <ZoneForm
-                        mode="edit"
-                        data={{ id: zone.id }}
-                        api="/zones"
-                        method="PUT"
-                    />
-                    <DeleteModal
-                        api_url={`/zones/${zone.id}`}
-                        keys="zones"
-                        confirmMessage="zone.delete_confirmation"
-                        buttonText="common.confirm_delete"
-                    />
-                </div>
+                <RowActions
+                    defaultStyle="icons"
+                    className="mr-3"
+                    actions={[
+                        {
+                            key: "edit",
+                            label: "zone.edit_title",
+                            icon: Edit,
+                            dialog: (state) => (
+                                <ZoneForm mode="edit" data={{ id: zone.id }} api="/zones" method="PUT" {...state} />
+                            ),
+                        },
+                        deleteRowAction({
+                            api_url: `/zones/${zone.id}`,
+                            keys: "zones",
+                            confirmMessage: "zone.delete_confirmation",
+                            buttonText: "common.confirm_delete",
+                        }),
+                    ]}
+                />
             );
         },
     },

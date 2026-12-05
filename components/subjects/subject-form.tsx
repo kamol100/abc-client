@@ -10,6 +10,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<SubjectRow> & { id: number };
+    /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const SubjectForm: FC<Props> = ({
@@ -17,12 +20,16 @@ const SubjectForm: FC<Props> = ({
     api = "/subjects",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "subject.create_title" : "subject.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={SubjectFormFieldSchema()}

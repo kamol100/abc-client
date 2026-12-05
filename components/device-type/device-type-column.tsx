@@ -2,9 +2,11 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
-import DeviceTypeForm from "./device-type-form";
-import type { DeviceTypeRow } from "./device-type-type";
+import { Edit } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import DeviceTypeForm from "@/components/device-type/device-type-form";
+import type { DeviceTypeRow } from "@/components/device-type/device-type-type";
 
 export const DeviceTypeColumns: ColumnDef<DeviceTypeRow>[] = [
   {
@@ -56,22 +58,27 @@ export const DeviceTypeColumns: ColumnDef<DeviceTypeRow>[] = [
       const canDelete =
         deviceType.deletable === undefined || deviceType.deletable === 1;
       return (
-        <div className="flex items-end justify-end gap-2 mr-3">
-          <DeviceTypeForm
-            mode="edit"
-            data={{ id: deviceType.id }}
-            api="/device-types"
-            method="PUT"
-          />
-          {canDelete && (
-            <DeleteModal
-              api_url={`/device-types/${deviceType.id}`}
-              keys="device-types"
-              confirmMessage="device_type.delete_confirmation"
-              buttonText="common.confirm_delete"
-            />
-          )}
-        </div>
+        <RowActions
+          defaultStyle="icons"
+          className="mr-3"
+          actions={[
+            {
+              key: "edit",
+              label: "device_type.edit_title",
+              icon: Edit,
+              dialog: (state) => (
+                <DeviceTypeForm mode="edit" data={{ id: deviceType.id }} api="/device-types" method="PUT" {...state} />
+              ),
+            },
+            deleteRowAction({
+              visible: canDelete,
+              api_url: `/device-types/${deviceType.id}`,
+              keys: "device-types",
+              confirmMessage: "device_type.delete_confirmation",
+              buttonText: "common.confirm_delete",
+            }),
+          ]}
+        />
       );
     },
   },

@@ -152,6 +152,8 @@ describe("Reseller row switch scope", () => {
     // রিসেলারের তথ্য ও সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides the switch when the current scope is already a reseller»।
     it("Reseller switch scope: hides the switch when the current scope is already a reseller", async () => {
         state.roles = ["Reseller"];
+        // Another permitted action keeps the ⋯ menu on screen (a row without actions shows "-").
+        state.permissions = ["impersonate.start", "resellers.show"];
         renderActions();
         await openMenu();
 
@@ -160,7 +162,8 @@ describe("Reseller row switch scope", () => {
 
     // রিসেলারের তথ্য ও সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides the switch without impersonate permission»।
     it("Reseller switch scope: hides the switch without impersonate permission", async () => {
-        state.permissions = [];
+        // Another permitted action keeps the ⋯ menu on screen (a row without actions shows "-").
+        state.permissions = ["resellers.show"];
         renderActions();
         await openMenu();
 
@@ -169,6 +172,8 @@ describe("Reseller row switch scope", () => {
 
     // রিসেলারের তথ্য ও সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides the switch when the reseller has no login user»।
     it("Reseller switch scope: hides the switch when the reseller has no login user", async () => {
+        // Another permitted action keeps the ⋯ menu on screen (a row without actions shows "-").
+        state.permissions = ["impersonate.start", "resellers.show"];
         renderActions({ ...reseller, user: null });
         await openMenu();
 

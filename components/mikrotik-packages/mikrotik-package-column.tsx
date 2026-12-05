@@ -3,7 +3,9 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { usePermissions } from "@/context/app-provider";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { Edit } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import MikrotikPackageForm from "@/components/mikrotik-packages/mikrotik-package-form";
 import { MikrotikPackageRow } from "@/components/mikrotik-packages/mikrotik-package-type";
 
@@ -64,33 +66,39 @@ export function useMikrotikPackageColumns(): ColumnDef<MikrotikPackageRow>[] {
       ),
       cell: ({ row }) => {
         const pkg = row.original;
-        const canEdit = hasPermission("mikrotik-packages.edit");
-        const canDelete = hasPermission("mikrotik-packages.delete");
-
-        if (!canEdit && !canDelete) return null;
-
         const deleteUrl = `mikrotik-packages/${pkg.id}${pkg.network_id != null ? `?network_id=${pkg.network_id}` : ""
           }`;
 
         return (
-          <div className="mr-3 flex items-center justify-end gap-2">
-            {canEdit && (
-              <MikrotikPackageForm
-                mode="edit"
-                data={{ id: pkg.id, network_id: pkg.network_id, network: pkg.network, name: pkg.name }}
-                api="mikrotik-packages"
-                method="PUT"
-              />
-            )}
-            {canDelete && (
-              <DeleteModal
-                api_url={deleteUrl}
-                keys="mikrotik-packages"
-                confirmMessage="mikrotik_package.messages.delete_confirmation"
-                buttonText="common.confirm_delete"
-              />
-            )}
-          </div>
+          <RowActions
+            defaultStyle="icons"
+            className="mr-3"
+            empty={null}
+            actions={[
+              {
+                key: "edit",
+                label: "mikrotik_package.edit_title",
+                icon: Edit,
+                permitted: hasPermission("mikrotik-packages.edit"),
+                dialog: (state) => (
+                  <MikrotikPackageForm
+                    mode="edit"
+                    data={{ id: pkg.id, network_id: pkg.network_id, network: pkg.network, name: pkg.name }}
+                    api="mikrotik-packages"
+                    method="PUT"
+                    {...state}
+                  />
+                ),
+              },
+              deleteRowAction({
+                permitted: hasPermission("mikrotik-packages.delete"),
+                api_url: deleteUrl,
+                keys: "mikrotik-packages",
+                confirmMessage: "mikrotik_package.messages.delete_confirmation",
+                buttonText: "common.confirm_delete",
+              }),
+            ]}
+          />
         );
       },
     },

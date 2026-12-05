@@ -23,11 +23,17 @@ import { formatMoney } from "@/lib/helper/helper";
 const CHAIN_QUERY_KEYS =
   "wallet-transactions,client-wallets,clients,payments,invoices,funds,fund-transactions";
 
-interface ChainDeleteModalProps {
+export interface ChainDeleteModalProps {
   api_url: string;
   linked: LinkedPaymentChain;
   /** Translation key of the line under the title. Defaults to the transaction wording. */
   description?: string;
+  /**
+   * Controlled: the dialog opens from elsewhere (e.g. a row action) and shows no
+   * button of its own. Leave both unset for the usual delete button.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -38,6 +44,8 @@ export function ChainDeleteModal({
   api_url,
   linked,
   description = "wallet.chain_delete.description",
+  open,
+  onOpenChange,
 }: ChainDeleteModalProps) {
   const { t } = useTranslation();
   const inputId = useId();
@@ -63,11 +71,13 @@ export function ChainDeleteModal({
 
   return (
     <MyDialog
-      trigger={<MyButton action="delete" icon={true} />}
+      trigger={open === undefined ? <MyButton action="delete" icon={true} /> : undefined}
+      open={open}
       size="md"
       loading={isPending}
-      onOpenChange={(open) => {
-        if (!open) setTyped("");
+      onOpenChange={(next) => {
+        if (!next) setTyped("");
+        onOpenChange?.(next);
       }}
       footer={({ close, loading }) => (
         <>

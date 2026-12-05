@@ -15,6 +15,9 @@ type Props = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<MikrotikPackageRow> & { id: number };
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const MikrotikPackageForm: FC<Props> = ({
@@ -22,6 +25,8 @@ const MikrotikPackageForm: FC<Props> = ({
   api = "mikrotik-packages",
   method = "POST",
   data = undefined,
+  open,
+  onOpenChange,
 }) => {
   return (
     <MyDialog
@@ -31,7 +36,9 @@ const MikrotikPackageForm: FC<Props> = ({
           ? "mikrotik_package.create_title"
           : "mikrotik_package.edit_title"
       }
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={MikrotikPackageFormFieldSchema()}

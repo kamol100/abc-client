@@ -2,9 +2,31 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { DeleteModal } from "../delete-modal";
-import RoleForm from "./role-form";
-import { RoleRow } from "./role-type";
+import { Edit } from "lucide-react";
+import RoleForm from "@/components/roles/role-form";
+import { RoleRow } from "@/components/roles/role-type";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+
+/** A role row's actions (⚙ → Row actions on the roles list). No permission checks, as before. */
+function RoleRowActions({ role }: { role: RoleRow }) {
+    const actions: RowAction[] = [
+        {
+            key: "edit",
+            label: "role.edit_title",
+            icon: Edit,
+            dialog: (state) => <RoleForm mode="edit" data={role} api="/roles" method="PUT" {...state} />,
+        },
+        deleteRowAction({
+            api_url: `/roles/${role.id}`,
+            keys: "roles",
+            confirmMessage: "role.delete_confirmation",
+            buttonText: "common.confirm_delete",
+        }),
+    ];
+
+    return <RowActions actions={actions} defaultStyle="icons" className="mr-3" />;
+}
 
 export const RoleColumns: ColumnDef<RoleRow>[] = [
     {
@@ -27,24 +49,6 @@ export const RoleColumns: ColumnDef<RoleRow>[] = [
                 title="common.actions"
             />
         ),
-        cell: ({ row }) => {
-            const role = row.original;
-            return (
-                <div className="flex items-end justify-end gap-2 mr-3">
-                    <RoleForm
-                        mode="edit"
-                        data={role}
-                        api="/roles"
-                        method="PUT"
-                    />
-                    <DeleteModal
-                        api_url={`/roles/${role.id}`}
-                        keys="roles"
-                        confirmMessage="role.delete_confirmation"
-                        buttonText="common.confirm_delete"
-                    />
-                </div>
-            );
-        },
+        cell: ({ row }) => <RoleRowActions role={row.original} />,
     },
 ];

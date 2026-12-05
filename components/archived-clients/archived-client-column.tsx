@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { format, parseISO } from "date-fns";
@@ -8,8 +8,7 @@ import { ColumnDef, Row } from "@tanstack/react-table";
 import { RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { z } from "zod";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DataTableRowActions } from "@/components/data-table/data-table-row-actions";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowActions, type RowAction, type RowDialogState } from "@/components/data-table/row-actions/row-actions";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import FormBuilder, { VisibleFormField } from "@/components/form-wrapper/form-builder";
 import { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
@@ -259,60 +258,49 @@ function DeleteArchivedClientDialog({
     );
 }
 
-function ArchivedClientActions({ row }: { row: Row<ArchivedClientRow> }) {
-    const { t } = useTranslation();
-    const { hasPermission } = usePermissions();
-    const [restoreOpen, setRestoreOpen] = useState(false);
-    const [deleteOpen, setDeleteOpen] = useState(false);
-    const client = row.original;
-    const canRestore = hasPermission("archived-clients.restore");
-    const canDelete = hasPermission("archived-clients.delete");
-
-    if (!canRestore && !canDelete) return null;
-
+/** Restores an archived client to the company or a reseller. */
+function RestoreArchivedClientDialog({ client, open, onOpenChange }: { client: ArchivedClientRow } & RowDialogState) {
     return (
-        <div className="flex items-end justify-end">
-            <DataTableRowActions row={row}>
-                {canRestore && (
-                    <DropdownMenuItem onSelect={() => setRestoreOpen(true)} className="cursor-pointer">
-                        <RotateCcw />
-                        {t("archived_client.actions.restore")}
-                    </DropdownMenuItem>
-                )}
-                {canDelete && (
-                    <DropdownMenuItem
-                        onSelect={() => setDeleteOpen(true)}
-                        className="cursor-pointer text-destructive focus:text-destructive"
-                    >
-                        <Trash2 />
-                        {t("archived_client.actions.permanent_delete")}
-                    </DropdownMenuItem>
-                )}
-            </DataTableRowActions>
-            {canRestore && (
-                <MyDialog
-                    open={restoreOpen}
-                    onOpenChange={setRestoreOpen}
-                    size="md"
-                    title="archived_client.restore_title"
-                    description="archived_client.restore_description"
-                >
-                    <RestoreArchivedClientBody
-                        client={client}
-                        open={restoreOpen}
-                        onRestored={() => setRestoreOpen(false)}
-                    />
-                </MyDialog>
-            )}
-            {canDelete && (
-                <DeleteArchivedClientDialog
-                    client={client}
-                    open={deleteOpen}
-                    onOpenChange={setDeleteOpen}
-                />
-            )}
-        </div>
+        <MyDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            size="md"
+            title="archived_client.restore_title"
+            description="archived_client.restore_description"
+        >
+            <RestoreArchivedClientBody
+                client={client}
+                open={open}
+                onRestored={() => onOpenChange(false)}
+            />
+        </MyDialog>
     );
+}
+
+/** An archived client's actions (⚙ → Row actions on the archived clients list). Dialogs mount only while open. */
+function ArchivedClientActions({ row }: { row: Row<ArchivedClientRow> }) {
+    const { hasPermission } = usePermissions();
+    const client = row.original;
+
+    const actions: RowAction[] = [
+        {
+            key: "restore",
+            label: "archived_client.actions.restore",
+            icon: RotateCcw,
+            permitted: hasPermission("archived-clients.restore"),
+            dialog: (state) => <RestoreArchivedClientDialog client={client} {...state} />,
+        },
+        {
+            key: "delete",
+            label: "archived_client.actions.permanent_delete",
+            icon: Trash2,
+            danger: true,
+            permitted: hasPermission("archived-clients.delete"),
+            dialog: (state) => <DeleteArchivedClientDialog client={client} {...state} />,
+        },
+    ];
+
+    return <RowActions actions={actions} defaultStyle="dropdown" empty={null} />;
 }
 
 export function useArchivedClientColumns(): ColumnDef<ArchivedClientRow>[] {

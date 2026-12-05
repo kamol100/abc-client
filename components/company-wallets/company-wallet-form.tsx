@@ -17,11 +17,17 @@ import {
 
 type CompanyWalletFormProps = {
   company: Pick<CompanyRow, "id" | "name" | "wallet">;
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
-const CompanyWalletForm: FC<CompanyWalletFormProps> = ({ company }) => {
+const CompanyWalletForm: FC<CompanyWalletFormProps> = ({ company, open: controlledOpen, onOpenChange }) => {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : internalOpen;
+  const setOpen = controlled ? (next: boolean) => onOpenChange?.(next) : setInternalOpen;
   const formSchema = useMemo(() => CompanyWalletFormFieldSchema(), []);
   const defaultValues = useMemo<Partial<CompanyWalletFormInput>>(
     () => ({
@@ -43,7 +49,7 @@ const CompanyWalletForm: FC<CompanyWalletFormProps> = ({ company }) => {
       onOpenChange={setOpen}
       size="md"
       title="company_wallet.recharge_title"
-      trigger={
+      trigger={controlled ? undefined : (
         <MyButton
           type="button"
           variant="outline"
@@ -51,7 +57,7 @@ const CompanyWalletForm: FC<CompanyWalletFormProps> = ({ company }) => {
         >
           <Wallet />
         </MyButton>
-      }
+      )}
     >
       <div className="space-y-4">
         <div className="rounded-md border bg-muted/30 px-3 py-2 text-sm">

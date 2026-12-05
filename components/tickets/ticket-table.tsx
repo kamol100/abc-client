@@ -71,6 +71,7 @@ const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar
             setFilter={setFilter}
             columns={TicketColumns}
             toolbar={toolbar}
+            rowActionsPage="tickets"
             pagination={pagination}
             setCurrentPage={setCurrentPage}
             isLoading={isLoading}

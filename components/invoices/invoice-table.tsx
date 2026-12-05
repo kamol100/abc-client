@@ -132,6 +132,8 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
                 setFilter={setFilter}
                 columns={columns}
                 toolbar={toolbar}
+                // Without the toolbar (client view tab) the row actions still follow the invoices list's setting.
+                rowActionsPage="invoices"
                 pagination={pagination}
                 setCurrentPage={setCurrentPage}
                 isLoading={isLoading}

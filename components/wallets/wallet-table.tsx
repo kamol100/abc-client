@@ -146,6 +146,7 @@ export const ClientWalletTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "client_wallets",
     features: {
       columns: true,
     },

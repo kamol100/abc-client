@@ -10,6 +10,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<AgentRow> & { id?: string };
+    /** Controlled (e.g. a table row action): no trigger button of its own. Omit for the usual edit button. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const createDefaults: Partial<AgentRow> = {
@@ -22,12 +25,16 @@ const AgentForm: FC<Props> = ({
     api = "/agents",
     method = "POST",
     data,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "agent.create_title" : "agent.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={AgentFormFieldSchema()}

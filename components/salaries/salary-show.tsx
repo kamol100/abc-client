@@ -23,9 +23,12 @@ const TYPE_STYLES: Record<string, string> = {
 
 type Props = {
   salary: SalaryRow;
+  /** Controlled (e.g. a table row action): no trigger button of its own. Omit for the usual details button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
-const SalaryShow: FC<Props> = ({ salary }) => {
+const SalaryShow: FC<Props> = ({ salary, open, onOpenChange }) => {
   const { t } = useTranslation();
 
   const items = salary.salary_items ?? [];
@@ -43,7 +46,9 @@ const SalaryShow: FC<Props> = ({ salary }) => {
 
   return (
     <MyDialog
-      trigger={<MyButton action="search" />}
+      trigger={open === undefined ? <MyButton action="search" /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
       title="common.salary_details"
       size="2xl"
     >
