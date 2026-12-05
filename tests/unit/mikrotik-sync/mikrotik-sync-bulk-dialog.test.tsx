@@ -23,7 +23,11 @@ vi.mock("react-toastify", () => ({
 vi.mock("@/hooks/use-api-mutation", () => ({
   default: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
 }));
-vi.mock("@/lib/helper/helper", () => ({ apiErrorText: () => "request failed" }));
+// Only the error text is replaced: the dialog uses the real date helpers.
+vi.mock("@/lib/helper/helper", async (original) => ({
+  ...(await original<typeof import("@/lib/helper/helper")>()),
+  apiErrorText: () => "request failed",
+}));
 vi.mock("@/components/my-dialog", () => ({
   MyDialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   useMyDialogClose: () => mocks.closeDialog,
@@ -68,7 +72,7 @@ async function submitBulkImport() {
   await userEvent.click(screen.getByTestId("bulk-form"));
 }
 
-const SELECTED_PAYLOAD = { import_id: ["uuid-1", "uuid-2"], all_import: false, reseller_id: null };
+const SELECTED_PAYLOAD = { import_id: ["uuid-1", "uuid-2"], all_import: false, reseller_id: null, termination_date: null };
 
 describe("MikroTik Bulk Import result", () => {
   beforeEach(() => {
@@ -121,7 +125,12 @@ describe("MikroTik Bulk Import result", () => {
 
   // পুরো কোম্পানির বড় ইমপোর্টে পরের ব্যাচের জন্য আগের কার্সর পাঠানো হয় এবং সব ব্যাচের মোট ফল দেখায় কি না যাচাই করি।
   it("Bulk Import of a whole company as a reseller: requests every batch with the previous cursor and reports the combined totals", async () => {
-    mocks.formValues = { import_scope: "company", import_as: "reseller", reseller_id: 5 };
+    mocks.formValues = {
+      import_scope: "company",
+      import_as: "reseller",
+      reseller_id: 5,
+      termination_date: new Date(2026, 11, 20),
+    };
     mocks.mutateAsync
       .mockResolvedValueOnce({ imported: 200, skipped_count: 0, skipped: [], next_after_id: 900 })
       .mockResolvedValueOnce({
@@ -134,11 +143,33 @@ describe("MikroTik Bulk Import result", () => {
     await submitBulkImport();
 
     expect(await screen.findByText('mikrotik_sync.bulk.report.summary:{"synced":240,"skipped":1}')).toBeInTheDocument();
-    const payload = { import_id: [], all_import: true, reseller_id: 5 };
+    const payload = { import_id: [], all_import: true, reseller_id: 5, termination_date: "2026-12-20" };
     expect(mocks.mutateAsync).toHaveBeenCalledTimes(2);
     expect(mocks.mutateAsync).toHaveBeenNthCalledWith(1, payload);
     expect(mocks.mutateAsync).toHaveBeenNthCalledWith(2, { ...payload, after_id: 900 });
     expect(screen.getByText("salma-shop")).toBeInTheDocument();
+  });
+
+  // রিসেলারের জন্য ইমপোর্টে টার্মিনেশন তারিখ খালি রাখলে কোনো তারিখ পাঠানো হয় না কি না যাচাই করি।
+  it("Bulk Import as a reseller with the termination date cleared: sends no termination date", async () => {
+    mocks.formValues = { import_scope: "selected", import_as: "reseller", reseller_id: 5, termination_date: null };
+    mocks.mutateAsync.mockResolvedValueOnce({ imported: 2, skipped_count: 0, skipped: [], next_after_id: null });
+
+    await submitBulkImport();
+
+    await waitFor(() => expect(mocks.closeDialog).toHaveBeenCalledTimes(1));
+    expect(mocks.mutateAsync).toHaveBeenCalledWith({ ...SELECTED_PAYLOAD, reseller_id: 5, termination_date: null });
+  });
+
+  // নিজের ক্লায়েন্ট হিসেবে ইমপোর্টে টার্মিনেশন তারিখ পাঠানো হয় না কি না যাচাই করি।
+  it("Bulk Import as own clients: never sends a termination date", async () => {
+    mocks.formValues = { import_scope: "selected", import_as: "own", reseller_id: null, termination_date: new Date(2026, 11, 20) };
+    mocks.mutateAsync.mockResolvedValueOnce({ imported: 2, skipped_count: 0, skipped: [], next_after_id: null });
+
+    await submitBulkImport();
+
+    await waitFor(() => expect(mocks.closeDialog).toHaveBeenCalledTimes(1));
+    expect(mocks.mutateAsync).toHaveBeenCalledWith(SELECTED_PAYLOAD);
   });
 
   // কার্সর সামনে না এগোলে একই ব্যাচ বারবার অনুরোধ না করে ইমপোর্ট থেমে যায় কি না যাচাই করি।
