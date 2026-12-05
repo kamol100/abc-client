@@ -4,7 +4,9 @@ import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import { SelectInput } from "@/components/controls/select-input";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { clientPackageOptionLabel } from "@/components/client-packages/client-package-option-label";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
+import { resellerPackagesApi } from "@/components/clients/reseller-package-api";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { ArrowRightLeft } from "lucide-react";
 import { FC, useState } from "react";
@@ -16,7 +18,7 @@ interface ClientSwitchDialogProps {
     onOpenChange: (open: boolean) => void;
 }
 
-function selectedResellerId(value: unknown): number | null {
+function selectedId(value: unknown): number | null {
     if (typeof value === "number" && Number.isInteger(value) && value > 0) {
         return value;
     }
@@ -36,8 +38,10 @@ const ClientSwitchDialog: FC<ClientSwitchDialogProps> = ({
     const clientId = getClientId(client) ?? "";
 
     const [chosenReseller, setChosenReseller] = useState<number | string | null>(null);
+    // The client leaves its old owner's package: it goes on one of the new reseller's.
+    const [chosenPackage, setChosenPackage] = useState<number | string | null>(null);
 
-    const { mutateAsync, isPending } = useApiMutation<unknown, { reseller_id: number }>({
+    const { mutateAsync, isPending } = useApiMutation<unknown, { reseller_id: number; package_id: number }>({
         url: `/clients/${clientId}/switch-reseller`,
         method: "POST",
         invalidateKeys: "clients,reseller-clients",
@@ -45,16 +49,21 @@ const ClientSwitchDialog: FC<ClientSwitchDialogProps> = ({
         defaultErrorMessage: "client.switch_reseller.failed",
     });
 
-    const resellerId = selectedResellerId(chosenReseller);
+    const resellerId = selectedId(chosenReseller);
+    const packageId = selectedId(chosenPackage);
+    const networkId = client.network_id ?? client.network?.id ?? null;
 
     const handleSubmit = async (close: () => void) => {
-        if (resellerId === null) return;
-        await mutateAsync({ reseller_id: resellerId });
+        if (resellerId === null || packageId === null) return;
+        await mutateAsync({ reseller_id: resellerId, package_id: packageId });
         close();
     };
 
     const handleOpenChange = (value: boolean) => {
-        if (!value) setChosenReseller(null);
+        if (!value) {
+            setChosenReseller(null);
+            setChosenPackage(null);
+        }
         onOpenChange(value);
     };
 
@@ -80,7 +89,7 @@ const ClientSwitchDialog: FC<ClientSwitchDialogProps> = ({
                         size="default"
                         icon
                         onClick={() => handleSubmit(close)}
-                        disabled={loading || resellerId === null}
+                        disabled={loading || resellerId === null || packageId === null}
                         loading={loading}
                         title="client.switch_reseller.submit"
                     />
@@ -127,10 +136,34 @@ const ClientSwitchDialog: FC<ClientSwitchDialogProps> = ({
                         <SelectInput
                             id="reseller_id"
                             value={chosenReseller}
-                            onChange={(value) => setChosenReseller(Array.isArray(value) ? null : value)}
+                            onChange={(value) => {
+                                setChosenReseller(Array.isArray(value) ? null : value);
+                                // Another reseller has other packages.
+                                setChosenPackage(null);
+                            }}
                             label={{ labelText: t("client.switch_reseller.reseller.label") }}
                             api="/dropdown-resellers/company"
                             placeholder="client.switch_reseller.reseller.placeholder"
+                            isClearable
+                        />
+                    </div>
+                    {/* Always in the dialog, off until a reseller is chosen, so the dialog keeps its height. */}
+                    <div className="mb-1 mt-3">
+                        <SelectInput
+                            key={resellerId ?? "none"}
+                            id="package_id"
+                            value={chosenPackage}
+                            onChange={(value) => setChosenPackage(Array.isArray(value) ? null : value)}
+                            label={{ labelText: t("client.switch_reseller.package.label") }}
+                            api={resellerId === null ? undefined : resellerPackagesApi(resellerId, networkId)}
+                            options={resellerId === null ? [] : undefined}
+                            formatLabel={clientPackageOptionLabel}
+                            placeholder={
+                                resellerId === null
+                                    ? "client.switch_reseller.package.choose_reseller_first"
+                                    : "client.switch_reseller.package.placeholder"
+                            }
+                            isDisabled={resellerId === null}
                             isClearable
                         />
                     </div>

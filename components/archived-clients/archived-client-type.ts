@@ -20,6 +20,9 @@ export const ArchivedClientRestoreSchema = z.object({
         invalid_type_error: "archived_client.mode.errors.required",
     }),
     reseller_id: z.number().nullable().optional(),
+    // The package the client comes back on. Needed only when it is restored under another owner.
+    reseller_package_id: z.number().nullable().optional(),
+    own_package_id: z.number().nullable().optional(),
 }).superRefine((value, context) => {
     if (value.mode === "reseller" && (value.reseller_id === null || value.reseller_id === undefined)) {
         context.addIssue({

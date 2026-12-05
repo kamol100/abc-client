@@ -1860,13 +1860,18 @@
         },
         "switch_reseller": {
             "title": "Client switch",
-            "description": "Move this client to the selected reseller account.",
+            "description": "Move this client to the selected reseller account, on one of that reseller's packages.",
             "submit": "Switch",
             "success": "Client moved to the reseller",
             "failed": "Could not switch the client",
             "reseller": {
                 "label": "Reseller",
                 "placeholder": "Select a reseller"
+            },
+            "package": {
+                "label": "Reseller package",
+                "placeholder": "Select one of the reseller's packages",
+                "choose_reseller_first": "Choose a reseller first"
             }
         },
         "map": {
@@ -5414,6 +5419,11 @@
             "errors": {
                 "required": "Reseller is required"
             }
+        },
+        "package": {
+            "label": "Package",
+            "placeholder": "Keep the current package",
+            "note": "Choose a package only when the client comes back under another owner than before. It must be one of the new owner's packages."
         },
         "messages": {
             "restored": "Client restored",

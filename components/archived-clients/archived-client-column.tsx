@@ -22,7 +22,9 @@ import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import ClientNamePhoneCell from "@/components/clients/client-name-phone-cell";
 import ClientZoneAddressCell from "@/components/clients/client-zone-address-cell";
 import ClientPackageCell from "@/components/clients/client-package-cell";
+import { clientPackageOptionLabel } from "@/components/client-packages/client-package-option-label";
 import { getClientId } from "@/components/clients/client-type";
+import { resellerPackagesApi } from "@/components/clients/reseller-package-api";
 import {
     ArchivedClientRestoreSchema,
     ArchivedClientRow,
@@ -63,6 +65,28 @@ function restoreFields(): FormFieldConfig[] {
             isClearable: true,
             visibleWhen: { field: "mode", equals: "reseller", resetValue: null },
         },
+        // The client comes back on a package of its new owner. One field per owner kind: the
+        // reseller's packages follow the chosen reseller, the company's are the caller's own.
+        {
+            type: "dropdown",
+            name: "reseller_package_id",
+            label: { labelText: "archived_client.package.label" },
+            placeholder: "archived_client.package.placeholder",
+            dependsOn: { field: "reseller_id", buildApi: (resellerId) => resellerPackagesApi(resellerId) },
+            valueMapping: { idKey: "id", labelKey: "name", formatLabel: clientPackageOptionLabel },
+            isClearable: true,
+            visibleWhen: { field: "mode", equals: "reseller", resetValue: null },
+        },
+        {
+            type: "dropdown",
+            name: "own_package_id",
+            label: { labelText: "archived_client.package.label" },
+            placeholder: "archived_client.package.placeholder",
+            api: "/dropdown-network-packages",
+            valueMapping: { idKey: "id", labelKey: "name", formatLabel: clientPackageOptionLabel },
+            isClearable: true,
+            visibleWhen: { field: "mode", equals: "own", resetValue: null },
+        },
     ];
 }
 
@@ -90,6 +114,7 @@ function RestoreArchivedClientForm({
     resellerId: number | null;
     onRestored: () => void;
 }) {
+    const { t } = useTranslation();
     const fields = restoreFields();
 
     return (
@@ -111,6 +136,7 @@ function RestoreArchivedClientForm({
             transformPayload={(values) => ({
                 mode: values.mode,
                 reseller_id: values.mode === "reseller" ? values.reseller_id : null,
+                package_id: (values.mode === "reseller" ? values.reseller_package_id : values.own_package_id) ?? null,
             })}
         >
             {(renderField) => (
@@ -121,6 +147,7 @@ function RestoreArchivedClientForm({
                             {renderField(field)}
                         </VisibleFormField>
                     ))}
+                    <p className="text-xs text-muted-foreground">{t("archived_client.package.note")}</p>
                 </div>
             )}
         </FormBuilder>

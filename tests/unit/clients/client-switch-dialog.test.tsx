@@ -27,10 +27,21 @@ vi.mock("@/hooks/use-api-mutation", () => ({
 }));
 
 vi.mock("@/components/controls/select-input", () => ({
-    SelectInput: function MockResellerSelect({ onChange }: { onChange: (value: number) => void }) {
+    SelectInput: function MockSelect({
+        id,
+        api,
+        isDisabled,
+        onChange,
+    }: {
+        id: string;
+        api?: string;
+        isDisabled?: boolean;
+        onChange: (value: number) => void;
+    }) {
+        const value = id === "reseller_id" ? 7 : 31;
         return (
-            <button type="button" onClick={() => onChange(7)}>
-                pick-reseller
+            <button type="button" data-api={api ?? ""} disabled={isDisabled} onClick={() => onChange(value)}>
+                {id === "reseller_id" ? "pick-reseller" : "pick-package"}
             </button>
         );
     },
@@ -64,6 +75,7 @@ const client: ClientRow = {
     name: "Karim",
     pppoe_username: "karim01",
     phone: "01700000000",
+    network_id: 4,
 };
 
 describe("ClientSwitchDialog", () => {
@@ -73,8 +85,8 @@ describe("ClientSwitchDialog", () => {
         harness.mutation = null;
     });
 
-    // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps switch disabled until a reseller is selected, then moves the client»।
-    it("Client switch dialog: keeps switch disabled until a reseller is selected, then moves the client", async () => {
+    // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps switch disabled until a reseller and one of its packages are selected, then moves the client»।
+    it("Client switch dialog: keeps switch disabled until a reseller and one of its packages are selected, then moves the client", async () => {
         const user = userEvent.setup();
         render(<ClientSwitchDialog client={client} open onOpenChange={() => undefined} />);
 
@@ -85,7 +97,18 @@ describe("ClientSwitchDialog", () => {
         const switchButton = screen.getByRole("button", { name: "client.switch_reseller.submit" });
         expect(switchButton).toBeDisabled();
 
+        // The package list waits for a reseller: it is that reseller's packages on the client's network.
+        const packageSelect = screen.getByRole("button", { name: "pick-package" });
+        expect(packageSelect).toBeDisabled();
+
         await user.click(screen.getByRole("button", { name: "pick-reseller" }));
+        expect(switchButton).toBeDisabled();
+        expect(screen.getByRole("button", { name: "pick-package" })).toHaveAttribute(
+            "data-api",
+            "/dropdown-network-packages/4?reseller=7",
+        );
+
+        await user.click(screen.getByRole("button", { name: "pick-package" }));
         expect(switchButton).toBeEnabled();
 
         await user.click(switchButton);
@@ -95,6 +118,6 @@ describe("ClientSwitchDialog", () => {
             method: "POST",
             invalidateKeys: "clients,reseller-clients",
         });
-        expect(harness.mutateAsync).toHaveBeenCalledWith({ reseller_id: 7 });
+        expect(harness.mutateAsync).toHaveBeenCalledWith({ reseller_id: 7, package_id: 31 });
     });
 });
