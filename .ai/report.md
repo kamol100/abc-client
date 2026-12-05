@@ -1,3 +1,13 @@
+## Deactivation SMS fills the payment link — 2026-12-05
+
+Uncommitted on `fix/deactivation-sms-payment-link` (both repos). No migration.
+
+- Cause: `BuildSms::ClientDeactivationMessage()` (used by `client_deactivated` and `client_auto_deactivated`) never filled `{{payment_link}}`, and `TemplateRenderer::stripPlaceholders()` removed it, so the SMS read "Payment Link:" with nothing after it.
+- Backend: the deactivation message now makes the client's `/pay/<uuid>` short link when the template contains `{{payment_link}}` (as `manualMessage()` does). Test: `BuildSmsTest` "Deactivation SMS with a payment link" for manual and auto.
+- Frontend: `sms-template-type.ts` offers `{{payment_link}}` for both deactivation types; unit test added.
+
+Checks: backend `pest tests/Feature/BuildSmsTest.php` 55 passed; pint passed. Frontend `scripts/ai/typecheck` passes; `scripts/ai/test` 1906 passed. No real gateway send.
+
 ## Client view toolbar follows the theme canvas — 2026-12-04
 
 Uncommitted on `fix/client-toolbar-canvas`. The sticky toolbar of the full client page painted a flat `bg-background` over the theme's gradient canvas (gradients on), so it showed as a band. `client-view-frame.tsx` now gives it `theme-canvas` on the page (the same gradient, fixed to the screen, as the page container), over `bg-background` when gradients are off. In the modal / drawer the panel is flat and so is the bar (unchanged). The loading skeleton uses the same frame.

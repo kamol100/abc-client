@@ -73,6 +73,13 @@ describe("sms template types", () => {
     expect(smsTemplateTokensFor("custom_client")).not.toContain("{{payment_id}}");
   });
 
+  // সংযোগ বন্ধের (ম্যানুয়াল ও অটো) টেমপ্লেটে পেমেন্ট লিংক ভ্যারিয়েবল দেখানো হয়, কারণ ব্যাকএন্ড এখন সেটি পূরণ করে, আর চালু হওয়ার টেমপ্লেটে দেখানো হয় না।
+  it("SMS template variables: manual and auto deactivation offer the payment link, activation does not", () => {
+    expect(smsTemplateTokensFor("client_deactivated")).toContain("{{payment_link}}");
+    expect(smsTemplateTokensFor("client_auto_deactivated")).toContain("{{payment_link}}");
+    expect(smsTemplateTokensFor("client_activated")).not.toContain("{{payment_link}}");
+  });
+
   // টাইপ বাছাই না করলে বা ফোন নম্বরে পাঠানোর টাইপে কোনো ভ্যারিয়েবল দেখানো হয় না, এবং পুরোনো বানান {{payment_Id}} আর তালিকায় নেই কি না যাচাই করি।
   it("SMS template variables: none before a type is chosen or for Custom Other, and the old payment id spelling is not offered", () => {
     expect(smsTemplateTokensFor(undefined)).toEqual([]);
