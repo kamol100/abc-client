@@ -88,8 +88,8 @@ const COMPANY_TOKENS: SmsTemplateToken[] = ["{{company_name}}", "{{company_phone
 export const SMS_TEMPLATE_TOKENS_BY_TYPE: Record<SmsTemplateType, SmsTemplateToken[]> = {
   welcome: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
   client_activated: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
-  client_deactivated: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
-  client_auto_deactivated: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
+  client_deactivated: [...CLIENT_TOKENS, "{{payment_link}}", ...COMPANY_TOKENS],
+  client_auto_deactivated: [...CLIENT_TOKENS, "{{payment_link}}", ...COMPANY_TOKENS],
   invoice_due: [...CLIENT_TOKENS, "{{invoice_discount}}", "{{payment_link}}", ...COMPANY_TOKENS],
   invoice_due_reminder: [...CLIENT_TOKENS, "{{day}}", "{{payment_link}}", ...COMPANY_TOKENS],
   manual_invoice_client: [
