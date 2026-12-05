@@ -41,6 +41,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/client-maps": "menu.maps.client_maps.title",
   "/tj-box-maps": "menu.maps.tj_box_maps.title",
   "/tj-boxes": "menu.maps.tj_boxes.title",
+  "/staff-locations": "menu.staffs.locations.title",
   "/invoices": "menu.invoice.title",
   "/my-bills": "menu.invoice.my_bills.title",
   "/invoice-types": "menu.invoice.type.title",

@@ -1032,6 +1032,9 @@
         "delete_confirmation": "Are you sure you want to delete this sub zone?"
     },
     "staff": {
+        "location_tracking": {
+            "label": "Location tracking (staff app)"
+        },
         "name": {
             "label": "Name",
             "placeholder": "Enter name",
@@ -4904,6 +4907,52 @@
             "status": "Status"
         }
     },
+    "staff_location": {
+        "title": "Staff Locations",
+        "summary": "{{onDuty}} on duty now · {{shown}} shown on map",
+        "clients": "Clients",
+        "route_history": "Route history",
+        "search": "Search staff",
+        "all_roles": "All",
+        "select_on_duty": "Select all on duty",
+        "clear": "Clear",
+        "empty": "No staff have location tracking turned on. Turn it on from the staff edit form.",
+        "no_match": "No staff match",
+        "loading": "Loading staff locations",
+        "error": {
+            "load_failed": "Failed to load staff locations"
+        },
+        "status": {
+            "on_duty_seconds": "On duty · updated {{n}} s ago",
+            "on_duty_minutes": "On duty · updated {{n}} min ago",
+            "no_signal": "No signal for {{n}} min",
+            "waiting": "On duty · waiting for location",
+            "off_duty": "Off duty · last seen {{time}}",
+            "off_duty_plain": "Off duty",
+            "not_today": "Not on duty today"
+        },
+        "popup": {
+            "duty_started": "Duty started",
+            "travelled": "Travelled",
+            "stops": "Stops",
+            "show_route": "Show route",
+            "hide_route": "Hide route",
+            "position_at": "Position at {{time}}"
+        },
+        "end_of_day": "end of duty",
+        "stop": "{{name}}: stopped {{n}} min from {{time}}",
+        "client": {
+            "nearest": "Nearest staff",
+            "nearest_value": "{{name}} · {{distance}}",
+            "none": "No selected staff on duty"
+        },
+        "date": "Date",
+        "time": "Time of day",
+        "live_at": "{{time}} · Live",
+        "back_to_live": "Back to live",
+        "no_route": "No route this day",
+        "office": "Office"
+    },
     "map_common": {
         "tile_attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
         "not_available": "N/A"
@@ -5693,6 +5742,9 @@
             "title": "Staffs",
             "salaries": {
                 "title": "Salaries"
+            },
+            "locations": {
+                "title": "Staff Locations"
             }
         },
         "wallets": {

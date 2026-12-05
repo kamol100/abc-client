@@ -57,4 +57,20 @@ describe("StaffFormSchema", () => {
       expect(field.omitBlankItems).toBe(true);
     }
   });
+
+  // লোকেশন ট্র্যাকিং সুইচ শুধু অনুমতি থাকলে দেখা যায় কি না যাচাই করি।
+  it("Staff form schema: shows the location tracking switch only with the tracking permission", () => {
+    const find = (canSetLocationTracking?: boolean) =>
+      StaffFormSchema({ canSetLocationTracking })
+        .flatMap((section) => section.form)
+        .find((field) => field.name === "location_tracking");
+
+    expect(find(true)).toMatchObject({
+      type: "switch",
+      label: { labelText: "staff.location_tracking.label" },
+      permission: true,
+    });
+    expect(find(false)).toMatchObject({ permission: false });
+    expect(find()).toMatchObject({ permission: false });
+  });
 });

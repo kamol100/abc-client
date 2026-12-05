@@ -24,6 +24,8 @@ export const staffImageFields = [
 
 type Props = {
   mode?: "create" | "edit";
+  /** Shows the "Location tracking" switch: only for viewers with `staffs.location-tracking`. */
+  canSetLocationTracking?: boolean;
 };
 
 const salaryDayOptions = Array.from({ length: 31 }, (_, i) => {
@@ -32,7 +34,7 @@ const salaryDayOptions = Array.from({ length: 31 }, (_, i) => {
   return { value: label, label };
 });
 
-export const StaffFormSchema = ({ mode = "create" }: Props): AccordionSection[] => {
+export const StaffFormSchema = ({ mode = "create", canSetLocationTracking = false }: Props): AccordionSection[] => {
   const { t } = useTranslation();
   return [
     {
@@ -170,6 +172,12 @@ export const StaffFormSchema = ({ mode = "create" }: Props): AccordionSection[] 
             { value: "active", label: "common.active" },
             { value: "inactive", label: "common.inactive" },
           ],
+        },
+        {
+          type: "switch",
+          name: "location_tracking",
+          label: { labelText: "staff.location_tracking.label" },
+          permission: canSetLocationTracking,
         },
         {
           type: "textarea",

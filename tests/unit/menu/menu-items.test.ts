@@ -123,6 +123,7 @@ describe("admin menu order", () => {
       "/vendors",
       "/staffs",
       "/salaries",
+      "/staff-locations",
       "/activity-logs",
       "/histories",
       "/users",
