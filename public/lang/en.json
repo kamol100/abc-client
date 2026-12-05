@@ -5209,6 +5209,10 @@
                     "required": "Reseller is required"
                 }
             },
+            "termination_date": {
+                "label": "Termination date",
+                "placeholder": "No termination date"
+            },
             "report": {
                 "progress": "Imported {{synced}} clients so far…",
                 "summary": "Imported {{synced}} clients, skipped {{skipped}}.",

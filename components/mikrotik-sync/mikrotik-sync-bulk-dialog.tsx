@@ -14,7 +14,7 @@ import {
 } from "@/components/mikrotik-sync/mikrotik-sync-type";
 import { MyDialog, useMyDialogClose } from "@/components/my-dialog";
 import useApiMutation from "@/hooks/use-api-mutation";
-import { apiErrorText } from "@/lib/helper/helper";
+import { apiErrorText, toApiDateString } from "@/lib/helper/helper";
 
 /** The dialog lists at most this many skipped clients; the summary still carries the full count. */
 const SKIPPED_LIST_LIMIT = 100;
@@ -25,6 +25,8 @@ const MikrotikSyncBulkSchema = z
     import_scope: z.enum(["selected", "company"]),
     import_as: z.enum(["own", "reseller"]),
     reseller_id: z.number().nullable().optional(),
+    // The end date the reseller's imported clients start with; blank for none.
+    termination_date: z.date().nullable().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.import_as === "reseller" && !value.reseller_id) {
@@ -35,6 +37,12 @@ const MikrotikSyncBulkSchema = z
       });
     }
   });
+
+/** Today at local midnight, the way the calendar holds a date. */
+function today(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
 
 function MikrotikSyncBulkFieldSchema(selectedLabel: string, companyLabel: string): FormFieldConfig[] {
   return [
@@ -59,6 +67,8 @@ function MikrotikSyncBulkFieldSchema(selectedLabel: string, companyLabel: string
         { label: "mikrotik_sync.bulk.import_as.options.own", value: "own" },
         { label: "mikrotik_sync.bulk.import_as.options.reseller", value: "reseller" },
       ],
+      // The termination date starts on today each time the owner is chosen; it can be changed or cleared.
+      onChange: { set: { termination_date: today() } },
     },
     {
       type: "dropdown",
@@ -68,6 +78,13 @@ function MikrotikSyncBulkFieldSchema(selectedLabel: string, companyLabel: string
       api: "/dropdown-resellers",
       valueMapping: { idKey: "id", labelKey: "name" },
       isClearable: true,
+      visibleWhen: { field: "import_as", equals: "reseller", resetValue: null },
+    },
+    {
+      type: "date",
+      name: "termination_date",
+      label: { labelText: "mikrotik_sync.bulk.termination_date.label" },
+      placeholder: "mikrotik_sync.bulk.termination_date.placeholder",
       visibleWhen: { field: "import_as", equals: "reseller", resetValue: null },
     },
   ];
@@ -159,7 +176,7 @@ function MikrotikSyncBulkForm({
           t("mikrotik_sync.bulk.scope.options.company", { count: unimportedCount }),
         )}
         schema={MikrotikSyncBulkSchema}
-        data={{ import_scope: "selected", import_as: "own", reseller_id: null }}
+        data={{ import_scope: "selected", import_as: "own", reseller_id: null, termination_date: null }}
         mode="create"
         queryKey="mikrotik-sync"
         submitTitle="mikrotik_sync.actions.import"
@@ -178,6 +195,10 @@ function MikrotikSyncBulkForm({
           reseller_id:
             values.import_as === "reseller" && typeof values.reseller_id === "number"
               ? values.reseller_id
+              : null,
+          termination_date:
+            values.import_as === "reseller" && values.termination_date instanceof Date
+              ? toApiDateString(values.termination_date)
               : null,
         })}
       />
