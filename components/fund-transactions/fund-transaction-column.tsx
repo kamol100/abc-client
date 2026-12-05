@@ -33,7 +33,10 @@ const FundTransactionActions = ({ row }: { row: FundTransactionRow }) => {
   const { hasPermission } = usePermissions();
   const canDelete = hasPermission("fund-transactions.delete");
 
-  if (!canDelete) {
+  // A row written for a payment takes the payment with it: that needs payments.delete too.
+  const canDeleteRow = canDelete && (!row.linked || hasPermission("payments.delete"));
+
+  if (!canDeleteRow) {
     return <span className="text-muted-foreground">—</span>;
   }
 

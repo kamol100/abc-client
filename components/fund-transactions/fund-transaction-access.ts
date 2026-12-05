@@ -8,8 +8,15 @@ import {
 /** This page still lets these roles choose any fund (invoice payments do not). */
 const FUND_ADMIN_ROLES = ["Admin", "Super Admin"] as const;
 
-function roleFundAccess(roles: unknown, staff: PaymentFundStaff | null | undefined): PaymentFundAccess {
-  if (!Array.isArray(roles)) {
+/** Backend permission (FundAccess::MANAGE_ALL): work in any fund, like the roles above. */
+export const FUND_MANAGE_ALL_PERMISSION = "fund-transactions.manage-all";
+
+function roleFundAccess(
+  roles: unknown,
+  staff: PaymentFundStaff | null | undefined,
+  canManageAllFunds: boolean,
+): PaymentFundAccess {
+  if (!Array.isArray(roles) && !canManageAllFunds) {
     return {
       canChooseFund: false,
       assignedFundId: null,
@@ -19,8 +26,10 @@ function roleFundAccess(roles: unknown, staff: PaymentFundStaff | null | undefin
     };
   }
 
-  const isAdmin = roles.some((role: unknown) => FUND_ADMIN_ROLES.some((admin) => admin === role));
-  if (!isAdmin) return paymentFundAccess({ staff });
+  const isAdmin =
+    Array.isArray(roles) &&
+    roles.some((role: unknown) => FUND_ADMIN_ROLES.some((admin) => admin === role));
+  if (!isAdmin && !canManageAllFunds) return paymentFundAccess({ staff });
 
   const fundFieldKnown = staff == null || Object.hasOwn(staff, "fund");
   return {
@@ -71,15 +80,16 @@ const emptyFund = {
 } as const;
 
 /**
- * Admin and Super Admin choose any fund. Other roles stay on the fund
- * already loaded with their user profile.
+ * Admin, Super Admin and users with "manage all funds" choose any fund.
+ * Everyone else stays on the fund already loaded with their user profile.
  */
 export function fundTransactionAccess(input: {
   roles: unknown;
   staff: FundStaff | null | undefined;
   presetFund?: FundAccountRef | null;
+  canManageAllFunds?: boolean;
 }): FundTransactionAccess {
-  const access = roleFundAccess(input.roles, input.staff);
+  const access = roleFundAccess(input.roles, input.staff, input.canManageAllFunds === true);
 
   if (access.canChooseFund) {
     const preset = input.presetFund ?? null;

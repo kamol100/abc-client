@@ -4293,6 +4293,36 @@
         }
     },
     "fund": {
+        "statement": {
+            "open": "Statement",
+            "title": "Fund Statement",
+            "description": "Opening + money in − money out = closing, for every fund.",
+            "from": "From",
+            "to": "To",
+            "presets": {
+                "today": "Today",
+                "month": "This month",
+                "year": "This year"
+            },
+            "columns": {
+                "fund": "Fund",
+                "opening": "Opening",
+                "collected": "Collected",
+                "received": "Received",
+                "handed_over": "Handed over",
+                "other_out": "Other out",
+                "closing": "Closing",
+                "check": "Check"
+            },
+            "other_out_hint": "Withdraw, expense and salary",
+            "total": "Total",
+            "proven": "Matched",
+            "not_proven": "Mismatch",
+            "not_proven_hint": "The balance ({{balance}}) is not what the transactions add up to.",
+            "no_staff": "No staff",
+            "empty": "No fund to show.",
+            "load_error": "Unable to load the statement. Please retry."
+        },
         "load_error": "Unable to load funds. Please retry.",
         "retry": "Retry",
         "title_plural": "Funds",

@@ -22,6 +22,7 @@ import SelectDropdown from "@/components/select-dropdown";
 import FormTrigger from "@/components/form-trigger";
 import FormBuilder from "@/components/form-wrapper/form-builder";
 import {
+  FUND_MANAGE_ALL_PERMISSION,
   fundTransactionAccess,
   type FundTransactionAccess,
 } from "@/components/fund-transactions/fund-transaction-access";
@@ -31,6 +32,7 @@ import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 import { MyDialog } from "@/components/my-dialog";
 import { Form } from "@/components/ui/form";
 import { useProfile, useSetting } from "@/context/app-provider";
+import { usePermissions } from "@/context/app-provider";
 import { formatMoney } from "@/lib/helper/helper";
 
 type FundTransactionFormProps = {
@@ -343,8 +345,10 @@ const FundTransactionBody = ({
 }) => {
   const { profile } = useProfile();
   const roles = useSetting("roles");
+  const { hasPermission } = usePermissions();
   const access = fundTransactionAccess({
     roles,
+    canManageAllFunds: hasPermission(FUND_MANAGE_ALL_PERMISSION),
     staff: profile.staff,
     presetFund: presetFund
       ? {
