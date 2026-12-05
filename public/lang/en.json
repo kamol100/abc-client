@@ -10554,6 +10554,12 @@
         }
     },
     "help": {
+        "app_download": {
+            "title": "ISPtik staff app for Android",
+            "version": "Version {{version}} (build {{build}})",
+            "action": "Download app",
+            "not_published": "The Android app is not published yet."
+        },
         "management": {
             "heading": "Help management",
             "articles": "Articles",

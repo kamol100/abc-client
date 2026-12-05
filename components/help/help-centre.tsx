@@ -9,6 +9,7 @@ import Card from "@/components/card";
 import MyButton from "@/components/my-button";
 import { SupportHeading, SupportIcon, SupportTabs, supportPageClass } from "@/components/platform-support/support-ui";
 import { usePermissions } from "@/context/app-provider";
+import { AppDownload } from "@/components/help/app-download";
 import type { HelpTopic } from "@/types/help-topic";
 
 export interface HelpCardView {
@@ -119,6 +120,8 @@ export function HelpCentre({ cards, locale }: { cards: HelpCardView[]; locale: "
     <div className={supportPageClass}>
       <SupportHeading title={t("help.title")} subtitle={t("help.redesign.subtitle")} icon={BookOpen}
         action={canContact && <MyButton url="/platform-support?kind=issue&compose=issue" variant="default" action="create" title="platform_support.actions.report_issue" />} />
+
+      <AppDownload />
 
       <Card className="grid overflow-hidden bg-card shadow-none lg:grid-cols-[minmax(0,1fr)_minmax(13rem,36%)]">
         <div className="min-w-0 space-y-3 p-5 sm:p-8">

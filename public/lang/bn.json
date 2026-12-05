@@ -10554,6 +10554,12 @@
         }
     },
     "help": {
+        "app_download": {
+            "title": "অ্যান্ড্রয়েডের জন্য ISPtik স্টাফ অ্যাপ",
+            "version": "ভার্সন {{version}} (বিল্ড {{build}})",
+            "action": "অ্যাপ ডাউনলোড",
+            "not_published": "অ্যান্ড্রয়েড অ্যাপ এখনো প্রকাশ করা হয়নি।"
+        },
         "management": {
             "heading": "হেল্প ব্যবস্থাপনা",
             "articles": "আর্টিকেল",
