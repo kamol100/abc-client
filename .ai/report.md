@@ -1,3 +1,18 @@
+## Staff live location: map screen and staff form switch — 2026-12-05
+
+Uncommitted on `feat/staff-live-location` (worktree `shadcn-client.worktrees/staff-live-location`; backend and mobile have the same branch name). Prototype approved the same day: https://claude.ai/artifact/D1C9GDWP5iSWNsuxiCWYYw
+
+- New page `/staff-locations` (menu: Staffs → Staff Locations, permission `staff-locations.access`): `components/staff-locations/`. Staff list with checkboxes, search and role chips on the left; Leaflet map on the right with every ticked staff member at once, each in their own colour. Everyone on duty is ticked until the viewer picks.
+- Live positions poll `GET /staff-locations` on the interval the API gives (15 s), not while the tab is in the background. Status (on duty / no signal / off duty / not on duty today) is worked out against the server's clock.
+- "Clients" (only with `clients.map`) draws client markers from `client-maps`; a client's popup names the nearest shown staff member and the distance.
+- "Route history" draws each shown staff member's path and stops from `GET /staff-location-routes`, with a date field and a time slider in a bar over the map (the bar overlays the map, so nothing moves when it opens). Moving the slider or picking a past day puts the markers where the staff were then; "Back to live" returns.
+- Staff form: "Location tracking (staff app)" switch, shown only with `staffs.location-tracking` (`canSetLocationTracking` passed into the schema).
+- Strings in `en.json` and `bn.json` (`staff_location.*`, `menu.staffs.locations.title`, `staff.location_tracking.label`); both permissions added to `content/help/permission-catalog.json` by hand (the export script needs the backend checkout beside the repo, which a worktree does not have).
+
+Checks: `scripts/ai/check` passes: typecheck, 292 files, 1922 tests (14 new in `tests/unit/staff-locations/` and the staff form schema). The staff edit snapshot in `real-form-payloads.test.tsx.snap` was updated for the new field only (the diff is `location_tracking: true` plus the shifted sample numbers of the fields after it).
+
+Not done: no browser check at mobile or desktop width, in light or dark (the backend worktree is not the one Docker serves, and its migrations are not run). Layout stability, the Leaflet popups and the time bar still need that check before merge.
+
 ## Deactivation SMS fills the payment link — 2026-12-05
 
 Uncommitted on `fix/deactivation-sms-payment-link` (both repos). No migration.

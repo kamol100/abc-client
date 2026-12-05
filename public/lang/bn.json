@@ -1032,6 +1032,9 @@
         "delete_confirmation": "আপনি কি নিশ্চিত এই সাব জোনটি মুছে ফেলতে চান?"
     },
     "staff": {
+        "location_tracking": {
+            "label": "লোকেশন ট্র্যাকিং (স্টাফ অ্যাপ)"
+        },
         "name": {
             "label": "নাম",
             "placeholder": "নাম দিন",
@@ -4904,6 +4907,52 @@
             "status": "স্ট্যাটাস"
         }
     },
+    "staff_location": {
+        "title": "স্টাফ লোকেশন",
+        "summary": "এখন ডিউটিতে {{onDuty}} জন · ম্যাপে {{shown}} জন",
+        "clients": "ক্লায়েন্ট",
+        "route_history": "রুট হিস্ট্রি",
+        "search": "স্টাফ খুঁজুন",
+        "all_roles": "সব",
+        "select_on_duty": "ডিউটিতে থাকা সবাই",
+        "clear": "মুছুন",
+        "empty": "কোনো স্টাফের লোকেশন ট্র্যাকিং চালু নেই। স্টাফ এডিট ফর্ম থেকে চালু করুন।",
+        "no_match": "কোনো স্টাফ মেলেনি",
+        "loading": "স্টাফ লোকেশন লোড হচ্ছে",
+        "error": {
+            "load_failed": "স্টাফ লোকেশন লোড করা যায়নি"
+        },
+        "status": {
+            "on_duty_seconds": "ডিউটিতে · {{n}} সেকেন্ড আগে আপডেট",
+            "on_duty_minutes": "ডিউটিতে · {{n}} মিনিট আগে আপডেট",
+            "no_signal": "{{n}} মিনিট ধরে সিগন্যাল নেই",
+            "waiting": "ডিউটিতে · লোকেশনের অপেক্ষায়",
+            "off_duty": "ডিউটি শেষ · শেষ দেখা {{time}}",
+            "off_duty_plain": "ডিউটি শেষ",
+            "not_today": "আজ ডিউটিতে নেই"
+        },
+        "popup": {
+            "duty_started": "ডিউটি শুরু",
+            "travelled": "অতিক্রান্ত দূরত্ব",
+            "stops": "বিরতি",
+            "show_route": "রুট দেখুন",
+            "hide_route": "রুট লুকান",
+            "position_at": "{{time}} সময়ের অবস্থান"
+        },
+        "end_of_day": "ডিউটির শেষ",
+        "stop": "{{name}}: {{time}} থেকে {{n}} মিনিট থেমেছিলেন",
+        "client": {
+            "nearest": "নিকটতম স্টাফ",
+            "nearest_value": "{{name}} · {{distance}}",
+            "none": "নির্বাচিত কোনো স্টাফ ডিউটিতে নেই"
+        },
+        "date": "তারিখ",
+        "time": "দিনের সময়",
+        "live_at": "{{time}} · লাইভ",
+        "back_to_live": "লাইভে ফিরুন",
+        "no_route": "এই দিনে কোনো রুট নেই",
+        "office": "অফিস"
+    },
     "map_common": {
         "tile_attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
         "not_available": "N/A"
@@ -5693,6 +5742,9 @@
             "title": "স্টাফ",
             "salaries": {
                 "title": "স্যালারি"
+            },
+            "locations": {
+                "title": "স্টাফ লোকেশন"
             }
         },
         "wallets": {

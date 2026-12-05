@@ -7,6 +7,7 @@ import AccordionFormBuilder from "@/components/form-wrapper/accordion-form-build
 import StaffImageFields from "@/components/staffs/staff-image-fields";
 import StaffFormSchema from "@/components/staffs/staff-form-schema";
 import { StaffFormSchema as StaffSchema } from "@/components/staffs/staff-type";
+import { usePermissions } from "@/context/app-provider";
 
 type Props = {
   mode?: "create" | "edit";
@@ -32,12 +33,16 @@ const StaffForm: FC<Props> = ({
   data,
 }) => {
   const router = useRouter();
+  const { hasPermission } = usePermissions();
 
   return (
     <div className="w-full md:w-3/4 mx-auto flex flex-col flex-1 min-h-0">
       <div className="mr-3">
         <AccordionFormBuilder
-          formSchema={StaffFormSchema({ mode })}
+          formSchema={StaffFormSchema({
+            mode,
+            canSetLocationTracking: hasPermission("staffs.location-tracking"),
+          })}
           grids={2}
           data={data}
           api={api}

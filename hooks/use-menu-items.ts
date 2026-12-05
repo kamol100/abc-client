@@ -343,11 +343,12 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.staffs.title"),
       url: "#",
       icon: UserCog,
-      permissions: ["staffs.access", "salaries.access"],
+      permissions: ["staffs.access", "salaries.access", "staff-locations.access"],
       feature: "hr",
       items: [
         { title: t("menu.staffs.title"), url: "/staffs", permission: "staffs.access" },
         { title: t("menu.staffs.salaries.title"), url: "/salaries", permission: "salaries.access" },
+        { title: t("menu.staffs.locations.title"), url: "/staff-locations", permission: "staff-locations.access" },
       ],
     },
     {
