@@ -58,7 +58,7 @@ test("RS-F02 Invalid reseller details: reject missing name, login details, phone
   await page.locator("#phone").fill("017");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Name must be at least 2 characters", { exact: true })).toBeVisible();
-  await expect(page.getByText("Phone number must be at least 11 digits", { exact: true })).toBeVisible();
+  await expect(page.getByText("Enter a valid mobile number, for example 01712345678", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/resellers\/create$/);
   expect((await resellers(staff)).pagination.total).toBe(before.pagination.total);
 });

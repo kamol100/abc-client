@@ -68,7 +68,7 @@ P0 = money/access integrity; P1 = main workflow; P2 = extended regression. Each 
 ### Create/edit and validation
 
 - EX-F01 [P1]: Assigned-fund creator records valid expense; reloaded row/edit shows correct UUID/display ID, amount, selected staff/type/fund/zone, voucher, date, note and approved default status.
-- EX-F02 [P1]: Missing amount/staff/type and amount below1 fail current frontend validation; form stays open and no expense appears. Zero/fractional acceptance follows reviewed policy rather than backend looseness.
+- EX-F02 [P1]: Missing amount/fund/type and amount below1 fail current frontend validation; staff is optional and defaults to the logged-in staff; form stays open and no expense appears. Zero/fractional acceptance follows reviewed policy rather than backend looseness.
 - EX-F03 [P1]: Create initializes today's date; user choices survive dropdown/profile load; cancel creates nothing. Blank voucher produces approved default and optional values remain truthful after reload.
 - EX-F04 [P1]: Edit seeded UUID with only row ID input; hydration shows original fund/staff/type/date/status before changes. Save amount/voucher/note/date; reopen confirms persistence and immutable display ID.
 - EX-F05 [P1]: Clear optional zone/note/voucher under approved rules; no literal undefined/null markers are persisted or rendered. Null relation fixtures must not crash row/detail hydration.

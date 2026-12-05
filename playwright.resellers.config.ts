@@ -31,5 +31,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "off",
   },
-  projects: [{ name: "resellers-chromium" }],
+  projects: [
+    { name: "resellers-chromium", testIgnore: /isolated\.spec\.ts/ },
+    { name: "resellers-isolated", testMatch: /isolated\.spec\.ts/ },
+  ],
 });

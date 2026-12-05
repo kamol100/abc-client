@@ -35,13 +35,13 @@ function todayLabel(): string {
   }).format(new Date());
 }
 
-// খরচের আবশ্যক তথ্য না দিলে বা পরিমাণ ১-এর কম হলে ভুল দেখিয়ে ফর্ম খোলা রাখে কি না দেখি।
-test("EX-F02 Invalid expense: reject missing amount, staff, or type and amounts below 1", async ({ page, staff }) => {
+// পরিমাণ, ফান্ড বা ধরন না দিলে এবং পরিমাণ ১-এর কম হলে সেভ হয় না কি না দেখি; স্টাফ নিজে থেকে বর্তমান ব্যবহারকারী হয়।
+test("EX-F02 Invalid expense: reject missing amount, fund, or type and amounts below 1", async ({ page, staff }) => {
   requirePermissions(staff, "expenses.access");
   const before = await expenses(staff);
   const dialog = await openCreate(page);
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(dialog.getByText("Staff is required", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Fund is required", { exact: true })).toBeVisible();
   await expect(dialog.getByText("Expense type is required", { exact: true })).toBeVisible();
   await expect(dialog.getByText(/Amount is required|Amount must be at least 1/)).toBeVisible();
 
@@ -61,7 +61,7 @@ test("EX-F03 New expense: default to today's date and save nothing when cancelle
   const before = await expenses(staff);
   const voucher = `E2E-CANCEL-${randomUUID()}`;
   const dialog = await openCreate(page);
-  await expect(dialog.getByRole("button", { name: todayLabel() })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Expense Date", exact: true })).toHaveText(todayLabel());
   await dialog.locator("#amount").fill("25");
   await dialog.locator("#voucher").fill(voucher);
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -103,9 +103,9 @@ test("EX-F04 Edit expense: load the saved values and preserve them when cancelle
       day: "2-digit",
       year: "numeric",
     }).format(new Date(`${parsed.iso}T00:00:00`));
-    await expect(dialog.getByRole("button", { name: shown })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Expense Date", exact: true })).toHaveText(shown);
   } else {
-    await expect(dialog.getByRole("button", { name: "Select expense date" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Expense Date", exact: true })).toHaveText("Select expense date");
   }
   if (staff.profile.permissions.includes("expenses.approval")) {
     await expect(dialog.getByText(statusLabel(before.status), { exact: true }).first()).toBeVisible();
@@ -150,16 +150,21 @@ test("EX-F06 Expense text limits: reject vouchers over 255 and notes over 1000 c
   if (!staffOptions.length || !typeOptions.length) {
     throw new Error("Length rejection needs a staff choice and an expense type.");
   }
+  if (!canChooseFund(staff)) throw new Error("Length rejection requires a persona allowed to select its fund.");
+  const fundOptions = choices(await staff.get("dropdown-funds")).filter((choice) => choice.name.trim().length > 0);
+  if (!fundOptions.length) throw new Error("Length rejection needs an allowed company fund.");
   const voucher = `E2EV${randomUUID().replace(/-/g, "")}`.padEnd(256, "x");
   const dialog = await openCreate(page);
   await dialog.locator("#amount").fill("10");
   await chooseNamedOption(page, "staff_id", staffOptions);
+  await chooseNamedOption(page, "fund_id", fundOptions);
   await chooseNamedOption(page, "expense_type_id", typeOptions);
   await dialog.locator("#voucher").fill(voucher);
   await dialog.locator("#note").fill("ন".repeat(1001));
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toBeVisible();
-  await expect(page.getByText(/255|1000/).first()).toBeVisible();
+  await expect(page.getByText(/voucher.*255/i).first()).toBeVisible();
+  await expect(page.getByText(/note.*1000/i).first()).toBeVisible();
   await expect(dialog.locator("#voucher")).toHaveValue(voucher);
   expect((await expenses(staff, `any=${encodeURIComponent(voucher.slice(0, 24))}`)).pagination.total).toBe(0);
   expect((await expenses(staff)).pagination.total).toBe(before.pagination.total);

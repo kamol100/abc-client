@@ -101,7 +101,7 @@ test("FT090-05 Staff designation column: hide it and show it again using column 
   const listed = await staffList(staff);
   if (!listed.data.length) throw new Error("Column visibility needs a visible staff row.");
   await openStaffList(page, listed);
-  const view = page.locator("button", { hasText: /^View$/ });
+  const view = page.getByRole("button", { name: "View", exact: true });
   await expect(view).toHaveCount(1);
   const designation = page.getByRole("menuitemcheckbox", { name: "Designation", exact: true });
   const header = page.getByRole("columnheader", { name: "Designation", exact: true });

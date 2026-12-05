@@ -136,7 +136,7 @@ test("NW-L05 Network columns: toggle supported columns and restore defaults in a
   const listed = await openNetworks(page, staff);
   const network = listed.data[0];
   if (!network) throw new Error("Column toggles need a visible network.");
-  await page.getByRole("button").filter({ hasText: "View" }).click();
+  await page.getByRole("button", { name: "View", exact: true }).click();
   await expect(page.getByRole("menuitemcheckbox", { name: "Name", exact: true })).toHaveCount(0);
   await expect(page.getByRole("menuitemcheckbox", { name: "Actions", exact: true })).toHaveCount(0);
   await page.getByRole("menuitemcheckbox", { name: "IP Address", exact: true }).click();

@@ -3,6 +3,7 @@ import {
   chooseDropdown,
   deleteTicket,
   expect,
+  expectTicketDetails,
   namedList,
   requirePermissions,
   test,
@@ -29,12 +30,10 @@ test.describe("support ticket create", () => {
       await dialog.getByRole("button", { name: "Save", exact: true }).click();
       await expect(dialog).toBeHidden();
 
-      let ticketCode = "";
       await expect.poll(async () => {
         const matches = (await staff.tickets()).data.filter((row) => row.message === message);
         if (matches.length !== 1) return matches.length;
         ticketId = matches[0].id;
-        ticketCode = matches[0].ticket_code;
         expect(matches[0].priority).toBe("medium");
         expect(matches[0].status).toBe("open");
         expect(matches[0].subject?.name).toBe(subject.name);
@@ -44,20 +43,17 @@ test.describe("support ticket create", () => {
       if (!ticketId) throw new Error("Created ticket UUID was not returned.");
 
       await page.goto(`/tickets/view/${ticketId}`);
-      await expect(page.getByRole("heading", { name: `Ticket ${ticketCode}` })).toBeVisible();
+      await expectTicketDetails(page, await staff.ticket(ticketId));
       await expect(page.getByText(message, { exact: true })).toBeVisible();
-      await expect(page.getByText("medium", { exact: true })).toBeVisible();
-      await expect(page.getByText("open", { exact: true })).toBeVisible();
-      await expect(page.getByText("Not Assigned", { exact: true })).toBeVisible();
-      await expect(page.getByText(subject.name, { exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Information", exact: true }).getByText("Medium", { exact: true })).toBeVisible();
 
       const detail = await staff.ticket(ticketId);
       expect(detail.id).toBe(ticketId);
       expect(detail.client?.name).toBeTruthy();
-      await expect(page.getByText(detail.client?.name ?? "", { exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Client", exact: true }).getByText(detail.client?.name ?? "", { exact: true })).toBeVisible();
 
       await page.reload();
-      await expect(page.getByRole("heading", { name: `Ticket ${ticketCode}` })).toBeVisible();
+      await expectTicketDetails(page, await staff.ticket(ticketId));
       await expect(page.getByText(message, { exact: true })).toBeVisible();
       const reread = await staff.ticket(ticketId);
       expect(reread.message).toBe(message);

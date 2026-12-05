@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, ticketRow, withOwnedTicket } from "@/tests/e2e/support-tickets/fixtures";
+import { expect, expectTicketDetails, test, ticketRow, withOwnedTicket } from "@/tests/e2e/support-tickets/fixtures";
 
 test.describe("support ticket conversation", () => {
   // নির্বাচিত টিকিটের কথোপকথন খোলে এবং Back দিয়ে তালিকায় ফেরা যায় কি না দেখি।
@@ -7,16 +7,11 @@ test.describe("support ticket conversation", () => {
     await withOwnedTicket(staff, async (ticket) => {
       await page.goto("/tickets");
       await ticketRow(page, ticket.ticket_code).getByRole("link", { name: "View", exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`/tickets/view/${ticket.id}$`));
-      await expect(page.getByRole("heading", { name: `Ticket ${ticket.ticket_code}` })).toBeVisible();
-      await expect(page.getByText(ticket.message, { exact: true })).toBeVisible();
-      await expect(page.getByText(ticket.client?.name ?? "—", { exact: true })).toBeVisible();
-      await expect(page.getByText(ticket.subject?.name ?? "—", { exact: true })).toBeVisible();
-      await expect(page.getByText("Not Assigned", { exact: true })).toBeVisible();
-      await expect(page.getByText("open", { exact: true })).toBeVisible();
+      await expectTicketDetails(page, ticket);
+      expect(await staff.messages(ticket.id)).toHaveLength(0);
       await expect(page.getByText("No messages yet", { exact: true })).toBeVisible();
 
-      await page.getByRole("link", { name: "Back to Tickets", exact: true }).click();
+      await page.getByRole("link", { name: "Tickets", exact: true }).click();
       await expect(page).toHaveURL(/\/tickets$/);
       await expect(page.getByText(ticket.ticket_code, { exact: true })).toBeVisible();
     });
@@ -33,16 +28,19 @@ test.describe("support ticket conversation", () => {
 
       await expect(composer).toHaveValue("");
       await expect(page.getByText(reply, { exact: true })).toHaveCount(1);
-      await expect(page.getByText("Replies (1)", { exact: true })).toBeVisible();
+      expect(await staff.messages(ticket.id)).toHaveLength(1);
 
       const stored = await staff.messages(ticket.id);
       const matches = stored.filter((row) => row.message === reply);
       expect(matches).toHaveLength(1);
       const author = matches[0].staff?.name ?? matches[0].client?.name ?? "—";
-      await expect(page.getByText(author, { exact: true }).first()).toBeVisible();
-      if (matches[0].created_at) {
-        await expect(page.getByText(matches[0].created_at, { exact: true })).toBeVisible();
-      }
+      const bubble = page.getByRole("region", { name: "Conversation", exact: true })
+        .getByText(reply, { exact: true }).locator("..");
+      await expect(bubble.getByText(author, { exact: true })).toBeVisible();
+      // The API exposes diffForHumans, so separate reads can differ by one second.
+      const recentTime = /\b\d+ (?:seconds?|minutes?) ago\b/;
+      expect(matches[0].created_at, "The new persisted reply has a recent relative creation time").toMatch(recentTime);
+      await expect(bubble.locator(":scope > span")).toContainText(recentTime);
 
       await page.reload();
       await expect(page.getByText(reply, { exact: true })).toHaveCount(1);
@@ -64,7 +62,7 @@ test.describe("support ticket conversation", () => {
       await expect(page.getByText("Reply message is required", { exact: true })).toBeVisible();
       await expect(page.getByText("Reply sent successfully")).toHaveCount(0);
       await expect(page.getByText("No messages yet", { exact: true })).toBeVisible();
-      await expect(page.getByText("Replies (0)", { exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Conversation" }).getByText(ticket.message, { exact: true })).toBeVisible();
       expect(await staff.messages(ticket.id)).toHaveLength(0);
     });
   });

@@ -32,14 +32,14 @@ test("FT090-07 Invalid staff details: show errors for a missing name and short p
   await openCreate(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Name is required", { exact: true })).toBeVisible();
-  await expect(page.locator("#phone").locator("xpath=following-sibling::p")).toHaveText("Required");
+  await expect(page.locator("#phone").locator("xpath=following-sibling::p")).toHaveText("Phone number is required");
   await expect(page).toHaveURL(/\/staffs\/create$/);
 
   await page.locator("#name").fill("A");
   await page.locator("#phone").fill("0170000000");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Name must be at least 2 characters long", { exact: true })).toBeVisible();
-  await expect(page.getByText("Phone number must be at least 11 digits", { exact: true })).toBeVisible();
+  await expect(page.getByText("Enter a valid mobile number, for example 01712345678", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/staffs\/create$/);
   expect((await staffList(staff)).pagination.total).toBe(before.pagination.total);
 });

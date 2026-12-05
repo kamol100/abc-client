@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { once } from "node:events";
 
 const workflow = process.argv[2];
-if (!["clients", "platform-support"].includes(workflow)) throw new Error("Choose clients or platform-support.");
+if (!["clients", "platform-support", "resellers"].includes(workflow)) throw new Error("Choose clients, platform-support or resellers.");
 const args = process.argv.slice(3);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const backend = resolve(process.env.ISP_BACKEND_DIR ?? join(root, "../isp-backend"));
@@ -45,7 +45,7 @@ async function startApi() {
   await mkdir(join(storage, "framework/views"), { recursive: true });
   const php = launch(join(backend, "scripts/ai/backend-test"), [join(root, "tests/e2e/disposable/WorkflowsFixture.php")], {
     cwd: backend,
-    env: { ...process.env, WF_E2E_BACKEND: backend, WF_E2E_PASSWORD: password, WF_E2E_DISPOSABLE: "1", WF_E2E_STORAGE: storage },
+    env: { ...process.env, WF_E2E_WORKFLOW: workflow, WF_E2E_BACKEND: backend, WF_E2E_PASSWORD: password, WF_E2E_DISPOSABLE: "1", WF_E2E_STORAGE: storage },
     stdio: ["pipe", "pipe", "inherit"],
   });
   const lines = createInterface({ input: php.stdout });
@@ -149,12 +149,16 @@ try {
     baseURL: `http://cp.isp.test:${port}`, backendURL: api }));
   await writeFile(join(scratch, "support-fixture.json"), JSON.stringify({ ...fixture.support,
     baseURL: `http://cp.isp.test:${port}`, backendURL: api }));
+  if (workflow === "resellers") await writeFile(join(scratch, "reseller-fixture.json"), JSON.stringify({ ...fixture.reseller,
+    baseURL: `http://cp.isp.test:${port}`, backendURL: api }));
   const playwright = launch(process.execPath, [join(root, "node_modules/@playwright/test/cli.js"), "test",
-    `--config=playwright.${workflow === "clients" ? "clients" : "platform-support"}.config.ts`, ...(workflow === "clients" ? ["--project=clients-isolated"] : []), ...args], {
+    `--config=playwright.${workflow}.config.ts`, ...(["clients", "resellers"].includes(workflow) ? [`--project=${workflow}-isolated`] : []), ...args], {
     cwd: root,
     env: { ...process.env, TZ: "Asia/Dhaka", NEXTAPI_URL: api,
       E2E_TENANT: "cp", E2E_CP_BASE_URL: `http://cp.isp.test:${port}`, E2E_CP_USERNAME: "wf_cp", E2E_CP_PASSWORD: password,
       E2E_MK_BASE_URL: `http://mk.isp.test:${port}`, E2E_MK_USERNAME: "wf_mk", E2E_MK_PASSWORD: password,
+      E2E_RESELLER_DISPOSABLE: "1", E2E_RESELLER_FIXTURE_FILE: join(scratch, "reseller-fixture.json"),
+      E2E_RESELLER_ARTIFACT_DIR: join(artifacts, "resellers"),
       E2E_CLIENT_MUTATIONS: "1", E2E_CLIENT_FIXTURE_FILE: join(scratch, "client-fixture.json"),
       E2E_PLATFORM_SUPPORT_DISPOSABLE: "1", E2E_PLATFORM_SUPPORT_FIXTURE_FILE: join(scratch, "support-fixture.json"),
       E2E_CLIENT_ARTIFACT_DIR: join(artifacts, "clients"), E2E_PLATFORM_SUPPORT_ARTIFACT_DIR: join(artifacts, "platform-support"),

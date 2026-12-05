@@ -3530,20 +3530,20 @@
       "id": "EX-F02",
       "feature": "expenses",
       "priority": "P1",
-      "description": "Missing amount/staff/type and amount below1 fail current frontend validation; form stays open and no expense appears. Zero/fractional acceptance follows reviewed policy rather than backend looseness.",
+      "description": "Missing amount/fund/type and amount below1 fail current frontend validation; staff defaults to the logged-in staff; form stays open and no expense appears. Zero/fractional acceptance follows reviewed policy rather than backend looseness.",
       "ticket": "expenses/EXPENSE-001-expense-management.md",
       "review": "pending",
       "status": "implemented",
       "test_refs": [
         {
           "path": "tests/e2e/expenses/forms.spec.ts",
-          "title": "EX-F02 Invalid expense: reject missing amount, staff, or type and amounts below 1"
+          "title": "EX-F02 Invalid expense: reject missing amount, fund, or type and amounts below 1"
         }
       ],
       "last_run": null,
       "coverage_extent": "partial",
       "slice_evidence": "tests/e2e/specifications/expenses/EXECUTION.json",
-      "implementation_note": "Missing staff and type, and amount 0 or -1, keep the dialog open. The list total is unchanged."
+      "implementation_note": "Missing fund and type, and amount 0 or -1, keep the dialog open. The list total is unchanged."
     },
     {
       "id": "EX-F03",
@@ -12970,7 +12970,7 @@
       "status": "implemented",
       "test_refs": [
         {
-          "path": "tests/e2e/resellers/access.spec.ts",
+          "path": "tests/e2e/resellers/isolated.spec.ts",
           "title": "RS-A06 Switch to an admin-role reseller: deny the switch and keep the staff session"
         },
         {

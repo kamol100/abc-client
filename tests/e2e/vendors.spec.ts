@@ -39,7 +39,7 @@ test.describe("vendors", () => {
     await expect(
       dialog.getByText("Vendor name must be at least 2 characters long")
     ).toBeVisible();
-    await expect(dialog.getByText("Phone must be at least 11 digits")).toBeVisible();
+    await expect(dialog.getByText("Enter a valid mobile number, for example 01712345678")).toBeVisible();
     await expect(dialog.getByText("Invalid email address")).toBeVisible();
     await expect(dialog).toBeVisible();
   });

@@ -3,6 +3,7 @@
 use App\Models\Company;
 use App\Models\Networks;
 use App\Models\Packages;
+use App\Models\Reseller;
 use App\Models\Role;
 use App\Models\Staff;
 use App\Models\SubscriptionPlan;
@@ -52,10 +53,13 @@ it('serves disposable client and support workflows with fake integrations', func
     Company::factory()->create(['name' => 'Workflow Platform', 'domain' => 'app.isp.test']);
     $grants = array_values(array_filter(array_map(fn ($route) => $route->getName(), app('router')->getRoutes()->getRoutes()),
         fn ($name) => is_string($name) && preg_match('/^(clients\.|archived-clients\.|dropdown\.|network\.packages|staff\.pagination)/', $name)));
-    $grants = array_values(array_unique([...$grants, ...PlatformSupportPermissions::requester(), 'tickets.access']));
+    $roleGrants = getenv('WF_E2E_WORKFLOW') === 'resellers'
+        ? ['resellers.access', 'users.show', 'impersonate.start', 'impersonate.status'] : [];
+    $grants = array_values(array_unique([...$grants, ...PlatformSupportPermissions::requester(), 'tickets.access', ...$roleGrants]));
     $plan = SubscriptionPlan::create(['name' => 'Disposable workflow plan', 'price' => 0, 'billing_interval' => 'month', 'is_active' => true]);
     grantPlanPermissions($plan, $grants);
     $clientFixture = [];
+    $resellerFixture = [];
     foreach (['cp', 'mk'] as $tenant) {
         $company = Company::factory()->create(['name' => 'Workflow '.strtoupper($tenant), 'domain' => $tenant.'.isp.test']);
         subscriptionAssign($company, $plan, 'active');
@@ -78,6 +82,32 @@ it('serves disposable client and support workflows with fake integrations', func
         $package = Packages::create(['company_id' => $company->id, 'reseller_id' => null, 'network_id' => $network->id,
             'name' => 'Workflow Package '.$tenant, 'mikrotik_profile' => 'fixture', 'bandwidth' => '10M', 'price' => 500,
             'is_reseller_package' => 0, 'status' => 1]);
+        if ($tenant === 'cp' && getenv('WF_E2E_WORKFLOW') === 'resellers') {
+            // সাধারণ রিসেলারের বদলে সুনির্দিষ্ট Admin লক্ষ্যটি বেছে নিয়ে নিষেধাজ্ঞা যাচাই করি।
+            $target = User::factory()->create(['company_id' => $company->id, 'reseller_id' => null,
+                'name' => 'Workflow protected Admin', 'username' => 'wf_protected_admin', 'password' => $password, 'status' => 1]);
+            $target->assignRole($role);
+            $protected = Reseller::create(['company_id' => $company->id, 'reseller_id' => null, 'user_id' => $target->id,
+                'network_id' => $network->id, 'name' => 'Workflow Admin reseller', 'username' => $target->username,
+                'password' => $password, 'phone' => '01700000003', 'status' => 1, 'billing_type' => 'prepaid']);
+            $target->update(['reseller_id' => $protected->id]);
+            $ordinary = User::factory()->create(['company_id' => $company->id, 'reseller_id' => null,
+                'name' => 'Workflow ordinary reseller', 'username' => 'wf_ordinary', 'password' => $password, 'status' => 1]);
+            $ordinaryRole = Role::create(['company_id' => $company->id, 'name' => 'Reseller', 'display_name' => 'Reseller', 'guard_name' => 'sanctum']);
+            $ordinary->assignRole($ordinaryRole);
+            $decoy = Reseller::create(['company_id' => $company->id, 'reseller_id' => null, 'user_id' => $ordinary->id,
+                'network_id' => $network->id, 'name' => 'Workflow ordinary reseller', 'username' => $ordinary->username,
+                'password' => $password, 'phone' => '01700000004', 'status' => 1, 'billing_type' => 'prepaid']);
+            $ordinary->update(['reseller_id' => $decoy->id]);
+            expect($user->getRoleNames()->all())->toBe(['Admin']);
+            expect($target->getRoleNames()->all())->toBe(['Admin']);
+            expect($ordinary->hasRole('Admin'))->toBeFalse();
+            $resellerFixture = ['isolatedDatabase' => true, 'fakeRouterAndNotifications' => true,
+                'containsCustomerData' => false, 'tenant' => 'cp',
+                'actor' => ['id' => $user->uuid, 'username' => $user->username],
+                'target' => ['id' => $protected->uuid, 'name' => $protected->name, 'userId' => $target->uuid],
+                'decoyId' => $decoy->uuid];
+        }
         if ($tenant === 'cp') {
             $clientFixture = ['isolatedDatabase' => true, 'fakeRouterAndNotifications' => true, 'tenant' => 'cp',
                 'network' => $network->only(['id', 'name']), 'package' => $package->only(['id', 'name']),
@@ -89,7 +119,7 @@ it('serves disposable client and support workflows with fake integrations', func
         fwrite(STDOUT, json_encode($message, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)."\n");
         fflush(STDOUT);
     };
-    $send(['fixture' => ['client' => $clientFixture, 'support' => ['isolatedDatabase' => true,
+    $send(['fixture' => ['client' => $clientFixture, 'reseller' => $resellerFixture, 'support' => ['isolatedDatabase' => true,
         'disposableDatabase' => 'sqlite_memory_workflows', 'syntheticImagesOnly' => true, 'containsCustomerData' => false]]]);
     $fixture = app();
     $connection = DB::connection();

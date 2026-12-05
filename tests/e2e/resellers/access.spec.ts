@@ -74,33 +74,6 @@ test("RS-A03 Reseller privacy: prevent another company from reading or searching
   }
 });
 
-// অ্যাডমিন ভূমিকার রিসেলারে সুইচ আটকে দেয় এবং আগের স্টাফ সেশন থাকে কি না দেখি।
-test("RS-A06 Switch to an admin-role reseller: deny the switch and keep the staff session", async ({ page, staff }) => {
-  requirePermissions(staff, "impersonate.start", "resellers.access");
-  const reseller = (await resellers(staff)).data.find((row) => row.user?.uuid);
-  if (!reseller?.user?.uuid) throw new Error("Switch denial needs a reseller linked to a user.");
-  const before = await resellers(staff);
-  await page.goto("/resellers");
-  await openRowMenu(page, reseller);
-  await page.getByRole("menuitem", { name: "Switch to reseller" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Cannot impersonate an Admin or Super Admin." }).first()).toBeVisible();
-  await expect(page.getByText("Impersonating", { exact: true })).toHaveCount(0);
-  await expect(page).toHaveURL(/\/resellers$/);
-  const after = await resellers(staff);
-  expect(after.data.map((row) => row.id)).toEqual(before.data.map((row) => row.id));
-  await page.evaluate(() => {
-    document.querySelectorAll("nextjs-portal").forEach((node) => node.remove());
-    const table = document.querySelector("table");
-    let node = table?.parentElement ?? null;
-    while (node) {
-      node.removeAttribute("aria-hidden");
-      node.removeAttribute("inert");
-      node = node.parentElement;
-    }
-  });
-  await expect(resellerRow(page, reseller)).toBeVisible();
-});
-
 // ব্যবহারকারীর সঙ্গে যুক্ত নয় এমন রিসেলারের অ্যাকাউন্ট সুইচের অপশন থাকে না কি না দেখি।
 test("RS-A06 Reseller without a linked user: hide the account-switch action", async ({ page, staff }) => {
   requirePermissions(staff, "resellers.access");

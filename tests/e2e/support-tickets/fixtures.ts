@@ -137,6 +137,19 @@ export function ticketRow(page: Page, ticketCode: string) {
   return page.getByRole("row").filter({ has: page.getByText(ticketCode, { exact: true }) });
 }
 
+export async function expectTicketDetails(page: Page, ticket: Ticket) {
+  await expect(page).toHaveURL(new RegExp(`/tickets/view/${ticket.id}$`));
+  await expect(page.getByRole("heading", { level: 1, name: ticket.subject?.name ?? "Ticket", exact: true })).toBeVisible();
+  await expect(page.getByText(ticket.ticket_code, { exact: true })).toBeVisible();
+  const conversation = page.getByRole("region", { name: "Conversation", exact: true });
+  await expect(conversation.getByText(ticket.message, { exact: true })).toBeVisible();
+  const info = page.getByRole("region", { name: "Information", exact: true });
+  await expect(info.getByText(STATUS_LABEL[ticket.status], { exact: true })).toBeVisible();
+  await expect(info.getByText(ticket.staff?.name ?? "Not Assigned", { exact: true })).toBeVisible();
+  await expect(info.getByText(ticket.subject?.name ?? "—", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Client", exact: true }).getByText(ticket.client?.name ?? "—", { exact: true })).toBeVisible();
+}
+
 export async function expectTicketRow(page: Page, ticket: Ticket) {
   const row = ticketRow(page, ticket.ticket_code);
   await expect(row).toBeVisible();
