@@ -38,6 +38,7 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
     DropdownMenu: ({ children }: { children: ReactNode }) => <div>{children}</div>,
     DropdownMenuTrigger: ({ children }: { children: ReactNode }) => <div>{children}</div>,
     DropdownMenuContent: ({ children }: { children: ReactNode }) => <div role="menu">{children}</div>,
+    DropdownMenuSeparator: () => <hr />,
     DropdownMenuItem: ({
         children,
         onSelect,
@@ -122,7 +123,9 @@ describe("expense status column", () => {
 
         expect(view.queryByRole("button", { name: "expense.approve" })).not.toBeInTheDocument();
         expect(view.queryByRole("button", { name: "expense.decline" })).not.toBeInTheDocument();
-        expect(view.container.querySelector("svg")).not.toBeInTheDocument();
+        // Row actions: only delete (no expenses.edit here), no status buttons.
+        expect(view.getByRole("button", { name: "common.delete" })).toBeInTheDocument();
+        expect(view.queryByRole("button", { name: "expense.edit_title" })).not.toBeInTheDocument();
     });
 
     // খরচের তথ্য ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides expense editing without expenses.edit»।
@@ -131,15 +134,18 @@ describe("expense status column", () => {
 
         const view = renderCell("actions");
 
+        expect(view.queryByRole("button", { name: "expense.edit_title" })).not.toBeInTheDocument();
         expect(view.queryByTestId("expense-form")).not.toBeInTheDocument();
     });
 
     // খরচের তথ্য ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows expense editing when the user has expenses.edit»।
-    it("Expense status select: shows expense editing when the user has expenses.edit", () => {
+    it("Expense status select: shows expense editing when the user has expenses.edit", async () => {
         permissions.names = ["expenses.edit"];
 
         const view = renderCell("actions");
 
-        expect(view.getByTestId("expense-form")).toBeInTheDocument();
+        // The edit form is mounted when the row's Edit action is clicked.
+        fireEvent.click(view.getByRole("button", { name: "expense.edit_title" }));
+        expect(await view.findByTestId("expense-form")).toBeInTheDocument();
     });
 });

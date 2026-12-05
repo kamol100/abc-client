@@ -9,7 +9,8 @@ import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/too
 import FormBuilder from "@/components/form-wrapper/form-builder";
 import type { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 import FormTrigger from "@/components/form-trigger";
-import MyButton from "@/components/my-button";
+import { Edit, Eye } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import { MyDialog } from "@/components/my-dialog";
 import { HelpMarkdownEditor } from "@/components/help/admin/help-markdown-editor";
 import { usePermissions } from "@/context/app-provider";
@@ -58,9 +59,20 @@ const editorGroups = (["en", "bn"] as const).map((locale) =>
 );
 const videoField = field("video_url_en");
 
-function CategoryDialog({ row }: { row?: Category }) {
+/** Controlled (e.g. from a row action): the dialog shows no trigger button of its own. */
+type ControlledDialogProps = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+function CategoryDialog({ row, open, onOpenChange }: { row?: Category } & ControlledDialogProps) {
   return (
-    <MyDialog title={row ? "help.management.edit_category" : "help.management.add_category"} trigger={<FormTrigger mode={row ? "edit" : "create"} />}>
+    <MyDialog
+      title={row ? "help.management.edit_category" : "help.management.add_category"}
+      trigger={open === undefined ? <FormTrigger mode={row ? "edit" : "create"} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <FormBuilder
         mode={row ? "edit" : "create"} method={row ? "PUT" : "POST"}
         api={CATEGORY_URL} data={row} hydrateOnEdit="never" queryKey={CATEGORY_URL}
@@ -70,7 +82,9 @@ function CategoryDialog({ row }: { row?: Category }) {
   );
 }
 
-function ArticleDialog({ row, categories, locale, categoriesLoading }: { row?: Article; categories: Category[]; locale: "en" | "bn"; categoriesLoading: boolean }) {
+function ArticleDialog({ row, categories, locale, categoriesLoading, open, onOpenChange }: {
+  row?: Article; categories: Category[]; locale: "en" | "bn"; categoriesLoading: boolean;
+} & ControlledDialogProps) {
   const { t } = useTranslation();
   const shared: FormFieldConfig[] = [
     { name: "category_id", type: "dropdown", label: { labelText: "help.management.category" },
@@ -82,7 +96,8 @@ function ArticleDialog({ row, categories, locale, categoriesLoading }: { row?: A
   ];
 
   return (
-    <MyDialog size="2xl" contentClassName="h-[min(90dvh,47rem)]" title={row ? "help.management.edit_article" : "help.management.add_article"} trigger={<FormTrigger mode={row ? "edit" : "create"} />}>
+    <MyDialog size="2xl" contentClassName="h-[min(90dvh,47rem)]" title={row ? "help.management.edit_article" : "help.management.add_article"}
+      trigger={open === undefined ? <FormTrigger mode={row ? "edit" : "create"} /> : undefined} open={open} onOpenChange={onOpenChange}>
       <FormBuilder mode={row ? "edit" : "create"} method={row ? "PUT" : "POST"} api={ARTICLE_URL}
         data={row ? { id: row.id } : { kind: "guide", status: "draft" }}
         queryKey={ARTICLE_URL} schema={articleSchema} grids={2}
@@ -127,10 +142,12 @@ export function HelpArticlesTable() {
     { id: "content_type", accessorKey: "kind", header: ({ column }) => <DataTableColumnHeader column={column} title="help.management.kind" />, enableSorting: false, cell: ({ row }) => t(`help.management.${row.original.kind}`) },
     { accessorKey: "status", header: ({ column }) => <DataTableColumnHeader column={column} title="help.management.status" />, enableSorting: false, cell: ({ row }) => t(`help.management.${row.original.status}`) },
     { id: "actions", enableHiding: false, enableSorting: false, header: ({ column }) => <DataTableColumnHeader column={column} className="pe-3 text-end" title="common.actions" />, cell: ({ row }) => (
-      <div className="flex items-center justify-end gap-2 pe-3">
-        {canPreview && <MyButton variant="outline" url={`/help-management/preview/${row.original.id}`} title="help.management.preview" />}
-        {canEditArticles && <ArticleDialog row={row.original} {...categoryProps} />}
-      </div>
+      <RowActions defaultStyle="icons" className="pe-3" actions={[
+        { key: "preview", label: "help.management.preview", icon: Eye, showLabel: true, permitted: canPreview,
+          href: `/help-management/preview/${row.original.id}` },
+        { key: "edit", label: "help.management.edit_article", icon: Edit, permitted: canEditArticles,
+          dialog: (state) => <ArticleDialog row={row.original} {...categoryProps} {...state} /> },
+      ]} />
     ) },
   ];
   if (!canReadArticles) return <p role="alert">{t("platform_support.errors.forbidden")}</p>;
@@ -138,6 +155,7 @@ export function HelpArticlesTable() {
   const title = t("help.management.articles");
   const toolbar: DataTableToolbarConfig = {
     title: pagination?.total ? `${title} (${pagination.total})` : title,
+    page: "help_articles",
     end: [{ key: "article-dialog", node: <ArticleDialog {...categoryProps} />, show: canAddArticles }],
     features: { columns: true },
   };
@@ -165,7 +183,10 @@ export function HelpCategoriesTable() {
     { accessorKey: "name_en", header: ({ column }) => <DataTableColumnHeader column={column} title="help.management.fields.name_en" />, enableSorting: false, enableHiding: false },
     { accessorKey: "name_bn", header: ({ column }) => <DataTableColumnHeader column={column} title="help.management.fields.name_bn" />, enableSorting: false },
     { id: "actions", enableHiding: false, enableSorting: false, header: ({ column }) => <DataTableColumnHeader column={column} className="pe-3 text-end" title="common.actions" />, cell: ({ row }) => (
-      canEdit ? <div className="flex justify-end pe-3"><CategoryDialog row={row.original} /></div> : null
+      <RowActions defaultStyle="icons" className="pe-3" actions={[
+        { key: "edit", label: "help.management.edit_category", icon: Edit, permitted: canEdit,
+          dialog: (state) => <CategoryDialog row={row.original} {...state} /> },
+      ]} />
     ) },
   ];
 
@@ -174,6 +195,7 @@ export function HelpCategoriesTable() {
   const title = t("help.management.categories");
   const toolbar: DataTableToolbarConfig = {
     title: rows.length ? `${title} (${rows.length})` : title,
+    page: "help_categories",
     features: {
       columns: true,
       add: hasPermission("platform-help-admin.categories.create") ? CategoryDialog : undefined,

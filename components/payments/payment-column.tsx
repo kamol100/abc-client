@@ -5,8 +5,9 @@ import ClientViewLink from "@/components/clients/view-mode/client-view-link";
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
-import { ChainDeleteModal } from "@/components/wallets/chain-delete-modal";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { chainDeleteRowAction } from "@/components/wallets/chain-delete-row-action";
 import DisplayCount from "@/components/display-count";
 import { isWalletPaid, PaymentRow } from "@/components/payments/payment-type";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,29 @@ function PaymentClientName({ client }: { client: PaymentRow["client"] }) {
 function WalletSourceLabel() {
     const { t } = useTranslation();
     return <span className="text-muted-foreground">{t("payment.wallet_source")}</span>;
+}
+
+/**
+ * A payment row's actions (⚙ → Row actions on the payments list; the client view tab
+ * follows it). Delete has no permission check, as before.
+ */
+function PaymentRowActions({ payment }: { payment: PaymentRow }) {
+    const paymentId = String(payment.id);
+    const linked = payment.linked;
+    const deleteAction = linked
+        // Names the fund transaction (with its sequence id) and every
+        // other record the delete takes with the payment.
+        ? chainDeleteRowAction({
+            api_url: `/payments/${paymentId}`,
+            linked,
+            description: "payment.chain_delete_description",
+        })
+        : deleteRowAction({
+            api_url: `/payments/${paymentId}`,
+            keys: "payments",
+        });
+
+    return <RowActions actions={[deleteAction]} defaultStyle="icons" className="mr-2" />;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -189,27 +213,6 @@ export const PaymentColumns: ColumnDef<PaymentRow>[] = [
                 className="flex justify-end mr-2"
             />
         ),
-        cell: ({ row }) => {
-            const payment = row.original;
-            const paymentId = String(payment.id);
-            return (
-                <div className="flex items-end justify-end gap-1 mr-2">
-                    {payment.linked ? (
-                        // Names the fund transaction (with its sequence id) and every
-                        // other record the delete takes with the payment.
-                        <ChainDeleteModal
-                            api_url={`/payments/${paymentId}`}
-                            linked={payment.linked}
-                            description="payment.chain_delete_description"
-                        />
-                    ) : (
-                        <DeleteModal
-                            api_url={`/payments/${paymentId}`}
-                            keys="payments"
-                        />
-                    )}
-                </div>
-            );
-        },
+        cell: ({ row }) => <PaymentRowActions payment={row.original} />,
     },
 ];

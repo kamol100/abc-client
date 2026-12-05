@@ -3,12 +3,39 @@
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/helper/helper";
 import { ColumnDef } from "@tanstack/react-table";
-import MyButton from "../my-button";
-import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { Badge } from "../ui/badge";
-import { DeleteModal } from "../delete-modal";
-import SalaryShow from "./salary-show";
-import { SalaryRow } from "./salary-type";
+import { Edit, Search } from "lucide-react";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { Badge } from "@/components/ui/badge";
+import SalaryShow from "@/components/salaries/salary-show";
+import { SalaryRow } from "@/components/salaries/salary-type";
+
+/** A salary row's actions (⚙ → Row actions on the salaries list). No permission checks, as before. */
+function SalaryRowActions({ salary }: { salary: SalaryRow }) {
+  const salaryId = String(salary.id);
+  const actions: RowAction[] = [
+    {
+      key: "details",
+      label: "common.salary_details",
+      icon: Search,
+      dialog: (state) => <SalaryShow salary={salary} {...state} />,
+    },
+    {
+      key: "edit",
+      label: "salary.edit.title",
+      icon: Edit,
+      href: `/salaries/edit/${salaryId}`,
+    },
+    deleteRowAction({
+      api_url: `/salaries/${salaryId}`,
+      keys: "salaries",
+      visible: salary.status !== "repay",
+    }),
+  ];
+
+  return <RowActions actions={actions} defaultStyle="icons" className="mr-2" />;
+}
 
 const STATUS_STYLES: Record<string, string> = {
   paid: "theme-badge-success",
@@ -88,25 +115,6 @@ export const SalaryColumns: ColumnDef<SalaryRow>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="common.actions" className="flex justify-end mr-2" />
     ),
-    cell: ({ row }) => {
-      const salary = row.original;
-      const salaryId = String(salary.id);
-      return (
-        <div className="flex items-end justify-end gap-1 mr-2">
-          <SalaryShow salary={salary} />
-          <MyButton
-            action="edit"
-            url={`/salaries/edit/${salaryId}`}
-            className="hover:bg-primary hover:text-primary-foreground px-2"
-          />
-          {salary.status !== "repay" && (
-            <DeleteModal
-              api_url={`/salaries/${salaryId}`}
-              keys="salaries"
-            />
-          )}
-        </div>
-      );
-    },
+    cell: ({ row }) => <SalaryRowActions salary={row.original} />,
   },
 ];

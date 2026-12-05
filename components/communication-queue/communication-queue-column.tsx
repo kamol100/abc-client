@@ -10,6 +10,9 @@ import {
   CircleX,
   Clock,
   LoaderCircle,
+  RefreshCw,
+  ArchiveRestore,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
@@ -17,11 +20,12 @@ import { Badge } from "@/components/ui/badge";
 import { usePermissions } from "@/context/app-provider";
 import { cellIndex } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
-import { CommunicationQueueResendButton } from "./communication-queue-resend-button";
-import { CommunicationQueueStopButton } from "./communication-queue-stop-button";
-import { CommunicationQueueDeleteButton } from "./communication-queue-delete-button";
-import { CommunicationQueueRestoreButton } from "./communication-queue-restore-button";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { useCommunicationQueueResend } from "./communication-queue-resend-button";
+import { useCommunicationQueueStop } from "./communication-queue-stop-button";
+import { CommunicationQueueDeleteDialog } from "./communication-queue-delete-button";
+import { CommunicationQueueRestoreDialog } from "./communication-queue-restore-button";
 import type { CommunicationQueueRow } from "./communication-queue-type";
 
 const MESSAGE_MAX_LENGTH = 50;
@@ -299,52 +303,78 @@ function CommunicationQueueActionsCell({
   item: CommunicationQueueRow;
 }) {
   const { hasPermission } = usePermissions();
-  const canResend =
-    hasPermission("communication-queue.resend") &&
-    (item.status === "stop" || item.status === "failed");
-  // Only SMS still waiting can be stopped; processing ones are already with the gateway.
-  const canStop = hasPermission("communication-queue.stop") && item.status === "pending";
-  // Delete works for every status; it asks for a reason first.
-  const canDelete = hasPermission("communication-queue.delete");
   const itemId = typeof item.id === "number" ? String(item.id) : item.id;
-
-  if (!canResend && !canStop && !canDelete) {
-    return <span className="text-muted-foreground">—</span>;
-  }
+  const { resend, isPending: resending } = useCommunicationQueueResend(itemId);
+  const { stop, isPending: stopping } = useCommunicationQueueStop(itemId);
 
   return (
-    <div className="flex items-center justify-end gap-2 mr-3">
-      {canResend && <CommunicationQueueResendButton smsId={itemId} />}
-      {canStop && <CommunicationQueueStopButton smsId={itemId} />}
-      {canDelete && <CommunicationQueueDeleteButton smsId={itemId} />}
-    </div>
+    <RowActions
+      defaultStyle="icons"
+      className="mr-3"
+      empty="—"
+      actions={[
+        {
+          key: "resend",
+          label: "communication_queue.resend",
+          icon: RefreshCw,
+          permitted: hasPermission("communication-queue.resend"),
+          visible: item.status === "stop" || item.status === "failed",
+          loading: resending,
+          disabled: resending,
+          onSelect: () => resend(),
+        },
+        {
+          // Only SMS still waiting can be stopped; processing ones are already with the gateway.
+          key: "stop",
+          label: "communication_queue.stop",
+          icon: CircleStop,
+          permitted: hasPermission("communication-queue.stop"),
+          visible: item.status === "pending",
+          loading: stopping,
+          disabled: stopping,
+          onSelect: () => stop(),
+        },
+        {
+          // Delete works for every status; it asks for a reason first.
+          key: "delete",
+          label: "communication_queue.delete",
+          icon: Trash2,
+          danger: true,
+          permitted: hasPermission("communication-queue.delete"),
+          dialog: (state) => <CommunicationQueueDeleteDialog smsId={itemId} {...state} />,
+        },
+      ]}
+    />
   );
 }
 
 /** Archive row: restore it, or delete it for good (standard delete confirm). */
 function CommunicationQueueArchiveActionsCell({ item }: { item: CommunicationQueueRow }) {
-  const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const canRestore = hasPermission("communication-queue.restore");
-  const canForceDelete = hasPermission("communication-queue.force-delete");
   const itemId = typeof item.id === "number" ? String(item.id) : item.id;
 
-  if (!canRestore && !canForceDelete) {
-    return <span className="text-muted-foreground">—</span>;
-  }
-
   return (
-    <div className="flex items-center justify-end gap-2 mr-3">
-      {canRestore && <CommunicationQueueRestoreButton smsId={itemId} />}
-      {canForceDelete && (
-        <DeleteModal
-          api_url={`/communication-queue/${itemId}/force`}
-          keys="communicationQueueArchive"
-          confirmMessage="communication_queue.force_delete.confirm_one"
-          message="communication_queue.force_delete.success"
-          tooltip={t("communication_queue.force_delete.label")}
-        />
-      )}
-    </div>
+    <RowActions
+      defaultStyle="icons"
+      className="mr-3"
+      empty="—"
+      actions={[
+        {
+          key: "restore",
+          label: "communication_queue.restore.label",
+          icon: ArchiveRestore,
+          permitted: hasPermission("communication-queue.restore"),
+          dialog: (state) => <CommunicationQueueRestoreDialog smsId={itemId} {...state} />,
+        },
+        deleteRowAction({
+          label: "communication_queue.force_delete.label",
+          permitted: hasPermission("communication-queue.force-delete"),
+          api_url: `/communication-queue/${itemId}/force`,
+          keys: "communicationQueueArchive",
+          confirmMessage: "communication_queue.force_delete.confirm_one",
+          message: "communication_queue.force_delete.success",
+        }),
+      ]}
+    />
   );
 }

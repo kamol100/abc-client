@@ -12,6 +12,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<SubZoneRow> & { id: number };
+    /** Controlled (e.g. from a row action): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const SubZoneForm: FC<Props> = ({
@@ -19,12 +22,16 @@ const SubZoneForm: FC<Props> = ({
     api = "/sub-zones",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="2xl"
             title={mode === "create" ? "sub_zone.create_title" : "sub_zone.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={SubZoneFormFieldSchema()}

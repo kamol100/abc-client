@@ -51,9 +51,17 @@ export function catalogPermissionNames(value: unknown): string[] {
   });
 }
 
-export default function FeaturePermissionEditor({ featureId }: { featureId: string }) {
+export default function FeaturePermissionEditor({ featureId, open: controlledOpen, onOpenChange }: {
+  featureId: string;
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : internalOpen;
+  const setOpen = controlled ? (next: boolean) => onOpenChange?.(next) : setInternalOpen;
   const form = useForm<AddPermissionForm>({ defaultValues: { name: "" } });
   const selectedName = form.watch("name");
   const { data, isSuccess, isLoading } = useApiQuery<ApiResponse<FeatureDetail>>({
@@ -113,7 +121,7 @@ export default function FeaturePermissionEditor({ featureId }: { featureId: stri
       title="subscription.feature.permissions"
       open={open}
       onOpenChange={setOpen}
-      trigger={<MyButton action="lock" icon={true} title="subscription.feature.permissions" />}
+      trigger={controlled ? undefined : <MyButton action="lock" icon={true} title="subscription.feature.permissions" />}
     >
       {isLoading ? (
         <FormLoader grids={1} fieldCount={1} />

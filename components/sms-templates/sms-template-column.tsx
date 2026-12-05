@@ -4,7 +4,9 @@ import { usePermissions } from "@/context/app-provider";
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { Edit } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import SmsTemplateForm from "@/components/sms-templates/sms-template-form";
 import {
   SMS_TEMPLATE_TYPE_LABEL_KEYS,
@@ -68,31 +70,38 @@ export function useSmsTemplateColumns(): ColumnDef<SmsTemplateRow>[] {
       cell: ({ row }) => {
         const smsTemplate = row.original;
         const canEdit = hasPermission("sms-templates.edit");
-        const canDelete =
-          hasPermission("sms-templates.delete") &&
-          (smsTemplate.deletable === 1 || smsTemplate.deletable === undefined);
-
-        if (!canEdit && !canDelete) return null;
 
         return (
-          <div className="mr-3 flex items-end justify-end gap-2">
-            {canEdit && (
-              <SmsTemplateForm
-                mode="edit"
-                data={{ id: smsTemplate.id }}
-                api="/sms-templates"
-                method="PUT"
-              />
-            )}
-            {canDelete && (
-              <DeleteModal
-                api_url={`/sms-templates/${smsTemplate.id}`}
-                keys="sms-templates"
-                confirmMessage="sms_template.delete_confirmation"
-                buttonText="common.confirm_delete"
-              />
-            )}
-          </div>
+          <RowActions
+            defaultStyle="icons"
+            className="mr-3"
+            empty={null}
+            actions={[
+              {
+                key: "edit",
+                label: "sms_template.edit_title",
+                icon: Edit,
+                permitted: canEdit,
+                dialog: (state) => (
+                  <SmsTemplateForm
+                    mode="edit"
+                    data={{ id: smsTemplate.id }}
+                    api="/sms-templates"
+                    method="PUT"
+                    {...state}
+                  />
+                ),
+              },
+              deleteRowAction({
+                permitted: hasPermission("sms-templates.delete"),
+                visible: smsTemplate.deletable === 1 || smsTemplate.deletable === undefined,
+                api_url: `/sms-templates/${smsTemplate.id}`,
+                keys: "sms-templates",
+                confirmMessage: "sms_template.delete_confirmation",
+                buttonText: "common.confirm_delete",
+              }),
+            ]}
+          />
         );
       },
     },

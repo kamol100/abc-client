@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PaymentColumns } from "@/components/payments/payment-column";
@@ -139,9 +140,14 @@ const renderActionsCell = (payment: Partial<PaymentRow>) => {
     return render(cell({ row: { original: { id: "pay-uuid", amount: 500, ...payment } } } as never) as ReactElement);
 };
 
+/** The confirmation is mounted when the row's Delete action is clicked. */
+const openDelete = async () => {
+    await userEvent.click(screen.getByRole("button", { name: /delete/i }));
+};
+
 describe("payment delete action", () => {
     // পেমেন্টের সাথে fund লেনদেন যুক্ত থাকলে মোছার বোতাম যুক্ত এন্ট্রির তালিকাসহ নিশ্চিতকরণ খোলে এবং fund লেনদেনের আইডি পায় কি না যাচাই করি।
-    it("Payment delete: uses the linked-entries confirmation with the fund transaction ID when the payment has one", () => {
+    it("Payment delete: uses the linked-entries confirmation with the fund transaction ID when the payment has one", async () => {
         const view = renderActionsCell({
             linked: {
                 source: null,
@@ -155,17 +161,19 @@ describe("payment delete action", () => {
             },
         });
 
-        const modal = view?.getByTestId("chain-delete");
+        await openDelete();
+        const modal = await view?.findByTestId("chain-delete");
         expect(modal).toHaveTextContent("/payments/pay-uuid FT-0007");
         expect(modal).toHaveAttribute("data-description", "payment.chain_delete_description");
         expect(view?.queryByTestId("plain-delete")).not.toBeInTheDocument();
     });
 
     // API যুক্ত এন্ট্রির তথ্য না পাঠালে আগের সাধারণ মোছার নিশ্চিতকরণই দেখায় কি না যাচাই করি।
-    it("Payment delete: keeps the plain confirmation when the API sends no linked entries", () => {
+    it("Payment delete: keeps the plain confirmation when the API sends no linked entries", async () => {
         const view = renderActionsCell({ linked: null });
 
-        expect(view?.getByTestId("plain-delete")).toHaveTextContent("/payments/pay-uuid");
+        await openDelete();
+        expect(await view?.findByTestId("plain-delete")).toHaveTextContent("/payments/pay-uuid");
         expect(view?.queryByTestId("chain-delete")).not.toBeInTheDocument();
     });
 });

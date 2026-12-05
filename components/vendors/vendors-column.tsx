@@ -2,9 +2,31 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { VendorRow } from "./vendor-type";
-import VendorForm from "./vendor-form";
-import { DeleteModal } from "../delete-modal";
+import { Edit } from "lucide-react";
+import { VendorRow } from "@/components/vendors/vendor-type";
+import VendorForm from "@/components/vendors/vendor-form";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+
+/** A vendor row's actions (⚙ → Row actions on the vendors list). No permission checks, as before. */
+function VendorRowActions({ vendor }: { vendor: VendorRow }) {
+    const actions: RowAction[] = [
+        {
+            key: "edit",
+            label: "vendor.edit_title",
+            icon: Edit,
+            dialog: (state) => <VendorForm mode="edit" data={{ id: vendor.id }} api="/vendors" method="PUT" {...state} />,
+        },
+        deleteRowAction({
+            api_url: `/vendors/${vendor.id}`,
+            keys: "vendors",
+            confirmMessage: "vendor.delete_confirmation",
+            buttonText: "common.confirm_delete",
+        }),
+    ];
+
+    return <RowActions actions={actions} defaultStyle="icons" className="mr-3" />;
+}
 
 export const VendorsColumns: ColumnDef<VendorRow>[] = [
     {
@@ -53,24 +75,6 @@ export const VendorsColumns: ColumnDef<VendorRow>[] = [
                 title="common.actions"
             />
         ),
-        cell: ({ row }) => {
-            const vendor = row.original;
-            return (
-                <div className="flex items-end justify-end gap-2 mr-3">
-                    <VendorForm
-                        mode="edit"
-                        data={{ id: vendor.id }}
-                        api="/vendors"
-                        method="PUT"
-                    />
-                    <DeleteModal
-                        api_url={`/vendors/${vendor.id}`}
-                        keys="vendors"
-                        confirmMessage="vendor.delete_confirmation"
-                        buttonText="common.confirm_delete"
-                    />
-                </div>
-            );
-        },
+        cell: ({ row }) => <VendorRowActions vendor={row.original} />,
     },
 ];

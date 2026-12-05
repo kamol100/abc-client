@@ -33,9 +33,26 @@ export function ReferralTermValue({ terms }: { terms: ReferralTerms }) {
   return <>{t(`referral.terms_display.${terms.commission_type}`, { value })}</>;
 }
 
-export function ReferralDetail({ row, endpoint }: { row: ReferralRow; endpoint: string }) {
+/** Controlled (e.g. from a row action): the dialog shows no trigger button of its own. */
+type ControlledDialogProps = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+/** Open state that is the caller's when `open` is given, else the dialog's own. */
+function useDialogOpen({ open: controlledOpen, onOpenChange }: ControlledDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  return {
+    controlled,
+    open: controlled ? controlledOpen : internalOpen,
+    setOpen: controlled ? (next: boolean) => onOpenChange?.(next) : setInternalOpen,
+  };
+}
+
+export function ReferralDetail({ row, endpoint, ...dialog }: { row: ReferralRow; endpoint: string } & ControlledDialogProps) {
   const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const { controlled, open, setOpen } = useDialogOpen(dialog);
   const query = useApiQuery<ApiResponse<ReferralRow>>({
     queryKey: [endpoint, "detail", row.uuid], url: `${endpoint}/${row.uuid}`, pagination: false, enabled: open,
   });
@@ -47,7 +64,7 @@ export function ReferralDetail({ row, endpoint }: { row: ReferralRow; endpoint: 
       title="referral.details"
       open={open}
       onOpenChange={setOpen}
-      trigger={<MyButton size="sm" variant="outline" icon={false} title="referral.details" />}
+      trigger={controlled ? undefined : <MyButton size="sm" variant="outline" icon={false} title="referral.details" />}
     >
       {query.isError && <ReferralQueryError retry={() => void query.refetch()} />}
       {!detail && !query.isError && <Skeleton className="h-40 w-full" />}
@@ -69,9 +86,9 @@ export function ReferralDetail({ row, endpoint }: { row: ReferralRow; endpoint: 
   );
 }
 
-export function ReferralSellerDetail({ seller }: { seller: ReferralSeller }) {
+export function ReferralSellerDetail({ seller, ...dialog }: { seller: ReferralSeller } & ControlledDialogProps) {
   const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const { controlled, open, setOpen } = useDialogOpen(dialog);
   const query = useApiQuery<ApiResponse<ReferralSeller>>({
     queryKey: ["platform-referral-sellers", "detail", seller.id],
     url: `platform-referral-sellers/${seller.id}`, pagination: false, enabled: open,
@@ -79,7 +96,7 @@ export function ReferralSellerDetail({ seller }: { seller: ReferralSeller }) {
   const contracts = query.data?.data.contracts;
   return (
     <MyDialog title="referral.contract_history" open={open} onOpenChange={setOpen}
-      trigger={<MyButton size="sm" variant="outline" icon={false} title="referral.contract_history" />}
+      trigger={controlled ? undefined : <MyButton size="sm" variant="outline" icon={false} title="referral.contract_history" />}
     >
       <p className="mb-3 break-words text-sm font-medium">{seller.display_name}</p>
       {query.isError && <ReferralQueryError retry={() => void query.refetch()} />}

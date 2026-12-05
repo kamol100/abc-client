@@ -5,8 +5,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/context/app-provider";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
-import MyButton from "@/components/my-button";
+import { Edit, Minus, Plus } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import ProductForm from "@/components/products/product-form";
 import { ProductRow } from "@/components/products/product-type";
 import { cellIndex } from "@/lib/helper/helper";
@@ -139,65 +140,58 @@ export function useProductColumns(pagination?: Pagination): ColumnDef<ProductRow
             ),
             cell: ({ row }) => {
                 const product = row.original;
-                const canEdit = hasPermission("products.edit");
-                const canProductIn = hasPermission("products-in.create");
-                const canProductOut = hasPermission("products-out.create");
-                const canDelete =
-                    hasPermission("products.delete") &&
-                    Number(product.stock_in_quantity ?? 0) === 0;
-
-                if (!canEdit && !canDelete && !canProductIn && !canProductOut) {
-                    return null;
-                }
+                const inUrl = product.product_id
+                    ? `/products/in?product_id=${product.product_id}`
+                    : "/products/in";
+                const outUrl = product.product_id
+                    ? `/products/out?product_id=${product.product_id}`
+                    : "/products/out";
 
                 return (
-                    <div className="flex items-center justify-end gap-2 mr-3">
-                        {canEdit && (
-                            <ProductForm
-                                mode="edit"
-                                data={{ id: product.id }}
-                                api="/products"
-                                method="PUT"
-                            />
-                        )}
-                        {canProductIn && (
-                            <MyButton
-                                action="create"
-                                variant="outline"
-                                size="sm"
-                                url={
-                                    product.product_id
-                                        ? `/products/in?product_id=${product.product_id}`
-                                        : "/products/in"
-                                }
-                                tooltip={t("product_in.title")}
-                                aria-label={t("product_in.title")}
-                            />
-                        )}
-                        {canProductOut && (
-                            <MyButton
-                                action="minus"
-                                variant="outline"
-                                size="sm"
-                                url={
-                                    product.product_id
-                                        ? `/products/out?product_id=${product.product_id}`
-                                        : "/products/out"
-                                }
-                                tooltip={t("product_out.title")}
-                                aria-label={t("product_out.title")}
-                            />
-                        )}
-                        {canDelete && (
-                            <DeleteModal
-                                api_url={`/products/${product.id}`}
-                                keys="products"
-                                tooltip={t("common.delete")}
-                                confirmMessage="product.delete_confirmation"
-                                buttonText="common.confirm_delete"
-                            />
-                        )}
-                    </div>
+                    <RowActions
+                        defaultStyle="icons"
+                        className="mr-3"
+                        empty={null}
+                        actions={[
+                            {
+                                key: "edit",
+                                label: "product.edit_title",
+                                icon: Edit,
+                                permitted: hasPermission("products.edit"),
+                                dialog: (state) => (
+                                    <ProductForm
+                                        mode="edit"
+                                        data={{ id: product.id }}
+                                        api="/products"
+                                        method="PUT"
+                                        {...state}
+                                    />
+                                ),
+                            },
+                            {
+                                key: "product_in",
+                                label: "product_in.title",
+                                icon: Plus,
+                                permitted: hasPermission("products-in.create"),
+                                href: inUrl,
+                            },
+                            {
+                                key: "product_out",
+                                label: "product_out.title",
+                                icon: Minus,
+                                permitted: hasPermission("products-out.create"),
+                                href: outUrl,
+                            },
+                            deleteRowAction({
+                                permitted: hasPermission("products.delete"),
+                                visible: Number(product.stock_in_quantity ?? 0) === 0,
+                                api_url: `/products/${product.id}`,
+                                keys: "products",
+                                confirmMessage: "product.delete_confirmation",
+                                buttonText: "common.confirm_delete",
+                            }),
+                        ]}
+                    />
                 );
             },
         },

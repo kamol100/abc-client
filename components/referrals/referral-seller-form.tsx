@@ -29,11 +29,17 @@ export function ReferralCodeGenerator() {
   );
 }
 
-export function ReferralEnrollmentForm({ userUuid, enrolled = false, sellerType }: {
+/** Controlled (e.g. from a row action): the dialog shows no trigger button of its own. */
+type ControlledDialogProps = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export function ReferralEnrollmentForm({ userUuid, enrolled = false, sellerType, open, onOpenChange }: {
   userUuid?: string;
   enrolled?: boolean;
   sellerType?: ReferralSeller["seller_type"] | null;
-}) {
+} & ControlledDialogProps) {
   const { t } = useTranslation();
   if (enrolled) {
     return (
@@ -44,7 +50,12 @@ export function ReferralEnrollmentForm({ userUuid, enrolled = false, sellerType 
     );
   }
   return (
-    <MyDialog title="referral.actions.enroll" trigger={<MyButton action="add" variant="default" title="referral.actions.enroll" />}>
+    <MyDialog
+      title="referral.actions.enroll"
+      trigger={open === undefined ? <MyButton action="add" variant="default" title="referral.actions.enroll" /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <FormBuilder
         formSchema={enrollmentFields}
         schema={sellerEnrollmentSchema}
@@ -77,11 +88,13 @@ export function ReferralEnrollmentForm({ userUuid, enrolled = false, sellerType 
   );
 }
 
-export function ReferralContractForm({ seller }: { seller: ReferralSeller }) {
+export function ReferralContractForm({ seller, open, onOpenChange }: { seller: ReferralSeller } & ControlledDialogProps) {
   return (
     <MyDialog
       title="referral.actions.contract"
-      trigger={<MyButton size="sm" variant="default" icon={false} title="referral.actions.contract" />}
+      trigger={open === undefined ? <MyButton size="sm" variant="default" icon={false} title="referral.actions.contract" /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <p className="mb-3 break-words text-sm font-medium">{seller.display_name}</p>
       <FormBuilder
@@ -97,7 +110,7 @@ export function ReferralContractForm({ seller }: { seller: ReferralSeller }) {
   );
 }
 
-export function ReferralDeactivateForm({ seller }: { seller: ReferralSeller }) {
+export function ReferralDeactivateForm({ seller, open, onOpenChange }: { seller: ReferralSeller } & ControlledDialogProps) {
   const mutation = useApiMutation({
     url: `platform-referral-sellers/${seller.id}/deactivate`,
     method: "PATCH",
@@ -109,7 +122,9 @@ export function ReferralDeactivateForm({ seller }: { seller: ReferralSeller }) {
     <MyDialog
       title="referral.actions.deactivate"
       description="referral.deactivate_help"
-      trigger={<MyButton size="sm" variant="outline" icon={false} title="referral.actions.deactivate" />}
+      trigger={open === undefined ? <MyButton size="sm" variant="outline" icon={false} title="referral.actions.deactivate" /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
       confirmText="referral.actions.deactivate"
       onConfirm={async () => { await mutation.mutateAsync(); }}
     />

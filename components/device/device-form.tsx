@@ -16,6 +16,9 @@ type Props = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<DeviceRow> & { id: number };
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const DeviceForm: FC<Props> = ({
@@ -23,6 +26,8 @@ const DeviceForm: FC<Props> = ({
   api = "/devices",
   method = "POST",
   data = undefined,
+  open,
+  onOpenChange,
 }) => {
   const { hasPermission } = usePermissions();
   const withOltAccess = hasPermission("olts.access-settings");
@@ -46,7 +51,9 @@ const DeviceForm: FC<Props> = ({
     <MyDialog
       size="4xl"
       title={mode === "create" ? "device.create_title" : "device.edit_title"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={DeviceFormFieldSchema(oltTypeIds, mode === "edit")}

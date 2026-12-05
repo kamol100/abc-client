@@ -9,6 +9,9 @@ type Props = {
   api?: string;
   method?: "POST" | "PUT";
   data?: Partial<SubscriptionPlanRow> & { id: string };
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export default function SubscriptionPlanForm({
@@ -16,12 +19,16 @@ export default function SubscriptionPlanForm({
   api = "/subscription-plans",
   method = "POST",
   data,
+  open,
+  onOpenChange,
 }: Props) {
   return (
     <MyDialog
       size="xl"
       title={mode === "create" ? "subscription.plan.create" : "subscription.plan.edit"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={SubscriptionPlanFormFieldSchema()}

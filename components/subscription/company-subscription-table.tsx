@@ -19,6 +19,7 @@ export default function CompanySubscriptionTable() {
 
   const toolbar: DataTableToolbarConfig = {
     title: t("subscription.company.title"),
+    page: "company_subscriptions",
     features: {
       add: hasPermission("company-subscriptions.create") ? CompanySubscriptionForm : undefined,
     },

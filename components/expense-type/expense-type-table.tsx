@@ -36,6 +36,7 @@ const ExpenseTypeTable: FC = () => {
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
+        page: "expense_types",
         features: {
             columns: true,
             add: ExpenseTypeForm,

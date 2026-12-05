@@ -2,6 +2,7 @@
 
 import type { SettingOption } from "@/components/settings/registry/define";
 import { FILTER_POSITIONS } from "@/components/data-table/toolbar/list-pages";
+import { ROW_ACTIONS_STYLES } from "@/components/data-table/row-actions/row-actions-style";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -70,4 +71,10 @@ export function toNotificationBellLimit(raw: unknown): number {
 export const FILTER_POSITION_OPTIONS: SettingOption[] = FILTER_POSITIONS.map((position) => ({
   value: position,
   label: `settings.options.filter_position_${position}`,
+}));
+
+/** How a list page shows each row's actions. */
+export const ROW_ACTIONS_OPTIONS: SettingOption[] = ROW_ACTIONS_STYLES.map((style) => ({
+  value: style,
+  label: `settings.options.row_actions_${style}`,
 }));

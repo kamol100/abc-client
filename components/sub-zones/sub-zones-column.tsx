@@ -1,10 +1,12 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { SubZoneRow } from "./sub-zone-type";
-import SubZoneForm from "./sub-zone-form";
-import { DeleteModal } from "../delete-modal";
+import { Edit } from "lucide-react";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { SubZoneRow } from "@/components/sub-zones/sub-zone-type";
+import SubZoneForm from "@/components/sub-zones/sub-zone-form";
 
 export const SubZonesColumns: ColumnDef<SubZoneRow>[] = [
     {
@@ -68,20 +70,26 @@ export const SubZonesColumns: ColumnDef<SubZoneRow>[] = [
         cell: ({ row }) => {
             const subZone = row.original;
             return (
-                <div className="flex items-end justify-end gap-2 mr-3">
-                    <SubZoneForm
-                        mode="edit"
-                        data={{ id: subZone.id }}
-                        api="/sub-zones"
-                        method="PUT"
-                    />
-                    <DeleteModal
-                        api_url={`/sub-zones/${subZone.id}`}
-                        keys="sub-zones"
-                        confirmMessage="sub_zone.delete_confirmation"
-                        buttonText="common.confirm_delete"
-                    />
-                </div>
+                <RowActions
+                    defaultStyle="icons"
+                    className="mr-3"
+                    actions={[
+                        {
+                            key: "edit",
+                            label: "sub_zone.edit_title",
+                            icon: Edit,
+                            dialog: (state) => (
+                                <SubZoneForm mode="edit" data={{ id: subZone.id }} api="/sub-zones" method="PUT" {...state} />
+                            ),
+                        },
+                        deleteRowAction({
+                            api_url: `/sub-zones/${subZone.id}`,
+                            keys: "sub-zones",
+                            confirmMessage: "sub_zone.delete_confirmation",
+                            buttonText: "common.confirm_delete",
+                        }),
+                    ]}
+                />
             );
         },
     },

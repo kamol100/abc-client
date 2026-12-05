@@ -21,6 +21,7 @@ export default function SubscriptionPlanTable() {
 
   const toolbar: DataTableToolbarConfig = {
     title: t("subscription.plan.title"),
+    page: "subscription_plans",
     features: {
       add: hasPermission("subscription-plans.create") ? SubscriptionPlanForm : undefined,
     },

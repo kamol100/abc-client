@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Edit, Lock, LockOpen, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import MyButton from "@/components/my-button";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions, type RowAction, type RowDialogState } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import FormBuilder from "@/components/form-wrapper/form-builder";
 import { MyDialog } from "@/components/my-dialog";
-import MyTooltip from "@/components/my-tooltip";
 import { StaffResetPasswordFormFieldSchema } from "@/components/staffs/staff-form-schema";
 import {
   STAFF_RESET_PASSWORD_DEFAULTS,
@@ -40,19 +40,128 @@ const StatusCell = ({ status }: { status: string }) => {
   );
 };
 
-function StaffAccountLockButton({
+function StaffImpersonateDialog({
+  staff,
+  canStart,
+  switching,
+  impersonate,
+  open,
+  onOpenChange,
+}: {
+  staff: StaffRow;
+  canStart: boolean;
+  switching: boolean;
+  impersonate: ReturnType<typeof useStartImpersonation>["impersonate"];
+} & RowDialogState) {
+  const { t } = useTranslation();
+
+  const handleConfirm = async (close: () => void) => {
+    const started = await impersonate({ id: String(staff.id) }, "staff");
+    if (started) {
+      close();
+    }
+  };
+
+  return (
+    <MyDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      loading={switching}
+      footer={({ close, loading }) => (
+        <>
+          <MyButton
+            action="cancel"
+            variant="outline"
+            size="default"
+            onClick={close}
+            disabled={loading}
+            title={t("common.cancel")}
+          />
+          <MyButton
+            type="button"
+            variant="default"
+            size="default"
+            icon={false}
+            onClick={() => {
+              void handleConfirm(close);
+            }}
+            disabled={loading || !canStart}
+            loading={loading}
+            title="staff.impersonate.confirm_action"
+          />
+        </>
+      )}
+    >
+      <div className="flex flex-col items-center text-center gap-4 py-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+          <ArrowLeftRight className="h-8 w-8 text-primary" />
+        </div>
+        <div className="space-y-2">
+          <DialogTitle className="text-center">
+            {t("staff.impersonate.confirm_title")}
+          </DialogTitle>
+          <DialogDescription className="text-center">
+            {t("staff.impersonate.confirm", { name: staff.name })}
+          </DialogDescription>
+        </div>
+      </div>
+    </MyDialog>
+  );
+}
+
+function StaffResetPasswordDialog({
   staffId,
-  status,
+  staffName,
+  open,
+  onOpenChange,
 }: {
   staffId: string;
-  status: string;
-}) {
-  const { t } = useTranslation();
+  staffName: string;
+} & RowDialogState) {
+  return (
+    <MyDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title="staff.reset_password.title"
+    >
+      {open ? (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm font-medium capitalize text-foreground">{staffName}</p>
+          <FormBuilder
+            formSchema={StaffResetPasswordFormFieldSchema()}
+            grids={1}
+            data={STAFF_RESET_PASSWORD_DEFAULTS}
+            api={`/staffs/${staffId}/password`}
+            mode="create"
+            schema={StaffResetPasswordSchema}
+            method="PUT"
+            queryKey="staffs"
+            successMessage="staff.reset_password.success"
+            submitTitle="staff.reset_password.submit"
+          />
+        </div>
+      ) : null}
+    </MyDialog>
+  );
+}
+
+/**
+ * A staff row's actions (⚙ → Row actions on the staff list): lock/unlock, reset
+ * password, edit, login as this staff member, delete.
+ */
+function StaffRowActions({ staff }: { staff: StaffRow }) {
   const { hasPermission } = usePermissions();
+  const { profile } = useProfile();
+  const { impersonate, switching } = useStartImpersonation();
+  const staffId = String(staff.id);
+  const status = String(staff.status ?? "active");
+
+  // Lock / unlock: the new state shows at once, before the list reloads.
   const [override, setOverride] = useState<"active" | "inactive" | null>(null);
   const locked = (override ?? status) === "inactive";
   const nextStatus = locked ? "active" : "inactive";
-  const label = locked ? t("staff.unlock_account") : t("staff.lock_account");
 
   useEffect(() => {
     setOverride(null);
@@ -66,165 +175,61 @@ function StaffAccountLockButton({
     onSuccess: () => setOverride(nextStatus),
   });
 
-  if (!hasPermission("staffs.status") && !hasPermission("staffs.edit")) {
-    return null;
-  }
-
-  return (
-    <MyButton
-      type="button"
-      action={locked ? "lock" : "unlock"}
-      loading={isPending}
-      tooltip={locked ? "staff.unlock_account" : "staff.lock_account"}
-      aria-label={label}
-      className="hover:bg-primary hover:text-primary-foreground px-2"
-      onClick={() => {
-        if (isPending) return;
-        mutate({ status: nextStatus });
-      }}
-    />
-  );
-}
-
-function StaffImpersonateButton({ staff }: { staff: StaffRow }) {
-  const { t } = useTranslation();
-  const { hasPermission } = usePermissions();
-  const { profile } = useProfile();
-  const { impersonate, switching } = useStartImpersonation();
-  const [open, setOpen] = useState(false);
-  const staffId = String(staff.id);
   const hasLogin = Boolean(staff.user?.uuid);
-  const inactive = String(staff.status ?? "active") === "inactive";
+  const inactive = status === "inactive";
   const isOwnAccount =
     (profile?.id != null && profile.id === staff.user?.uuid) ||
     (profile?.staff?.id != null && profile.staff.id === staffId);
   const canStart = hasLogin && !inactive && !switching && !isOwnAccount;
 
-  if (!hasPermission("impersonate.staff") || isOwnAccount) {
-    return null;
-  }
+  const actions: RowAction[] = [
+    {
+      key: "lock",
+      label: locked ? "staff.unlock_account" : "staff.lock_account",
+      icon: locked ? Lock : LockOpen,
+      permitted: hasPermission("staffs.status") || hasPermission("staffs.edit"),
+      loading: isPending,
+      disabled: isPending,
+      onSelect: () => mutate({ status: nextStatus }),
+    },
+    {
+      key: "reset_password",
+      label: "staff.reset_password.title",
+      icon: RotateCcw,
+      permitted: hasPermission("staffs.reset-password") || hasPermission("staffs.edit"),
+      dialog: (state) => <StaffResetPasswordDialog staffId={staffId} staffName={staff.name} {...state} />,
+    },
+    {
+      key: "edit",
+      label: "staff.edit.title",
+      icon: Edit,
+      href: `/staffs/edit/${staffId}`,
+    },
+    {
+      key: "impersonate",
+      label: "staff.impersonate.tooltip",
+      icon: ArrowLeftRight,
+      permitted: hasPermission("impersonate.staff"),
+      // Never on the signed-in staff member's own account.
+      visible: !isOwnAccount,
+      disabled: !canStart,
+      dialog: (state) => (
+        <StaffImpersonateDialog
+          staff={staff}
+          canStart={canStart}
+          switching={switching}
+          impersonate={impersonate}
+          {...state}
+        />
+      ),
+    },
+    deleteRowAction({
+      api_url: `/staffs/${staffId}`,
+      keys: "staffs",
+    }),
+  ];
 
-  const handleConfirm = async (close: () => void) => {
-    const started = await impersonate({ id: staffId }, "staff");
-    if (started) {
-      close();
-    }
-  };
-
-  return (
-    <>
-      <MyTooltip content="staff.impersonate.tooltip">
-        <span className="inline-flex">
-          <MyButton
-            type="button"
-            aria-label={t("staff.impersonate.tooltip")}
-            disabled={!canStart}
-            className="hover:bg-primary hover:text-primary-foreground px-2"
-            onClick={() => setOpen(true)}
-          >
-            <ArrowLeftRight />
-          </MyButton>
-        </span>
-      </MyTooltip>
-      <MyDialog
-        open={open}
-        onOpenChange={setOpen}
-        size="sm"
-        loading={switching}
-        footer={({ close, loading }) => (
-          <>
-            <MyButton
-              action="cancel"
-              variant="outline"
-              size="default"
-              onClick={close}
-              disabled={loading}
-              title={t("common.cancel")}
-            />
-            <MyButton
-              type="button"
-              variant="default"
-              size="default"
-              icon={false}
-              onClick={() => {
-                void handleConfirm(close);
-              }}
-              disabled={loading || !canStart}
-              loading={loading}
-              title="staff.impersonate.confirm_action"
-            />
-          </>
-        )}
-      >
-        <div className="flex flex-col items-center text-center gap-4 py-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <ArrowLeftRight className="h-8 w-8 text-primary" />
-          </div>
-          <div className="space-y-2">
-            <DialogTitle className="text-center">
-              {t("staff.impersonate.confirm_title")}
-            </DialogTitle>
-            <DialogDescription className="text-center">
-              {t("staff.impersonate.confirm", { name: staff.name })}
-            </DialogDescription>
-          </div>
-        </div>
-      </MyDialog>
-    </>
-  );
-}
-
-function StaffResetPasswordButton({
-  staffId,
-  staffName,
-}: {
-  staffId: string;
-  staffName: string;
-}) {
-  const { t } = useTranslation();
-  const { hasPermission } = usePermissions();
-  const [open, setOpen] = useState(false);
-
-  if (!hasPermission("staffs.reset-password") && !hasPermission("staffs.edit")) {
-    return null;
-  }
-
-  return (
-    <>
-      <MyButton
-        type="button"
-        action="reset"
-        tooltip="staff.reset_password.title"
-        aria-label={t("staff.reset_password.title")}
-        className="hover:bg-primary hover:text-primary-foreground px-2"
-        onClick={() => setOpen(true)}
-      />
-      <MyDialog
-        open={open}
-        onOpenChange={setOpen}
-        size="sm"
-        title="staff.reset_password.title"
-      >
-        {open ? (
-          <div className="flex flex-col gap-4">
-            <p className="text-sm font-medium capitalize text-foreground">{staffName}</p>
-            <FormBuilder
-              formSchema={StaffResetPasswordFormFieldSchema()}
-              grids={1}
-              data={STAFF_RESET_PASSWORD_DEFAULTS}
-              api={`/staffs/${staffId}/password`}
-              mode="create"
-              schema={StaffResetPasswordSchema}
-              method="PUT"
-              queryKey="staffs"
-              successMessage="staff.reset_password.success"
-              submitTitle="staff.reset_password.submit"
-            />
-          </div>
-        ) : null}
-      </MyDialog>
-    </>
-  );
+  return <RowActions actions={actions} defaultStyle="icons" className="mr-2" />;
 }
 
 export const StaffColumns: ColumnDef<StaffRow>[] = [
@@ -328,25 +333,6 @@ export const StaffColumns: ColumnDef<StaffRow>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="common.actions" className="text-right mr-2" />
     ),
-    cell: ({ row }) => {
-      const staff = row.original;
-      const staffId = String(staff.id);
-      return (
-        <div className="flex items-center justify-end mr-2 gap-1">
-          <StaffAccountLockButton staffId={staffId} status={String(staff.status ?? "active")} />
-          <StaffResetPasswordButton staffId={staffId} staffName={staff.name} />
-          <MyButton
-            action="edit"
-            url={`/staffs/edit/${staffId}`}
-            className="hover:bg-primary hover:text-primary-foreground px-2"
-          />
-          <StaffImpersonateButton staff={staff} />
-          <DeleteModal
-            api_url={`/staffs/${staffId}`}
-            keys="staffs"
-          />
-        </div>
-      );
-    },
+    cell: ({ row }) => <StaffRowActions staff={row.original} />,
   },
 ];

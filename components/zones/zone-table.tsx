@@ -36,6 +36,7 @@ const ZoneTable: FC = () => {
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
+        page: "zones",
         features: {
             columns: true,
             add: ZoneForm,

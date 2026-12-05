@@ -7,9 +7,9 @@ import { Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import DashboardFilterSelect from "@/components/dashboard/dashboard-filter-select";
 import DisplayCount from "@/components/display-count";
-import MyButton from "@/components/my-button";
 import ClientNamePhoneCell from "@/components/clients/client-name-phone-cell";
 import { getClientTerminationDateDisplay } from "@/components/clients/client-termination-date";
 import MonitorStateBadge from "@/components/monitoring/monitor-state-badge";
@@ -20,7 +20,7 @@ import { UnknownStatusBadge } from "@/components/onu/onu-status-badge";
 import { usePermissions } from "@/context/app-provider";
 import useApiQuery, { PaginatedApiResponse } from "@/hooks/use-api-query";
 import { cn } from "@/lib/utils";
-import { isInactiveClient, OltClientRow, OltDetail } from "./olt-type";
+import { isInactiveClient, OltClientRow, OltDetail } from "@/components/olt/olt-type";
 
 const ALL_PORTS = "all";
 
@@ -160,23 +160,20 @@ export default function OltClientsTable({ oltId, summary, ponPorts, thresholdDbm
                 <DataTableColumnHeader column={column} className="flex justify-end capitalize mr-3" title="common.actions" />
             ),
             cell: ({ row }) => (
-                <div className="mr-3 flex justify-end">
-                    {canShowClient ? (
-                        <MyButton
-                            variant="outline"
-                            size="icon"
-                            asChild
-                            className="hover:bg-primary hover:text-primary-foreground"
-                            tooltip={t("olt.clients.view_client")}
-                        >
-                            <ClientViewLink clientId={String(row.original.id)} aria-label={t("olt.clients.view_client")}>
-                                <Eye className="h-4 w-4" />
-                            </ClientViewLink>
-                        </MyButton>
-                    ) : (
-                        <span className="text-muted-foreground">—</span>
-                    )}
-                </div>
+                <RowActions
+                    className="mr-3"
+                    defaultStyle="icons"
+                    empty="—"
+                    actions={[
+                        {
+                            key: "view",
+                            label: "olt.clients.view_client",
+                            icon: Eye,
+                            permitted: canShowClient,
+                            link: (props) => <ClientViewLink clientId={String(row.original.id)} {...props} />,
+                        },
+                    ]}
+                />
             ),
         },
     ];
@@ -223,6 +220,8 @@ export default function OltClientsTable({ oltId, summary, ponPorts, thresholdDbm
                 isLoading={isLoading}
                 isFetching={isFetching}
                 queryKey="olt-clients"
+                // Embedded on the OLT page (no toolbar): rows follow the OLT list's row-actions setting.
+                rowActionsPage="olts"
             />
         </section>
     );

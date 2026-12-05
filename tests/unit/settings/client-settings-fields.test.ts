@@ -16,9 +16,9 @@ const CLIENT_SETTINGS_FIELDS = [
 ] as const;
 
 describe("client settings fields", () => {
-    // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps the client fields from general settings in that order, then the filter position»।
-    it("Client settings fields: keeps the client fields from general settings in that order, then the filter position", () => {
-        expect(sectionKeys("list_clients")).toEqual([...CLIENT_SETTINGS_FIELDS, "filter_position_clients"]);
+    // ক্লায়েন্ট লিস্টের ⚙ ডায়ালগে জেনারেল সেটিংসের ক্লায়েন্ট ফিল্ডগুলো একই ক্রমে থাকে, তারপর সারির অ্যাকশন স্টাইল ও ফিল্টারের অবস্থান থাকে কি না যাচাই করি।
+    it("Client settings fields: keeps the client fields from general settings in that order, then row actions and the filter position", () => {
+        expect(sectionKeys("list_clients")).toEqual([...CLIENT_SETTINGS_FIELDS, "row_actions_clients", "filter_position_clients"]);
         expect(sectionKeys("general")).toEqual(expect.arrayContaining([...CLIENT_SETTINGS_FIELDS]));
         expect(sectionKeys("list_clients")).not.toContain("invoice_prefix");
     });
@@ -133,6 +133,6 @@ describe("client settings fields", () => {
         ["ticket_code_prefix", "list_tickets", "filter_position_tickets"],
     ] as const)("Client settings fields: keeps %s available from general settings and its list's ⚙ dialog", (key, section, position) => {
         expect(sectionKeys("general")).toContain(key);
-        expect(sectionKeys(section)).toEqual([key, position]);
+        expect(sectionKeys(section).filter((name) => !name.startsWith("row_actions_"))).toEqual([key, position]);
     });
 });

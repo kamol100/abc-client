@@ -1,19 +1,15 @@
 "use client";
 
 import { useFetch } from "@/app/actions";
-import { usePermissions } from "@/context/app-provider";
 import { parseApiError } from "@/lib/helper/helper";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CircleStop, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import MyButton from "@/components/my-button";
 
-/** Stops one pending SMS right away (no confirm), like the inline Resend button. */
-export function CommunicationQueueStopButton({ smsId }: { smsId: string }) {
+/** Stops one pending SMS right away (no confirm), like Resend. The row action shows its spinner. */
+export function useCommunicationQueueStop(smsId: string) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { hasPermission } = usePermissions();
 
   const { mutate: stop, isPending } = useMutation({
     mutationFn: async () => {
@@ -34,22 +30,5 @@ export function CommunicationQueueStopButton({ smsId }: { smsId: string }) {
     },
   });
 
-  if (!hasPermission("communication-queue.stop")) return null;
-
-  return (
-    <MyButton
-      onClick={() => stop()}
-      disabled={isPending}
-      variant="outline"
-      size="icon"
-      tooltip={t("communication_queue.stop")}
-      aria-label={t("communication_queue.stop")}
-    >
-      {isPending ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
-      ) : (
-        <CircleStop className="h-4 w-4" />
-      )}
-    </MyButton>
-  );
+  return { stop, isPending };
 }

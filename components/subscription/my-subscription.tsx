@@ -11,10 +11,10 @@ import Card from "@/components/card";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import DisplayCount from "@/components/display-count";
 import { InvoiceListApiResponse, InvoiceRow } from "@/components/invoices/invoice-type";
 import MyBadge from "@/components/my-badge";
-import MyButton from "@/components/my-button";
 import MyTooltip from "@/components/my-tooltip";
 import SubscriptionPayDialog from "@/components/subscription/subscription-pay-dialog";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
@@ -156,26 +156,22 @@ function useSubscriptionInvoiceColumns(onPay: (invoiceId: string) => void): Colu
             title="common.actions"
           />
         ),
-        cell: ({ row }) => {
-          if (!canPayInvoice(row.original.status)) {
-            return <div className="mr-2 text-right text-muted-foreground">-</div>;
-          }
-
-          return (
-            <div className="mr-2 flex justify-end">
-              <MyButton
-                icon={false}
-                variant="outline"
-                type="button"
-                aria-label={t("subscription.invoices.pay")}
-                tooltip={t("subscription.invoices.pay")}
-                onClick={() => onPay(subscriptionInvoiceId(row.original))}
-              >
-                <CreditCard className="h-4 w-4" />
-              </MyButton>
-            </div>
-          );
-        },
+        // ⚙ → Row actions on this list. Pay opens the table's pay dialog.
+        cell: ({ row }) => (
+          <RowActions
+            actions={[
+              {
+                key: "pay",
+                label: "subscription.invoices.pay",
+                icon: CreditCard,
+                visible: canPayInvoice(row.original.status),
+                onSelect: () => onPay(subscriptionInvoiceId(row.original)),
+              },
+            ]}
+            defaultStyle="icons"
+            className="mr-2"
+          />
+        ),
         enableSorting: false,
         enableHiding: false,
       },
@@ -204,6 +200,7 @@ function SubscriptionInvoiceTable() {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "subscription_invoices",
   };
 
   return (

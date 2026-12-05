@@ -1,7 +1,7 @@
 "use client";
 
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { MyButton } from "@/components/my-button";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import {
     notificationInterpolation,
     resolveNotificationHref,
@@ -10,6 +10,7 @@ import {
 import { cellIndex, formatRelativeTime } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Mail, MailOpen } from "lucide-react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 
@@ -97,25 +98,28 @@ function NotificationRowActions({
 }) {
     const unread = item.read_at === null;
 
-    if (unread) {
-        return (
-            <MyButton
-                icon={false}
-                variant="ghost"
-                title="notifications.mark_read"
-                onClick={() => actions.onMarkRead(item.id)}
-                data-testid="notification-mark-read"
-            />
-        );
-    }
-
+    // One text button: "Mark read" while unread, "Mark unread" once read.
     return (
-        <MyButton
-            icon={false}
-            variant="ghost"
-            title="notifications.mark_unread"
-            onClick={() => actions.onMarkUnread(item.id)}
-            data-testid="notification-mark-unread"
+        <RowActions
+            defaultStyle="icons"
+            actions={[
+                {
+                    key: "mark_read",
+                    label: "notifications.mark_read",
+                    icon: MailOpen,
+                    showLabel: true,
+                    visible: unread,
+                    onSelect: () => actions.onMarkRead(item.id),
+                },
+                {
+                    key: "mark_unread",
+                    label: "notifications.mark_unread",
+                    icon: Mail,
+                    showLabel: true,
+                    visible: !unread,
+                    onSelect: () => actions.onMarkUnread(item.id),
+                },
+            ]}
         />
     );
 }

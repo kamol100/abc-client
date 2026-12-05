@@ -3,7 +3,9 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { Edit } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import { usePermissions } from "@/context/app-provider";
 import TelegramForm from "@/components/telegram/telegram-form";
 import { TelegramRow } from "@/components/telegram/telegram-type";
@@ -16,27 +18,31 @@ function TelegramStatusCell({ status }: { status: TelegramRow["status"] }) {
 
 function TelegramActionsCell({ row }: { row: TelegramRow }) {
   const { hasPermission } = usePermissions();
-  const canEdit = hasPermission("telegram.edit");
-  const canDelete = hasPermission("telegram.delete");
-
-  if (!canEdit && !canDelete) {
-    return null;
-  }
 
   return (
-    <div className="flex items-center justify-end gap-2 mr-3">
-      {canEdit && (
-        <TelegramForm mode="edit" data={{ id: row.id }} api="/telegram" method="PUT" />
-      )}
-      {canDelete && (
-        <DeleteModal
-          api_url={`/telegram/${row.id}`}
-          keys="telegram"
-          confirmMessage="telegram.delete_confirmation"
-          buttonText="common.confirm_delete"
-        />
-      )}
-    </div>
+    <RowActions
+      defaultStyle="icons"
+      className="mr-3"
+      empty={null}
+      actions={[
+        {
+          key: "edit",
+          label: "telegram.edit_title",
+          icon: Edit,
+          permitted: hasPermission("telegram.edit"),
+          dialog: (state) => (
+            <TelegramForm mode="edit" data={{ id: row.id }} api="/telegram" method="PUT" {...state} />
+          ),
+        },
+        deleteRowAction({
+          permitted: hasPermission("telegram.delete"),
+          api_url: `/telegram/${row.id}`,
+          keys: "telegram",
+          confirmMessage: "telegram.delete_confirmation",
+          buttonText: "common.confirm_delete",
+        }),
+      ]}
+    />
   );
 }
 

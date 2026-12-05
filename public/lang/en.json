@@ -5977,6 +5977,7 @@
         },
         "groups": {
             "notification_bell": "Notification bell",
+            "row_actions": "Row actions",
             "filter": "Filter",
             "security": "Security",
             "id_prefixes": "ID prefixes",
@@ -6037,6 +6038,8 @@
             }
         },
         "options": {
+            "row_actions_dropdown": "Menu (⋯)",
+            "row_actions_icons": "Icon buttons",
             "filter_position_inline": "In the toolbar",
             "filter_position_below": "Below the toolbar",
             "client_view_open_mode_modal": "Modal (popup)",
@@ -6118,6 +6121,10 @@
         "fields": {
             "notification_bell_limit": {
                 "label": "Notifications shown in the bell"
+            },
+            "row_actions": {
+                "label": "Row actions",
+                "description": "How each row shows its actions. Icon buttons shows up to 5; the rest stay under ⋯."
             },
             "filter_position": {
                 "label": "Filter position"

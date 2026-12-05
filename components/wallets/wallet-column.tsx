@@ -1,23 +1,20 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC } from "react";
 import { Eye, Plus } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
-import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/context/app-provider";
 import { toNumber } from "@/lib/helper/helper";
-import MyButton from "@/components/my-button";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
 import DisplayCount from "@/components/display-count";
 import { TransactionModal } from "@/components/wallets/transaction-modal";
 import { ClientWalletRechargeDialog } from "@/components/wallets/wallet-transaction";
 import { ClientWalletRow } from "@/components/wallets/wallet-type";
 
+/** A client wallet row's actions (⚙ → Row actions on the client wallets list). */
 const ClientWalletActionsCell: FC<{ wallet: ClientWalletRow }> = ({ wallet }) => {
-  const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const [openTransactions, setOpenTransactions] = useState(false);
-  const [openRecharge, setOpenRecharge] = useState(false);
 
   const canAccessWallets = hasPermission("wallets.access");
   const walletId = wallet.id;
@@ -27,45 +24,28 @@ const ClientWalletActionsCell: FC<{ wallet: ClientWalletRow }> = ({ wallet }) =>
     return null;
   }
 
-  return (
-    <div className="flex items-center justify-end gap-2 mr-2">
-      <MyButton
-        type="button"
-        variant="outline"
-        size="icon"
-        onClick={() => setOpenRecharge(true)}
-        title={t("wallet.recharge_action")}
-      >
-        <Plus className="h-4 w-4" />
-      </MyButton>
-      <MyButton
-        type="button"
-        variant="outline"
-        size="icon"
-        onClick={() => setOpenTransactions(true)}
-        title={t("common.view")}
-      >
-        <Eye className="h-4 w-4" />
-      </MyButton>
-
-      {openRecharge && (
+  const actions: RowAction[] = [
+    {
+      key: "recharge",
+      label: "wallet.recharge_action",
+      icon: Plus,
+      dialog: (state) => (
         <ClientWalletRechargeDialog
           clientUuid={clientUuid as string}
           client={wallet.client}
-          open={openRecharge}
-          onOpenChange={setOpenRecharge}
+          {...state}
         />
-      )}
+      ),
+    },
+    {
+      key: "view",
+      label: "common.view",
+      icon: Eye,
+      dialog: (state) => <TransactionModal walletId={walletId} {...state} />,
+    },
+  ];
 
-      {openTransactions && (
-        <TransactionModal
-          walletId={walletId}
-          open={openTransactions}
-          onOpenChange={setOpenTransactions}
-        />
-      )}
-    </div>
-  );
+  return <RowActions actions={actions} defaultStyle="icons" className="mr-2" />;
 };
 
 export const ClientWalletColumns: ColumnDef<ClientWalletRow>[] = [

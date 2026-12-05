@@ -11,6 +11,9 @@ type Props = {
     mode?: "create" | "edit";
     api?: string;
     method?: "GET" | "POST" | "PUT";
+    /** Controlled (e.g. from a row action): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
     data?: Partial<VendorRow> & { id: number };
 };
 
@@ -19,12 +22,16 @@ const VendorForm: FC<Props> = ({
     api = "/vendors",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "vendor.create_title" : "vendor.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={VendorFormFieldSchema()}

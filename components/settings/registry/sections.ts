@@ -13,8 +13,11 @@ import { SETTINGS_PERMISSIONS } from "@/components/settings/registry/permissions
 import {
   LIST_PAGES,
   LIST_PAGE_IDS,
+  NO_FILTER_PAGES,
+  ROW_ACTION_PAGES,
   filterPositionKey,
   listSettingsSection,
+  rowActionsKey,
   type ListPageId,
   type ListSettingsSectionName,
 } from "@/components/data-table/toolbar/list-pages";
@@ -131,15 +134,15 @@ const LIST_PAGE_GROUPS: Partial<Record<ListPageId, SettingsGroup[]>> = {
   notifications: [{ title: "settings.groups.notification_bell", keys: ["notification_bell_limit"] }],
 };
 
-/** The ⚙ dialog of a list page: its own settings, then where its filter opens. */
+/** The ⚙ dialog of a list page: its own settings, then how rows show their actions, then where its filter opens. */
 function listSection(page: ListPageId): SettingsSection {
+  const groups: SettingsGroup[] = [...(LIST_PAGE_GROUPS[page] ?? [])];
+  if (ROW_ACTION_PAGES[page]) groups.push({ title: "settings.groups.row_actions", keys: [rowActionsKey(page)] });
+  if (!NO_FILTER_PAGES.has(page)) groups.push({ title: "settings.groups.filter", keys: [filterPositionKey(page)] });
   return {
     title: LIST_PAGES[page],
     description: "settings.sections.list_page.description",
-    groups: [
-      ...(LIST_PAGE_GROUPS[page] ?? []),
-      { title: "settings.groups.filter", keys: [filterPositionKey(page)] },
-    ],
+    groups,
   };
 }
 

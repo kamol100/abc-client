@@ -35,6 +35,10 @@ import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
 import { DataTableToolbar } from "@/components/data-table/toolbar/data-table-toolbar";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import { usePersistedColumnVisibility } from "@/components/data-table/use-persisted-column-visibility";
+import { RowActionsStyleProvider } from "@/components/data-table/row-actions/row-actions";
+import { toRowActionsStyle, type RowActionsStyle } from "@/components/data-table/row-actions/row-actions-style";
+import { ROW_ACTION_PAGES, rowActionsKey, type ListPageId } from "@/components/data-table/toolbar/list-pages";
+import { useOptionalSettings } from "@/context/app-provider";
 import { useTranslation } from "react-i18next";
 
 declare module "@tanstack/react-table" {
@@ -64,6 +68,11 @@ interface DataTableProps<TData, TValue> {
    * rest scroll inside it. The sections below never move.
    */
   maxVisibleRows?: number;
+  /**
+   * The list page whose "Row actions" setting this table follows when it has no
+   * toolbar page of its own, e.g. the invoices tab in the client view follows "invoices".
+   */
+  rowActionsPage?: ListPageId;
 }
 
 type CellRenderer<TData> = ColumnDef<TData, unknown>["cell"];
@@ -95,10 +104,10 @@ const cellRendererKey = <TData,>(renderer: CellRenderer<TData>): string =>
 const LIMITED_HEADER_PX = 40;
 const LIMITED_ROW_PX = 48;
 
-function CellContent<TData>({ cell }: { cell: Cell<TData, unknown> }) {
+function CellContent<TData>({ cell, rowActionsStyle }: { cell: Cell<TData, unknown>; rowActionsStyle: RowActionsStyle | null }) {
   const renderer = cell.column.columnDef.cell;
-  if (isPlainFunction(renderer)) return <>{renderer(cell.getContext())}</>;
-  return <>{flexRender(renderer, cell.getContext())}</>;
+  const content = isPlainFunction(renderer) ? renderer(cell.getContext()) : flexRender(renderer, cell.getContext());
+  return <RowActionsStyleProvider value={rowActionsStyle}>{content}</RowActionsStyleProvider>;
 }
 
 export function DataTable<TData, TValue>({
@@ -113,11 +122,19 @@ export function DataTable<TData, TValue>({
   queryKey,
   initialColumnVisibility,
   maxVisibleRows,
+  rowActionsPage,
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({});
   const { t } = useTranslation();
   const pathname = usePathname();
   const toolbarConfig: DataTableToolbarConfig = typeof toolbar === "object" ? toolbar : {};
+  // The page's company setting: how each row shows its actions (RowActions reads it).
+  const settings = useOptionalSettings();
+  const page = rowActionsPage ?? toolbarConfig.page ?? null;
+  const pageRowActions = page ? ROW_ACTION_PAGES[page] : undefined;
+  const rowActionsStyle: RowActionsStyle | null = page && pageRowActions
+    ? toRowActionsStyle(settings?.[rowActionsKey(page)], pageRowActions)
+    : null;
   // Column choices are saved only when the column menu is on.
   const columnsEnabled = toolbarConfig.features?.columns === true;
   const { columnVisibility, onColumnVisibilityChange, hasResolvedVisibility } =
@@ -256,6 +273,7 @@ export function DataTable<TData, TValue>({
                           <CellContent
                             key={cellRendererKey(cell.column.columnDef.cell)}
                             cell={cell}
+                            rowActionsStyle={rowActionsStyle}
                           />
                         </TableCell>
                       ))}

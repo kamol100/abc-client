@@ -2,10 +2,12 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
-import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { DeleteModal } from "../delete-modal";
-import TjBoxForm from "./tj-box-form";
-import { TjBoxRow } from "./tj-box-type";
+import { Edit } from "lucide-react";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import TjBoxForm from "@/components/tj-box/tj-box-form";
+import { TjBoxRow } from "@/components/tj-box/tj-box-type";
 import { usePermissions } from "@/context/app-provider";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -99,30 +101,31 @@ export function useTjBoxColumns(): ColumnDef<TjBoxRow>[] {
             ),
             cell: ({ row }) => {
                 const tjBox = row.original;
-                const canEdit = hasPermission("tj-boxes.edit");
-                const canDelete = hasPermission("tj-boxes.delete");
-
-                if (!canEdit && !canDelete) return null;
 
                 return (
-                    <div className="flex items-end justify-end gap-2 mr-3">
-                        {canEdit && (
-                            <TjBoxForm
-                                mode="edit"
-                                data={{ id: tjBox.id }}
-                                api="/tj-boxes"
-                                method="PUT"
-                            />
-                        )}
-                        {canDelete && (
-                            <DeleteModal
-                                api_url={`/tj-boxes/${tjBox.id}`}
-                                keys="tj-boxes"
-                                confirmMessage="tj_box.delete_confirmation"
-                                buttonText="common.confirm_delete"
-                            />
-                        )}
-                    </div>
+                    <RowActions
+                        defaultStyle="icons"
+                        className="mr-3"
+                        empty={null}
+                        actions={[
+                            {
+                                key: "edit",
+                                label: "tj_box.edit_title",
+                                icon: Edit,
+                                permitted: hasPermission("tj-boxes.edit"),
+                                dialog: (state) => (
+                                    <TjBoxForm mode="edit" data={{ id: tjBox.id }} api="/tj-boxes" method="PUT" {...state} />
+                                ),
+                            },
+                            deleteRowAction({
+                                permitted: hasPermission("tj-boxes.delete"),
+                                api_url: `/tj-boxes/${tjBox.id}`,
+                                keys: "tj-boxes",
+                                confirmMessage: "tj_box.delete_confirmation",
+                                buttonText: "common.confirm_delete",
+                            }),
+                        ]}
+                    />
                 );
             },
         },

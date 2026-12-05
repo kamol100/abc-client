@@ -35,6 +35,7 @@ const DemoRequestTable: FC = () => {
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
+        page: "demo_requests",
         features: {
             columns: true,
         },

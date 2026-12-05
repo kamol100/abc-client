@@ -13,6 +13,9 @@ type Props = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<DeviceTypeRow> & { id?: number };
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const DeviceTypeForm: FC<Props> = ({
@@ -20,6 +23,8 @@ const DeviceTypeForm: FC<Props> = ({
   api = "/device-types",
   method = "POST",
   data = undefined,
+  open,
+  onOpenChange,
 }) => {
   return (
     <MyDialog
@@ -29,7 +34,9 @@ const DeviceTypeForm: FC<Props> = ({
           ? "device_type.create_title"
           : "device_type.edit_title"
       }
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={DeviceTypeFormFieldSchema()}

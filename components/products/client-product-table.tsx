@@ -174,6 +174,7 @@ const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibl
                 setFilter={setFilter}
                 columns={columns}
                 toolbar={false}
+                rowActionsPage="product_movements"
                 pagination={data?.data?.pagination}
                 setCurrentPage={setCurrentPage}
                 isLoading={isLoading}

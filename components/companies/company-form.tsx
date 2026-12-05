@@ -18,6 +18,9 @@ type Props = {
     data?: Partial<CompanyRow> & { id?: number };
     referral?: { uuid: string; prospectName: string };
     trigger?: ReactNode;
+    /** Controlled (e.g. from a row action): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const CompanyForm: FC<Props> = ({
@@ -27,6 +30,8 @@ const CompanyForm: FC<Props> = ({
     data = undefined,
     referral,
     trigger,
+    open,
+    onOpenChange,
 }) => {
     const schema = mode === "create" ? CompanyCreateFormSchema : CompanyFormSchema;
     const formSchema = CompanyFormFieldSchema(mode);
@@ -35,7 +40,9 @@ const CompanyForm: FC<Props> = ({
         <MyDialog
             size="3xl"
             title={mode === "create" ? "company.create_title" : "company.edit_title"}
-            trigger={trigger ?? <FormTrigger mode={mode} />}
+            trigger={open === undefined ? trigger ?? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={formSchema}

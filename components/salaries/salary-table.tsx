@@ -48,6 +48,7 @@ const SalaryTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "salaries",
     features: {
       columns: true,
       add: FormLink,

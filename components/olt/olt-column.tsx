@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Eye } from "lucide-react";
+import { AlertTriangle, Eye, Radio } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { staleNoteText } from "@/components/onu/onu-freshness";
 import { cn } from "@/lib/utils";
-import MyButton from "@/components/my-button";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import { usePermissions } from "@/context/app-provider";
 import MonitorStateBadge from "@/components/monitoring/monitor-state-badge";
 import PingDialog from "@/components/monitoring/ping-dialog";
 import { formatDateTime, formatMs, formatPct, useMonitoringFormat } from "@/components/monitoring/monitoring-format";
-import { OltRow } from "./olt-type";
+import { OltRow } from "@/components/olt/olt-type";
 
 // Column ids double as `common.<id>` keys for the column toggle.
 export function useOltColumns(): ColumnDef<OltRow>[] {
@@ -21,6 +21,7 @@ export function useOltColumns(): ColumnDef<OltRow>[] {
     const { hasPermission } = usePermissions();
     const { relative } = useMonitoringFormat();
     const canShow = hasPermission("olts.show");
+    const canPing = hasPermission("devices.ping");
 
     // Memoized: flexRender treats each `cell` function as a component type, so new functions on every
     // render remount the cells, which closed the row's Ping dialog when the list refetched after a ping.
@@ -147,23 +148,31 @@ export function useOltColumns(): ColumnDef<OltRow>[] {
                 <DataTableColumnHeader column={column} className="flex justify-end capitalize mr-3" title="common.actions" />
             ),
             cell: ({ row }) => (
-                <div className="mr-3 flex items-center justify-end gap-2">
-                    {canShow && (
-                        <MyButton
-                            variant="outline"
-                            size="icon"
-                            url={`/olts/view/${row.original.id}`}
-                            aria-label={t("olt.actions.view")}
-                            tooltip={t("olt.actions.view")}
-                        >
-                            <Eye className="h-4 w-4" />
-                        </MyButton>
-                    )}
-                    <PingDialog deviceId={row.original.id} deviceName={row.original.name} />
-                </div>
+                <RowActions
+                    className="mr-3"
+                    defaultStyle="icons"
+                    actions={[
+                        {
+                            key: "view",
+                            label: "olt.actions.view",
+                            icon: Eye,
+                            permitted: canShow,
+                            href: `/olts/view/${row.original.id}`,
+                        },
+                        {
+                            key: "ping",
+                            label: "monitoring.ping.button",
+                            icon: Radio,
+                            permitted: canPing,
+                            dialog: (state) => (
+                                <PingDialog deviceId={row.original.id} deviceName={row.original.name} {...state} />
+                            ),
+                        },
+                    ]}
+                />
             ),
             enableSorting: false,
             enableHiding: false,
         },
-    ], [t, canShow, relative]);
+    ], [t, canShow, canPing, relative]);
 }

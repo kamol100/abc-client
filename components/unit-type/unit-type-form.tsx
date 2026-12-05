@@ -10,6 +10,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<UnitTypeRow> & { id: number };
+    /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const UnitTypeForm: FC<Props> = ({
@@ -17,12 +20,16 @@ const UnitTypeForm: FC<Props> = ({
     api = "/unit-types",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "unit_type.create_title" : "unit_type.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={UnitTypeFormFieldSchema()}

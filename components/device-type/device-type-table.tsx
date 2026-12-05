@@ -39,6 +39,7 @@ const DeviceTypeTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "device_types",
     features: {
       columns: true,
       add: DeviceTypeForm,

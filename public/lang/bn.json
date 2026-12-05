@@ -5977,6 +5977,7 @@
         },
         "groups": {
             "notification_bell": "নোটিফিকেশন বেল",
+            "row_actions": "সারির অ্যাকশন",
             "filter": "ফিল্টার",
             "security": "নিরাপত্তা",
             "id_prefixes": "আইডি প্রিফিক্স",
@@ -6037,6 +6038,8 @@
             }
         },
         "options": {
+            "row_actions_dropdown": "মেনু (⋯)",
+            "row_actions_icons": "আইকন বাটন",
             "filter_position_inline": "টুলবারের ভেতরে",
             "filter_position_below": "টুলবারের নিচে",
             "client_view_open_mode_modal": "মডাল (পপআপ)",
@@ -6118,6 +6121,10 @@
         "fields": {
             "notification_bell_limit": {
                 "label": "বেলে কয়টি নোটিফিকেশন দেখাবে"
+            },
+            "row_actions": {
+                "label": "সারির অ্যাকশন",
+                "description": "প্রতিটি সারিতে অ্যাকশনগুলো কীভাবে দেখাবে। আইকন বাটনে সর্বোচ্চ ৫টি দেখায়; বাকিগুলো ⋯ মেনুতে থাকে।"
             },
             "filter_position": {
                 "label": "ফিল্টারের অবস্থান"

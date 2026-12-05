@@ -42,6 +42,7 @@ const SmsTemplateTable: FC = () => {
     : t("sms_template.title_plural");
 
   const toolbar: DataTableToolbarConfig = {
+    page: "sms_templates",
     title: toolbarTitle,
     end: [
       { key: "actions", node: canCreate ? (

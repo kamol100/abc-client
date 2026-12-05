@@ -1,22 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 import { Row } from "@tanstack/react-table";
 import { Link2, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import MyButton from "@/components/my-button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { usePermissions } from "@/context/app-provider";
-import OnuBindDialog from "./onu-bind-dialog";
-import OnuRebootDialog from "./onu-reboot-dialog";
-import { onuLabel, type OnuRow } from "./onu-type";
+import OnuBindDialog from "@/components/onu/onu-bind-dialog";
+import OnuRebootDialog from "@/components/onu/onu-reboot-dialog";
+import { onuLabel, type OnuRow } from "@/components/onu/onu-type";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
 
 type MenuOnu = Pick<
     OnuRow,
@@ -25,16 +16,13 @@ type MenuOnu = Pick<
     Partial<Pick<OnuRow, "status_known">>;
 
 /**
- * "…" menu of an ONU: bind client (onus.edit) and reboot (onus.reboot, online ONUs only). The dialogs are
- * controlled siblings of the menu (client-row-actions pattern); "—" without either permission.
+ * An ONU's actions: bind client (onus.edit) and reboot (onus.reboot, online ONUs only). A ⋯ menu or
+ * icons (⚙ → Row actions on the ONU list); "—" without either permission. Dialogs mount only while open.
+ * Also used outside a table (client view), where it is a ⋯ menu.
  */
 export function OnuActionsMenu({ onu, rebootBlocked = false }: { onu: MenuOnu; rebootBlocked?: boolean }) {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
-    const [bindOpen, setBindOpen] = useState(false);
-    const [rebootOpen, setRebootOpen] = useState(false);
-    const canBind = hasPermission("onus.edit");
-    const canReboot = hasPermission("onus.reboot");
     // An "online" from an old poll (OLT down / not polled) is not good enough to send a reboot.
     const statusUnknown = onu.status_known === false;
     const online = onu.status === "online" && !statusUnknown;
@@ -47,48 +35,33 @@ export function OnuActionsMenu({ onu, rebootBlocked = false }: { onu: MenuOnu; r
                 ? t("onu.reboot.offline_short")
                 : null;
 
-    if (!canBind && !canReboot) {
-        return <span className="text-muted-foreground">—</span>;
-    }
+    const actions: RowAction[] = [
+        {
+            key: "bind",
+            label: "onu.bind.button",
+            icon: Link2,
+            permitted: hasPermission("onus.edit"),
+            dialog: (state) => <OnuBindDialog onu={onu} {...state} />,
+        },
+        {
+            key: "reboot",
+            label: "onu.reboot.button",
+            icon: RotateCcw,
+            danger: true,
+            permitted: hasPermission("onus.reboot"),
+            disabled: !online || rebootBlocked,
+            hint: rebootNote ?? undefined,
+            dialog: (state) => <OnuRebootDialog onu={onu} {...state} />,
+        },
+    ];
 
     return (
-        <>
-            {/* Same trigger as DataTableRowActions. */}
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <MyButton
-                        variant="ghost"
-                        className="flex h-8 w-8 p-0 data-[state=open]:bg-muted"
-                        aria-label={t("onu.actions.menu", { name: onuLabel(onu) })}
-                    >
-                        <DotsHorizontalIcon className="h-4 w-4" />
-                    </MyButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    {canBind && (
-                        <DropdownMenuItem className="cursor-pointer" onSelect={() => setBindOpen(true)}>
-                            <Link2 className="mr-2 h-4 w-4" />
-                            {t("onu.bind.button")}
-                        </DropdownMenuItem>
-                    )}
-                    {canBind && canReboot && <DropdownMenuSeparator />}
-                    {canReboot && (
-                        <DropdownMenuItem
-                            className="cursor-pointer text-destructive focus:text-destructive"
-                            disabled={!online || rebootBlocked}
-                            onSelect={() => setRebootOpen(true)}
-                        >
-                            <RotateCcw className="mr-2 h-4 w-4" />
-                            {t("onu.reboot.button")}
-                            {rebootNote && <span className="ml-2 text-xs text-muted-foreground">{rebootNote}</span>}
-                        </DropdownMenuItem>
-                    )}
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            {canBind && <OnuBindDialog onu={onu} open={bindOpen} onOpenChange={setBindOpen} />}
-            {canReboot && <OnuRebootDialog onu={onu} open={rebootOpen} onOpenChange={setRebootOpen} />}
-        </>
+        <RowActions
+            actions={actions}
+            defaultStyle="dropdown"
+            empty="—"
+            menuLabel={t("onu.actions.menu", { name: onuLabel(onu) })}
+        />
     );
 }
 

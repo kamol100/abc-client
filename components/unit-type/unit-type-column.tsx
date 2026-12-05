@@ -2,7 +2,9 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { DeleteModal } from "../delete-modal";
+import { Edit } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import UnitTypeForm from "./unit-type-form";
 import { UnitTypeRow } from "./unit-type-type";
 
@@ -27,26 +29,32 @@ export const UnitTypeColumns: ColumnDef<UnitTypeRow>[] = [
                 title="common.actions"
             />
         ),
-        cell: ({ row }) => {
-            const unitType = row.original;
-            return (
-                <div className="flex items-end justify-end gap-2 mr-3">
-                    <UnitTypeForm
-                        mode="edit"
-                        data={{ id: unitType.id }}
-                        api="/unit-types"
-                        method="PUT"
-                    />
-                    {unitType.deletable === 1 && (
-                        <DeleteModal
-                            api_url={`/unit-types/${unitType.id}`}
-                            keys="unit-types"
-                            confirmMessage="unit_type.delete_confirmation"
-                            buttonText="common.confirm_delete"
-                        />
-                    )}
-                </div>
-            );
-        },
+        cell: ({ row }) => <UnitTypeRowActions unitType={row.original} />,
     },
 ];
+
+function UnitTypeRowActions({ unitType }: { unitType: UnitTypeRow }) {
+    return (
+        <RowActions
+            defaultStyle="icons"
+            className="mr-3"
+            actions={[
+                {
+                    key: "edit",
+                    label: "unit_type.edit_title",
+                    icon: Edit,
+                    dialog: (state) => (
+                        <UnitTypeForm mode="edit" data={{ id: unitType.id }} api="/unit-types" method="PUT" {...state} />
+                    ),
+                },
+                deleteRowAction({
+                    visible: unitType.deletable === 1,
+                    api_url: `/unit-types/${unitType.id}`,
+                    keys: "unit-types",
+                    confirmMessage: "unit_type.delete_confirmation",
+                    buttonText: "common.confirm_delete",
+                }),
+            ]}
+        />
+    );
+}

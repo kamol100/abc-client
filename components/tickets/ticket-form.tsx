@@ -28,6 +28,9 @@ type Props = {
     omitFieldNames?: readonly TicketFieldName[];
     defaultValues?: Partial<TicketCreatePayload>;
     onClose?: () => void;
+    /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
 const EMPTY_TICKET_DEFAULT_VALUES: Partial<TicketCreatePayload> = {};
@@ -73,6 +76,8 @@ const TicketForm: FC<Props> = ({
     omitFieldNames = EMPTY_OMITTED_FIELD_NAMES,
     defaultValues = EMPTY_TICKET_DEFAULT_VALUES,
     onClose,
+    open,
+    onOpenChange,
 }) => {
     const searchParams = useSearchParams();
     const clientId = searchParams.get("client_id");
@@ -181,7 +186,9 @@ const TicketForm: FC<Props> = ({
         <MyDialog
             size="xl"
             title={mode === "create" ? "ticket.create_title" : "ticket.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             {formContent}
         </MyDialog>

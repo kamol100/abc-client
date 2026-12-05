@@ -37,6 +37,7 @@ const CompanyTable: FC = () => {
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
+        page: "companies",
         end: [
             { key: "company-import-dialog", node: <CompanyImportDialog /> },
         ],
