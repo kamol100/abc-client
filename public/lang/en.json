@@ -4963,7 +4963,9 @@
         "live_at": "{{time}} · Live",
         "back_to_live": "Back to live",
         "no_route": "No route this day",
-        "office": "Office"
+        "office": "Office",
+        "fullscreen": "Full screen",
+        "exit_fullscreen": "Exit full screen"
     },
     "map_common": {
         "tile_attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",

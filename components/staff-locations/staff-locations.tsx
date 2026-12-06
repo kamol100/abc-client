@@ -2,14 +2,17 @@
 
 import dynamic from "next/dynamic";
 import { keepPreviousData } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, Maximize, Route, Users, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { PortalLayerProvider, type PortalLayer } from "@/components/controls/portal-layer";
+import DatePicker, { type DatePickerValue } from "@/components/form/DatePicker";
 import MyButton from "@/components/my-button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissions, useSettings } from "@/context/app-provider";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
+import { useFullscreen } from "@/hooks/use-fullscreen";
 import { cn } from "@/lib/utils";
 import { parseClientMapData } from "@/components/maps/client-map-data";
 import { getSettingString, normalizeStatus, resolveMapCenter, toLatLngTuple } from "@/components/maps/map-geo";
@@ -45,6 +48,14 @@ const StaffLocationsCanvas = dynamic(() => import("@/components/staff-locations/
 const CLOCK_TICK_MS = 5000;
 const SLIDER_STEP_MS = 60_000;
 const CLIENTS_STALE_MS = 5 * 60_000;
+/** Above Leaflet's panes and controls (z-index up to 1000) in the map box. */
+const MAP_POPOVER_LAYER = "z-[1100]";
+
+/** A calendar day (YYYY-MM-DD) as a local Date, for the date picker. */
+function dayToDate(day: string): Date {
+  const [year, month, dayOfMonth] = day.split("-").map(Number);
+  return new Date(year, month - 1, dayOfMonth);
+}
 
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
@@ -72,6 +83,18 @@ export default function StaffLocations() {
   const [viewTime, setViewTime] = useState<number | null>(null);
 
   const clock = useNow();
+  const fullscreen = useFullscreen<HTMLDivElement>();
+  // Popovers (the route date calendar) open inside the map box: it may be in full screen, where body is not shown.
+  const [mapBox, setMapBox] = useState<HTMLDivElement | null>(null);
+  const fullscreenRef = fullscreen.ref;
+  const mapBoxRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      fullscreenRef.current = element;
+      setMapBox(element);
+    },
+    [fullscreenRef],
+  );
+  const portalLayer = useMemo<PortalLayer>(() => ({ container: mapBox, className: MAP_POPOVER_LAYER }), [mapBox]);
 
   const { data, isLoading, isError, dataUpdatedAt } = useApiQuery<ApiResponse<unknown>>({
     queryKey: ["staff-locations"],
@@ -287,6 +310,21 @@ export default function StaffLocations() {
     getSettingString(settings, ["company_name", "company", "name"]) ?? t("staff_location.office");
   const todayValue = toDateInputValue(nowMs);
 
+  // The route date picker shows today while the date is live ("").
+  const dateForm = useForm<{ route_date: Date | null }>({ defaultValues: { route_date: dayToDate(todayValue) } });
+  const { setValue: setDateField } = dateForm;
+  useEffect(() => {
+    setDateField("route_date", dayToDate(date || todayValue));
+  }, [date, setDateField, todayValue]);
+  const pickDate = useCallback(
+    (value: DatePickerValue) => {
+      const picked = value instanceof Date ? toDateInputValue(value.getTime()) : "";
+      setDate(picked === "" || picked >= todayValue ? "" : picked);
+      setViewTime(null);
+    },
+    [todayValue],
+  );
+
   const toggleRoute = useCallback(() => {
     setShowRoute((shown) => !shown);
     setDate("");
@@ -302,34 +340,45 @@ export default function StaffLocations() {
       ? t("staff_location.live_at", { time: formatTime(nowMs) })
       : formatTime(viewTime ?? sliderMax);
 
+  const busy = isLoading || (routesEnabled && routesQuery.isLoading) || (clientsEnabled && clientsQuery.isLoading);
+
+  /** Clients and route history switches: in the header, and on the map while it is full screen (compact: icons only on phones). */
+  const layerButtons = (compact: boolean) => (
+    <>
+      {canSeeClients ? (
+        <MyButton
+          icon={false}
+          size="sm"
+          variant={showClients ? "default" : "outline"}
+          aria-pressed={showClients}
+          aria-label={compact ? t("staff_location.clients") : undefined}
+          onClick={() => setShowClients((shown) => !shown)}
+        >
+          <Users aria-hidden />
+          <span className={cn(compact && "hidden sm:inline")}>{t("staff_location.clients")}</span>
+        </MyButton>
+      ) : null}
+      <MyButton
+        icon={false}
+        size="sm"
+        variant={showRoute ? "default" : "outline"}
+        aria-pressed={showRoute}
+        aria-label={compact ? t("staff_location.route_history") : undefined}
+        onClick={toggleRoute}
+      >
+        <Route aria-hidden />
+        <span className={cn(compact && "hidden sm:inline")}>{t("staff_location.route_history")}</span>
+      </MyButton>
+    </>
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           {t("staff_location.summary", { onDuty: onDutyIds.length, shown: staffMarkers.length })}
         </p>
-        <div className="flex flex-wrap items-center gap-2">
-          {canSeeClients ? (
-            <MyButton
-              icon={false}
-              size="sm"
-              variant={showClients ? "default" : "outline"}
-              aria-pressed={showClients}
-              onClick={() => setShowClients((shown) => !shown)}
-            >
-              {t("staff_location.clients")}
-            </MyButton>
-          ) : null}
-          <MyButton
-            icon={false}
-            size="sm"
-            variant={showRoute ? "default" : "outline"}
-            aria-pressed={showRoute}
-            onClick={toggleRoute}
-          >
-            {t("staff_location.route_history")}
-          </MyButton>
-        </div>
+        <div className="flex flex-wrap items-center gap-2">{layerButtons(false)}</div>
       </div>
 
       {isError ? (
@@ -350,75 +399,112 @@ export default function StaffLocations() {
             className="max-h-64 lg:max-h-none"
           />
 
-          {/* isolate: keeps Leaflet's z-index 400-1000 layers inside the map, under the mobile menu and navbar. */}
-          <div className="relative isolate flex min-h-[420px] flex-col">
-            <StaffLocationsCanvas
-              staff={staffMarkers}
-              routes={routeLines}
-              clients={clientMarkers}
-              center={center}
-              officeName={officeName}
-              fitKey={`${selectedKey}|${date}|${showRoute && !isLive ? "history" : "live"}`}
-              routeShown={showRoute}
-              onToggleRoute={toggleRoute}
-            />
+          {/* isolate: keeps Leaflet's z-index 400-1000 layers inside the map, under the mobile menu and navbar.
+              Full screen: the browser's own (Escape exits), or covering the window where the browser has none. */}
+          <PortalLayerProvider value={portalLayer}>
+            <div
+              ref={mapBoxRef}
+              className={cn(
+                "relative isolate flex min-h-[420px] flex-col",
+                fullscreen.active && "bg-background",
+                fullscreen.overlay && "fixed inset-0 z-[100]",
+              )}
+            >
+              <StaffLocationsCanvas
+                className={cn(fullscreen.active && "rounded-none border-0")}
+                staff={staffMarkers}
+                routes={routeLines}
+                clients={clientMarkers}
+                center={center}
+                officeName={officeName}
+                fitKey={`${selectedKey}|${date}|${showRoute && !isLive ? "history" : "live"}`}
+                routeShown={showRoute}
+                onToggleRoute={toggleRoute}
+              />
 
-            {showRoute ? (
-              <div className="absolute inset-x-3 bottom-3 z-[1000] mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2 shadow-md">
-                <Input
-                  type="date"
-                  value={date || todayValue}
-                  max={todayValue}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setDate(value === "" || value >= todayValue ? "" : value);
-                    setViewTime(null);
-                  }}
-                  aria-label={t("staff_location.date")}
-                  className="h-8 w-auto"
-                />
-                <input
-                  type="range"
-                  min={sliderMin}
-                  max={sliderMax}
-                  step={SLIDER_STEP_MS}
-                  value={sliderValue}
-                  disabled={!timeRange || sliderMax <= sliderMin}
-                  onChange={(event) => {
-                    const value = Number(event.target.value);
-                    setViewTime(value >= sliderMax ? null : value);
-                  }}
-                  aria-label={t("staff_location.time")}
-                  className="h-8 min-w-24 flex-1 accent-primary"
-                />
-                <span className={cn("min-w-24 text-right text-xs font-semibold tabular-nums", isLive && timeRange && "text-primary")}>
-                  {timeLabel}
-                </span>
-                <MyButton
-                  icon={false}
-                  size="sm"
-                  variant="outline"
-                  className={cn(isLive && "invisible")}
-                  onClick={() => {
-                    setDate("");
-                    setViewTime(null);
-                  }}
+              {showRoute ? (
+                <div className="absolute inset-x-3 bottom-3 z-[1000] mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2 shadow-md">
+                  <FormProvider {...dateForm}>
+                    <DatePicker
+                      name="route_date"
+                      className="w-36"
+                      clearable={false}
+                      disabledDays={{ after: dayToDate(todayValue) }}
+                      onValueChange={pickDate}
+                    />
+                  </FormProvider>
+                  <input
+                    type="range"
+                    min={sliderMin}
+                    max={sliderMax}
+                    step={SLIDER_STEP_MS}
+                    value={sliderValue}
+                    disabled={!timeRange || sliderMax <= sliderMin}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      setViewTime(value >= sliderMax ? null : value);
+                    }}
+                    aria-label={t("staff_location.time")}
+                    className="h-8 min-w-24 flex-1 accent-primary"
+                  />
+                  <span className={cn("min-w-24 text-right text-xs font-semibold tabular-nums", isLive && timeRange && "text-primary")}>
+                    {timeLabel}
+                  </span>
+                  <MyButton
+                    icon={false}
+                    size="sm"
+                    variant="outline"
+                    className={cn(isLive && "invisible")}
+                    onClick={() => {
+                      setDate("");
+                      setViewTime(null);
+                    }}
+                  >
+                    {t("staff_location.back_to_live")}
+                  </MyButton>
+                </div>
+              ) : null}
+
+              <div className="absolute right-3 top-3 z-[1000] flex items-center gap-2">
+                {/* Fixed slot: the buttons next to it do not move while data loads. */}
+                <div
+                  role="status"
+                  className={cn(
+                    "pointer-events-none rounded-md border border-border bg-card p-1.5 shadow-sm",
+                    !busy && "invisible",
+                  )}
                 >
-                  {t("staff_location.back_to_live")}
-                </MyButton>
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden />
+                  <span className="sr-only">{busy ? t("staff_location.loading") : ""}</span>
+                </div>
+                {fullscreen.active ? layerButtons(true) : null}
+                {fullscreen.active ? (
+                  <MyButton
+                    icon={false}
+                    size="sm"
+                    variant="outline"
+                    className="w-8 px-0"
+                    aria-label={t("staff_location.exit_fullscreen")}
+                    onClick={fullscreen.exit}
+                  >
+                    <X aria-hidden />
+                  </MyButton>
+                ) : (
+                  <MyButton
+                    icon={false}
+                    size="sm"
+                    variant="outline"
+                    className="w-8 px-0"
+                    aria-label={t("staff_location.fullscreen")}
+                    tooltip={t("staff_location.fullscreen")}
+                    onClick={fullscreen.enter}
+                  >
+                    <Maximize aria-hidden />
+                  </MyButton>
+                )}
               </div>
-            ) : null}
-
-            {(isLoading || (routesEnabled && routesQuery.isLoading) || (clientsEnabled && clientsQuery.isLoading)) && (
-              <div
-                className="pointer-events-none absolute right-3 top-3 z-[1000] rounded-md border border-border bg-card p-1.5 shadow-sm"
-                aria-live="polite"
-                aria-label={t("staff_location.loading")}
-              >
-                <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              </div>
-            )}
-          </div>
+            </div>
+          </PortalLayerProvider>
         </div>
       )}
     </div>

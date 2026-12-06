@@ -4963,7 +4963,9 @@
         "live_at": "{{time}} · লাইভ",
         "back_to_live": "লাইভে ফিরুন",
         "no_route": "এই দিনে কোনো রুট নেই",
-        "office": "অফিস"
+        "office": "অফিস",
+        "fullscreen": "পূর্ণ স্ক্রিন",
+        "exit_fullscreen": "পূর্ণ স্ক্রিন থেকে বের হন"
     },
     "map_common": {
         "tile_attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
