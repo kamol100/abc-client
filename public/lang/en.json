@@ -4341,6 +4341,11 @@
         }
     },
     "fund_transaction": {
+        "transfer_pair": {
+            "linked": "Linked fund transfer",
+            "to": "to {{fund}} · {{id}}",
+            "from": "from {{fund}} · {{id}}"
+        },
         "title_plural": "Fund Transactions",
         "tns_id": {
             "label": "ID"

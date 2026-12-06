@@ -4341,6 +4341,11 @@
         }
     },
     "fund_transaction": {
+        "transfer_pair": {
+            "linked": "লিংক করা ফান্ড ট্রান্সফার",
+            "to": "প্রাপক {{fund}} · {{id}}",
+            "from": "প্রেরক {{fund}} · {{id}}"
+        },
         "title_plural": "ফান্ড ট্রানজেকশন",
         "tns_id": {
             "label": "আইডি"

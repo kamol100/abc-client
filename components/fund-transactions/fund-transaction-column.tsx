@@ -12,7 +12,13 @@ import { RowActions, type RowAction } from "@/components/data-table/row-actions/
 import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import { chainDeleteRowAction } from "@/components/wallets/chain-delete-row-action";
 import { ExpenseTransactionDeleteModal } from "@/components/fund-transactions/expense-transaction-delete-modal";
-import { FundTransactionRow } from "./fund-transaction-type";
+import {
+  TransferBracket,
+  TransferPairLine,
+  transferNeighbor,
+  type TransferNeighbor,
+} from "@/components/fund-transactions/fund-transfer-link";
+import { FundTransactionRow } from "@/components/fund-transactions/fund-transaction-type";
 import DisplayCount from "../display-count";
 
 const TYPE_BADGE_STYLES: Record<string, string> = {
@@ -66,16 +72,23 @@ const FundTransactionActions = ({ row }: { row: FundTransactionRow }) => {
 };
 
 const TransactionTypeCell = ({
-  transactionType,
+  row,
+  neighbor,
 }: {
-  transactionType: FundTransactionRow["transaction_type"];
+  row: FundTransactionRow;
+  neighbor: TransferNeighbor;
 }) => {
   const { t } = useTranslation();
+  const transactionType = row.transaction_type;
   const key = `fund_transaction.transaction_type.options.${transactionType}`;
   return (
-    <Badge className={cn(TYPE_BADGE_STYLES[transactionType])}>
-      {t(key)}
-    </Badge>
+    <>
+      <Badge className={cn(TYPE_BADGE_STYLES[transactionType])}>
+        {t(key)}
+      </Badge>
+      {/* The bracket shows the other row when it is right next to this one. */}
+      {row.transfer_pair && !neighbor && <TransferPairLine pair={row.transfer_pair} />}
+    </>
   );
 };
 
@@ -83,6 +96,20 @@ export const getFundTransactionColumns = (
   showFundColumn = true
 ): ColumnDef<FundTransactionRow>[] => {
   const columns: ColumnDef<FundTransactionRow>[] = [
+    {
+      // The bracket joining the two rows of a fund transfer.
+      id: "transfer_link",
+      header: () => null,
+      cell: ({ row, table }) => (
+        <TransferBracket
+          neighbor={transferNeighbor(row, table)}
+          direction={row.original.transfer_pair?.direction}
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+      meta: { className: "relative w-6 min-w-6 p-0" },
+    },
     {
       accessorKey: "tns_id",
       header: ({ column }) => (
@@ -127,8 +154,8 @@ export const getFundTransactionColumns = (
           title="fund_transaction.transaction_type.label"
         />
       ),
-      cell: ({ row }) => (
-        <TransactionTypeCell transactionType={row.original.transaction_type} />
+      cell: ({ row, table }) => (
+        <TransactionTypeCell row={row.original} neighbor={transferNeighbor(row, table)} />
       ),
       enableSorting: false,
     },
