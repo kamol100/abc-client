@@ -31,6 +31,14 @@ export const BkashPaymentRowSchema = z
       })
       .nullable()
       .optional(),
+    /** The reseller the payment belongs to; the payer of a reseller's own wallet recharge. */
+    reseller: z
+      .object({
+        id: z.string(),
+        name: z.string().nullable().optional(),
+      })
+      .nullable()
+      .optional(),
     merchant_invoice_number: z.string().nullable().optional(),
     error: z.string().nullable().optional(),
     note: z.string().nullable().optional(),
