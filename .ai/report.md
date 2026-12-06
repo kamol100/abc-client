@@ -1,3 +1,17 @@
+## Remove payment methods and departments (backend, web, mobile) — 2026-12-06
+
+Uncommitted on `chore/remove-payment-methods-departments` in all three repos (isp-backend, shadcn-client, isptik-mobile). Investigation first: neither feature was used. No table pointed at either one; the "payment method" on receipts, invoices and the `{{payment_method}}` SMS placeholder comes from the fund or wallet, not this table. The one real dependency was bKash.
+
+- Backend: deleted both controllers, requests, resources, models, `PaymentMethodFactory`, `PaymentMethodSeeder`, `DepartmentSeeder`, the dead expense filter `PaymentMethodId` (no such column on `expenses`), their routes (CRUD + `dropdown.payment.methods`, `dropdown.departments`), seeding in `CompanyConfigJob`, `LookupDataSeeder` and demo `TenantSeeder`/`DemoData`, the reseller export/purge entries, and the 10 permission names in `UpdatePermission`, `PermissionSeeder`, `RolesPermissionsSeeder`, `RolePermissionAssignmentSeeder`, `FeatureSeeder`. `CLAUDE.md` route table and `.phpstorm.meta.php` updated.
+- bKash: `BkashController::create` no longer looks for a `payment_methods` row named like "bkash". It now checks first that whoever bills the client has an active bKash payment gateway with every credential (`BkashGateway::credentials`), the same check that already ran later; message unchanged ("bKash setting not done yet correctly!"). `BkashWalletRecharge` checks the bKash fund; only its message changed from "Baksh payment method not created yet!" to "The bKash fund is not set up yet."
+- Migration `2026_12_10_100000_drop_payment_methods_and_departments_tables` drops both tables (down recreates them empty).
+- Web: removed the two group-icon aliases in `components/permissions/permission-group-icons.ts` and the 10 names from `content/help/permission-catalog.json` (by hand: regenerating it pulled ~60 unrelated changes, so the checked copy has drifted from the backend; left for a separate task).
+- Mobile: removed the two Back office → Lists and settings items (`catalog.dart`), their labels in `app_en.arb` / `app_bn.arb` (generated files rebuilt), and their mock data in `tool/mock_api.mjs`.
+
+Checks: backend `php artisan test` (SQLite) 3912 passed, including new `RemovedPaymentMethodsDepartmentsTest` (tables gone, no routes, `update:permission` deletes the old permissions and role grants); tests that created payment methods for bKash now pass without them. Pint passes on changed files except `LookupDataSeeder.php`, which already failed before this change. Web `scripts/ai/check`: typecheck + 2029 unit tests pass; `scripts/check-help-content.mjs` ok. Mobile: `flutter test` 503 passed, `flutter analyze` no errors or warnings.
+
+Needs, after merge (approval each): `php artisan migrate` and `php artisan update:permission` locally and on production. Not done: browser and device check. Not committed.
+
 ## Row actions setting: menu or icons per list page — 2026-12-05
 
 Uncommitted on `feat/row-actions-style` (frontend only; the API stores company settings as open key/value, so no backend change or migration). Prototype approved the same day: https://claude.ai/artifact/MzZw9F1CYTcJS3UpX9ANz8
