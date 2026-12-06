@@ -23,6 +23,21 @@ export const FundRefSchema = z
   })
   .passthrough();
 
+/**
+ * The other row of a fund transfer. A transfer is written as two rows that point at each
+ * other: "transfer" on the sending fund (direction "out") and "deposit" on the receiving
+ * fund (direction "in").
+ */
+export const TransferPairSchema = z
+  .object({
+    /** The other row's id (its uuid, as the list's `id`). */
+    id: z.union([z.string(), z.number()]),
+    tns_id: z.string().nullable().optional(),
+    direction: z.enum(["in", "out"]),
+    fund: FundRefSchema.nullable().optional(),
+  })
+  .passthrough();
+
 export const FundTransactionRowSchema = z
   .object({
     id: z.coerce.number(),
@@ -36,6 +51,8 @@ export const FundTransactionRowSchema = z
     fund: FundRefSchema.nullable().optional(),
     /** Set for the deposit of an advance payment: deleting it deletes these too. */
     linked: LinkedPaymentChainSchema.nullable().optional(),
+    /** Set on both rows of a fund transfer: the other row. */
+    transfer_pair: TransferPairSchema.nullable().optional(),
     /** Staff who made the transaction; can differ from the fund's owner. */
     transaction_by: z
       .object({ id: z.coerce.number(), name: z.string() })
@@ -86,6 +103,7 @@ export const FundTransactionFormSchema = z
   });
 
 export type FundRef = z.infer<typeof FundRefSchema>;
+export type TransferPair = z.infer<typeof TransferPairSchema>;
 export type FundTransactionType = z.infer<typeof FundTransactionTypeSchema>;
 export type FundTransactionRow = z.infer<typeof FundTransactionRowSchema>;
 

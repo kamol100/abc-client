@@ -1,3 +1,14 @@
+## Fund transfer link on the fund transactions list (backend, web) — 2026-12-06
+
+Uncommitted on `feat/fund-transfer-link` in isp-backend and shadcn-client. User picked option B of four prototypes (canvas https://claude.ai/artifact/7hVrzTQEsXW9bPuvnz1e35): a bracket in a left gutter joins the two rows of a transfer.
+
+- A transfer is two rows that already point at each other through `transfer_id` ("transfer" on the sending fund, "deposit" on the receiving fund). Backend: `FundTransaction::transferPair()` (belongsTo self on `transfer_id`) replaces `transfer()`, which loaded a Staff by `transfer_by` (a fund id), so the old `transfer` field in the list was wrong data; nothing read it (web, mobile). `FundTransactionResource` now sends `transfer_pair: { id (uuid), tns_id, direction: in|out, fund: {id, name} }` or null. `index`, `show` and `getFundTransactions` eager-load `transferPair.fund`.
+- Web: new `components/fund-transactions/fund-transfer-link.tsx`. `transferNeighbor` looks for the other row right above or below in the rows on screen; `TransferBracket` draws the half-bracket in a new first column (`transfer_link`, 24 px, not hideable), with a round arrow badge on the line between the rows pointing the way the money went. When the other row is not next to it (filtered to one fund, another row in between, page break), `TransferPairLine` under the Type badge says "to Bank · TNS-0048" / "from bKash · TNS-0047". Colors from `--warning` / `--warning-foreground`. Keys `fund_transaction.transfer_pair.*` in en and bn.
+
+Checks: backend `php artisan test tests/Feature/FundTransactionControllerTest.php` 49 passed (2 new: both legs list each other with direction and fund; a non-transfer row has `transfer_pair: null`). Pint passes on the changed app files; the test file already failed Pint before this change. Web `scripts/ai/check`: typecheck + 2041 unit tests pass (5 new in `tests/unit/fund-transactions/fund-transfer-link.test.tsx`). Browser (Playwright, local cp tenant, 1366×820 light and dark, 390×780): the real API rows carry `transfer_pair`; there are no transfers in local data, so the list response was swapped in the browser for one with an adjacent pair and a pair split by another row: one bracket with its arrow on the adjacent pair, "from/to" lines on the split pair, no page errors, row heights unchanged for rows that are not transfers. No local data was written. Not checked: a real transfer created through the form, the per-fund view (`/funds/{id}` transactions dialog).
+
+Needs: merge (approval). No migration, no permission change.
+
 ## Staff location feedback: full-screen map, "no signal" fix, mobile location access — 2026-12-06
 
 Uncommitted on `feat/staff-map-fullscreen` (web), `fix/staff-location-clock` (backend), `feat/location-access-button` (mobile). User decisions: repair the times already saved on production; the mobile button is for all staff.
