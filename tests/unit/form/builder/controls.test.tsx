@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DateInput } from "@/components/controls/date-input";
 import { DateRangeInput } from "@/components/controls/date-range-input";
+import { PortalLayerProvider } from "@/components/controls/portal-layer";
 import { SelectBox } from "@/components/controls/select-box";
 import { stubBrowserApis } from "./harness";
 
@@ -91,6 +92,25 @@ describe("controls without a form", () => {
             expect(onChange).toHaveBeenCalledTimes(1);
             const picked = onChange.mock.calls[0][0] as Date;
             expect([picked.getFullYear(), picked.getMonth(), picked.getDate()]).toEqual([2026, 9, 21]);
+        });
+
+        // পূর্ণ স্ক্রিনের ম্যাপের মতো কোনো অংশ পোর্টাল লেয়ার দিলে ক্যালেন্ডার সেই অংশের ভেতরেই খোলে, পেজের body-তে নয়।
+        it("Open the calendar inside a portal layer: the calendar renders in that region with its stacking class", async () => {
+            const region = document.createElement("div");
+            document.body.appendChild(region);
+            render(
+                <PortalLayerProvider value={{ container: region, className: "z-[1100]" }}>
+                    <DateInput id="route_date" value="2026-10-10" onChange={vi.fn()} onClear={vi.fn()} />
+                </PortalLayerProvider>,
+            );
+            const user = userEvent.setup();
+
+            await user.click(screen.getByRole("button", { name: "10/10/2026" }));
+
+            const day = screen.getByRole("button", { name: /October 21st, 2026/ });
+            expect(region.contains(day)).toBe(true);
+            expect(region.querySelector(".z-\\[1100\\]")).not.toBeNull();
+            region.remove();
         });
 
         // ফর্মের ইনপুট ও অবস্থা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «calls onClear from the clear button, and has none when empty»।

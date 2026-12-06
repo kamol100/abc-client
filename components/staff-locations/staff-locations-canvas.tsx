@@ -122,6 +122,19 @@ function FitToStaff({ fitKey, positions, center }: { fitKey: string; positions: 
   return null;
 }
 
+/** Leaflet only measures itself on window resize: redraw when the box changes (full screen, panel resize). */
+function FollowContainerSize() {
+  const map = useMap();
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+
+  return null;
+}
+
 export default function StaffLocationsCanvas({
   staff,
   routes,
@@ -153,6 +166,7 @@ export default function StaffLocationsCanvas({
             attribution={t("map_common.tile_attribution")}
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          <FollowContainerSize />
           <FitToStaff fitKey={fitKey} positions={staff.map((marker) => marker.position)} center={center} />
 
           <CircleMarker center={center} radius={9} pathOptions={{ color: "#111827", fillColor: "#111827", fillOpacity: 1 }}>
