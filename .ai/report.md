@@ -1,3 +1,14 @@
+## bKash payments: reseller name on a reseller's wallet recharge (backend, web) — 2026-12-06
+
+Uncommitted on `feat/bkash-payment-reseller-name` in isp-backend and shadcn-client.
+
+- A wallet recharge from a reseller's panel has no client, so the Paid by column fell back to the bKash number. The payment already stores `reseller_id`; nothing loaded it. Backend: `BkashPayment::reseller()`, eager-loaded in `BkashPaymentController::index` (without global scopes, as `client` is, since the model has no tenant scope and `visibleTo` is the boundary), and `BkashPaymentResource` sends `reseller: {id (uuid), name}` or null.
+- Web: `PayerCell` in `bkash-payment-column.tsx`: client name + PPPoE name (unchanged); else reseller name with the bKash number under it; else the number alone (a company's own recharge). `reseller` added to `BkashPaymentRowSchema`.
+
+Checks: backend `tests/Feature/BkashCheckoutTest.php` 22 passed (new: the company list names the reseller on its recharge, null on a company row); Pint passes on the changed app files. Web `scripts/ai/check`: typecheck + 2046 unit tests pass (3 new in `tests/unit/bkash-payment/bkash-payment-payer.test.tsx`). Browser (Playwright, local cp tenant, 1366×820 and 390×780): no local bKash rows, so the list response was swapped in the browser for a reseller recharge, a client payment and a company recharge; each row showed as above, no page errors. Not checked: a real reseller recharge.
+
+Needs: commit and merge (approval). No migration or permission change.
+
 ## Mobile client view: refresh button on the Client MAC row — 2026-12-06
 
 Uncommitted on `feat/router-mac-refresh` in isptik-mobile (mobile only; the web button is already on master).
