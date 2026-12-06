@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ClientRouterInfo, { ClientConnectionStatus, ClientIpPingButton } from "@/components/clients/client-router-info";
 import { ClientRow } from "@/components/clients/client-type";
+import { toast } from "react-toastify";
 
 const useFetch = vi.hoisted(() => vi.fn());
 
@@ -373,5 +374,61 @@ describe("Client connection status offline", () => {
         const offline = await screen.findByLabelText("client.basic_view.is_online: client.basic_view.offline");
         expect(offline.querySelector("svg.lucide-wifi-off")).not.toBeNull();
         expect(offline.className).toContain("theme-badge-danger-solid");
+    });
+});
+
+describe("ClientRouterInfo refresh", () => {
+    beforeEach(() => {
+        useFetch.mockReset();
+        vi.mocked(toast.error).mockClear();
+    });
+
+    function renderWithAnswers(answers: unknown[]) {
+        let call = 0;
+        useFetch.mockImplementation(async ({ url }: { url: string }) => {
+            if (!url.includes("client-router-info")) return { success: true, data: null };
+            const answer = answers[Math.min(call, answers.length - 1)];
+            call += 1;
+            return answer;
+        });
+        render(
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+                <ClientRouterInfo client={client} />
+            </QueryClientProvider>,
+        );
+    }
+
+    // রিফ্রেশ বোতামে চাপলে মাইক্রোটিক থেকে আবার পড়ে নতুন রাউটার ম্যাক ও রাউটারের ব্র্যান্ড দেখায় কি না যাচাই করি।
+    it("Client router info - refresh clicked: reads MikroTik again and shows the new router MAC and brand", async () => {
+        renderWithAnswers([
+            { success: true, data: { user_mac_address: "AA:AA:AA:00:00:01", client_router: "Tenda" } },
+            { success: true, data: { user_mac_address: "BB:BB:BB:00:00:02", client_router: "TP-Link" } },
+        ]);
+        const user = userEvent.setup();
+
+        expect(await screen.findByText("AA:AA:AA:00:00:01")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "client.basic_view.router_info_refresh" }));
+
+        expect(await screen.findByText("BB:BB:BB:00:00:02")).toBeInTheDocument();
+        expect(screen.getByText("TP-Link")).toBeInTheDocument();
+        expect(screen.queryByText("Tenda")).toBeNull();
+        expect(routerCalls()).toHaveLength(2);
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    // রিফ্রেশ ব্যর্থ হলে আগের ম্যাক দেখানো থাকে এবং ত্রুটির বার্তা আসে কি না যাচাই করি।
+    it("Client router info - refresh fails: keeps the last router MAC and shows an error", async () => {
+        renderWithAnswers([
+            { success: true, data: { user_mac_address: "AA:AA:AA:00:00:01", client_router: "Tenda" } },
+            { success: false, message: "Client is offline" },
+        ]);
+        const user = userEvent.setup();
+
+        expect(await screen.findByText("AA:AA:AA:00:00:01")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "client.basic_view.router_info_refresh" }));
+
+        await waitFor(() => expect(toast.error).toHaveBeenCalledWith("client.basic_view.router_info_refresh_failed"));
+        expect(screen.getByText("AA:AA:AA:00:00:01")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "client.basic_view.router_info_refresh" })).toBeEnabled();
     });
 });

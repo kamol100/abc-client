@@ -1,3 +1,14 @@
+## Client view: refresh button on the Router Mac row — 2026-12-06
+
+Uncommitted on `feat/router-mac-refresh` (web only).
+
+- Cause: the API reads the MAC live from MikroTik on every call (`/ppp/active` caller-id, or the PPP secret's last caller-id when offline; `client_router` is the brand from that MAC). The view kept the answer it had: `client-router-info` has a 30 s stale time and is not refetched while the view stays open, so a changed router kept showing the old MAC and brand.
+- `components/clients/client-router-info.tsx`: new `RouterInfoRefreshButton` (ghost, 28 px, `-my-0.5` so the 36 px row keeps its height) after the Router Mac value. It refetches the router-info query, so MAC, Router Name, IP, uptime and last logout all update. The old values stay while fetching; only the icon spins and the button is disabled. A failed read shows a toast and keeps the last values. Keys `client.basic_view.router_info_refresh` and `router_info_refresh_failed` in en and bn.
+
+Checks: `scripts/ai/check`: typecheck + 2043 unit tests pass (2 new in `tests/unit/clients/client-router-info.test.tsx`: refresh shows the new MAC and brand; a failed refresh keeps the old MAC and shows the error). Browser (Playwright, local cp tenant, client view page, 1366×820 and 390×780; local MikroTik is not reachable, so the router-info answer was stubbed in the browser with a different MAC on the second read): the click makes a second request, the icon spins, the old MAC stays until the new one arrives, the new MAC and brand show, row height 36 px before/during/after (same as the IP row), no scroll change, no page errors. Not checked: a real MikroTik, the modal and drawer client views.
+
+Needs: commit and merge (approval).
+
 ## Fund transfer link on the fund transactions list (backend, web) — 2026-12-06
 
 Uncommitted on `feat/fund-transfer-link` in isp-backend and shadcn-client. User picked option B of four prototypes (canvas https://claude.ai/artifact/7hVrzTQEsXW9bPuvnz1e35): a bracket in a left gutter joins the two rows of a transfer.
