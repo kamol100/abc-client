@@ -297,6 +297,7 @@
     "staffs.access",
     "staffs.create",
     "staffs.delete",
+    "staffs.duty-start-end",
     "staffs.edit",
     "staffs.image.remove",
     "staffs.image.show",

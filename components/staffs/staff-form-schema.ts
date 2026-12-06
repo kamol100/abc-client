@@ -24,7 +24,7 @@ export const staffImageFields = [
 
 type Props = {
   mode?: "create" | "edit";
-  /** Shows the "Location tracking" switch: only for viewers with `staffs.location-tracking`. */
+  /** Shows the "Location tracking" switch and the duty hours: only for viewers with `staffs.location-tracking`. */
   canSetLocationTracking?: boolean;
 };
 
@@ -177,6 +177,18 @@ export const StaffFormSchema = ({ mode = "create", canSetLocationTracking = fals
           type: "switch",
           name: "location_tracking",
           label: { labelText: "staff.location_tracking.label" },
+          permission: canSetLocationTracking,
+        },
+        {
+          type: "time",
+          name: "duty_start_time",
+          label: { labelText: "staff.duty_start_time.label", tooltip: "staff.duty_hours.tooltip" },
+          permission: canSetLocationTracking,
+        },
+        {
+          type: "time",
+          name: "duty_end_time",
+          label: { labelText: "staff.duty_end_time.label", tooltip: "staff.duty_hours.tooltip" },
           permission: canSetLocationTracking,
         },
         {

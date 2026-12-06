@@ -2,6 +2,9 @@ import { z } from "zod";
 import { optionalDateOnly } from "@/lib/validations/date-fields";
 import { requiredBdMobile } from "@/lib/phone";
 
+/** A time of day, "HH:mm". */
+const DUTY_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 const RoleRefSchema = z.object({
   id: z.coerce.number(),
   name: z.string(),
@@ -56,6 +59,8 @@ export const StaffRowSchema = z.object({
   social_media_address: z.string().nullable().optional(),
   status: z.coerce.string().default("active"),
   location_tracking: z.boolean().nullable().optional(),
+  duty_start_time: z.string().nullable().optional(),
+  duty_end_time: z.string().nullable().optional(),
   salary_day: z.string().nullable().optional(),
   salary_generation_type: z.string().nullable().optional(),
   roles: z.array(RoleRefSchema).nullable().optional(),
@@ -92,6 +97,9 @@ export const StaffFormSchema = z.object({
   gender: z.string().min(1, { message: "staff.gender.errors.required" }).default("male"),
   status: z.coerce.string().default("active"),
   location_tracking: z.boolean().optional().default(false),
+  // Duty hours, "HH:mm" on the ISP's clock. An end at or before the start is on the next day.
+  duty_start_time: z.string().regex(DUTY_TIME, { message: "staff.duty_hours.errors.invalid" }).default("07:00"),
+  duty_end_time: z.string().regex(DUTY_TIME, { message: "staff.duty_hours.errors.invalid" }).default("00:00"),
   present_address: z.string().nullable().optional().default(""),
   permanent_address: z.string().nullable().optional().default(""),
   job_experience: z.string().nullable().optional().default(""),

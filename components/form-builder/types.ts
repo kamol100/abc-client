@@ -89,8 +89,11 @@ type BaseFieldConfig = {
 };
 
 export type TextFieldConfig = BaseFieldConfig & {
-    /** "tel": a Bangladeshi mobile number; phone keypad, and a typed +88 is removed on blur. */
-    type: "text" | "email" | "password" | "number" | "tel";
+    /**
+     * "tel": a Bangladeshi mobile number; phone keypad, and a typed +88 is removed on blur.
+     * "time": a time of day, sent as "HH:mm".
+     */
+    type: "text" | "email" | "password" | "number" | "tel" | "time";
     watchForFilter?: boolean;
     /**
      * Inside a field array: the key the API uses for this value when it differs from
