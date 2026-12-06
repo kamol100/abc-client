@@ -1,3 +1,16 @@
+## Mobile client view: refresh button on the Client MAC row — 2026-12-06
+
+Uncommitted on `feat/router-mac-refresh` in isptik-mobile (mobile only; the web button is already on master).
+
+- On the phone the web's "Router Mac" (`user_mac_address`, the client's own router) is the **Client MAC** row; the phone's "Router MAC" row is the MikroTik's own MAC (`router_mac_address`), which does not change when a client swaps routers. So the button sits on the Client MAC row. It reloads the session (`/client-online-status/{id}`, read live from MikroTik): Client MAC, Router name (brand), IP and uptime all update.
+- `client_view_page.dart`: `_SessionRefreshButton` (44×44, spinner in place of the icon while reading, disabled meanwhile). Old values stay during the read. `core/widgets/common.dart`: `InfoRow` gained an optional `trailing` widget; the row's top and bottom padding goes to it.
+- `AdminRepository.onlineStatus` threw nothing before: any error became "no session", so a failed refresh would have blanked the card. It now rethrows connection and server errors (an offline answer still gives no session), so `LoadCubit` keeps the values on screen and the button shows "Could not read the router from MikroTik. Showing the last values." The two users (client view, line check) draw a failed load like no session, as before.
+- Strings `refreshFromMikrotik`, `routerInfoRefreshFailed` in en and bn; generated localizations rebuilt.
+
+Checks: `flutter test` 521 passed (2 new in `test/client_view_test.dart`: refresh shows the new MAC and router name; a failed refresh keeps both and shows the message). `flutter analyze` on the changed folders: no errors or warnings (13 deprecation infos, the same before). Not done: device check.
+
+Needs: commit and merge (approval).
+
 ## Client view: refresh button on the Router Mac row — 2026-12-06
 
 Uncommitted on `feat/router-mac-refresh` (web only).
