@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import StaffFormSchema, { staffImageFields } from "@/components/staffs/staff-form-schema";
+import { StaffFormSchema as StaffSchema } from "@/components/staffs/staff-type";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -72,5 +73,45 @@ describe("StaffFormSchema", () => {
     });
     expect(find(false)).toMatchObject({ permission: false });
     expect(find()).toMatchObject({ permission: false });
+  });
+
+  // ডিউটির শুরু ও শেষ সময় শুধু ট্র্যাকিং অনুমতি থাকলে টাইম ইনপুট হিসেবে দেখা যায় কি না যাচাই করি।
+  it("Staff form schema: shows the duty start and end time fields only with the tracking permission", () => {
+    const fields = (canSetLocationTracking: boolean) =>
+      StaffFormSchema({ canSetLocationTracking })
+        .flatMap((section) => section.form)
+        .filter((field) => field.name === "duty_start_time" || field.name === "duty_end_time");
+
+    expect(fields(true)).toMatchObject([
+      { type: "time", name: "duty_start_time", label: { labelText: "staff.duty_start_time.label" }, permission: true },
+      { type: "time", name: "duty_end_time", label: { labelText: "staff.duty_end_time.label" }, permission: true },
+    ]);
+    expect(fields(false).map((field) => field.permission)).toEqual([false, false]);
+  });
+});
+
+describe("Staff form validation: duty hours", () => {
+  const base = { name: "Rakib Hasan", phone: "01711111111", gender: "male" };
+
+  // নতুন স্টাফে ডিউটি সময় না দিলে ০৭:০০ থেকে ০০:০০ ধরা হয় কি না যাচাই করি।
+  it("Staff form validation: fills duty hours 07:00 to 00:00 when none are given", () => {
+    const parsed = StaffSchema.parse(base);
+
+    expect(parsed.duty_start_time).toBe("07:00");
+    expect(parsed.duty_end_time).toBe("00:00");
+  });
+
+  // ভুল সময় দিলে ডিউটি সময়ের ভুল বার্তা আসে কি না যাচাই করি।
+  it("Staff form validation: rejects a duty time that is not HH:mm", () => {
+    const result = StaffSchema.safeParse({ ...base, duty_start_time: "25:00", duty_end_time: "7pm" });
+
+    expect(result.success).toBe(false);
+    const messages = result.success ? [] : result.error.issues.map((issue) => `${issue.path.join(".")}:${issue.message}`);
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        "duty_start_time:staff.duty_hours.errors.invalid",
+        "duty_end_time:staff.duty_hours.errors.invalid",
+      ]),
+    );
   });
 });

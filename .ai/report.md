@@ -1,3 +1,17 @@
+## Duty start/end permission and duty hours (backend, web, mobile) — 2026-12-06
+
+Uncommitted on `feat/duty-schedule` in all three repos. User decisions: staff without the permission go on duty by themselves when the app is opened (or comes back to the front) inside their hours, with no background-location permission; staff with the permission keep the switch, and their own end time replaces the fixed 22:00 cut-off.
+
+- New permission `staffs.duty-start-end` (hr feature; company and reseller Admin roles get it from `update:permission`, other roles only when granted). Without it, `POST /staff-duty/start` and `/end` answer 403.
+- Staff duty hours: migration `2026_12_11_100000_add_duty_hours_to_staffs_table` adds `duty_start_time` (default 07:00) and `duty_end_time` (default 00:00 = midnight). An end at or before the start is on the next day. `App\Services\StaffLocation\DutyHours` works out the windows on the ISP clock.
+- `GET /staff-duty` and `POST /staff-duty/locations` open the duty for a tracked staff member without the permission when the hours have begun (`DutyService::scheduled`). Any open duty past the end of the hours ends at the end time (`END_AUTO`), both on the next request and in `staff-duty:auto-end`, which now runs every five minutes per staff member instead of hourly against `config('staff_location.auto_end_time')` (removed). The response gains `can_start_end`, `duty_hours`, `duty.ends_at` and `next_start_at`; `auto_end_time` is gone.
+- Staff form (web): "Duty starts" / "Duty ends" time inputs next to the location tracking switch, for viewers with `staffs.location-tracking`; the API drops the fields for anyone else. The form builder's text field accepts `type: "time"`.
+- Mobile: without the permission the duty card shows "Duty hours 7:00 AM – 12:00 AM" with no switch and no dialog. Refreshing (app open, back to the front, or a timer at the next start) starts sharing, asking for location access first. Signing out stops sharing without ending the duty. The notification reads "You are on duty until …".
+
+Checks: backend full suite 3917 passed (6 new duty-hours tests; the manual-duty tests now grant the permission). Pint passes on changed files except `app/Models/Staff.php`, which already failed before. Web `scripts/ai/check`: typecheck + 2032 tests pass (the staff payload snapshot gained the two fields), help check ok. Mobile `flutter test` 515 passed, analyzer clean.
+
+Needs (approval each): `php artisan migrate` and `php artisan update:permission`, locally and on production. Not done: browser and phone check. Not committed.
+
 ## Remove payment methods and departments (backend, web, mobile) — 2026-12-06
 
 Uncommitted on `chore/remove-payment-methods-departments` in all three repos (isp-backend, shadcn-client, isptik-mobile). Investigation first: neither feature was used. No table pointed at either one; the "payment method" on receipts, invoices and the `{{payment_method}}` SMS placeholder comes from the fund or wallet, not this table. The one real dependency was bKash.

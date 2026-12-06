@@ -1035,6 +1035,18 @@
         "location_tracking": {
             "label": "Location tracking (staff app)"
         },
+        "duty_start_time": {
+            "label": "Duty starts"
+        },
+        "duty_end_time": {
+            "label": "Duty ends"
+        },
+        "duty_hours": {
+            "tooltip": "Location tracking: staff who cannot start and end duty themselves are on duty between these times. A duty still open at the end time ends then. An end at or before the start is the next day.",
+            "errors": {
+                "invalid": "Enter a time like 07:00"
+            }
+        },
         "name": {
             "label": "Name",
             "placeholder": "Enter name",
