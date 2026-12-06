@@ -1970,6 +1970,8 @@
             "usage_unavailable": "পাওয়া যায়নি",
             "usage_since": "{{date}} থেকে রেকর্ড",
             "router_mac": "রাউটার ম্যাক",
+            "router_info_refresh": "মাইক্রোটিক থেকে রিফ্রেশ করুন",
+            "router_info_refresh_failed": "মাইক্রোটিক থেকে রাউটারের তথ্য পড়া যায়নি। আগের তথ্য দেখানো হচ্ছে।",
             "router_name": "রাউটারের নাম",
             "uptime": "আপটাইম",
             "last_logout": "লাস্ট লগআউট",

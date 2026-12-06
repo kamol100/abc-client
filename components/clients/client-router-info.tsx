@@ -2,6 +2,7 @@
 
 import { FC, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import { LogIn, Radio, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import MyBadge from "@/components/my-badge";
 import { useFetch } from "@/app/actions";
@@ -560,6 +561,39 @@ function ClientDataUsage({ clientId }: { clientId: string }) {
     );
 }
 
+/**
+ * Reads the client's session from MikroTik again: the router MAC and the router name (its brand,
+ * from that MAC) change when the client swaps routers, and the view otherwise keeps the answer it
+ * already has. The old values stay on screen until the new ones arrive; only the icon spins.
+ */
+function RouterInfoRefreshButton({
+    refreshing,
+    disabled,
+    onRefresh,
+}: {
+    refreshing: boolean;
+    disabled: boolean;
+    onRefresh: () => void;
+}) {
+    const { t } = useTranslation();
+    return (
+        <MyButton
+            type="button"
+            variant="ghost"
+            size="icon"
+            // A 28 px target that takes only 24 px of the row, so the row keeps its height.
+            className="-my-0.5 size-7 shrink-0 text-muted-foreground"
+            disabled={disabled || refreshing}
+            onClick={onRefresh}
+            tooltip="client.basic_view.router_info_refresh"
+            aria-label={t("client.basic_view.router_info_refresh")}
+            aria-busy={refreshing}
+        >
+            <RefreshCw className={cn("size-3.5", refreshing && "animate-spin")} />
+        </MyButton>
+    );
+}
+
 const ClientRouterInfo: FC<Props> = ({ client }) => {
     const { t } = useTranslation();
     const clientId = (client && getClientId(client)) ?? "";
@@ -567,6 +601,8 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
         data: routerInfo,
         isLoading: isRouterInfoLoading,
         isError: isRouterInfoError,
+        isFetching: isRouterInfoFetching,
+        refetch: refetchRouterInfo,
     } = useClientRouterInfo(clientId);
 
     const routerData: RouterInfo = routerInfo?.data ?? {};
@@ -583,7 +619,17 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
             </InfoRow>
             <ClientDataUsage clientId={clientId} />
             <InfoRow label={t("client.ip_address.label")}>{value(text(routerData?.ip_address))}</InfoRow>
-            <InfoRow label={t("client.basic_view.router_mac")}>{value(text(routerData?.user_mac_address))}</InfoRow>
+            <InfoRow label={t("client.basic_view.router_mac")}>
+                {value(text(routerData?.user_mac_address))}
+                <RouterInfoRefreshButton
+                    refreshing={isRouterInfoFetching}
+                    disabled={clientId.length === 0}
+                    onRefresh={async () => {
+                        const result = await refetchRouterInfo();
+                        if (result.isError) toast.error(t("client.basic_view.router_info_refresh_failed"));
+                    }}
+                />
+            </InfoRow>
             <InfoRow label={t("client.basic_view.uptime")}>{value(text(routerData?.uptime))}</InfoRow>
             <InfoRow label={t("client.basic_view.last_logout")}>{value(text(routerData?.last_logout))}</InfoRow>
             {/* The client's own router (its brand), not the MikroTik the client dials in to. */}

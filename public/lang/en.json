@@ -1970,6 +1970,8 @@
             "usage_unavailable": "Unavailable",
             "usage_since": "Recorded since {{date}}",
             "router_mac": "Router Mac",
+            "router_info_refresh": "Refresh from MikroTik",
+            "router_info_refresh_failed": "Could not read the router from MikroTik. Showing the last values.",
             "router_name": "Router Name",
             "uptime": "Uptime",
             "last_logout": "Last logout",
