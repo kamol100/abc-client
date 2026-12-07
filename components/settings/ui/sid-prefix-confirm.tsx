@@ -6,7 +6,7 @@
  *
  * `confirmApply(prefix)` opens the window and resolves with the choice, or with
  * null when it is cancelled. "all" makes the API update existing clients in the
- * background. Used by the settings page and the reseller settings dialog.
+ * background. Used by the settings page.
  */
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
