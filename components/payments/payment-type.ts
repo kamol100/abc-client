@@ -31,6 +31,13 @@ const InvoiceRefSchema = z.object({
     trackID: z.string().nullable().optional(),
 });
 
+/** The reseller that paid (a wallet recharge, a reseller bill). The API sends null when a client paid. */
+const BillToRefSchema = z.object({
+    type: z.string(),
+    id: z.string().nullable().optional(),
+    name: z.string().nullable().optional(),
+});
+
 const PaymentTypeRefSchema = z.object({
     id: z.coerce.number(),
     name: z.string(),
@@ -56,6 +63,7 @@ export const PaymentRowSchema = z.object({
     reference: z.string().nullable().optional(),
     client_id: z.coerce.number().nullable().optional(),
     client: ClientRefSchema.nullable().optional(),
+    bill_to: BillToRefSchema.nullable().optional(),
     staff: StaffRefSchema.nullable().optional(),
     zone: ZoneRefSchema.nullable().optional(),
     fund: FundRefSchema.nullable().optional(),

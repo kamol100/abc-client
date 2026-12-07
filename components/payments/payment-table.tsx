@@ -88,7 +88,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
         page: "payments",
         features: {
             columns: true,
-            filter: { filter: PaymentFilterSchema(canViewAllPayments) },
+            filter: { filter: PaymentFilterSchema(canViewAllPayments, !profile?.reseller) },
         },
     } : false;
 

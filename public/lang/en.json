@@ -2922,6 +2922,9 @@
                 "min": "Amount must be at least 1"
             }
         },
+        "reseller": {
+            "label": "Reseller"
+        },
         "client": {
             "label": "Client",
             "placeholder": "Select client",

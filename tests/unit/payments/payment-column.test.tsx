@@ -64,13 +64,13 @@ const clientColumn = PaymentColumns.find(
     (column) => "accessorKey" in column && column.accessorKey === "client.name",
 );
 
-const renderClientCell = (client: PaymentRow["client"]) => {
+const renderClientCell = (client: PaymentRow["client"], billTo?: PaymentRow["bill_to"]) => {
     const cell = clientColumn?.cell;
 
     expect(typeof cell).toBe("function");
     if (typeof cell !== "function") return;
 
-    return render(cell({ row: { original: { client } } } as never) as ReactElement, { wrapper: QueryWrapper });
+    return render(cell({ row: { original: { client, bill_to: billTo } } } as never) as ReactElement, { wrapper: QueryWrapper });
 };
 
 describe("payment client column", () => {
@@ -116,6 +116,27 @@ describe("payment client column", () => {
 
         expect(view?.queryByRole("link", { name: "Kamal" })).not.toBeInTheDocument();
         expect(view?.getByText("Kamal")).toBeInTheDocument();
+    });
+
+    // রিসেলারের ওয়ালেট রিচার্জে ক্লায়েন্ট থাকে না; তখন ক্লায়েন্ট কলামে রিসেলারের নাম ও "Reseller" লেখা দেখায় কি না যাচাই করি।
+    it("Payment column: shows the reseller name, marked as a reseller, when a reseller paid", () => {
+        permissions.allowed = true;
+
+        const view = renderClientCell(null, { type: "reseller", id: "reseller-uuid", name: "North Net" });
+
+        expect(view?.getByText("North Net")).toBeInTheDocument();
+        expect(view?.getByText("payment.reseller.label")).toBeInTheDocument();
+        expect(view?.queryByRole("link")).not.toBeInTheDocument();
+    });
+
+    // ক্লায়েন্টের পেমেন্টে আগের মতোই ক্লায়েন্টের নাম দেখায়, রিসেলারের চিহ্ন দেখায় না কি না যাচাই করি।
+    it("Payment column: keeps the client name and no reseller mark when a client paid", () => {
+        permissions.allowed = true;
+
+        const view = renderClientCell({ id: 12, uuid: "client-uuid", name: "Kamal" }, null);
+
+        expect(view?.getByRole("link", { name: "Kamal" })).toBeInTheDocument();
+        expect(view?.queryByText("payment.reseller.label")).not.toBeInTheDocument();
     });
 
     // পেমেন্টের তালিকা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows a dash when the payment has no client»।
