@@ -4393,7 +4393,7 @@
         },
         "balance_unavailable": "ব্যালেন্স পাওয়া যায়নি",
         "transaction_type": {
-            "label": "ট্রানজেকশন টাইপ",
+            "label": "টাইপ",
             "placeholder": "ট্রানজেকশন টাইপ নির্বাচন করুন",
             "options": {
                 "deposit": "ডিপোজিট",
