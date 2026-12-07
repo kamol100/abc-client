@@ -127,6 +127,10 @@ export default function ThemeSettingsProvider({
     setSettings(settingsFromTheme(theme, themeId));
   }, []);
 
+  const resetTheme = useCallback(() => {
+    setSettings({ ...DEFAULT_THEME_SETTINGS, overrides: {} });
+  }, []);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -149,6 +153,7 @@ export default function ThemeSettingsProvider({
       setOverride,
       clearOverrides,
       applyTheme,
+      resetTheme,
     }),
     [
       settings,
@@ -171,6 +176,7 @@ export default function ThemeSettingsProvider({
       setOverride,
       clearOverrides,
       applyTheme,
+      resetTheme,
     ],
   );
 

@@ -10,12 +10,13 @@ const state = vi.hoisted(() => ({
   themes: [] as SavedTheme[],
   activeId: null as string | null,
   applyTheme: vi.fn(),
+  resetTheme: vi.fn(),
 }));
 
 vi.mock("@/app/actions", () => ({ useFetch: vi.fn() }));
 
 vi.mock("@/context/theme-data-provider", () => ({
-  useThemeSettings: () => ({ settings: state.settings, applyTheme: state.applyTheme }),
+  useThemeSettings: () => ({ settings: state.settings, applyTheme: state.applyTheme, resetTheme: state.resetTheme }),
 }));
 
 vi.mock("@/components/themes/theme-api", async (importOriginal) => {
@@ -38,6 +39,7 @@ function savedTheme(settings = record): SavedTheme {
 describe("ThemeAccountSync", () => {
   beforeEach(() => {
     state.applyTheme = vi.fn();
+    state.resetTheme = vi.fn();
     state.activeId = "rickshaw";
   });
 
@@ -62,5 +64,30 @@ describe("ThemeAccountSync", () => {
     expect(state.applyTheme).toHaveBeenCalledTimes(1);
     expect(state.applyTheme.mock.calls[0][0].cardBorder).toBe("top");
     expect(state.applyTheme.mock.calls[0][1]).toBe("rickshaw");
+  });
+
+  // অ্যাকাউন্টে কোনো থিম নেই অথচ এই ব্রাউজারে আগের অ্যাকাউন্টের থিম রয়ে গেছে: পেজ লোডের পর একবার ডিফল্ট থিমে ফিরে যায় কি না যাচাই করি।
+  it("Theme account sync: go back to the default theme once when the account has no theme but the browser still shows another account's", () => {
+    state.activeId = null;
+    state.themes = [savedTheme()];
+    state.settings = { ...DEFAULT_THEME_SETTINGS, themeId: "rickshaw" };
+
+    const { rerender } = render(<ThemeAccountSync />);
+    rerender(<ThemeAccountSync />);
+
+    expect(state.resetTheme).toHaveBeenCalledTimes(1);
+    expect(state.applyTheme).not.toHaveBeenCalled();
+  });
+
+  // অ্যাকাউন্টে কোনো থিম নেই এবং ব্রাউজারও ডিফল্ট থিম দেখাচ্ছে: কিছুই বদলায় না।
+  it("Theme account sync: change nothing when the account has no theme and the browser shows the default", () => {
+    state.activeId = null;
+    state.themes = [savedTheme()];
+    state.settings = { ...DEFAULT_THEME_SETTINGS };
+
+    render(<ThemeAccountSync />);
+
+    expect(state.resetTheme).not.toHaveBeenCalled();
+    expect(state.applyTheme).not.toHaveBeenCalled();
   });
 });

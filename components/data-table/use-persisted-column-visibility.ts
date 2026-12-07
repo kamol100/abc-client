@@ -11,6 +11,7 @@ import {
   tableColumnVisibilityId,
   writeStoredColumnVisibility,
 } from "@/components/data-table/column-visibility";
+import { useSafeProfile } from "@/context/app-provider";
 
 interface UsePersistedColumnVisibilityOptions<TData, TValue> {
   enabled: boolean;
@@ -43,6 +44,10 @@ export function usePersistedColumnVisibility<TData, TValue>({
     ? columnVisibilityStorageKey(pathname, tableColumnVisibilityId(queryKey, [...allowedIds]))
     : null;
 
+  // Hidden columns are the signed-in person's own: another account on this browser keeps its own.
+  const accountId = useSafeProfile()?.profile?.id ?? null;
+  const resolveKey = storageKey ? `${storageKey}\0${accountId ?? ""}` : null;
+
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(defaults);
   const [hasResolvedVisibility, setHasResolvedVisibility] = useState(!enabled);
   const [resolvedStorageKey, setResolvedStorageKey] = useState<string | null>(null);
@@ -56,15 +61,15 @@ export function usePersistedColumnVisibility<TData, TValue>({
   const readyRef = useRef(hasResolvedVisibility);
   readyRef.current = hasResolvedVisibility;
 
-  if (storageKey && resolvedStorageKey !== null && storageKey !== resolvedStorageKey) {
+  if (storageKey && resolvedStorageKey !== null && resolveKey !== resolvedStorageKey) {
     const next = mergeColumnVisibility(
       defaults,
-      readStoredColumnVisibility(storageKey),
+      readStoredColumnVisibility(storageKey, accountId),
       allowedIds,
     );
     visibilityRef.current = next;
     readyRef.current = true;
-    setResolvedStorageKey(storageKey);
+    setResolvedStorageKey(resolveKey);
     setColumnVisibility(next);
     setHasResolvedVisibility(true);
   }
@@ -74,15 +79,15 @@ export function usePersistedColumnVisibility<TData, TValue>({
 
     const next = mergeColumnVisibility(
       defaultsRef.current,
-      readStoredColumnVisibility(storageKey),
+      readStoredColumnVisibility(storageKey, accountId),
       allowedIdsRef.current,
     );
     visibilityRef.current = next;
     readyRef.current = true;
-    setResolvedStorageKey(storageKey);
+    setResolvedStorageKey(resolveKey);
     setColumnVisibility(next);
     setHasResolvedVisibility(true);
-  }, [storageKey, columnIdsKey]);
+  }, [storageKey, resolveKey, accountId, columnIdsKey]);
 
   const onColumnVisibilityChange = useCallback<OnChangeFn<VisibilityState>>(
     (updater) => {
@@ -91,9 +96,9 @@ export function usePersistedColumnVisibility<TData, TValue>({
       setColumnVisibility(next);
 
       if (!storageKey || !readyRef.current) return;
-      writeStoredColumnVisibility(storageKey, sanitizeColumnVisibility(next, allowedIdsRef.current));
+      writeStoredColumnVisibility(storageKey, sanitizeColumnVisibility(next, allowedIdsRef.current), accountId);
     },
-    [storageKey],
+    [storageKey, accountId],
   );
 
   return {

@@ -9,6 +9,8 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
+import { useSafeProfile } from "@/context/app-provider";
+import { readAccountStorage, writeAccountStorage } from "@/lib/account-storage";
 
 export type TableLayoutMode = "fixed" | "full";
 
@@ -33,23 +35,23 @@ export function useTableLayoutMode(): TableLayoutContextValue {
   return ctx;
 }
 
-function getStoredMode(): TableLayoutMode {
-  if (typeof window === "undefined") return DEFAULT_MODE;
-  const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === "full" ? "full" : DEFAULT_MODE;
+function getStoredMode(accountId: string | number | null): TableLayoutMode {
+  return readAccountStorage(STORAGE_KEY, accountId) === "full" ? "full" : DEFAULT_MODE;
 }
 
 export function TableLayoutProvider({ children }: PropsWithChildren) {
   const [mode, setModeState] = useState<TableLayoutMode>(DEFAULT_MODE);
+  // The table width is the signed-in person's own: another account on this browser keeps its own.
+  const accountId = useSafeProfile()?.profile?.id ?? null;
 
   useEffect(() => {
-    setModeState(getStoredMode());
-  }, []);
+    setModeState(getStoredMode(accountId));
+  }, [accountId]);
 
   const setMode = useCallback((next: TableLayoutMode) => {
     setModeState(next);
-    localStorage.setItem(STORAGE_KEY, next);
-  }, []);
+    writeAccountStorage(STORAGE_KEY, accountId, next);
+  }, [accountId]);
 
   const toggleMode = useCallback(() => {
     setMode(mode === "fixed" ? "full" : "fixed");
