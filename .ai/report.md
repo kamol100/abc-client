@@ -1,3 +1,25 @@
+## Company and reseller boundary (web part) — 2026-12-07
+
+Uncommitted on `fix/reseller-boundary` in shadcn-client, isp-backend and isptik-mobile. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `lib/auth/impersonation-storage.ts`, `lib/auth/staff-sign-out.ts`: staff logout (sidebar, profile, browser-close) and a new sign-in remove `isp_original_token` and `isp_impersonation_state` from localStorage. `context/app-provider.tsx` reads the keys from the same file.
+- `public/lang/{en,bn}.json`: `permission.errors.reseller_company_only_feature`, `permission.errors.reseller_permission_ceiling`.
+- No menu change was needed: the API no longer reports the company-only permissions for a reseller's staff, so those menu items hide by themselves.
+- Test: `tests/unit/auth/staff-sign-out.test.ts` (2 new).
+
+Checks: `scripts/ai/check`: typecheck passes, 2,061 of 2,062 unit tests pass. The failing test, `payment-column.test.tsx`, also fails on clean master. Not checked in a browser.
+
+## Audit: company vs reseller boundary (backend, web, mobile) — 2026-12-07
+
+Read-only audit, no application code changed. Result: the boundary does not hold on the write side. Findings and fix order were given to the user in the session; no fix is approved yet.
+
+- Proven by a temporary Pest probe (SQLite, deleted afterwards): reseller staff credit their own reseller wallet with no permission (`POST /reseller-wallet-recharge`); `reseller_id: null` in the body creates company-owned zones and funds; `user_id` in `PUT /staffs/{uuid}` re-points a staff row at any user and the next update resets that user's password; `permission-remove` / `permission-add` / `roles` edit and delete act on any role by id; `GET /new-clients/clients?scope=with_resellers` exports every client of the company with no permission.
+- Read in code, not run: expense and salary `fund_id` can debit a company fund; invoice `client_id` accepts a company client; `Networks`, `Agent`, `User`, `TicketMessage` and the MikroTik sync list have no reseller filter; several dropdown routes without a permission list company users and all resellers.
+- Web: report pages send `scope=with_resellers` by default; `isp_original_token` (impersonator's token) stays in localStorage after logout.
+- Reverse direction: company staff cannot open a reseller's client, invoice, staff or non-Admin role by uuid; only the reseller's Admin role and packages are reachable.
+
+Checks: probe run with `scripts/ai/backend-test` (5 probes, all reproduced). No typecheck or unit run, since nothing changed.
+
 ## Resellers set their own client next ID and SID prefix (web part) — 2026-12-07
 
 Uncommitted on `feat/reseller-own-client-sid` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.

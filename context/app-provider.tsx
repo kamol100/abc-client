@@ -11,6 +11,7 @@ import {
   type PropsWithChildren,
 } from "react";
 import { isClientViewMode } from "@/components/clients/view-mode/client-view-mode";
+import { IMPERSONATION_STATE_KEY, ORIGINAL_TOKEN_KEY } from "@/lib/auth/impersonation-storage";
 import type {
   AppData,
   AppPermission,
@@ -133,8 +134,6 @@ export function useClientViewSettingsContext(): ClientViewSettingsContextValue |
 }
 
 // ─── Impersonation ──────────────────────────────────────────────────
-const ORIGINAL_TOKEN_KEY = "isp_original_token";
-const IMPERSONATION_STATE_KEY = "isp_impersonation_state";
 
 const DEFAULT_IMPERSONATION_STATE: ImpersonationState = {
   is_impersonating: false,

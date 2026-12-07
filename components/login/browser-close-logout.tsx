@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { readSetting } from "@/components/settings/core/values";
 import { useSetting } from "@/context/app-provider";
-import { adminLogout } from "@/lib/actions";
+import { signOutStaff } from "@/lib/auth/staff-sign-out";
 import { ADMIN_LOGIN_PATH } from "@/lib/auth/routes";
 import { anotherStaffTabIsOpen, holdStaffTab, isStaffTabMarked } from "@/lib/auth/staff-tab-presence";
 
 /** Ends the staff session and opens the staff login. */
 async function logOut(): Promise<void> {
   try {
-    await adminLogout();
+    await signOutStaff();
     window.location.assign(new URL(ADMIN_LOGIN_PATH, window.location.origin).toString());
   } catch {
     // The server action did not answer: this route drops the session cookies with a plain request.
