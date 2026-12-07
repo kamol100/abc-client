@@ -34,16 +34,23 @@ function StatusBadge({ status }: { status: BkashPaymentStatus }) {
 
 /**
  * Who paid: the client (with its PPPoE name), else the reseller (a wallet recharge from the
- * reseller's panel, with the bKash number it paid from), else just that number.
+ * reseller's panel, marked "(Reseller)", with the bKash number it paid from), else just that number.
  */
 export function PayerCell({ payment }: { payment: BkashPaymentRow }) {
+  const { t } = useTranslation();
   const { client, reseller, payer_account: phone } = payment;
   const name = client ? client.name ?? phone : reseller?.name ?? phone;
   const detail = client ? client.pppoe_username : reseller?.name ? phone : null;
+  const isReseller = !client && !!reseller?.name;
 
   return (
     <div className="flex flex-col">
-      <span>{name ?? "—"}</span>
+      <span className="whitespace-nowrap">
+        {name ?? "—"}
+        {isReseller ? (
+          <span className="ml-1 text-muted-foreground">({t("payment.reseller.label")})</span>
+        ) : null}
+      </span>
       {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}
     </div>
   );
