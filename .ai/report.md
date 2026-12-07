@@ -1,3 +1,13 @@
+## Recharge payment delete: "Client will be inactive" checkbox (web part) — 2026-12-07
+
+Uncommitted on `feat/recharge-delete-inactive` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/wallets/chain-delete-modal.tsx`, `wallet-type.ts`: for a reseller's client recharge (`linked.client_extension_days`), the delete confirmation shows a ticked "Client will be inactive" checkbox and what will happen; unticking sends `deactivate_client=0`. The dialog size does not change when the box is toggled beyond its own text.
+- `public/lang/{en,bn}.json`: `wallet.chain_delete.client_inactive.*`.
+- Tests: `tests/unit/wallets/chain-delete-modal.test.tsx` (3 new).
+
+Checks: `scripts/ai/check`: typecheck passes; unit suite passes except `payment-column.test.tsx`, which also fails on clean master. Not checked in a browser.
+
 ## Company and reseller boundary (web part) — 2026-12-07
 
 Uncommitted on `fix/reseller-boundary` in shadcn-client, isp-backend and isptik-mobile. Full entry: `isp-backend/.ai/report.md`, same title date.
