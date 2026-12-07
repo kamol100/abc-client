@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Who paid: the client, or else the reseller (a wallet recharge or a reseller bill has no
- * client), marked as a reseller under its name.
+ * client), marked "(Reseller)" on the same line.
  */
 export function PaymentPayerName({ payment }: { payment: Pick<PaymentRow, "client" | "bill_to"> }) {
     const { t } = useTranslation();
@@ -28,9 +28,9 @@ export function PaymentPayerName({ payment }: { payment: Pick<PaymentRow, "clien
     }
 
     return (
-        <div className="flex w-[120px] flex-col">
-            <span className="truncate text-sm capitalize" title={reseller}>{reseller}</span>
-            <span className="text-xs text-muted-foreground">{t("payment.reseller.label")}</span>
+        <div className="flex items-baseline gap-1 whitespace-nowrap text-sm" title={reseller}>
+            <span className="max-w-[120px] truncate capitalize">{reseller}</span>
+            <span className="shrink-0 text-muted-foreground">({t("payment.reseller.label")})</span>
         </div>
     );
 }
