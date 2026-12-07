@@ -39,6 +39,8 @@ vi.mock("@/hooks/use-api-query", () => ({
 vi.mock("@/context/app-provider", () => ({
   useOptionalSettings: () => companySettings,
   usePermissions: () => ({ hasPermission: () => true }),
+  // No signed-in profile here: table preferences use the browser's own keys.
+  useSafeProfile: () => null,
 }));
 
 const columns: ColumnDef<{ name: string }>[] = [{ accessorKey: "name", header: "Name" }];

@@ -138,4 +138,6 @@ export interface ThemeSettingsContextValue {
   clearOverrides: () => void;
   /** Switch to a saved theme: replaces every setting at once. */
   applyTheme: (settings: ThemeRecordSettings, themeId: string) => void;
+  /** Back to the default look: the account has no theme of its own. */
+  resetTheme: () => void;
 }

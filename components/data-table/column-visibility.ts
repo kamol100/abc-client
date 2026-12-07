@@ -1,4 +1,5 @@
 import type { ColumnDef, VisibilityState } from "@tanstack/react-table";
+import { readAccountStorage, writeAccountStorage } from "@/lib/account-storage";
 
 const STORAGE_PREFIX = "data-table:column-visibility";
 const BLOCKED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -32,11 +33,12 @@ export function collectColumnIds<TData, TValue>(
   return ids;
 }
 
-export function readStoredColumnVisibility(storageKey: string): unknown {
+/** [accountId]: the signed-in account the visibility belongs to (lib/account-storage). */
+export function readStoredColumnVisibility(storageKey: string, accountId?: string | number | null): unknown {
   if (typeof window === "undefined") return null;
 
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw = readAccountStorage(storageKey, accountId);
     if (raw === null) return null;
 
     const parsed: unknown = JSON.parse(raw);
@@ -59,14 +61,9 @@ export function readStoredColumnVisibility(storageKey: string): unknown {
 export function writeStoredColumnVisibility(
   storageKey: string,
   visibility: VisibilityState,
+  accountId?: string | number | null,
 ): void {
-  if (typeof window === "undefined") return;
-
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(visibility));
-  } catch {
-    // Ignore quota and private-mode failures. The in-memory table state still updates.
-  }
+  writeAccountStorage(storageKey, accountId, JSON.stringify(visibility));
 }
 
 export function mergeColumnVisibility(

@@ -24,8 +24,8 @@ const CompanyProfileForm: FC<CompanyProfileFormProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const formSchema = useMemo(
-    () => CompanyProfileFormFieldSchema({ includeSupportPhone: !isReseller }),
-    [isReseller],
+    () => CompanyProfileFormFieldSchema(),
+    [],
   );
 
   const endpoint = isReseller
@@ -42,7 +42,7 @@ const CompanyProfileForm: FC<CompanyProfileFormProps> = ({
     () => ({
       name: company.name ?? "",
       phone: company.phone ?? "",
-      ...(isReseller ? {} : { support_phone: company.support_phone ?? "" }),
+      support_phone: company.support_phone ?? "",
       email: company.email ?? "",
       address: company.address ?? "",
     }),

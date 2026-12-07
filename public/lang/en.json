@@ -3961,7 +3961,11 @@
         "errors": {
             "permissions_fetch": "Unable to load permissions.",
             "roles_fetch": "Unable to load roles.",
-            "role_permissions_fetch": "Unable to load role permissions."
+            "role_permissions_fetch": "Unable to load role permissions.",
+            "reseller_company_only_settings": "A reseller cannot manage monitoring or OLT polling settings. These settings belong to the company, so this permission cannot be given to a reseller.",
+            "reseller_sms_settings": "This reseller has no access to the SMS feature, so it cannot be given SMS settings. Give the reseller access to SMS first, then the SMS settings.",
+            "reseller_client_settings": "This reseller has no access to clients, so it cannot be given client settings. Give the reseller access to clients first, then the client settings.",
+            "reseller_invoice_print_settings": "This reseller has no access to invoices, so it cannot be given invoice print settings. Give the reseller access to invoices first, then the invoice print settings."
         }
     },
     "activity_log": {
@@ -6013,7 +6017,8 @@
             "due_reminders": "Due reminders"
         },
         "errors": {
-            "number": "Enter a number."
+            "number": "Enter a number.",
+            "company_only": "These settings belong to the company. A reseller cannot change them."
         },
         "sections": {
             "list_page": {
