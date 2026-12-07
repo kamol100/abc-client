@@ -134,12 +134,14 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
             key: "reset_session",
             label: "client.actions.reset_session",
             icon: RotateCcw,
+            permitted: hasPermission("clients.reset.session"),
             dialog: (state) => <ClientSessionResetDialog clientId={clientId} {...state} />,
         },
         {
             key: "change_package",
             label: "client.actions.change_package",
             icon: Package,
+            permitted: hasPermission("clients.change.package"),
             dialog: (state) => <ClientChangePackageDialog client={client} {...state} />,
         },
         {
