@@ -1,3 +1,12 @@
+## Change package and Reset session need permissions (web part) — 2026-12-07
+
+Uncommitted on `fix/client-package-session-permissions` in shadcn-client and isp-backend (mobile: `fix/app-permissions-follow-web`). Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/clients/client-row-actions.tsx`, `components/clients/workspace/client-view-action-keys.ts`: Change package needs `clients.change.package`, Reset session needs `clients.reset.session`. Both were shown to everyone; the API now refuses them without the permission.
+- `tests/unit/clients/client-view-action-keys.test.ts` (2 new). E2E spec docs updated for the renamed route (`clients.reset.session`).
+
+Checks: `scripts/ai/check`: typecheck passes, 2051 of 2052 unit tests pass. The failing test, `payment-column.test.tsx`, also fails on clean master. Not checked in a browser.
+
 ## Payment list: reseller name and reseller filter (backend, web, mobile) — 2026-12-06
 
 Uncommitted on `feat/payment-bill-to` in shadcn-client, isp-backend and isptik-mobile. Full entry: `isp-backend/.ai/report.md`, same title date.
