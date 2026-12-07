@@ -12,6 +12,10 @@ export type InvoiceDueItem = {
   month: string;
   due_date: string | null;
   after_discount_amount: number | string;
+  /** Part payments already taken against this invoice. */
+  amount_paid?: number | string;
+  /** What is still owed: after_discount_amount less amount_paid. */
+  remaining?: number | string;
   discount: number | string;
   line_total_discount: number | string;
 };

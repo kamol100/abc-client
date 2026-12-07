@@ -339,6 +339,11 @@
         "submit_success": "Invoice lookup submitted",
         "submit_error": "Something went wrong. Please try again.",
         "result": {
+            "total_due": "Total Due",
+            "total_paid": "Already Paid",
+            "paid_badge": "already paid",
+            "invoice_paid": "Paid",
+            "invoice_due": "Due",
             "invoice_total": "Total Invoices",
             "client_info": "Client Information",
             "package": "Current Package",

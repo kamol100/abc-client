@@ -339,6 +339,11 @@
         "submit_success": "ইনভয়েস অনুসন্ধান জমা হয়েছে",
         "submit_error": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
         "result": {
+            "total_due": "মোট বকেয়া",
+            "total_paid": "ইতিমধ্যে পরিশোধিত",
+            "paid_badge": "ইতিমধ্যে পরিশোধিত",
+            "invoice_paid": "পরিশোধিত",
+            "invoice_due": "বকেয়া",
             "invoice_total": "মোট ইনভয়েস",
             "client_info": "ক্লায়েন্ট তথ্য",
             "package": "বর্তমান প্যাকেজ",
