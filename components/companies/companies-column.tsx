@@ -5,13 +5,17 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../data-table/data-table-column-header";
 import { CompanyRow } from "./company-type";
 import CompanyForm from "./company-form";
-import { Edit, Wallet } from "lucide-react";
+import { Edit, MessageSquare, Wallet } from "lucide-react";
 import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
 import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import CompanyWalletForm from "@/components/company-wallets/company-wallet-form";
 import { usePermissions, useSetting } from "@/context/app-provider";
 import { formatMoney, toNumber } from "@/lib/helper/helper";
 import DisplayCount from "../display-count";
+import PrivateSmsGatewaySwitch from "@/components/companies/sms-gateway-access/private-sms-gateway-switch";
+import ResellerSmsAccessDialog from "@/components/companies/sms-gateway-access/reseller-sms-access-dialog";
+import SmsGatewayBadge from "@/components/companies/sms-gateway-access/sms-gateway-badge";
+import { useTranslation } from "react-i18next";
 
 const CompanyActionsCell: FC<{ company: CompanyRow }> = ({ company }) => {
     const { hasPermission } = usePermissions();
@@ -38,6 +42,13 @@ const CompanyActionsCell: FC<{ company: CompanyRow }> = ({ company }) => {
             visible: !!company.wallet?.id,
             dialog: (state) => <CompanyWalletForm company={company} {...state} />,
         },
+        {
+            key: "reseller_sms_access",
+            label: "company.sms_gateway_access.resellers_action",
+            icon: MessageSquare,
+            permitted: canEdit,
+            dialog: (state) => <ResellerSmsAccessDialog company={company} {...state} />,
+        },
         deleteRowAction({
             permitted: canDelete,
             api_url: `companies/${company.id}`,
@@ -48,6 +59,32 @@ const CompanyActionsCell: FC<{ company: CompanyRow }> = ({ company }) => {
     ];
 
     return <RowActions actions={actions} defaultStyle="icons" className="mr-3" />;
+};
+
+/** Gateway in use, the ISPTIK switch, and how many resellers may use their own gateway. */
+const CompanySmsGatewayCell: FC<{ company: CompanyRow }> = ({ company }) => {
+    const { t } = useTranslation();
+    const { hasPermission } = usePermissions();
+
+    return (
+        <div className="flex min-w-44 flex-col items-start gap-1.5">
+            <SmsGatewayBadge provider={company.sms_gateway_provider} />
+            <PrivateSmsGatewaySwitch
+                url={`companies/${company.id}/sms-gateway-access`}
+                name={company.name}
+                allowed={company.private_sms_gateway_allowed === true}
+                provider={company.sms_gateway_provider}
+                invalidateKeys="companies"
+                disabled={!hasPermission("companies.edit")}
+            />
+            <span className="whitespace-nowrap text-xs text-muted-foreground">
+                {t("company.sms_gateway_access.resellers_summary", {
+                    allowed: company.private_sms_reseller_count ?? 0,
+                    total: company.reseller_count ?? 0,
+                })}
+            </span>
+        </div>
+    );
 };
 
 export const CompaniesColumns: ColumnDef<CompanyRow>[] = [
@@ -112,6 +149,14 @@ export const CompaniesColumns: ColumnDef<CompanyRow>[] = [
                 </div>
             );
         },
+        enableSorting: false,
+    },
+    {
+        id: "sms_gateway",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="company.sms_gateway_access.column" />
+        ),
+        cell: ({ row }) => <CompanySmsGatewayCell company={row.original} />,
         enableSorting: false,
     },
     {

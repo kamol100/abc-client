@@ -1390,7 +1390,25 @@
         "import_success": "Company imported successfully",
         "create_title": "Add Company",
         "edit_title": "Edit Company",
-        "delete_confirmation": "Are you sure you want to delete this company?"
+        "delete_confirmation": "Are you sure you want to delete this company?",
+        "sms_gateway_access": {
+            "column": "Own SMS gateway",
+            "allowed": "Allowed",
+            "not_allowed": "Not allowed",
+            "switch_label": "Own SMS gateway for {{name}}",
+            "provider_isptik": "ISPTIK",
+            "provider_private": "Own gateway",
+            "provider_none": "Not set up",
+            "resellers_summary": "Resellers: {{allowed}} of {{total}} allowed",
+            "resellers_action": "Resellers SMS access",
+            "resellers_title": "Resellers SMS access · {{name}}",
+            "resellers_description": "Each reseller is set on its own. The company's switch does not change these.",
+            "no_resellers": "This company has no resellers.",
+            "saved": "Own SMS gateway access saved",
+            "confirm_off_title": "Turn off own SMS gateway?",
+            "confirm_off_description": "{{name}} is sending through its own gateway now. It will move to ISPTIK at once, and every SMS after that is charged to its wallet.",
+            "confirm_off": "Turn off, use ISPTIK"
+        }
     },
     "company_profile": {
         "title": "Company Profile",
@@ -2814,6 +2832,7 @@
             "isptik_hint": "Platform rate {{rate}} per SMS. Live messages use your wallet.",
             "private": "Use own private gateway",
             "private_hint": "Your rate {{rate}} per SMS. Live messages do not use your wallet.",
+            "private_not_allowed": "Not enabled for your account. Ask ISPTIK support to allow your own gateway.",
             "balance_inline": "Balance {{balance}}.",
             "edit": "Edit gateway",
             "active": "Active",

@@ -28,6 +28,10 @@ export const CompanyRowSchema = z.object({
     clients: z.array(z.unknown()).optional(),
     wallet: WalletRefSchema.nullable().optional(),
     users: z.array(UserRowSchema).nullable().optional(),
+    sms_gateway_provider: z.enum(["isptik", "private"]).nullable().optional(),
+    private_sms_gateway_allowed: z.boolean().optional(),
+    reseller_count: z.coerce.number().optional(),
+    private_sms_reseller_count: z.coerce.number().optional(),
 }).passthrough();
 
 export type CompanyRow = z.infer<typeof CompanyRowSchema>;

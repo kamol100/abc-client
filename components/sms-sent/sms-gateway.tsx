@@ -24,7 +24,7 @@ import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { serverFieldErrors } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { CircleCheck, Lock, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -159,6 +159,8 @@ function SmsGatewayDialog({
   const [editingPrivate, setEditingPrivate] = useState(false);
   const configured = status?.configured === true;
   const privateConfigured = configured && status?.provider === "private";
+  // Only ISPTIK can allow an account its own gateway; until then ISPTIK is the only choice.
+  const privateAllowed = status?.private_allowed === true;
   const form = useForm<GatewayFormValues>({
     resolver: zodResolver(GatewayFormSchema),
     values: {
@@ -304,8 +306,14 @@ function SmsGatewayDialog({
                     </div>
                     <div className="rounded-md border p-3">
                       <div className="flex items-center gap-3">
-                        <RadioGroupItem value="private" id="sms-gateway-private" className="shrink-0" />
-                        <Label htmlFor="sms-gateway-private" className="min-w-0 flex-1 truncate font-medium leading-none">
+                        <RadioGroupItem value="private" id="sms-gateway-private" className="shrink-0" disabled={!privateAllowed} />
+                        <Label
+                          htmlFor="sms-gateway-private"
+                          className={cn(
+                            "min-w-0 flex-1 truncate font-medium leading-none",
+                            !privateAllowed && "cursor-not-allowed text-muted-foreground"
+                          )}
+                        >
                           {privateConfigured ? status?.name || t("sms_sent.gateway.private") : t("sms_sent.gateway.private")}
                         </Label>
                         {privateConfigured ? (
@@ -340,19 +348,26 @@ function SmsGatewayDialog({
                           />
                         ) : null}
                       </div>
-                      <p className="mt-1 min-h-10 pl-7 text-sm text-muted-foreground">
-                        {t("sms_sent.gateway.private_hint", {
-                          rate: privateConfigured && status?.rate != null ? status.rate : "—",
-                        })}
-                        {balanceText ? (
-                          <>
-                            {" "}
-                            <span className="tabular-nums text-foreground">
-                              {t("sms_sent.gateway.balance_inline", { balance: balanceText })}
-                            </span>
-                          </>
-                        ) : null}
-                      </p>
+                      {privateAllowed ? (
+                        <p className="mt-1 min-h-10 pl-7 text-sm text-muted-foreground">
+                          {t("sms_sent.gateway.private_hint", {
+                            rate: privateConfigured && status?.rate != null ? status.rate : "—",
+                          })}
+                          {balanceText ? (
+                            <>
+                              {" "}
+                              <span className="tabular-nums text-foreground">
+                                {t("sms_sent.gateway.balance_inline", { balance: balanceText })}
+                              </span>
+                            </>
+                          ) : null}
+                        </p>
+                      ) : (
+                        <p className="mt-1 flex min-h-10 items-start gap-1.5 pl-7 text-sm text-muted-foreground">
+                          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t("sms_sent.gateway.private_not_allowed")}</span>
+                        </p>
+                      )}
                     </div>
                   </RadioGroup>
                 </FormControl>

@@ -1,3 +1,15 @@
+## Own SMS gateway only when ISPTIK allows it (web part) — 2026-12-07
+
+Uncommitted on `feat/private-sms-gateway-access` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/companies/companies-column.tsx`, `company-type.ts`: new "Own SMS gateway" column (gateway in use, the switch, "Resellers: X of Y allowed") and a "Resellers SMS access" row action, both for `companies.edit`.
+- `components/companies/sms-gateway-access/`: `private-sms-gateway-switch.tsx` (asks before turning off an account that is on its own gateway), `reseller-sms-access-dialog.tsx` (one switch per reseller), `sms-gateway-badge.tsx`.
+- `components/sms-sent/sms-gateway.tsx`, `sms-gateway-status.ts`: the "own private gateway" choice is disabled with a lock note unless `private_allowed`.
+- `public/lang/{en,bn}.json`: `company.sms_gateway_access.*`, `sms_sent.gateway.private_not_allowed`.
+- Test: `tests/unit/companies/private-sms-gateway-switch.test.tsx` (3 new).
+
+Checks: `scripts/ai/check`: typecheck passes; unit suite passes except `payment-column.test.tsx`, which also fails on clean master. Checked in a browser locally (Companies column, resellers dialog, locked and unlocked private choice); details in the backend entry.
+
 ## Pay page: missing "Total Due" label and part payments — 2026-12-07
 
 Committed on `fix/pay-page-partial-paid` (shadcn-client only), not merged.
