@@ -1,3 +1,12 @@
+## Pay page: missing "Total Due" label and part payments — 2026-12-07
+
+Committed on `fix/pay-page-partial-paid` (shadcn-client only), not merged.
+
+- `public/lang/{en,bn}.json`: `pay.result.total_due` was missing, so `/pay/{key}` showed the raw key twice. Added it with `total_paid`, `paid_badge`, `invoice_paid`, `invoice_due`.
+- `components/pay/pay-invoice.tsx`, `types/pay-types.ts`: the API (`InvoiceDueResource`) already sends `amount_paid` and `remaining` per invoice. A partly paid invoice now shows "Paid X · Due Y" under its amount; the top card gets an "already paid" badge and the summary an "Already Paid" row, so Total Invoices − Discount − Already Paid = Total Due. Rows show only when something was paid. The same component serves the client portal pay dialog. No backend change.
+
+Checks: typecheck passes; unit suite passes except `payment-column.test.tsx`, which also fails on clean master. Not checked in a browser.
+
 ## Recharge payment delete: "Client will be inactive" checkbox (web part) — 2026-12-07
 
 Uncommitted on `feat/recharge-delete-inactive` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.

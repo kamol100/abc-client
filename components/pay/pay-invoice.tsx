@@ -64,6 +64,10 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
   const invoiceDiscountTotal = useMemo(() => {
     return data.invoice.reduce((acc, inv) => acc + toNumber(inv.discount) + toNumber(inv.line_total_discount), 0);
   }, [data.invoice]);
+  // Part payments already made: the bill total less discount less this equals the due.
+  const invoicePaidTotal = useMemo(() => {
+    return data.invoice.reduce((acc, inv) => acc + toNumber(inv.amount_paid), 0);
+  }, [data.invoice]);
 
   const handlePayBkash = () => {
     if (!hasInvoices || Number(data.total_due) <= 0) return;
@@ -89,7 +93,7 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
               <DisplayCount amount={totalDue} formatCurrency />
             </div>
           </div>
-          {hasInvoices || invoiceDiscountTotal > 0 ? (
+          {hasInvoices || invoiceDiscountTotal > 0 || invoicePaidTotal > 0 ? (
             <div className="flex flex-wrap gap-2">
               {hasInvoices ? (
                 <Badge variant="secondary" className="h-7 rounded-full px-2.5 text-xs font-semibold">
@@ -100,6 +104,12 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
                 <Badge variant="outline" className="h-7 gap-1 rounded-full px-2.5 text-xs font-semibold text-primary">
                   <DisplayCount amount={invoiceDiscountTotal} formatCurrency />
                   {t("pay.result.discount_applied")}
+                </Badge>
+              ) : null}
+              {invoicePaidTotal > 0 ? (
+                <Badge variant="outline" className="h-7 gap-1 rounded-full px-2.5 text-xs font-semibold">
+                  <DisplayCount amount={invoicePaidTotal} formatCurrency />
+                  {t("pay.result.paid_badge")}
                 </Badge>
               ) : null}
             </div>
@@ -130,6 +140,7 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
           <ul>
             {data.invoice.map((invoice) => {
               const discount = totalDiscountByInvoiceId.get(invoice.id) ?? 0;
+              const paid = toNumber(invoice.amount_paid);
               return (
                 <li key={invoice.id} className="flex items-center justify-between gap-3 border-t px-5 py-3">
                   <div className="min-w-0 space-y-0.5">
@@ -150,6 +161,15 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
                         <DisplayCount amount={discount} formatCurrency /> {t("pay.result.off")}
                       </span>
                     ) : null}
+                    {paid > 0 ? (
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {t("pay.result.invoice_paid")} <DisplayCount amount={paid} formatCurrency />
+                        {" · "}
+                        <span className="font-semibold text-foreground">
+                          {t("pay.result.invoice_due")} <DisplayCount amount={toNumber(invoice.remaining)} formatCurrency />
+                        </span>
+                      </span>
+                    ) : null}
                   </div>
                 </li>
               );
@@ -166,6 +186,12 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
             label={t("pay.result.total_discount")}
             value={<DisplayCount amount={invoiceDiscountTotal} formatCurrency />}
           />
+          {invoicePaidTotal > 0 ? (
+            <InfoRow
+              label={t("pay.result.total_paid")}
+              value={<DisplayCount amount={invoicePaidTotal} formatCurrency />}
+            />
+          ) : null}
           <div className="flex items-center justify-between gap-2 border-t border-dashed pt-2 text-base font-bold">
             <span>{t("pay.result.total_due")}</span>
             <span className="tabular-nums">
