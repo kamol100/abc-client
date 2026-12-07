@@ -1,3 +1,13 @@
+## Resellers set their own client next ID and SID prefix (web part) — 2026-12-07
+
+Uncommitted on `feat/reseller-own-client-sid` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/resellers/reseller-settings-dialog.tsx`: "Client next ID" and "Client SID prefix" removed; the dialog keeps the termination-date switch and its hour.
+- `components/settings/registry/{define,fields,permissions}.ts`, `core/visibility.ts`: the `resellerPermission` option and `resellers.client-next-id` are removed; reseller staff see both settings like any other client setting.
+- Tests: `tests/unit/resellers/reseller-settings.test.tsx`, `tests/unit/settings/client-settings-fields.test.ts` updated.
+
+Checks: typecheck passes; `tests/unit/resellers` + `tests/unit/settings` 315 passed; full run 1 failure, `payment-column.test.tsx`, which also fails on clean master. Not checked in a browser.
+
 ## Change package and Reset session need permissions (web part) — 2026-12-07
 
 Uncommitted on `fix/client-package-session-permissions` in shadcn-client and isp-backend (mobile: `fix/app-permissions-follow-web`). Full entry: `isp-backend/.ai/report.md`, same title date.

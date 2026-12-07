@@ -23,17 +23,18 @@ describe("client settings fields", () => {
         expect(sectionKeys("list_clients")).not.toContain("invoice_prefix");
     });
 
-    // রিসেলারের স্টাফ শুধু অনুমতি পেলে "ক্লায়েন্টের পরবর্তী আইডি" সেটিং দেখে; কোম্পানির স্টাফ সবসময় দেখে।
-    it("Client next ID: hide it from reseller staff until they get the permission, and always show it to company staff", () => {
-        const context = (allowed: string[], isReseller: boolean) => ({
-            hasPermission: (permission: string) => allowed.includes(permission),
+    // "ক্লায়েন্টের পরবর্তী আইডি" ও "এসআইডি প্রিফিক্স" রিসেলারের স্টাফ ও কোম্পানির স্টাফ দুজনেই দেখে; আলাদা কোনো অনুমতি লাগে না।
+    it("Client next ID and SID prefix: show them to reseller staff and to company staff, with no extra permission", () => {
+        const context = (isReseller: boolean) => ({
+            hasPermission: () => false,
             valueOf: () => null,
             isReseller,
         });
 
-        expect(isSettingVisible("client_next_id", context([], true))).toBe(false);
-        expect(isSettingVisible("client_next_id", context(["resellers.client-next-id"], true))).toBe(true);
-        expect(isSettingVisible("client_next_id", context([], false))).toBe(true);
+        expect(isSettingVisible("client_next_id", context(true))).toBe(true);
+        expect(isSettingVisible("client_sid_prefix", context(true))).toBe(true);
+        expect(isSettingVisible("client_next_id", context(false))).toBe(true);
+        expect(isSettingVisible("client_sid_prefix", context(false))).toBe(true);
     });
 
     // "ক্লায়েন্ট রিচার্জে ইনভয়েস তৈরি" শুধু রিসেলারের স্টাফ দেখে; কোম্পানির স্টাফ দেখে না।
@@ -109,18 +110,6 @@ describe("client settings fields", () => {
         ["ABCDEFGHIJK", "settings.fields.client_sid_prefix.errors.format"],
     ])("Client SID prefix: Type %j: report %j", (typed, problem) => {
         expect(validateSetting("client_sid_prefix", typed)).toBe(problem);
-    });
-
-    // রিসেলারের স্টাফ শুধু অনুমতি পেলে প্রিফিক্স সেটিং দেখে, পরবর্তী আইডির মতোই।
-    it("Client SID prefix: hide it from reseller staff until they get the permission", () => {
-        const context = (allowed: string[]) => ({
-            hasPermission: (permission: string) => allowed.includes(permission),
-            valueOf: () => null,
-            isReseller: true,
-        });
-
-        expect(isSettingVisible("client_sid_prefix", context([]))).toBe(false);
-        expect(isSettingVisible("client_sid_prefix", context(["resellers.client-next-id"]))).toBe(true);
     });
 
     // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps %s available from general settings and its list's ⚙ dialog»।

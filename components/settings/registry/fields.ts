@@ -17,7 +17,6 @@ import {
   type DashboardVisibilitySettingKey,
 } from "@/components/dashboard/dashboard-visibility";
 import { date, number, select, text, toggle, type SelectSetting, type SettingDefinition, type ToggleSetting } from "@/components/settings/registry/define";
-import { RESELLER_CLIENT_NEXT_ID_PERMISSION } from "@/components/settings/registry/permissions";
 import {
   CLIENT_AUTO_INACTIVE_TIME_OPTIONS,
   CLIENT_AUTO_INACTIVE_TIME_RANGE,
@@ -142,12 +141,10 @@ export const SETTINGS = {
   }),
   // The SID the next new client gets (shown on the client add page). The API moves it
   // forward after each new client. Empty = off: the add page shows no SID.
-  // A reseller's number is set by the company (reseller settings dialog) unless the
-  // reseller was given the permission to set its own.
+  // The company and each reseller have their own; a reseller's staff set the reseller's.
   client_next_id: number({
     min: 1,
     max: 4294967295,
-    resellerPermission: RESELLER_CLIENT_NEXT_ID_PERMISSION,
     info: ["what", "off"].map((part) => ({
       title: `settings.fields.client_next_id.info.${part}.title`,
       text: `settings.fields.client_next_id.info.${part}.text`,
@@ -158,7 +155,6 @@ export const SETTINGS = {
   // existing clients change too (ui/sid-prefix-confirm.tsx). Set by the same people as client_next_id.
   client_sid_prefix: text({
     pattern: /^[A-Za-z0-9_-]{1,10}$/,
-    resellerPermission: RESELLER_CLIENT_NEXT_ID_PERMISSION,
     info: ["what", "apply"].map((part) => ({
       title: `settings.fields.client_sid_prefix.info.${part}.title`,
       text: `settings.fields.client_sid_prefix.info.${part}.text`,

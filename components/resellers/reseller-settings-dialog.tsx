@@ -18,10 +18,8 @@ import {
     toPayload,
 } from "@/components/settings/core/values";
 import type { SettingValue } from "@/components/settings/registry/define";
-import { fieldOf, settingLabelKey } from "@/components/settings/registry/fields";
+import { fieldOf } from "@/components/settings/registry/fields";
 import { SettingControl } from "@/components/settings/ui/setting-controls";
-import { SettingInfo } from "@/components/settings/ui/settings-panel";
-import { SID_PREFIX_APPLY_FIELD, useSidPrefixConfirm } from "@/components/settings/ui/sid-prefix-confirm";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 
@@ -29,19 +27,13 @@ import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 const SETTING_KEY = "auto_inactive_client_termination_date" as const;
 /** Hour of day (00–23) when the reseller's clients are made inactive. Same key as the company setting. */
 const TIME_KEY = "auto_inactive_client_time" as const;
-/**
- * The SID the reseller's next new client gets. The company sets it here, unless it gave the
- * reseller the permission to set its own (then it is on the reseller's settings page instead).
- */
-const NEXT_ID_KEY = "client_next_id" as const;
-/** Letters in front of the SID of the reseller's clients. Set by the same side as the next ID. */
-const PREFIX_KEY = "client_sid_prefix" as const;
-type ResellerSettingKey = typeof SETTING_KEY | typeof TIME_KEY | typeof NEXT_ID_KEY | typeof PREFIX_KEY;
+// The reseller's "client next ID" and "client SID prefix" are not here: the reseller sets its own
+// on its settings page.
+type ResellerSettingKey = typeof SETTING_KEY | typeof TIME_KEY;
 
 /** GET /company/settings?reseller_uuid=… */
 type ResellerSettingsResponse = ApiResponse<{
     settings: Record<string, unknown>;
-    reseller_sets_client_next_id?: boolean;
 }>;
 
 const ResellerSettingsFormSchema = z.object({
@@ -127,30 +119,20 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
         readSetting(SETTING_KEY, remoteSettings?.[SETTING_KEY])
     );
     const remoteHour = clientAutoInactiveTimeSetting(remoteSettings?.[TIME_KEY]);
-    const remoteNextId = readSetting(NEXT_ID_KEY, remoteSettings?.[NEXT_ID_KEY]);
-    const remotePrefix = readSetting(PREFIX_KEY, remoteSettings?.[PREFIX_KEY]);
-    const resellerSetsNextId = settingsResponse?.data?.reseller_sets_client_next_id === true;
     const [syncedValue, setSyncedValue] = useState(false);
     const [syncedHour, setSyncedHour] = useState<number>(remoteHour);
     const [pending, setPending] = useState(false);
     const [hourPending, setHourPending] = useState(false);
-    const [syncedNextId, setSyncedNextId] = useState<SettingValue>("");
-    const [nextIdPending, setNextIdPending] = useState(false);
-    const [syncedPrefix, setSyncedPrefix] = useState<SettingValue>("");
-    const [prefixPending, setPrefixPending] = useState(false);
-    const sidPrefix = useSidPrefixConfirm();
 
     useEffect(() => {
         if (!settingsResponse) return;
         setSyncedValue(remoteValue);
         setSyncedHour(remoteHour);
-        setSyncedNextId(remoteNextId);
-        setSyncedPrefix(remotePrefix);
-    }, [remoteHour, remoteNextId, remotePrefix, remoteValue, settingsResponse]);
+    }, [remoteHour, remoteValue, settingsResponse]);
 
     const { mutateAsync } = useApiMutation<
         unknown,
-        { reseller_uuid: string; settings: Record<string, string | number | null>; [extra: string]: unknown }
+        { reseller_uuid: string; settings: Record<string, string | number | null> }
     >({
         url: "/company/settings",
         method: "POST",
@@ -158,11 +140,10 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
     });
 
     const saveSetting = useCallback(
-        async (key: ResellerSettingKey, nextValue: SettingValue, extra?: Record<string, string>) => {
+        async (key: ResellerSettingKey, nextValue: SettingValue) => {
             if (!resellerUuid) return false;
 
             const payload = {
-                ...extra,
                 reseller_uuid: resellerUuid,
                 ...SettingsPayloadSchema.parse({
                     settings: {
@@ -208,39 +189,6 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
             }
         },
         [saveSetting]
-    );
-
-    const commitNextId = useCallback(
-        async (nextValue: SettingValue) => {
-            setNextIdPending(true);
-            try {
-                const saved = await saveSetting(NEXT_ID_KEY, nextValue);
-                if (saved) setSyncedNextId(String(nextValue ?? "").trim());
-                return saved;
-            } finally {
-                setNextIdPending(false);
-            }
-        },
-        [saveSetting]
-    );
-
-    const { confirmApply } = sidPrefix;
-    const commitPrefix = useCallback(
-        async (nextValue: SettingValue) => {
-            // Saved only after the user says which clients the prefix applies to.
-            const apply = await confirmApply(nextValue);
-            if (apply === null) return false;
-
-            setPrefixPending(true);
-            try {
-                const saved = await saveSetting(PREFIX_KEY, nextValue, { [SID_PREFIX_APPLY_FIELD]: apply });
-                if (saved) setSyncedPrefix(String(nextValue ?? "").trim());
-                return saved;
-            } finally {
-                setPrefixPending(false);
-            }
-        },
-        [confirmApply, saveSetting]
     );
 
     return (
@@ -292,32 +240,6 @@ export const ResellerSettingsDialog: FC<ResellerSettingsDialogProps> = ({
                         />
                     </div>
                 </div>
-                {/* Shown while loading too, so the dialog does not grow; gone once the reseller is known to set its own. */}
-                {!resellerSetsNextId &&
-                    (
-                        [
-                            { key: NEXT_ID_KEY, value: syncedNextId, saving: nextIdPending, save: commitNextId },
-                            { key: PREFIX_KEY, value: syncedPrefix, saving: prefixPending, save: commitPrefix },
-                        ] as const
-                    ).map((row) => (
-                        <div key={row.key} className="rounded-md border p-3 sm:p-4">
-                            <div className="flex min-h-9 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="flex items-center gap-1">
-                                    <p className="text-sm font-medium">{t(settingLabelKey(row.key))}</p>
-                                    <SettingInfo label={t(settingLabelKey(row.key))} parts={fieldOf(row.key).info ?? []} />
-                                </div>
-                                <SettingControl
-                                    settingKey={row.key}
-                                    field={fieldOf(row.key)}
-                                    value={row.value}
-                                    saving={row.saving}
-                                    disabled={isLoading}
-                                    save={row.save}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                {sidPrefix.dialog}
             </div>
         </MyDialog>
     );
