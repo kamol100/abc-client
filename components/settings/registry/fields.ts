@@ -203,15 +203,17 @@ export const SETTINGS = {
   lon: number(),
 
   // ── Device monitoring ──────────────────────────────────────────────
-  device_monitor_interval: select({ options: MONITOR_INTERVAL_OPTIONS, default: 0 }),
-  device_monitor_fail_threshold: select({ options: MONITOR_FAIL_THRESHOLD_OPTIONS, default: 2 }),
+  // Monitoring and OLT polling are the company's: a reseller never manages them.
+  device_monitor_interval: select({ companyOnly: true, options: MONITOR_INTERVAL_OPTIONS, default: 0 }),
+  device_monitor_fail_threshold: select({ companyOnly: true, options: MONITOR_FAIL_THRESHOLD_OPTIONS, default: 2 }),
 
   // ── OLT polling ────────────────────────────────────────────────────
-  olt_poll_interval: select({ options: OLT_POLL_INTERVAL_OPTIONS, default: 0 }),
-  onu_rx_power_low_dbm: number(ONU_RX_LOW_DBM_RANGE),
+  olt_poll_interval: select({ companyOnly: true, options: OLT_POLL_INTERVAL_OPTIONS, default: 0 }),
+  onu_rx_power_low_dbm: number({ ...ONU_RX_LOW_DBM_RANGE, companyOnly: true }),
 
   // ── Telegram ───────────────────────────────────────────────────────
-  telegram_bot_token: text(),
+  // The company's bot sends every Telegram message, a reseller's too.
+  telegram_bot_token: text({ companyOnly: true }),
 
   // ── Notifications page ⚙: how many notifications the header bell lists ──
   notification_bell_limit: select({

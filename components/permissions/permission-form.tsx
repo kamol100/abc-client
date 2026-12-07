@@ -18,7 +18,7 @@ import { CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import useApiQuery, { ApiResponse, PaginatedApiResponse } from "@/hooks/use-api-query";
-import { parseApiError } from "@/lib/helper/helper";
+import { apiErrorText } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import {
   PermissionFormInput,
@@ -146,9 +146,8 @@ const PermissionForm: FC = () => {
     groupPermissions.map((permission) => permission.name);
 
   const getErrorMessage = (error: unknown): string => {
-    const parsed = parseApiError(error);
-    if (parsed) return parsed;
-    return t("permission.messages.failed_update");
+    // A refused grant explains itself (e.g. a settings page a reseller may not have): show that text.
+    return apiErrorText(error, t, "permission.messages.failed_update");
   };
 
   const updatePermissionMutation = useMutation<string[], unknown, PermissionMutationInput>({
