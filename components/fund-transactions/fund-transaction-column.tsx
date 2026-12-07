@@ -116,7 +116,7 @@ export const getFundTransactionColumns = (
         <DataTableColumnHeader column={column} title="fund_transaction.tns_id.label" />
       ),
       cell: ({ row }) => (
-        <span className="font-medium text-sm">{row.original.tns_id ?? "—"}</span>
+        <span className="whitespace-nowrap font-medium text-sm">{row.original.tns_id ?? "—"}</span>
       ),
       enableSorting: false,
     },
