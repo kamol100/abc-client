@@ -15,7 +15,21 @@ export function paymentListParams(
     return Object.keys(params).length > 0 ? params : undefined;
 }
 
-export const PaymentFilterSchema = (canViewAllPayments: boolean): FieldConfig[] => {
+/**
+ * @param withReseller the reseller that paid (wallet recharges and reseller bills). For the
+ * company's own staff: a reseller only sees its own payments.
+ */
+export const PaymentFilterSchema = (canViewAllPayments: boolean, withReseller = false): FieldConfig[] => {
+    const resellerFilter: FieldConfig[] = withReseller
+        ? [{
+            type: "dropdown",
+            name: "bill_to_reseller_id",
+            placeholder: "payment.reseller.label",
+            api: "/dropdown-resellers",
+            valueMapping: { idKey: "id", labelKey: "name" },
+        }]
+        : [];
+
     return [
         {
             type: "dateRange",
@@ -43,6 +57,7 @@ export const PaymentFilterSchema = (canViewAllPayments: boolean): FieldConfig[] 
             api: "/dropdown-clients",
             valueMapping: { idKey: "id", labelKey: "name" },
         },
+        ...resellerFilter,
         {
             type: "dropdown",
             name: "fund_id",

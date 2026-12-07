@@ -1,3 +1,13 @@
+## Payment list: reseller name and reseller filter (backend, web, mobile) — 2026-12-06
+
+Uncommitted on `feat/payment-bill-to` in shadcn-client, isp-backend and isptik-mobile. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/payments/payment-column.tsx`: `PaymentPayerName` shows the reseller's name with "Reseller" under it when the payment has no client (the API's new `bill_to`). A client's payment is unchanged.
+- `payment-filter-schema.ts`, `payment-table.tsx`: Reseller dropdown (`bill_to_reseller_id`, `/dropdown-resellers`) for company staff, not for a reseller.
+- `payment-type.ts`: `bill_to`. `public/lang/en.json`, `bn.json`: `payment.reseller.label`.
+
+Checks: `scripts/ai/check`: typecheck + 2050 unit tests pass (4 new in `tests/unit/payments`). Not checked in a browser: the backend migration is not run locally (needs approval).
+
 ## bKash payments: reseller name on a reseller's wallet recharge (backend, web) — 2026-12-06
 
 Uncommitted on `feat/bkash-payment-reseller-name` in isp-backend and shadcn-client.

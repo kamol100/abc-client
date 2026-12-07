@@ -32,4 +32,26 @@ describe("payment list scope", () => {
         expect(locked && "permission" in locked && locked.permission === false).toBe(false);
         expect(open).toMatchObject({ name: "staff_id", isDisabled: false });
     });
+
+    // কোম্পানির স্টাফ রিসেলার ফিল্টার পায় (bill_to_reseller_id, রিসেলার ড্রপডাউন), আর রিসেলার নিজে পায় না কি না যাচাই করি।
+    it("Payment filter: offers the reseller filter to company staff and not to a reseller", () => {
+        const company = PaymentFilterSchema(true, true);
+        const reseller = PaymentFilterSchema(true, false);
+
+        expect(company.find((field) => field.name === "bill_to_reseller_id")).toMatchObject({
+            type: "dropdown",
+            api: "/dropdown-resellers",
+            placeholder: "payment.reseller.label",
+        });
+        expect(company.map((field) => field.name)).toEqual([
+            "payment_date", "track_id", "staff_id", "client_id", "bill_to_reseller_id", "fund_id", "zone_id",
+        ]);
+        expect(reseller.some((field) => field.name === "bill_to_reseller_id")).toBe(false);
+        expect(PaymentFilterSchema(true).some((field) => field.name === "bill_to_reseller_id")).toBe(false);
+    });
+
+    // বাছাই করা রিসেলার ফিল্টার API অনুরোধে bill_to_reseller_id হিসেবে যায় কি না যাচাই করি।
+    it("Payment list params: sends the chosen reseller as bill_to_reseller_id", () => {
+        expect(paymentListParams("bill_to_reseller_id=7", true, "staff-uuid")).toEqual({ bill_to_reseller_id: "7" });
+    });
 });

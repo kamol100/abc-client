@@ -15,6 +15,26 @@ import { usePermissions } from "@/context/app-provider";
 import { toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 
+/**
+ * Who paid: the client, or else the reseller (a wallet recharge or a reseller bill has no
+ * client), marked as a reseller under its name.
+ */
+export function PaymentPayerName({ payment }: { payment: Pick<PaymentRow, "client" | "bill_to"> }) {
+    const { t } = useTranslation();
+    const reseller = payment.bill_to?.type === "reseller" ? payment.bill_to.name?.trim() ?? "" : "";
+
+    if (payment.client || reseller === "") {
+        return <PaymentClientName client={payment.client} />;
+    }
+
+    return (
+        <div className="flex w-[120px] flex-col">
+            <span className="truncate text-sm capitalize" title={reseller}>{reseller}</span>
+            <span className="text-xs text-muted-foreground">{t("payment.reseller.label")}</span>
+        </div>
+    );
+}
+
 function PaymentClientName({ client }: { client: PaymentRow["client"] }) {
     const { hasPermission } = usePermissions();
     const name = client?.name?.trim() ?? "";
@@ -127,7 +147,7 @@ export const PaymentColumns: ColumnDef<PaymentRow>[] = [
                 title="payment.client.label"
             />
         ),
-        cell: ({ row }) => <PaymentClientName client={row.original.client} />,
+        cell: ({ row }) => <PaymentPayerName payment={row.original} />,
         enableSorting: false,
     },
     {
