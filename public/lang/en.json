@@ -4393,7 +4393,7 @@
         },
         "balance_unavailable": "Balance unavailable",
         "transaction_type": {
-            "label": "Transaction Type",
+            "label": "Type",
             "placeholder": "Select transaction type",
             "options": {
                 "deposit": "Deposit",
