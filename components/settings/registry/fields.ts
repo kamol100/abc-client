@@ -122,7 +122,9 @@ export const SETTINGS = {
   // The company's switch covers its own clients; each reseller's switch is set by the
   // company from the reseller list (reseller settings dialog), never by the reseller.
   auto_inactive_client_termination_date: toggle({ companyOnly: true }),
+  // The hour is the company's too: a reseller's is set with its switch in the reseller settings dialog.
   auto_inactive_client_time: select({
+    companyOnly: true,
     options: CLIENT_AUTO_INACTIVE_TIME_OPTIONS,
     default: CLIENT_AUTO_INACTIVE_TIME_RANGE.fallback,
     strict: true,
