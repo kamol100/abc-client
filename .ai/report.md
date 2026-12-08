@@ -1,3 +1,17 @@
+## Client "Created by": who added a client and when (backend, web) — 2026-12-08
+
+Branch `feat/client-created-by` in isp-backend and shadcn-client, merged locally into backend `main` and frontend `master` on 2026-12-08, not pushed.
+
+- **Found:** `clients.created_by` existed but nothing filled it for a client added through the form (only MikroTik sync and bulk import did), and `ClientResource` returned it through a `createdBy` relation that did not exist. Older rows hold ids that are not users.
+- **Create** (`ClientService::createClient`): `created_by` is the logged-in user. `StoreClientRequest` and `UpdateClientRequest` drop `created_by` from the input, so it is set once by the server and never changed by a form.
+- **Show** (`GET /clients/{uuid}`): `created_by` is `{name}` or `null` (name only, and only when the login belongs to the client's own company), `created_at` is ISO 8601. New relation `Client::createdBy()`. `created_at` is also in list rows when the query selects it.
+- **Migration** `2026_12_16_100000_backfill_client_created_by_from_activity_log.php`: copies the creator from the activity log (`created` entry) onto clients that have none, same company only; a creator already set is left alone. Not run. On local MySQL it would fill all 20 clients that have no creator.
+- **Web** (`components/clients/basic-view.tsx`): the Email row of the Basic Information card is replaced by "Created by" (`client.basic_view.created_by`, en + bn): staff name, then date and time; only the time when the creator is unknown; a dash when neither. The card still has 8 rows.
+
+Checks: backend full suite (`pest --parallel`, SQLite) 4052 passed, 5 new in `ClientCreatedByTest`, one assertion added to the create test; Pint on the new files. Web: typecheck passes; unit suite passes except `payment-column.test.tsx`, which already failed before this change (2 new in `client-info-cards.test.tsx`). Browser (Playwright, local, CP company): a client with a creator shows "cp 12 Nov 2026, 18:44", one without shows the time only; the card stayed 334 px high with 8 rows while loading.
+
+Deploy needs `php artisan migrate` for the backfill. The mobile app's client view was not changed. The email is no longer shown in the client view's basic card; it is still in the edit form.
+
 ## Own SMS gateway only when ISPTIK allows it (web part) — 2026-12-07
 
 Uncommitted on `feat/private-sms-gateway-access` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.
