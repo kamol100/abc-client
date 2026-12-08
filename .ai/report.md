@@ -1,3 +1,13 @@
+## Review list: "Same number, not linked" filter on the client list (web) — 2026-12-09
+
+Branch `feat/shared-phone-review` in shadcn-client, on top of `feat/client-linked-connections` (committed as 695a109). Not committed.
+
+- `components/clients/client-filter-schema.ts`: new option `showSharedPhone`; the client list (`client-table.tsx`) turns it on. It adds a dropdown "Phone number check" with one choice, "Same number, not linked", which sends `shared_phone=1`. Not on the archived list or the reseller report.
+- Lang: `client.shared_phone.*` in `en.json` and `bn.json`.
+- Tests: one added to `client-filter-schema.test.ts`; `reseller-client-table.test.tsx` lists the new filter.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2113 passed, 1 failed (`payment-column.test.tsx`, older). Not verified in a browser: my script could not open the filter panel, so the dropdown was not clicked through; only the API was called directly.
+
 ## Linked connections, phase 4 (mobile app, isptik-mobile) — 2026-12-09
 
 Branch `feat/client-linked-connections` in isptik-mobile, from `main`. Not committed. Needs the isp-backend branch of the same name. (isptik-mobile has no report file of its own, so this entry lives here.)

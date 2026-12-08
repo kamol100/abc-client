@@ -37,4 +37,15 @@ describe("ClientFilterSchema network and package filters", () => {
             isClearable: true,
         });
     });
+
+    // একই নম্বর অথচ লিংক করা নেই এমন ক্লায়েন্টের পর্যালোচনা ফিল্টার শুধু চাওয়া হলে দেখায়, আর API-র shared_phone=1 পাঠায় কি না যাচাই করি।
+    it("Client filter schema: the Same number, not linked filter is offered only where asked for and sends shared_phone 1", () => {
+        expect(ClientFilterSchema().some((field) => field.name === "shared_phone")).toBe(false);
+
+        const review = ClientFilterSchema({ showSharedPhone: true }).find((field) => field.name === "shared_phone");
+        expect(review).toMatchObject({
+            type: "dropdown",
+            options: [{ value: 1, label: "client.shared_phone.not_linked" }],
+        });
+    });
 });
