@@ -1953,6 +1953,10 @@
                 "shared_phone": "This connection shares its phone number with the linked connection {{name}} ({{username}}). Change one of the two numbers first."
             }
         },
+        "shared_phone": {
+            "placeholder": "Phone number check",
+            "not_linked": "Same number, not linked"
+        },
         "bind_onu": {
             "title": "Bind ONU to {{name}}",
             "onu": "ONU",

@@ -132,7 +132,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
         features: {
             columns: true,
             filter: {
-                filter: isResellerReport ? ResellerClientFilterSchema({ showNetwork }) : ClientFilterSchema({ showNetwork }),
+                filter: isResellerReport ? ResellerClientFilterSchema({ showNetwork }) : ClientFilterSchema({ showNetwork, showSharedPhone: true }),
                 simpleSearch: variant === "default",
             },
             add: canCreateClient ? FormLink : undefined,

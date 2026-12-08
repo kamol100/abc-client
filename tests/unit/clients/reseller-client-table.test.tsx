@@ -169,7 +169,7 @@ describe("ClientTable reseller report", () => {
         });
         expect(screen.getByText("client.title_plural (3)")).toBeInTheDocument();
         expect(screen.getByText("has-create")).toBeInTheDocument();
-        expect(screen.getByText("any,network_id,package_id,zone_id,billing_type,status")).toBeInTheDocument();
+        expect(screen.getByText("any,network_id,package_id,zone_id,billing_type,status,shared_phone")).toBeInTheDocument();
         expect(screen.getByText("simple-search-on")).toBeInTheDocument();
     });
 
