@@ -13,7 +13,6 @@ import useApiMutation from "@/hooks/use-api-mutation";
 import { Row } from "@tanstack/react-table";
 import {
     ArrowRightLeft,
-    CloudUpload,
     CreditCard,
     Edit,
     Eye,
@@ -32,7 +31,6 @@ import {
 } from "lucide-react";
 import { FC, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
 import LazyBulkInvoicePayDialog from "@/components/invoices/lazy-bulk-invoice-pay-dialog";
 import ClientChangePackageDialog from "@/components/clients/client-change-package-dialog";
 import ClientSwitchDialog from "@/components/clients/client-switch-dialog";
@@ -73,23 +71,6 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
     const isLocked = client.is_locked === true;
     // Modal / drawer: the eye shows a spinner from the click until the view is on screen.
     const viewOpening = useClientViewOpening(clientId);
-
-    const { mutate: syncMikrotikClient, isPending: isSyncing } = useApiMutation<{
-        action?: "created" | "exists";
-        message?: string;
-    }>({
-        url: `/client-mikrotik-sync/${clientId}`,
-        method: "POST",
-        invalidateKeys: "clients",
-        defaultErrorMessage: "client.sync.failed",
-        onSuccess: (data) => {
-            if (data?.action === "exists") {
-                toast.info(t("client.sync.already_exists"));
-                return;
-            }
-            toast.success(t("client.sync.created"));
-        },
-    });
 
     // Order = priority: in the icons style the first five are buttons, the rest go under ⋯.
     const actions: RowAction[] = [
@@ -164,15 +145,6 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
             icon: Ticket,
             permitted: hasPermission("tickets.create"),
             dialog: (state) => <ClientTicketDialog client={client} clientUuid={clientId} {...state} />,
-        },
-        {
-            key: "sync",
-            label: "client.actions.client_sync",
-            icon: CloudUpload,
-            permitted: hasPermission("clients.mikrotik.sync"),
-            disabled: isSyncing,
-            loading: isSyncing,
-            onSelect: () => syncMikrotikClient(),
         },
         {
             key: "recharge",

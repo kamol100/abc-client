@@ -4,11 +4,9 @@ import { FC, useEffect, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
 import {
     ArrowLeft,
     ArrowRightLeft,
-    CloudUpload,
     CreditCard,
     Edit,
     FilePlus,
@@ -53,7 +51,6 @@ import { ClientIpPingButton } from "@/components/clients/client-router-info";
 import type { OnuSummary } from "@/components/onu/onu-type";
 import type { InvoiceRow } from "@/components/invoices/invoice-type";
 import type { TicketRow } from "@/components/tickets/ticket-type";
-import useApiMutation from "@/hooks/use-api-mutation";
 import { clientViewPageHref } from "@/components/clients/view-mode/client-view-mode";
 import ClientViewFrame, { type ClientViewVariant } from "@/components/clients/workspace/client-view-frame";
 import { useClientViewActionKeys, type ClientViewAction } from "@/components/clients/workspace/client-view-action-keys";
@@ -291,22 +288,6 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
         [],
     );
 
-    const { mutate: syncMikrotikClient, isPending: isSyncing } = useApiMutation<{
-        action?: "created" | "exists";
-    }>({
-        url: `/client-mikrotik-sync/${viewId}`,
-        method: "POST",
-        invalidateKeys: "clients",
-        defaultErrorMessage: "client.sync.failed",
-        onSuccess: (result) => {
-            if (result?.action === "exists") {
-                toast.info(t("client.sync.already_exists"));
-                return;
-            }
-            toast.success(t("client.sync.created"));
-        },
-    });
-
     if (!isLoading && !client) return null;
 
     const canCreateInvoice = can.invoice;
@@ -399,14 +380,6 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
             label: "client.actions.client_switch",
             icon: ArrowRightLeft,
             onClick: () => open("switch"),
-        },
-        sync: {
-            label: "client.actions.client_sync",
-            icon: CloudUpload,
-            disabled: isSyncing,
-            onClick: () => {
-                if (!isSyncing) syncMikrotikClient();
-            },
         },
         delete: {
             label: "client.actions.delete",
