@@ -55,6 +55,7 @@ const EXPECTED = {
   dashboard: DASHBOARD_VISIBILITY_ITEMS.map((item) => item.settingKey),
   sms: [
     "sms_client_name_length",
+    "sms_linked_connections",
     "sms_after_client_create",
     "sms_after_client_activated",
     "sms_after_client_deactivated",

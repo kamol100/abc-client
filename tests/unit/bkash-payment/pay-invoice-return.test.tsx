@@ -67,7 +67,7 @@ describe("PayInvoice return origin", () => {
     vi.stubGlobal("location", { pathname: "/client/dashboard" });
 
     render(<PayInvoice data={dueInvoice} />);
-    await user.click(screen.getByRole("button", { name: "pay.result.pay_bkash" }));
+    await user.click(screen.getByRole("button", { name: "pay.multi.pay_button" }));
 
     expect(startPayment).toHaveBeenCalledWith(
       expect.objectContaining({ returnTarget: "client-dashboard" }),
@@ -80,7 +80,7 @@ describe("PayInvoice return origin", () => {
     vi.stubGlobal("location", { pathname: "/client/invoices" });
 
     render(<PayInvoice data={dueInvoice} />);
-    await user.click(screen.getByRole("button", { name: "pay.result.pay_bkash" }));
+    await user.click(screen.getByRole("button", { name: "pay.multi.pay_button" }));
 
     expect(startPayment).toHaveBeenCalledWith(
       expect.objectContaining({ returnTarget: "client-invoices" }),
@@ -93,7 +93,7 @@ describe("PayInvoice return origin", () => {
     vi.stubGlobal("location", { pathname: "/pay" });
 
     render(<PayInvoice data={dueInvoice} />);
-    await user.click(screen.getByRole("button", { name: "pay.result.pay_bkash" }));
+    await user.click(screen.getByRole("button", { name: "pay.multi.pay_button" }));
 
     expect(startPayment).toHaveBeenCalledWith(expect.objectContaining({ returnTarget: "pay" }));
   });

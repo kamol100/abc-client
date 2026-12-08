@@ -101,6 +101,7 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
                 <LazyBulkInvoicePayDialog
                     invoiceDue={client.invoiceDue ?? []}
                     walletBalance={client.wallet?.balance}
+                    client={client}
                     {...state}
                 />
             ),

@@ -1,0 +1,153 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { type ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import BulkInvoicePayDialog from "@/components/invoices/bulk-invoice-pay-dialog";
+import { advanceUse, buildPayGroups, receiptsByClient } from "@/components/invoices/bulk-pay-groups";
+import type { InvoiceDueItem } from "@/components/clients/client-type";
+import type { InvoiceDetail } from "@/components/invoices/invoice-type";
+
+const mutate = vi.hoisted(() => vi.fn());
+
+vi.mock("react-i18next", () => ({
+    useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock("@/context/app-provider", () => ({
+    usePermissions: () => ({ hasPermission: () => false }),
+    useSetting: () => undefined,
+    useProfile: () => ({
+        profile: { id: "user-1", name: "Collector", status: 1, staff: { fund: { id: 4, name: "cash" } } },
+    }),
+}));
+
+vi.mock("@/hooks/use-api-mutation", () => ({ default: () => ({ mutate, isPending: false }) }));
+vi.mock("@/components/clients/client-detail-query", () => ({ useClientDetail: () => ({ data: undefined }) }));
+vi.mock("@/components/invoices/invoice-print-dialog", () => ({ default: () => null }));
+vi.mock("@/components/invoices/invoice-discount-dialog", () => ({ default: () => null }));
+vi.mock("@/components/select-dropdown", () => ({ default: () => null }));
+vi.mock("@/components/form/DatePicker", () => ({ default: () => null }));
+vi.mock("@/components/form/textarea-field", () => ({ default: () => null }));
+vi.mock("@/components/form/radio-field", () => ({ default: () => null }));
+vi.mock("@/components/form/input-field", () => ({ default: () => null }));
+
+vi.mock("@/components/my-dialog", () => ({
+    MyDialog: ({
+        children,
+        footer,
+        open,
+    }: {
+        children: ReactNode;
+        open?: boolean;
+        footer?: (props: { close: () => void; loading: boolean }) => ReactNode;
+    }) =>
+        open ? (
+            <div>
+                {children}
+                {typeof footer === "function" ? footer({ close: () => undefined, loading: false }) : footer}
+            </div>
+        ) : null,
+}));
+
+const due = (uuid: string, amount: number, paid = 0): InvoiceDueItem =>
+    ({
+        uuid,
+        trackID: uuid.toUpperCase(),
+        total_amount: amount,
+        after_discount_amount: amount,
+        discount: 0,
+        line_total_discount: 0,
+        amount_paid: paid,
+    }) as InvoiceDueItem;
+
+/** Home (opened): two bills of 500, advance 700. Office: one bill of 1200 with 300 paid, advance 50. Shop: nothing due. */
+const homeBills = [due("h1", 500), due("h2", 500)];
+const linked = [
+    { id: "office", name: "Office", pppoe_username: "rahim_office", wallet_balance: 50, invoiceDue: [due("o1", 1200, 300)] },
+    { id: "shop", name: "Shop", pppoe_username: "rahim_shop", wallet_balance: 0, invoiceDue: [] },
+];
+
+const renderDialog = () =>
+    render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <BulkInvoicePayDialog
+                invoiceDue={homeBills}
+                walletBalance={700}
+                client={{ id: "home", name: "Home", pppoe_username: "rahim_home", is_linked: true, linked_clients: linked }}
+                open
+                onOpenChange={() => undefined}
+            />
+        </QueryClientProvider>,
+    );
+
+const submit = () => screen.getByRole("button", { name: "invoice.bulk_pay.submit" });
+const sent = () => mutate.mock.calls[0]?.[0] as Record<string, unknown>;
+const box = (id: string) => document.getElementById(id) as HTMLElement;
+const groups = () => buildPayGroups({ own: { name: "Home", identity: "", invoiceDue: homeBills, walletBalance: 700 }, linked, usesWallet: true });
+
+describe("Pay invoices for linked connections", () => {
+    beforeEach(() => {
+        mutate.mockReset();
+    });
+
+    // প্রতিটি সংযোগের অগ্রিম শুধু তার নিজের টিক দেওয়া বিলে লাগে, পূর্ণ টাকায়; টিক না থাকা সংযোগের অগ্রিম গোনা হয় না কি না যাচাই করি।
+    it("Advance per connection: each connection's advance covers only its own ticked bills, in whole taka", () => {
+        const all = [...homeBills, due("o1", 1200, 300)];
+
+        // Home: 700 of its 1000. Office: its 50 of 900.
+        expect(advanceUse(groups(), all, ["h1", "h2", "o1"])).toEqual({ available: 750, used: 750 });
+        // Home alone with one bill: only 500 of its 700 can be used; Office's advance is not offered.
+        expect(advanceUse(groups(), all, ["h1"])).toEqual({ available: 700, used: 500 });
+        // Office alone: Home's 700 never pays Office's bill.
+        expect(advanceUse(groups(), all, ["o1"])).toEqual({ available: 50, used: 50 });
+        expect(advanceUse(groups(), all, [])).toEqual({ available: 0, used: 0 });
+        // A due of 0.60 uses no whole taka of the advance.
+        expect(advanceUse(groups(), [due("h1", 0.6)], ["h1"]).used).toBe(0);
+    });
+
+    // রিসেলারের স্টাফ ক্লায়েন্টের অগ্রিম ব্যবহার করে না: কোনো সংযোগের অগ্রিম গোনা হয় না কি না যাচাই করি।
+    it("Advance for a reseller's staff: no connection's advance is offered", () => {
+        const noWallet = buildPayGroups({ own: { name: "Home", identity: "", invoiceDue: homeBills, walletBalance: 700 }, linked, usesWallet: false });
+
+        expect(noWallet.map((group) => group.wallet)).toEqual([0, 0, 0]);
+    });
+
+    // পরিশোধের পর রসিদ সংযোগ অনুযায়ী আলাদা হয় কি না যাচাই করি।
+    it("Receipts after a collection: one receipt per connection", () => {
+        const paid = [
+            { uuid: "h1", client: { uuid: "home" } },
+            { uuid: "o1", client: { uuid: "office" } },
+            { uuid: "h2", client: { uuid: "home" } },
+        ] as unknown as InvoiceDetail[];
+
+        expect(receiptsByClient(paid).map((receipt) => receipt.map((invoice) => invoice.uuid))).toEqual([["h1", "h2"], ["o1"]]);
+    });
+
+    // ডায়ালগ খুললে শুধু খোলা ক্লায়েন্টের বিল টিক থাকে; অন্য সংযোগের বিল তালিকায় থাকে কিন্তু পেমেন্টে যায় না কি না যাচাই করি।
+    it("Pay invoices - linked client opened: only this client's bills are ticked and sent", async () => {
+        const user = userEvent.setup();
+        renderDialog();
+
+        expect(box("bulk-pay-group-own")).toBeChecked();
+        expect(box("bulk-pay-group-office")).not.toBeChecked();
+        expect(box("bulk-pay-group-shop")).toBeDisabled();
+        expect(screen.getByText(/O1/)).toBeTruthy();
+
+        await user.click(submit());
+
+        expect(sent()).toMatchObject({ invoice_ids: ["h1", "h2"], use_wallet: true });
+    });
+
+    // অন্য সংযোগে টিক দিলে তার বিলও একই পেমেন্টে যায়; সংযোগের টিক তুললে তার সব বিল বাদ যায় কি না যাচাই করি।
+    it("Pay invoices - another connection ticked: its bills go in the same payment, and unticking a connection removes them", async () => {
+        const user = userEvent.setup();
+        renderDialog();
+
+        await user.click(box("bulk-pay-group-office"));
+        await user.click(box("bulk-pay-group-own"));
+        await user.click(submit());
+
+        expect(sent()).toMatchObject({ invoice_ids: ["o1"] });
+    });
+});

@@ -47,6 +47,7 @@ export const SmsTemplateTokenSchema = z.enum([
   "{{package}}",
   "{{deadline}}",
   "{{total_due}}",
+  "{{connection_count}}",
   "{{this_month}}",
   "{{day}}",
   "{{company_name}}",
@@ -90,8 +91,10 @@ export const SMS_TEMPLATE_TOKENS_BY_TYPE: Record<SmsTemplateType, SmsTemplateTok
   client_activated: [...CLIENT_TOKENS, ...COMPANY_TOKENS],
   client_deactivated: [...CLIENT_TOKENS, "{{payment_link}}", ...COMPANY_TOKENS],
   client_auto_deactivated: [...CLIENT_TOKENS, "{{payment_link}}", ...COMPANY_TOKENS],
-  invoice_due: [...CLIENT_TOKENS, "{{invoice_discount}}", "{{payment_link}}", ...COMPANY_TOKENS],
-  invoice_due_reminder: [...CLIENT_TOKENS, "{{day}}", "{{payment_link}}", ...COMPANY_TOKENS],
+  // {{connection_count}}: how many connections of the customer the SMS covers (more than 1
+  // only for a combined SMS of linked connections).
+  invoice_due: [...CLIENT_TOKENS, "{{connection_count}}", "{{invoice_discount}}", "{{payment_link}}", ...COMPANY_TOKENS],
+  invoice_due_reminder: [...CLIENT_TOKENS, "{{connection_count}}", "{{day}}", "{{payment_link}}", ...COMPANY_TOKENS],
   manual_invoice_client: [
     ...CLIENT_TOKENS,
     "{{invoice_type}}",
@@ -101,6 +104,7 @@ export const SMS_TEMPLATE_TOKENS_BY_TYPE: Record<SmsTemplateType, SmsTemplateTok
   ],
   payment_received: [
     ...CLIENT_TOKENS,
+    "{{connection_count}}",
     "{{payment_amount}}",
     "{{payment_method}}",
     "{{payment_discount}}",

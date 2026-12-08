@@ -10,6 +10,7 @@ import {
     CreditCard,
     Edit,
     FilePlus,
+    Link2,
     Lock,
     MapPin,
     MessageSquare,
@@ -48,6 +49,7 @@ import PaymentTable from "@/components/payments/payment-table";
 import InvoiceTable from "@/components/invoices/invoice-table";
 import ClientProductTable from "@/components/products/client-product-table";
 import ClientOnuSection from "@/components/clients/client-onu-section";
+import ClientLinkedSection, { ClientLinkedSkeleton } from "@/components/clients/linked/client-linked-section";
 import { ClientIpPingButton } from "@/components/clients/client-router-info";
 import type { OnuSummary } from "@/components/onu/onu-type";
 import type { InvoiceRow } from "@/components/invoices/invoice-type";
@@ -73,6 +75,8 @@ const ClientChangePackageDialog = dynamic(() => import("@/components/clients/cli
     ssr: false,
 });
 const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
+const ClientLinkDialog = dynamic(() => import("@/components/clients/linked/client-link-dialog"), { ssr: false });
+const ClientUnlinkDialog = dynamic(() => import("@/components/clients/linked/client-unlink-dialog"), { ssr: false });
 const ClientSwitchDialog = dynamic(() => import("@/components/clients/client-switch-dialog"), { ssr: false });
 const ClientSessionResetDialog = dynamic(() => import("@/components/clients/client-session-reset-dialog"), {
     ssr: false,
@@ -160,6 +164,8 @@ type DialogName =
     | "lock"
     | "map"
     | "onu"
+    | "link"
+    | "unlink"
     | "switch"
     | "delete";
 
@@ -308,6 +314,9 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
     const onuCount =
         client?.onus?.length ??
         (isSummary ? Number((client as { onus_count?: unknown } | undefined)?.onus_count) || 0 : 0);
+    // Linked connections: the list row only says that there are some; they come with the full record.
+    const linkedClients = client?.linked_clients ?? [];
+    const showClient = (id: string) => (onNavigate ? onNavigate(id) : router.push(clientViewPageHref(id)));
 
     const sectionAllowed: Record<SectionId, boolean> = {
         invoices: true,
@@ -383,6 +392,11 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
             label: "client.actions.bind_onu",
             icon: Router,
             onClick: () => open("onu"),
+        },
+        link: {
+            label: "client.actions.link",
+            icon: Link2,
+            onClick: () => open("link"),
         },
         switch: {
             label: "client.actions.client_switch",
@@ -581,9 +595,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 <ClientPinSearch
                                     currentClientId={viewId}
                                     currentClient={client as ClientRow | undefined}
-                                    onSelect={(id) =>
-                                        onNavigate ? onNavigate(id) : router.push(clientViewPageHref(id))
-                                    }
+                                    onSelect={showClient}
                                 />
                             </div>
                         )}
@@ -657,6 +669,16 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                 )}
                 {canSeeOnus && !client?.onus && onuCount > 0 && <ClientOnuSkeleton count={onuCount} />}
 
+                {linkedClients.length > 0 ? (
+                    <ClientLinkedSection
+                        linked={linkedClients}
+                        onOpen={showClient}
+                        onUnlink={can.link && !busy ? () => open("unlink") : undefined}
+                    />
+                ) : (
+                    client?.is_linked === true && !client.linked_clients && <ClientLinkedSkeleton />
+                )}
+
                 {tabsLayout ? (
                     <section className="space-y-3 border-t pt-4" data-list-layout="tabs">
                         <div className="flex flex-wrap items-center gap-2">
@@ -727,6 +749,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                             <BulkInvoicePayDialog
                                 invoiceDue={client.invoiceDue ?? []}
                                 walletBalance={client.wallet?.balance}
+                                client={client}
                                 open={dialog === "pay"}
                                 onOpenChange={onOpenChange("pay")}
                             />
@@ -819,6 +842,21 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 clientUuid={viewId}
                                 open={dialog === "onu"}
                                 onOpenChange={onOpenChange("onu")}
+                            />
+                        )}
+                        {opened.has("link") && (
+                            <ClientLinkDialog
+                                client={client}
+                                clientUuid={viewId}
+                                open={dialog === "link"}
+                                onOpenChange={onOpenChange("link")}
+                            />
+                        )}
+                        {opened.has("unlink") && (
+                            <ClientUnlinkDialog
+                                clientUuid={viewId}
+                                open={dialog === "unlink"}
+                                onOpenChange={onOpenChange("unlink")}
                             />
                         )}
                         {opened.has("switch") && (

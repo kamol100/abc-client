@@ -13,6 +13,8 @@ type BkashCreateRequest = {
   id: string;
   amount: number | string;
   invoice: string;
+  /** The bills to pay (invoice uuids). The API then pays exactly these; the amount must be their due. */
+  invoices?: string[];
   callback: string;
 };
 
@@ -70,6 +72,11 @@ export type BkashPaymentParams = {
   clientId: string;
   amount: number | string;
   invoiceTrack: string;
+  /**
+   * The bills the payer chose (invoice uuids), of this client and of the customer's other
+   * connections. Left out, the amount pays the client's own dues, oldest first.
+   */
+  invoiceIds?: string[];
   callbackPath?: string;
   returnTarget?: BkashReturnTarget;
 };
@@ -229,6 +236,7 @@ export function useBkashPayment() {
           id: params.clientId,
           amount: params.amount,
           invoice: params.invoiceTrack,
+          ...(params.invoiceIds ? { invoices: params.invoiceIds } : {}),
           callback: callbackUrl,
         });
 

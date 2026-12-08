@@ -25,12 +25,14 @@ export async function fetchClientDetail(clientId: string): Promise<ApiResponse<C
  * Opened from a client list, the row already loaded there shows at once (`isPlaceholderData`) while the
  * full record loads; the row lacks detail-only fields, so callers hold actions until it arrives.
  */
-export function useClientDetail(clientId: string) {
+export function useClientDetail(clientId: string, options: { enabled?: boolean } = {}) {
     const queryClient = useQueryClient();
     return useApiQuery<ApiResponse<ClientRow>>({
         queryKey: clientDetailQueryKey(clientId),
         url: `clients/${clientId}`,
         pagination: false,
+        // A caller that needs the detail only sometimes (a dialog, once it is open) says when.
+        enabled: options.enabled ?? true,
         placeholderData: () => {
             const row = findClientInListCache(queryClient, clientId);
             return row ? { success: true, data: row } : undefined;

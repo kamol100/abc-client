@@ -407,6 +407,18 @@
             "search_another": "Not you? Search another number",
             "bkash_redirect_note": "You'll be taken to bKash to confirm."
         },
+        "multi": {
+            "connections": "Your connections",
+            "select_all": "Select all",
+            "selected_count": "{{selected}} of {{total}} connections selected",
+            "bills_selected": "{{selected}} of {{total}} invoices selected",
+            "total_selected": "Total to pay",
+            "this_link": "This bill",
+            "no_due": "No due",
+            "pay_button": "Pay ৳{{amount}} with bKash",
+            "select_one": "Select at least one invoice to pay.",
+            "one_payment_note": "One bKash payment for {{count}} connections. Each connection gets its own receipt."
+        },
         "bkash": {
             "creating": "Processing...",
             "redirecting": "Redirecting to bKash...",
@@ -1908,6 +1920,39 @@
                 }
             }
         },
+        "link": {
+            "section_title": "Linked connections",
+            "same_number": "Same number",
+            "due": "Due",
+            "title": "Link {{name}} to another connection",
+            "help": "Link the connections of one customer, such as home and office. Each connection keeps its own bills and advance. Linked connections may use the same phone number.",
+            "connection": "Connection",
+            "connection_placeholder": "Select a client",
+            "submit": "Link",
+            "linked": "Connections linked",
+            "unlink": "Unlink",
+            "unlink_title": "Unlink this connection?",
+            "unlink_description": "This connection will no longer be linked to the customer's other connections. Its bills and payments are not changed.",
+            "unlinked": "Connection unlinked",
+            "phone_used_title": "This phone number is already used",
+            "phone_used_description": "The number belongs to the customer below. Save this client as another connection of that customer? Both will use the same number.",
+            "link_and_save": "Link and save",
+            "errors": {
+                "client": "Select a client",
+                "phone_linkable": "This phone number is already used by {{name}} ({{username}}). Only linked connections of one customer can share a number.",
+                "phone_parent_company": "This phone number cannot be registered here: it is already used by a client of the parent company.",
+                "phone_in_system": "This phone number cannot be registered here: it is already used in the system.",
+                "phone_reseller": "This phone number is already used by a client of the reseller {{reseller}}. A company client cannot share it.",
+                "phone_a_reseller": "This phone number is already used by a client of a reseller. A company client cannot share it.",
+                "no_permission": "You do not have permission to link connections.",
+                "not_found": "The client to link was not found.",
+                "other_owner": "Only connections of the same owner can be linked: a company client and a reseller client, or clients of two resellers, cannot be linked.",
+                "self": "A connection cannot be linked to itself.",
+                "already_linked": "These connections are already linked.",
+                "not_linked": "This connection is not linked.",
+                "shared_phone": "This connection shares its phone number with the linked connection {{name}} ({{username}}). Change one of the two numbers first."
+            }
+        },
         "bind_onu": {
             "title": "Bind ONU to {{name}}",
             "onu": "ONU",
@@ -1929,6 +1974,7 @@
             "sms": "Send SMS",
             "tickets": "Create Ticket",
             "bind_onu": "Bind ONU",
+            "link": "Link connection",
             "wallet_recharge": "Recharge Wallet",
             "advance_payment": "Advance Payment",
             "client_recharge": "Client Recharge",
@@ -2628,6 +2674,15 @@
             "no_due_invoices": "No due invoices found",
             "submit": "Pay Now",
             "success": "Payment completed successfully",
+            "linked": {
+                "select_all": "Select all connections",
+                "connection_count": "{{selected}} of {{total}} connections",
+                "this_client": "This client",
+                "advance": "Advance ৳{{amount}}",
+                "no_due": "No due",
+                "use_advance": "Use each connection's advance for its own bills (৳{{amount}})",
+                "receipt_note": "One collection for {{count}} connections. Each connection gets its own payment and receipt."
+            },
             "row": {
                 "discount": "Discount",
                 "paid": "Paid"
@@ -6152,6 +6207,9 @@
             "olt_poll_interval_5": "Every 5 minutes",
             "olt_poll_interval_15": "Every 15 minutes",
             "olt_poll_interval_30": "Every 30 minutes",
+            "sms_linked_separate": "Separate SMS",
+            "sms_linked_bills": "Bill and reminder",
+            "sms_linked_all": "All bill messages",
             "reminder_channel_sms": "SMS",
             "reminder_channel_voice": "Voice Call",
             "schedule_07": "07:00 AM",
@@ -6431,6 +6489,24 @@
             "sms_invoice_reminder_before_day": {
                 "label": "Invoice Reminder Before Day",
                 "placeholder": "Select reminder day"
+            },
+            "sms_linked_connections": {
+                "label": "SMS for linked connections",
+                "placeholder": "Select",
+                "info": {
+                    "what": {
+                        "title": "What it does",
+                        "text": "A customer with several linked connections on one phone number normally gets one SMS for each connection. Here you choose which bill messages they get as one SMS instead."
+                    },
+                    "choices": {
+                        "title": "The choices",
+                        "text": "Separate SMS: every connection gets its own SMS. Bill and reminder: one SMS for the monthly bill and one for the due reminder. All bill messages: also one SMS when a payment pays the bills of several connections."
+                    },
+                    "text": {
+                        "title": "What the SMS says",
+                        "text": "Your template is used as it is. The total due is the sum of the connections in the SMS, the pay link opens a page with all of them, and the connection count placeholder gives their number. Connections with different phone numbers, and connections billed on different days, still get their own SMS."
+                    }
+                }
             },
             "sms_client_name_length": {
                 "label": "Client name length on SMS",

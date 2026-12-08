@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Loader2, User } from "lucide-react";
+import { ArrowLeft, ChevronDown, Loader2, Router, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { MyButton } from "@/components/my-button";
 import { formatMoney, toNumber } from "@/lib/helper/helper";
+import { cn } from "@/lib/utils";
 import { BkashIcon } from "@/components/bkash-payment/bkash-icon";
 import { DemoPayNote } from "@/components/demo/demo-pay-note";
 import {
@@ -14,6 +16,13 @@ import {
   useBkashPayment,
   type BkashReturnTarget,
 } from "@/components/bkash-payment/use-bkash-payment";
+import {
+  billDuePaisa,
+  connectionsOf,
+  invoiceReference,
+  payableBills,
+  paySelection,
+} from "@/components/pay/pay-selection";
 import type { ClientPaymentData } from "@/types/pay-types";
 import DisplayCount from "@/components/display-count";
 
@@ -23,65 +32,77 @@ type PayInvoiceProps = {
   returnTarget?: BkashReturnTarget;
 };
 
-function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-2 text-sm">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <span className="text-right font-medium tabular-nums">{value}</span>
-    </div>
-  );
-}
-
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{children}</span>
   );
 }
 
-export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInvoiceProps) {
+/**
+ * The pay page of a customer: the connection it was opened for and, when the customer has
+ * more (linked connections, or several on one phone number), those too. Every unpaid bill
+ * starts ticked. The customer unticks a whole connection or single bills, and pays the rest
+ * with one bKash payment; the API pays exactly the ticked bills, each for its own connection.
+ */
+export default function PayInvoice(props: PayInvoiceProps) {
+  // The ticks belong to one set of bills: other bills (another customer, or the same one after
+  // a payment) start again with everything ticked.
+  const billsKey = connectionsOf(props.data)
+    .flatMap((connection) => payableBills(connection).map((bill) => bill.id))
+    .join(",");
+
+  return <PayInvoiceBills key={billsKey} {...props} />;
+}
+
+function PayInvoiceBills({ data, onSearchAgain, returnTarget }: PayInvoiceProps) {
   const { t } = useTranslation();
-  const hasInvoices = data.invoice.length > 0;
   const { startPayment, isCreating } = useBkashPayment();
 
-  const totalDiscountByInvoiceId = useMemo(() => {
-    const totals = new Map<string, number>();
-    for (const inv of data.invoice) {
-      totals.set(inv.id, toNumber(inv.discount) + toNumber(inv.line_total_discount));
-    }
-    return totals;
-  }, [data.invoice]);
+  const connections = useMemo(() => connectionsOf(data), [data]);
+  const several = connections.length > 1;
+  // A pay link names one connection: the first one listed is the one the link was sent for.
+  const openedFromLink = several && data.opened_by === "link";
+  const allBillIds = useMemo(
+    () => connections.flatMap((connection) => payableBills(connection).map((bill) => bill.id)),
+    [connections],
+  );
+  // Ticks are kept per bill; a connection's tick box follows its bills.
+  const [selected, setSelected] = useState<string[]>(allBillIds);
+  // One connection shows its bills as before. Of several, the ones with more than one unpaid
+  // bill start open, because each of those bills has a tick box.
+  const [expanded, setExpanded] = useState<string[]>(() =>
+    connections
+      .filter((connection) => !several || payableBills(connection).length > 1)
+      .map((connection) => connection.id),
+  );
 
-  const invoiceItemTotalByInvoiceId = useMemo(() => {
-    const totals = new Map<string, number>();
-    for (const inv of data.invoice) {
-      totals.set(inv.id, toNumber(inv.after_discount_amount) + toNumber(inv.discount) + toNumber(inv.line_total_discount));
-    }
-    return totals;
-  }, [data.invoice]);
+  const selection = useMemo(() => paySelection(connections, selected), [connections, selected]);
+  const total = selection.total / 100;
+  const payableConnections = connections.filter((connection) => payableBills(connection).length > 0);
+  const allTicked = allBillIds.length > 0 && selection.bills.length === allBillIds.length;
+  const canPay = selection.total > 0;
 
-  const invoiceTotal = useMemo(() => {
-    return data.invoice.reduce((acc, inv) => acc + toNumber(inv.after_discount_amount) + toNumber(inv.discount) + toNumber(inv.line_total_discount), 0);
-  }, [data.invoice]);
-  const invoiceDiscountTotal = useMemo(() => {
-    return data.invoice.reduce((acc, inv) => acc + toNumber(inv.discount) + toNumber(inv.line_total_discount), 0);
-  }, [data.invoice]);
-  // Part payments already made: the bill total less discount less this equals the due.
-  const invoicePaidTotal = useMemo(() => {
-    return data.invoice.reduce((acc, inv) => acc + toNumber(inv.amount_paid), 0);
-  }, [data.invoice]);
+  const toggleConnection = (connection: ClientPaymentData, checked: boolean) => {
+    const ids = payableBills(connection).map((bill) => bill.id);
+    setSelected((current) =>
+      checked ? [...new Set([...current, ...ids])] : current.filter((id) => !ids.includes(id)),
+    );
+  };
+  const toggleBill = (id: string, checked: boolean) =>
+    setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
+  const toggleBills = (id: string) =>
+    setExpanded((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
 
   const handlePayBkash = () => {
-    if (!hasInvoices || Number(data.total_due) <= 0) return;
-    const invoiceTrack = data.invoice.map((inv) => inv.invoice_id).join(",");
+    if (!canPay) return;
     startPayment({
       clientId: data.id,
-      amount: data.total_due,
-      invoiceTrack,
+      amount: total,
+      invoiceTrack: invoiceReference(selection.bills),
+      invoiceIds: selection.bills.map((bill) => bill.id),
       returnTarget: returnTarget ?? bkashReturnTargetFromPath(window.location.pathname),
     });
   };
-  const totalDue = toNumber(data.total_due);
-  const canPay = hasInvoices && totalDue > 0;
 
   return (
     <div className="mx-auto w-full max-w-md space-y-4">
@@ -89,114 +110,193 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
         <CardContent className="space-y-3 p-5">
           <p className="text-sm text-muted-foreground">{t("pay.result.greeting", { name: data.name })}</p>
           <div className="space-y-0.5">
-            <SectionLabel>{t("pay.result.total_due")}</SectionLabel>
+            <SectionLabel>{t(allBillIds.length > 1 ? "pay.multi.total_selected" : "pay.result.total_due")}</SectionLabel>
             <div className="text-4xl font-bold tracking-tight tabular-nums">
-              <DisplayCount amount={totalDue} formatCurrency />
+              <DisplayCount amount={total} formatCurrency />
             </div>
           </div>
-          {hasInvoices || invoiceDiscountTotal > 0 || invoicePaidTotal > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {hasInvoices ? (
-                <Badge variant="secondary" className="h-7 rounded-full px-2.5 text-xs font-semibold">
-                  {t("pay.result.unpaid_count", { count: data.invoice.length })}
-                </Badge>
-              ) : null}
-              {invoiceDiscountTotal > 0 ? (
-                <Badge variant="outline" className="h-7 gap-1 rounded-full px-2.5 text-xs font-semibold text-primary">
-                  <DisplayCount amount={invoiceDiscountTotal} formatCurrency />
-                  {t("pay.result.discount_applied")}
-                </Badge>
-              ) : null}
-              {invoicePaidTotal > 0 ? (
-                <Badge variant="outline" className="h-7 gap-1 rounded-full px-2.5 text-xs font-semibold">
-                  <DisplayCount amount={invoicePaidTotal} formatCurrency />
-                  {t("pay.result.paid_badge")}
-                </Badge>
-              ) : null}
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-2xl">
-        <CardContent className="space-y-2.5 p-5">
-          <h2 className="mb-1 flex items-center gap-1.5">
-            <User className="size-3.5 text-muted-foreground" aria-hidden />
-            <SectionLabel>{t("pay.result.account")}</SectionLabel>
-          </h2>
-          <InfoRow label={t("common.name")} value={data.name} />
-          <InfoRow label={t("common.phone")} value={data.phone} />
-          <InfoRow label={t("pay.result.package")} value={data?.package?.name ?? "-"} />
-          {data?.package?.price != null && (
-            <InfoRow label={t("pay.result.price")} value={formatMoney(data.package.price)} />
-          )}
+          <div className="flex min-h-7 flex-wrap gap-2">
+            {several ? (
+              <Badge variant="secondary" className="h-7 rounded-full px-2.5 text-xs font-semibold">
+                {t("pay.multi.selected_count", {
+                  selected: selection.connections.length,
+                  total: payableConnections.length,
+                })}
+              </Badge>
+            ) : null}
+            {allBillIds.length > 0 ? (
+              <Badge variant="outline" className="h-7 rounded-full px-2.5 text-xs font-semibold">
+                {allBillIds.length > 1
+                  ? t("pay.multi.bills_selected", { selected: selection.bills.length, total: allBillIds.length })
+                  : t("pay.result.unpaid_count", { count: 1 })}
+              </Badge>
+            ) : null}
+          </div>
         </CardContent>
       </Card>
 
       <Card className="overflow-hidden rounded-2xl">
-        <h2 className="px-5 pb-2 pt-4">
-          <SectionLabel>{t("pay.result.unpaid_invoices")}</SectionLabel>
-        </h2>
-        {hasInvoices ? (
-          <ul>
-            {data.invoice.map((invoice) => {
-              const discount = totalDiscountByInvoiceId.get(invoice.id) ?? 0;
-              const paid = toNumber(invoice.amount_paid);
-              return (
-                <li key={invoice.id} className="flex items-center justify-between gap-3 border-t px-5 py-3">
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="text-sm font-semibold">{t(`common.${invoice.month.toLowerCase()}`)}</div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      <span className="font-mono">#{invoice.invoice_id}</span>
-                      {invoice.invoice_type ? ` · ${invoice.invoice_type}` : null}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-                    <span className="text-sm font-semibold tabular-nums">
-                      <DisplayCount amount={toNumber(invoice.after_discount_amount)} formatCurrency />
-                    </span>
-                    {discount > 0 ? (
-                      <span className="text-xs text-primary tabular-nums">
-                        <DisplayCount amount={invoiceItemTotalByInvoiceId.get(invoice.id) ?? 0} formatCurrency />
-                        {" − "}
-                        <DisplayCount amount={discount} formatCurrency /> {t("pay.result.off")}
-                      </span>
-                    ) : null}
-                    {paid > 0 ? (
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {t("pay.result.invoice_paid")} <DisplayCount amount={paid} formatCurrency />
-                        {" · "}
-                        <span className="font-semibold text-foreground">
-                          {t("pay.result.invoice_due")} <DisplayCount amount={toNumber(invoice.remaining)} formatCurrency />
-                        </span>
-                      </span>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="border-t px-5 py-8 text-center text-sm text-muted-foreground">
-            {t("pay.result.no_invoices")}
-          </p>
-        )}
-        <div className="space-y-2 border-t bg-muted/40 px-5 py-3.5">
-          <InfoRow label={t("pay.result.invoice_total")} value={<DisplayCount amount={invoiceTotal} formatCurrency />} />
-          <InfoRow
-            label={t("pay.result.total_discount")}
-            value={<DisplayCount amount={invoiceDiscountTotal} formatCurrency />}
-          />
-          {invoicePaidTotal > 0 ? (
-            <InfoRow
-              label={t("pay.result.total_paid")}
-              value={<DisplayCount amount={invoicePaidTotal} formatCurrency />}
-            />
+        <div className="flex items-center gap-3 px-5 pb-2 pt-4">
+          <h2 className="flex items-center gap-1.5">
+            {several ? (
+              <Router className="size-3.5 text-muted-foreground" aria-hidden />
+            ) : (
+              <User className="size-3.5 text-muted-foreground" aria-hidden />
+            )}
+            <SectionLabel>{t(several ? "pay.multi.connections" : "pay.result.account")}</SectionLabel>
+          </h2>
+          {allBillIds.length > 1 ? (
+            <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <Checkbox
+                checked={allTicked ? true : selection.bills.length > 0 ? "indeterminate" : false}
+                onCheckedChange={(checked) => setSelected(checked === true ? allBillIds : [])}
+                data-testid="pay-select-all"
+              />
+              {t("pay.multi.select_all")}
+            </label>
           ) : null}
-          <div className="flex items-center justify-between gap-2 border-t border-dashed pt-2 text-base font-bold">
-            <span>{t("pay.result.total_due")}</span>
+        </div>
+        <ul>
+          {connections.map((connection, index) => {
+            const bills = payableBills(connection);
+            const billIds = bills.map((bill) => bill.id);
+            const tickedCount = billIds.filter((id) => selected.includes(id)).length;
+            const duePaisa = bills.reduce((sum, bill) => sum + billDuePaisa(bill), 0);
+            const hasDue = duePaisa > 0;
+            const open = expanded.includes(connection.id);
+            // One unpaid bill is the connection itself; several get a tick box each.
+            const billBoxes = billIds.length > 1;
+            const details = [connection.sid, connection.package?.name].filter(Boolean).join(" · ");
+            const boxId = `pay-connection-${connection.id}`;
+            return (
+              <li key={connection.id} className={cn("border-t", several && tickedCount > 0 && "bg-muted/40")}>
+                <div className="flex items-start gap-3 px-5 py-3">
+                  {several ? (
+                    <Checkbox
+                      id={boxId}
+                      className="mt-1"
+                      checked={!hasDue ? false : tickedCount === billIds.length ? true : tickedCount > 0 ? "indeterminate" : false}
+                      disabled={!hasDue}
+                      onCheckedChange={(checked) => toggleConnection(connection, checked === true)}
+                    />
+                  ) : null}
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <label
+                      htmlFor={several ? boxId : undefined}
+                      className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", several && hasDue && "cursor-pointer")}
+                    >
+                      <span className="text-sm font-semibold">{connection.name}</span>
+                      {openedFromLink && index === 0 ? (
+                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
+                          {t("pay.multi.this_link")}
+                        </span>
+                      ) : null}
+                    </label>
+                    {details ? <div className="truncate text-xs text-muted-foreground">{details}</div> : null}
+                    <div className="truncate text-xs text-muted-foreground">{connection.address || connection.phone}</div>
+                    {hasDue ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleBills(connection.id)}
+                        aria-expanded={open}
+                        className="flex items-center gap-1 rounded pt-1 text-xs font-medium text-foreground/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {t("pay.result.unpaid_count", { count: bills.length })}
+                        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <span className={cn("text-sm font-semibold tabular-nums", !hasDue && "text-muted-foreground")}>
+                      {hasDue ? <DisplayCount amount={duePaisa / 100} formatCurrency /> : t("pay.multi.no_due")}
+                    </span>
+                  </div>
+                </div>
+                {open && hasDue ? (
+                  <ul className={cn("border-t border-dashed bg-background/60", several && "pl-7")}>
+                    {bills.map((bill) => {
+                      const discount = toNumber(bill.discount) + toNumber(bill.line_total_discount);
+                      const paid = toNumber(bill.amount_paid);
+                      const billBoxId = `pay-bill-${bill.id}`;
+                      return (
+                        <li
+                          key={bill.id}
+                          className="flex items-center gap-3 px-5 py-2.5 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-dashed"
+                        >
+                          {billBoxes ? (
+                            <Checkbox
+                              id={billBoxId}
+                              checked={selected.includes(bill.id)}
+                              onCheckedChange={(checked) => toggleBill(bill.id, checked === true)}
+                            />
+                          ) : null}
+                          <label
+                            htmlFor={billBoxes ? billBoxId : undefined}
+                            className={cn("min-w-0 flex-1 space-y-0.5", billBoxes && "cursor-pointer")}
+                          >
+                            <div className="text-sm font-medium">{t(`common.${bill.month.toLowerCase()}`)}</div>
+                            <div className="truncate text-xs text-muted-foreground">
+                              <span className="font-mono">#{bill.invoice_id}</span>
+                              {bill.invoice_type ? ` · ${bill.invoice_type}` : null}
+                            </div>
+                          </label>
+                          <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
+                            <span className="text-sm font-semibold tabular-nums">
+                              <DisplayCount amount={billDuePaisa(bill) / 100} formatCurrency />
+                            </span>
+                            {discount > 0 || paid > 0 ? (
+                              <span className="text-xs text-muted-foreground tabular-nums">
+                                <DisplayCount amount={toNumber(bill.after_discount_amount) + discount} formatCurrency />
+                                {discount > 0 ? (
+                                  <>
+                                    {" − "}
+                                    <DisplayCount amount={discount} formatCurrency /> {t("pay.result.off")}
+                                  </>
+                                ) : null}
+                                {paid > 0 ? (
+                                  <>
+                                    {" · "}
+                                    {t("pay.result.invoice_paid")} <DisplayCount amount={paid} formatCurrency />
+                                  </>
+                                ) : null}
+                              </span>
+                            ) : null}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+        {allBillIds.length === 0 ? (
+          <p className="border-t px-5 py-8 text-center text-sm text-muted-foreground">{t("pay.result.no_invoices")}</p>
+        ) : null}
+        <div className="space-y-2 border-t bg-muted/40 px-5 py-3.5">
+          {several
+            ? selection.connections.map(({ connection, due }) => (
+                <div key={connection.id} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="min-w-0 truncate text-muted-foreground">
+                    {connection.name}
+                    {connection.sid ? ` · ${connection.sid}` : null}
+                  </span>
+                  <span className="shrink-0 font-medium tabular-nums">
+                    <DisplayCount amount={due / 100} formatCurrency />
+                  </span>
+                </div>
+              ))
+            : null}
+          <div
+            className={cn(
+              "flex items-center justify-between gap-2 text-base font-bold",
+              several && selection.connections.length > 0 && "border-t border-dashed pt-2",
+            )}
+          >
+            <span>{t(allBillIds.length > 1 ? "pay.multi.total_selected" : "pay.result.total_due")}</span>
             <span className="tabular-nums">
-              <DisplayCount amount={totalDue} formatCurrency />
+              <DisplayCount amount={total} formatCurrency />
             </span>
           </div>
         </div>
@@ -218,7 +318,7 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
         </MyButton>
       ) : null}
 
-      {/* Stays at the bottom of the screen (or dialog) while the bill scrolls. */}
+      {/* Stays at the bottom of the screen (or dialog) while the bills scroll. The note keeps its height. */}
       <div className="sticky bottom-0 z-10 -mx-4 space-y-1.5 border-t bg-background/95 px-4 pb-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <MyButton
           type="button"
@@ -228,17 +328,24 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
           onClick={handlePayBkash}
           disabled={isCreating || !canPay}
           icon={false}
+          data-testid="pay-bkash"
         >
           {isCreating ? (
             <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
           ) : (
             <BkashIcon />
           )}
-          {isCreating ? t("pay.bkash.creating") : t("pay.result.pay_bkash")}
+          {isCreating ? t("pay.bkash.creating") : t("pay.multi.pay_button", { amount: formatMoney(total) })}
         </MyButton>
-        {canPay ? (
-          <p className="text-center text-xs text-muted-foreground">{t("pay.result.bkash_redirect_note")}</p>
-        ) : null}
+        <p className="min-h-8 text-center text-xs text-muted-foreground" aria-live="polite">
+          {!canPay
+            ? allBillIds.length > 0
+              ? t("pay.multi.select_one")
+              : null
+            : selection.connections.length > 1
+              ? t("pay.multi.one_payment_note", { count: selection.connections.length })
+              : t("pay.result.bkash_redirect_note")}
+        </p>
       </div>
     </div>
   );

@@ -73,7 +73,7 @@ const SMS_SECTION: SettingsSection = {
     {
       title: "settings.groups.sms_message",
       permission: SETTINGS_PERMISSIONS.sms,
-      keys: ["sms_client_name_length"],
+      keys: ["sms_client_name_length", "sms_linked_connections"],
     },
     {
       title: "settings.groups.sms_client_events",

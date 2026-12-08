@@ -54,8 +54,12 @@ export function readSetting(key: SettingKey, raw: unknown): SettingValue {
       return raw === null || raw === undefined || raw === "" ? field.default : toBoolean(raw);
 
     case "select": {
-      if (field.valueType === "string") return raw === null || raw === undefined || raw === "" ? field.default ?? null : String(raw);
-      const value = toNumber(raw);
+      const value =
+        field.valueType === "string"
+          ? raw === null || raw === undefined || raw === "" ? null : String(raw)
+          : toNumber(raw);
+      // `strict`: a saved value that is not one of the options shows the default, for a
+      // text select as for a number select.
       if (field.strict) {
         const listed = field.options.some((option) => option.value === value);
         return listed ? value : field.default ?? null;

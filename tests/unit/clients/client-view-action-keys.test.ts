@@ -36,4 +36,13 @@ describe("client view actions: change package and reset session", () => {
 
         expect(result.current.others).toEqual(["package", "reset"]);
     });
+
+    // ক্লায়েন্ট তৈরির অনুমতি থাকলেই কেবল ক্লায়েন্ট ভিউতে "সংযোগ লিংক করুন" কাজটি দেখা যায় কি না যাচাই করি।
+    it("Client view with the Create client permission: Link connection is shown, and hidden without it", () => {
+        granted.names = ["clients.edit"];
+        expect(renderHook(() => useClientViewActionKeys()).result.current.others).not.toContain("link");
+
+        granted.names = ["clients.edit", "clients.create"];
+        expect(renderHook(() => useClientViewActionKeys()).result.current.others).toEqual(["edit", "link"]);
+    });
 });
