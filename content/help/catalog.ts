@@ -2009,7 +2009,7 @@ const HELP_FEATURE_ARTICLES: readonly HelpArticlePolicy[] = [
       "tickets.overview.faq"
     ],
     "sortOrder": 1040,
-    "sourceRevision": "1",
+    "sourceRevision": "2",
     "publication": "published",
     "file": "tickets/overview.md",
     "feature": "support"

@@ -345,6 +345,7 @@
     "tickets.reply",
     "tickets.show",
     "tickets.status.update",
+    "tickets.view-all",
     "tj-boxes.access",
     "tj-boxes.create",
     "tj-boxes.delete",
