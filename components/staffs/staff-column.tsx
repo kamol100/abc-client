@@ -123,7 +123,7 @@ function StaffResetPasswordDialog({
     <MyDialog
       open={open}
       onOpenChange={onOpenChange}
-      size="sm"
+      size="md"
       title="staff.reset_password.title"
     >
       {open ? (

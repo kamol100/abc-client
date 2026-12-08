@@ -112,6 +112,8 @@ export type TextFieldConfig = BaseFieldConfig & {
      * password typed again, "current" (default) is one the user already has.
      */
     passwordPurpose?: "current" | "new" | "confirm";
+    /** For a password: Generate and Copy buttons under the input (an admin setting someone else's password). */
+    passwordTools?: boolean;
 };
 
 export type TextareaFieldConfig = BaseFieldConfig & {

@@ -13,6 +13,7 @@ export const passwordField = defineField<TextFieldConfig & { type: "password" }>
             placeholder={field.placeholder}
             disabled={field.disabled}
             purpose={field.passwordPurpose}
+            tools={field.passwordTools}
         />
     ),
 });

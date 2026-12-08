@@ -3,6 +3,8 @@ import { ChangePasswordFormSchema } from "@/components/profiles/change-password-
 import { StaffFormSchema, StaffResetPasswordSchema } from "@/components/staffs/staff-type";
 import {
   PASSWORD_ERRORS,
+  generatePassword,
+  generateSimplePassword,
   passwordError,
   passwordStrength,
 } from "@/lib/auth/password-policy";
@@ -45,4 +47,31 @@ describe("password policy", () => {
     expect(StaffFormSchema.safeParse({ ...staff, password: "" }).success).toBe(true);
     expect(StaffFormSchema.safeParse({ ...staff, password: "weak" }).success).toBe(false);
   });
+
+  // তৈরি পাসওয়ার্ড সবসময় নিয়ম মানে, "খুব শক্তিশালী" হয়, 0/O/1/l/I এর মতো বিভ্রান্তিকর অক্ষর থাকে না, আর বারবার আলাদা হয়।
+  it("Generated password: always meets the rule, scores very strong, has no look-alike characters and differs each time", () => {
+    const passwords = Array.from({ length: 200 }, () => generatePassword());
+    for (const password of passwords) {
+      expect(password).toHaveLength(16);
+      expect(passwordError(password)).toBeNull();
+      expect(passwordStrength(password)).toBe(4);
+      expect(password).not.toMatch(/[0O1lI]/);
+    }
+    expect(new Set(passwords).size).toBe(passwords.length);
+  });
+
+  // সহজ পাসওয়ার্ড: একটি বড় হাতের অক্ষর দিয়ে শুরু, তারপর ছোট হাতের অক্ষর (ব্যঞ্জন+স্বর) ও ৪টি সংখ্যা; সবসময় নিয়ম মানে, বিভ্রান্তিকর অক্ষর নেই, আর বারবার আলাদা হয়।
+  it("Simple generated password: a capital, small letters and four digits, always meets the rule and differs each time", () => {
+    const passwords = Array.from({ length: 200 }, () => generateSimplePassword());
+    for (const password of passwords) {
+      expect(password).toMatch(/^[BCDFGHJKMNPRSTVWZ][aeiou]([bcdfghjkmnprstvwz][aeiou]){2}[2-9]{4}$/);
+      expect(password).toMatch(/[a-z]/);
+      expect(password).toMatch(/[A-Z]/);
+      expect(password).toMatch(/[0-9]/);
+      expect(passwordError(password)).toBeNull();
+      expect(passwordStrength(password)).toBeGreaterThanOrEqual(1);
+    }
+    expect(new Set(passwords).size).toBeGreaterThan(195);
+  });
 });
+
