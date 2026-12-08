@@ -9,6 +9,8 @@ import type { InvoiceDueItem } from "@/components/clients/client-type";
 import type { InvoiceDetail } from "@/components/invoices/invoice-type";
 
 const mutate = vi.hoisted(() => vi.fn());
+// The client detail a list row loads: empty until the test says it has arrived.
+const detail = vi.hoisted(() => ({ current: undefined as unknown }));
 
 vi.mock("react-i18next", () => ({
     useTranslation: () => ({ t: (key: string) => key }),
@@ -23,7 +25,7 @@ vi.mock("@/context/app-provider", () => ({
 }));
 
 vi.mock("@/hooks/use-api-mutation", () => ({ default: () => ({ mutate, isPending: false }) }));
-vi.mock("@/components/clients/client-detail-query", () => ({ useClientDetail: () => ({ data: undefined }) }));
+vi.mock("@/components/clients/client-detail-query", () => ({ useClientDetail: () => ({ data: detail.current }) }));
 vi.mock("@/components/invoices/invoice-print-dialog", () => ({ default: () => null }));
 vi.mock("@/components/invoices/invoice-discount-dialog", () => ({ default: () => null }));
 vi.mock("@/components/select-dropdown", () => ({ default: () => null }));
@@ -89,6 +91,7 @@ const groups = () => buildPayGroups({ own: { name: "Home", identity: "", invoice
 describe("Pay invoices for linked connections", () => {
     beforeEach(() => {
         mutate.mockReset();
+        detail.current = undefined;
     });
 
     // প্রতিটি সংযোগের অগ্রিম শুধু তার নিজের টিক দেওয়া বিলে লাগে, পূর্ণ টাকায়; টিক না থাকা সংযোগের অগ্রিম গোনা হয় না কি না যাচাই করি।
@@ -124,30 +127,59 @@ describe("Pay invoices for linked connections", () => {
         expect(receiptsByClient(paid).map((receipt) => receipt.map((invoice) => invoice.uuid))).toEqual([["h1", "h2"], ["o1"]]);
     });
 
-    // ডায়ালগ খুললে শুধু খোলা ক্লায়েন্টের বিল টিক থাকে; অন্য সংযোগের বিল তালিকায় থাকে কিন্তু পেমেন্টে যায় না কি না যাচাই করি।
-    it("Pay invoices - linked client opened: only this client's bills are ticked and sent", async () => {
+    // ডায়ালগ খুললে খোলা ক্লায়েন্ট ও লিংকড সংযোগের সব বিল টিক থাকে এবং সবগুলো পেমেন্টে যায় কি না যাচাই করি।
+    it("Pay invoices - linked client opened: every bill, the linked connections' too, is ticked and sent", async () => {
         const user = userEvent.setup();
         renderDialog();
 
         expect(box("bulk-pay-group-own")).toBeChecked();
-        expect(box("bulk-pay-group-office")).not.toBeChecked();
+        expect(box("bulk-pay-group-office")).toBeChecked();
         expect(box("bulk-pay-group-shop")).toBeDisabled();
         expect(screen.getByText(/O1/)).toBeTruthy();
 
         await user.click(submit());
 
-        expect(sent()).toMatchObject({ invoice_ids: ["h1", "h2"], use_wallet: true });
+        expect(sent()).toMatchObject({ invoice_ids: ["h1", "h2", "o1"], use_wallet: true });
     });
 
-    // অন্য সংযোগে টিক দিলে তার বিলও একই পেমেন্টে যায়; সংযোগের টিক তুললে তার সব বিল বাদ যায় কি না যাচাই করি।
-    it("Pay invoices - another connection ticked: its bills go in the same payment, and unticking a connection removes them", async () => {
+    // সংযোগের টিক তুললে তার সব বিল পেমেন্ট থেকে বাদ যায়, আবার টিক দিলে ফিরে আসে কি না যাচাই করি।
+    it("Pay invoices - a connection unticked: its bills leave the payment, and ticking it again brings them back", async () => {
         const user = userEvent.setup();
         renderDialog();
 
-        await user.click(box("bulk-pay-group-office"));
         await user.click(box("bulk-pay-group-own"));
         await user.click(submit());
-
         expect(sent()).toMatchObject({ invoice_ids: ["o1"] });
+
+        mutate.mockReset();
+        await user.click(box("bulk-pay-group-own"));
+        await user.click(box("bulk-pay-group-office"));
+        await user.click(submit());
+        expect(sent()).toMatchObject({ invoice_ids: ["h1", "h2"] });
+    });
+
+    // তালিকার সারি থেকে খুললে লিংকড সংযোগের বিল পরে আসে; সেগুলোও টিক হয়ে আসে, আর আগে তোলা টিক ফিরে আসে না কি না যাচাই করি।
+    it("Pay invoices - opened from a list row: linked bills that load later arrive ticked, and an unticked bill stays unticked", async () => {
+        const user = userEvent.setup();
+        const view = () => (
+            <BulkInvoicePayDialog
+                invoiceDue={homeBills}
+                walletBalance={700}
+                client={{ id: "home", name: "Home", pppoe_username: "rahim_home", is_linked: true }}
+                open
+                onOpenChange={() => undefined}
+            />
+        );
+        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const { rerender } = render(<QueryClientProvider client={queryClient}>{view()}</QueryClientProvider>);
+
+        await user.click(screen.getByText(/H2/));
+
+        detail.current = { data: { linked_clients: linked } };
+        rerender(<QueryClientProvider client={queryClient}>{view()}</QueryClientProvider>);
+
+        expect(box("bulk-pay-group-office")).toBeChecked();
+        await user.click(submit());
+        expect(sent()).toMatchObject({ invoice_ids: ["h1", "o1"] });
     });
 });
