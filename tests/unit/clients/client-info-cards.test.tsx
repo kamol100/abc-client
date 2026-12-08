@@ -59,8 +59,11 @@ describe("Client details cards", () => {
             item.textContent?.includes("client.basic_view.created_by"),
         );
 
-        expect(row?.textContent).toContain("Karim");
-        expect(row?.textContent).toContain("12 Nov 2026, 12:44");
+        expect(row?.textContent).toContain("Karim 12 Nov 2026, 12:44");
+        // Name and date are one line that is cut at the end, so a long name pushes the date out of view.
+        const line = row?.querySelectorAll("[data-truncated-text]");
+        expect(line).toHaveLength(1);
+        expect(line?.[0]?.textContent).toBe("Karim 12 Nov 2026, 12:44");
         expect(basic?.textContent).not.toContain("common.email");
         expect(basic?.textContent).not.toContain("rahim@example.test");
     });

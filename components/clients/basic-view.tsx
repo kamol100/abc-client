@@ -84,6 +84,7 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
 
     const balance = client?.wallet?.balance ?? 0;
     const createdBy = client?.created_by?.name?.trim() || null;
+    const createdAt = client?.created_at ? formatDateTime(client.created_at) : null;
     const packagePrice = client?.package && "price" in client.package ? client.package.price : undefined;
 
     return (
@@ -132,15 +133,15 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                 <ClientInfoRow label={t("client.basic_view.address")}>{value(text(client?.current_address))}</ClientInfoRow>
                 <ClientInfoRow label={t("client.basic_view.created_by")}>
                     {detailValue(
-                        createdBy || client?.created_at ? (
-                            <>
-                                {createdBy && <TruncatedText text={createdBy} />}
-                                {client?.created_at && (
-                                    <span className="shrink-0 font-normal tabular-nums text-muted-foreground">
-                                        {formatDateTime(client.created_at)}
-                                    </span>
+                        createdBy || createdAt ? (
+                            // One line: the name, then the date; cut at the end of the date, whole in a tooltip.
+                            <TruncatedText text={[createdBy, createdAt].filter(Boolean).join(" ")}>
+                                {createdBy}
+                                {createdBy && createdAt && " "}
+                                {createdAt && (
+                                    <span className="font-normal tabular-nums text-muted-foreground">{createdAt}</span>
                                 )}
-                            </>
+                            </TruncatedText>
                         ) : (
                             <ClientInfoEmpty />
                         ),
