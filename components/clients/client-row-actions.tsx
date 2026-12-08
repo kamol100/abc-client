@@ -23,6 +23,7 @@ import {
     MessageSquare,
     Package,
     RotateCcw,
+    Router,
     Ticket,
     Trash2,
     TriangleAlert,
@@ -47,6 +48,7 @@ import { clientTotalDue } from "@/components/clients/client-due";
 import { RowActions, type RowAction, type RowDialogState } from "@/components/data-table/row-actions/row-actions";
 
 const ClientTicketDialog = dynamic(() => import("@/components/clients/client-ticket"), { ssr: false });
+const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
 const ClientAddMapDialog = dynamic(() => import("@/components/clients/client-add-map-dialog"), { ssr: false });
 const ClientInvoiceCreateDialog = dynamic(() => import("@/components/clients/client-invoice-create-dialog"), { ssr: false });
 
@@ -145,6 +147,13 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
             icon: Ticket,
             permitted: hasPermission("tickets.create"),
             dialog: (state) => <ClientTicketDialog client={client} clientUuid={clientId} {...state} />,
+        },
+        {
+            key: "bind-onu",
+            label: "client.actions.bind_onu",
+            icon: Router,
+            permitted: hasPermission("clients.onu-bind"),
+            dialog: (state) => <ClientBindOnuDialog client={client} clientUuid={clientId} {...state} />,
         },
         {
             key: "recharge",

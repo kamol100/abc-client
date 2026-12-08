@@ -1876,6 +1876,16 @@
                 }
             }
         },
+        "bind_onu": {
+            "title": "Bind ONU to {{name}}",
+            "onu": "ONU",
+            "onu_placeholder": "Select an ONU",
+            "none": "No ONU",
+            "help": "An ONU that serves another client now moves to this client.",
+            "errors": {
+                "onu": "Select an ONU"
+            }
+        },
         "actions": {
             "view": "View",
             "edit": "Edit",
@@ -1886,6 +1896,7 @@
             "pay": "Pay",
             "sms": "Send SMS",
             "tickets": "Create Ticket",
+            "bind_onu": "Bind ONU",
             "wallet_recharge": "Recharge Wallet",
             "advance_payment": "Advance Payment",
             "client_recharge": "Client Recharge",
