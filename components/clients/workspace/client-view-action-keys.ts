@@ -12,6 +12,7 @@ export const CLIENT_VIEW_OTHER_ACTIONS = [
     "product",
     "lock",
     "map",
+    "onu",
     "switch",
     "delete",
 ] as const;
@@ -48,6 +49,8 @@ export function useClientViewActionKeys(): {
         product: hasPermission("products-out.create"),
         lock: canLock,
         map: hasPermission("clients.map.add"),
+        // Bind an ONU to the client: the ONU page's permission.
+        onu: hasPermission("clients.onu-bind"),
         switch: hasPermission("clients.switch.reseller") && !profile?.reseller,
         delete: hasPermission("clients.delete"),
     };

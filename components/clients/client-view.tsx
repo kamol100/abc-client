@@ -17,6 +17,7 @@ import {
     Package,
     PackagePlus,
     RotateCcw,
+    Router,
     Ticket,
     Trash2,
     Unlock,
@@ -71,6 +72,7 @@ const ClientInvoiceCreateDialog = dynamic(() => import("@/components/clients/cli
 const ClientChangePackageDialog = dynamic(() => import("@/components/clients/client-change-package-dialog"), {
     ssr: false,
 });
+const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
 const ClientSwitchDialog = dynamic(() => import("@/components/clients/client-switch-dialog"), { ssr: false });
 const ClientSessionResetDialog = dynamic(() => import("@/components/clients/client-session-reset-dialog"), {
     ssr: false,
@@ -157,6 +159,7 @@ type DialogName =
     | "reset"
     | "lock"
     | "map"
+    | "onu"
     | "switch"
     | "delete";
 
@@ -375,6 +378,11 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
             label: "client.actions.add_map",
             icon: MapPin,
             onClick: () => open("map"),
+        },
+        onu: {
+            label: "client.actions.bind_onu",
+            icon: Router,
+            onClick: () => open("onu"),
         },
         switch: {
             label: "client.actions.client_switch",
@@ -803,6 +811,14 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 clientId={viewId}
                                 open={dialog === "map"}
                                 onOpenChange={onOpenChange("map")}
+                            />
+                        )}
+                        {opened.has("onu") && (
+                            <ClientBindOnuDialog
+                                client={client}
+                                clientUuid={viewId}
+                                open={dialog === "onu"}
+                                onOpenChange={onOpenChange("onu")}
                             />
                         )}
                         {opened.has("switch") && (
