@@ -1701,7 +1701,7 @@
             "placeholder": "আইপি অ্যাড্রেস দিন"
         },
         "discount": {
-            "label": "ডিসকাউন্ট",
+            "label": "স্থায়ী ডিসকাউন্ট",
             "placeholder": "০.০০"
         },
         "sms_status": {

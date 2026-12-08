@@ -1701,7 +1701,7 @@
             "placeholder": "Enter IP address"
         },
         "discount": {
-            "label": "Discount",
+            "label": "Permanent Discount",
             "placeholder": "0.00"
         },
         "sms_status": {
