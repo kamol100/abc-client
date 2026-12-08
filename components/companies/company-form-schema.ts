@@ -72,12 +72,14 @@ export const CompanyFormFieldSchema = (mode: "create" | "edit"): FieldConfig[] =
                 name: "password",
                 label: { labelText: "company.password.label", mandatory: true },
                 placeholder: "company.password.placeholder",
+                passwordPurpose: "new" as const,
             },
             {
                 type: "password" as const,
                 name: "confirm",
                 label: { labelText: "company.confirm_password.label", mandatory: true },
                 placeholder: "company.confirm_password.placeholder",
+                passwordPurpose: "confirm" as const,
             },
         ];
     }

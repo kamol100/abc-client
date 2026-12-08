@@ -8,7 +8,7 @@ const fieldNames = (mode: "create" | "edit" = "create") =>
 const validReseller = {
     name: "Demo Reseller",
     username: "demo",
-    password: "secret",
+    password: "secret99",
     phone: "01700000000",
     network_id: 1,
 };

@@ -44,7 +44,7 @@ const adminEdit = {
   terms_accepted: true,
   status: "approved" as const,
   username: "demo.user",
-  password: "demo-pass",
+  password: "demo-pass9",
 };
 
 describe("DemoRequestAdminEditFormSchema", () => {
@@ -55,7 +55,7 @@ describe("DemoRequestAdminEditFormSchema", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.username).toBe("demo.user");
-      expect(result.data.password).toBe("demo-pass");
+      expect(result.data.password).toBe("demo-pass9");
     }
   });
 

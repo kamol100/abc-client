@@ -65,7 +65,9 @@ export function LoginForm({
     const message =
       authCode === "account_locked"
         ? "login.errors.account_locked"
-        : authError === "CredentialsSignin"
+        : authCode === "too_many_attempts"
+          ? "login.errors.too_many_attempts"
+          : authError === "CredentialsSignin"
           ? "login.errors.invalid_credentials"
           : "login.errors.something_went_wrong";
     toast({

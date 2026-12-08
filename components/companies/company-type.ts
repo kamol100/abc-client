@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { requiredBdMobile } from "@/lib/phone";
+import { optionalStrongPassword, strongPassword } from "@/lib/auth/password-policy";
 
 const WalletRefSchema = z.object({
     id: z.coerce.number().optional(),
@@ -67,7 +68,7 @@ const baseCompanyFormSchema = {
 
 const passwordRefine = (data: { password?: string | null; confirm?: string | null }) => {
     if (data.password != null && data.password !== "") {
-        return data.password.length >= 6 && data.password === data.confirm;
+        return data.password === data.confirm;
     }
     return true;
 };
@@ -75,7 +76,7 @@ const passwordRefine = (data: { password?: string | null; confirm?: string | nul
 export const CompanyFormSchema = z.object({
     ...baseCompanyFormSchema,
     username: z.string().nullable().optional(),
-    password: z.string().nullable().optional(),
+    password: optionalStrongPassword(),
     confirm: z.string().nullable().optional(),
 }).refine(passwordRefine, {
     message: "company.password.errors.mismatch",
@@ -87,9 +88,7 @@ export const CompanyCreateFormSchema = z.object({
     username: z.string({
         required_error: "company.username.errors.required",
     }).min(1, { message: "company.username.errors.required" }),
-    password: z.string({
-        required_error: "company.password.errors.required",
-    }).min(6, { message: "company.password.errors.min" }),
+    password: strongPassword(),
     confirm: z.string({
         required_error: "company.password.errors.confirm_required",
     }),

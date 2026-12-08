@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strongPassword } from "@/lib/auth/password-policy";
 
 export const ForgotPasswordSchema = z.object({
   email: z
@@ -11,7 +12,7 @@ export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;
 
 export const ResetPasswordSchema = z
   .object({
-    password: z.string().min(8, { message: "password_reset.password.errors.min" }),
+    password: strongPassword(),
     password_confirmation: z
       .string()
       .min(1, { message: "password_reset.password.errors.confirm_required" }),

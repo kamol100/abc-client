@@ -18,10 +18,11 @@ const DemoRequestAdminFormFieldSchema = (): FieldConfig[] => {
             placeholder: "admin_demo_request.fields.username.placeholder",
         },
         {
-            type: "text",
+            type: "password",
             name: "password",
             label: { labelText: "admin_demo_request.fields.password.label" },
             placeholder: "admin_demo_request.fields.password.placeholder",
+            passwordPurpose: "new",
         },
         {
             type: "text",

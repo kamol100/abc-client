@@ -1,5 +1,6 @@
 import { requiredBdMobile } from "@/lib/phone";
 import { z } from "zod";
+import { refineStrongPassword } from "@/lib/auth/password-policy";
 
 const TEXT_MAX = 200;
 const WEBSITE_MAX = 2000;
@@ -111,14 +112,14 @@ export const DemoRequestAdminEditFormSchema = z.object({
         });
     }
 
-    if (value.password.length < 8) {
+    if (value.password.length === 0) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["password"],
-            message: value.password.length === 0
-                ? "admin_demo_request.fields.password.errors.required"
-                : "admin_demo_request.fields.password.errors.min",
+            message: "admin_demo_request.fields.password.errors.required",
         });
+    } else {
+        refineStrongPassword(value.password, ctx, ["password"]);
     }
 
     if (value.website.length === 0) {

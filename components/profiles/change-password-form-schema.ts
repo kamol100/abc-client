@@ -19,6 +19,7 @@ export const ChangePasswordFormFieldSchema = (): FieldConfig[] => {
         mandatory: true,
       },
       placeholder: "user_profile.change_password.password.placeholder",
+      passwordPurpose: "new",
     },
     {
       type: "password",
@@ -28,6 +29,7 @@ export const ChangePasswordFormFieldSchema = (): FieldConfig[] => {
         mandatory: true,
       },
       placeholder: "user_profile.change_password.password_confirmation.placeholder",
+      passwordPurpose: "confirm",
     },
   ];
 };

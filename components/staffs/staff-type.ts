@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { optionalDateOnly } from "@/lib/validations/date-fields";
 import { requiredBdMobile } from "@/lib/phone";
+import { optionalStrongPassword, strongPassword } from "@/lib/auth/password-policy";
 
 /** A time of day, "HH:mm". */
 const DUTY_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -78,7 +79,7 @@ export const StaffFormSchema = z.object({
     invalid_type_error: "staff.name.errors.required",
   }).min(2, { message: "staff.name.errors.min" }),
   username: z.string().nullable().optional(),
-  password: z.string().nullable().optional(),
+  password: optionalStrongPassword(),
   roles_id: z.array(z.coerce.number()).default([]),
   zone_ids: z.array(z.coerce.number()).default([]),
   designation: z.string().nullable().optional().default(""),
@@ -112,12 +113,7 @@ export type StaffFormInput = z.input<typeof StaffFormSchema>;
 export type StaffPayload = z.output<typeof StaffFormSchema>;
 
 export const StaffResetPasswordSchema = z.object({
-  password: z
-    .string({
-      required_error: "staff.reset_password.password.errors.required",
-      invalid_type_error: "staff.reset_password.password.errors.required",
-    })
-    .min(8, { message: "staff.reset_password.password.errors.min" }),
+  password: strongPassword(),
 });
 
 export type StaffResetPasswordInput = z.input<typeof StaffResetPasswordSchema>;

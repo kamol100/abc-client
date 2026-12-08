@@ -58,6 +58,7 @@ export const StaffFormSchema = ({ mode = "create", canSetLocationTracking = fals
           name: "password",
           label: { labelText: "staff.password.label" },
           placeholder: "staff.password.placeholder",
+          passwordPurpose: "new",
           permission: mode === "create",
         },
         {
@@ -301,6 +302,7 @@ export const StaffResetPasswordFormFieldSchema = (): FieldConfig[] => [
       mandatory: true,
     },
     placeholder: "staff.reset_password.password.placeholder",
+    passwordPurpose: "new",
   },
 ];
 

@@ -1,3 +1,28 @@
+## Strong passwords: forms, strength meter, login limit message (web) — 2026-12-08
+
+Branch `feat/strong-passwords` in shadcn-client (backend and mobile on the same branch name). Not committed. Full backend entry: `isp-backend/.ai/report.md`, same title date.
+
+- **Rule** (`lib/auth/password-policy.ts`): same as the API, 8–128 characters, a letter, a number. `strongPassword()`, `optionalStrongPassword()`, `refineStrongPassword()`, and `passwordStrength()` (0–4) for the meter. The leak check is API-only.
+- **Field** (`components/form/password-field.tsx`, `password-strength-meter.tsx`): `purpose` = `current` | `new` | `confirm` sets `autocomplete`; `new` shows 4 bars, a label and the checklist (8+ characters, a letter, a number), always at the same height. Show/hide existed; pasting is not blocked. `InputField` got `autoComplete` and `addon`. FormBuilder: `passwordPurpose` on password fields.
+- **Forms using the rule**: staff create, staff reset password (row action, no old password), reseller create, company create, user create/edit (fields were plain `text`, now password), demo approval password (was `text`), change password (tenant and reseller), e-mail reset page. Client portal forms unchanged.
+- **Login**: `auth/auth.ts` forwards the visitor IP with `LOGIN_FORWARD_SECRET` (`lib/auth/login-forwarding.ts`; X-Real-IP, else the last X-Forwarded-For entry) and maps `too_many_attempts` to its own error code; staff and client login forms show `login.errors.too_many_attempts` / `client_login.errors.too_many_attempts`.
+- **Lang**: `password_policy.*` and the two login keys in `en.json` and `bn.json`.
+- **Tests**: new `tests/unit/auth/password-policy.test.ts`, `login-forwarding.test.ts`; weak passwords in 3 tests strengthened; 4 field-markup snapshots updated (only `autocomplete="current-password"` added).
+
+Checks: typecheck passes; unit suite 2085 passed, 1 failed (`payment-column.test.tsx`, also fails on clean master). Browser (Playwright, local `cp.isp.test:3000/reset-password`, 1440 and 390 px): meter shows Too weak / Fair / Good / Very strong as typed, the confirm field stays at the same y while typing, paste not blocked, show/hide switches the type, no console errors. The 5 px horizontal scroll at 390 px is the card's existing `min-w-[400px]`.
+
+Not checked in a browser: the staff reset dialog, change password dialog, staff/reseller/company/user create forms, demo approval, the 429 toast, dark theme. Needs `LOGIN_FORWARD_SECRET` in the web server env (see the backend entry).
+
+## Strong passwords (mobile, isptik-mobile) — 2026-12-08
+
+Branch `feat/strong-passwords` in isptik-mobile. Not committed.
+
+- `lib/core/security/password_policy.dart` (same rule and score as the web), `lib/core/widgets/password_input.dart` (`PasswordInput` with show/hide and the strength meter, `passwordProblemText`).
+- Staff and reseller create/edit (`FieldType.password` in `resource.dart`) and the e-mail reset page (`more_pages.dart`) use it; a set password must meet the rule.
+- Login: a 429 shows the existing `errorTooManyTries`; the show/hide tooltip is now translated.
+- l10n: new keys in `app_en.arb` / `app_bn.arb`, `passwordRule` text updated; `flutter gen-l10n` run.
+- Test: `test/password_policy_test.dart` (3). `flutter analyze lib`: no errors or warnings; `flutter test`: 545 passed, 26 skipped. Not checked on a device.
+
 ## Demo tenant: banner, pay-page sandbox note, blocked-action message (web) — 2026-12-08
 
 Uncommitted on `feat/demo-tenant` in shadcn-client; backend on the same branch name in isp-backend.

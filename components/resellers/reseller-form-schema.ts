@@ -50,6 +50,7 @@ export const ResellerFormFieldSchema = ({ mode = "create", resellerId }: Props =
                             name: "password",
                             label: { labelText: "reseller.password.label", mandatory: true },
                             placeholder: "reseller.password.placeholder",
+                            passwordPurpose: "new" as const,
                         },
                     ]
                     : []),

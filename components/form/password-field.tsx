@@ -1,11 +1,30 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import InputField, { type InputFieldProps } from "@/components/form/input-field";
+import { PasswordStrengthMeter } from "@/components/form/password-strength-meter";
+import { useFieldControl } from "@/components/form-builder/fields/field-shell";
 
-type PasswordFieldProps = Omit<InputFieldProps, "type" | "prefix" | "suffix">;
+/**
+ * "current": a password the user already has (login, current password).
+ * "new": a password being set; shows the strength meter and the rule.
+ * "confirm": the new password typed again.
+ */
+export type PasswordPurpose = "current" | "new" | "confirm";
 
-export function PasswordField(props: PasswordFieldProps) {
+type PasswordFieldProps = Omit<InputFieldProps, "type" | "prefix" | "suffix" | "autoComplete" | "addon"> & {
+    purpose?: PasswordPurpose;
+};
+
+const AUTOCOMPLETE: Record<PasswordPurpose, string> = {
+    current: "current-password",
+    new: "new-password",
+    confirm: "new-password",
+};
+
+/** A password input with a show/hide button. Pasting is allowed, so password managers work. */
+export function PasswordField({ purpose = "current", ...props }: PasswordFieldProps) {
     const { t } = useTranslation();
     const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -13,6 +32,8 @@ export function PasswordField(props: PasswordFieldProps) {
         <InputField
             {...props}
             type={passwordVisible ? "text" : "password"}
+            autoComplete={AUTOCOMPLETE[purpose]}
+            addon={purpose === "new" ? <WatchedStrengthMeter name={props.name} control={props.control} /> : null}
             suffix={
                 <button
                     type="button"
@@ -30,6 +51,12 @@ export function PasswordField(props: PasswordFieldProps) {
             }
         />
     );
+}
+
+function WatchedStrengthMeter({ name, control }: Pick<PasswordFieldProps, "name" | "control">) {
+    const fieldControl = useFieldControl(control);
+    const value = useWatch({ control: fieldControl, name });
+    return <PasswordStrengthMeter password={typeof value === "string" ? value : ""} />;
 }
 
 export default PasswordField;
