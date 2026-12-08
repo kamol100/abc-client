@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MyButton } from "@/components/my-button";
 import { formatMoney, toNumber } from "@/lib/helper/helper";
 import { BkashIcon } from "@/components/bkash-payment/bkash-icon";
+import { DemoPayNote } from "@/components/demo/demo-pay-note";
 import {
   bkashReturnTargetFromPath,
   useBkashPayment,
@@ -200,6 +201,8 @@ export default function PayInvoice({ data, onSearchAgain, returnTarget }: PayInv
           </div>
         </div>
       </Card>
+
+      <DemoPayNote demo={data.demo} />
 
       {onSearchAgain ? (
         <MyButton

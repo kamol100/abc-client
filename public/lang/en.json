@@ -10981,5 +10981,20 @@
             "dropped": "{{name}} dropped at position {{position}} of {{total}}.",
             "cancelled": "Move cancelled. {{name}} is back in place."
         }
+    },
+    "demo": {
+        "banner": {
+            "title": "Demo account",
+            "sms": "SMS runs in test mode: nothing is really sent.",
+            "limits": "Deleting, and changing logins, roles, gateways, routers and the company profile, are turned off."
+        },
+        "action_blocked": "This action is turned off in the demo.",
+        "pay": {
+            "title": "Demo: bKash sandbox",
+            "note": "No real money is taken. On the bKash page use these test details:",
+            "wallet": "Wallet number",
+            "otp": "OTP",
+            "pin": "PIN"
+        }
     }
 }

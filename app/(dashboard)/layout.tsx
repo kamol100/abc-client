@@ -14,6 +14,7 @@ import { SupportRuntime } from "@/components/platform-support/support-launcher";
 import { ThemeAccountSync } from "@/components/themes/theme-account-sync";
 import ClientViewOverlayHost from "@/components/clients/view-mode/client-view-overlay-host";
 import { BrowserCloseLogout } from "@/components/login/browser-close-logout";
+import { DemoBanner } from "@/components/demo/demo-banner";
 
 export default async function DashboardLayout({ children }: PropsWithChildren) {
   const res = await useFetch({ url: "/user-settings" });
@@ -29,6 +30,7 @@ export default async function DashboardLayout({ children }: PropsWithChildren) {
         <SidebarProvider>
           <AppSidebar />
           <SidebarInset>
+            {initialData.demo ? <DemoBanner demo={initialData.demo} /> : null}
             <SupportRuntime>
               <PageContainer>
                 <TooltipProvider>

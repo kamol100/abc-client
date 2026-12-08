@@ -105,11 +105,22 @@ export interface ClientViewAccountSettings {
   pinned_clients: PinnedClient[];
 }
 
+/** Sent only for the demo tenant (and with its clients' bills): what a visitor should know. */
+export interface DemoNotice {
+  /** "03:00": when the data is rebuilt every night. */
+  reset_at: string;
+  timezone: string;
+  sms: "test";
+  /** bKash's public test wallet, when the demo pays through the bKash sandbox. */
+  bkash_sandbox: { wallet: string; otp: string; pin: string } | null;
+}
+
 export interface AppData {
   settings: Settings;
   profile: Profile;
   permissions: AppPermission[];
   subscription?: SubscriptionSummary | null;
+  demo?: DemoNotice | null;
   /** Sent with the first request, so the client view asks nothing more for them. */
   account_settings?: { client_view?: Partial<ClientViewAccountSettings> | null } | null;
 }

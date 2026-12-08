@@ -1,3 +1,5 @@
+import type { DemoNotice } from "@/types/app";
+
 export type ClientPackage = {
   name: string;
   bandwidth: string | null;
@@ -33,6 +35,8 @@ export type ClientPaymentData = {
   total_discount: number | string;
   /** Advance money the client holds. Only the client portal sends it. */
   wallet_balance?: number;
+  /** Only for a client of the demo tenant. */
+  demo?: DemoNotice | null;
 };
 
 export type ClientPaymentResponse = {
