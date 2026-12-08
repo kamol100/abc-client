@@ -1,3 +1,14 @@
+## Pay from the invoice list lists linked connections too — 2026-12-09
+
+On `master` in shadcn-client. Not committed.
+
+- Cause: the client list opens the bulk pay dialog with `client`, so it loads the linked connections. The invoice list (`components/invoices/invoice-row-actions.tsx`) passed only the bills, so the dialog showed only that client's bills. `GET /invoice-due/{invoice}` already returns the whole client (with `is_linked`); the row kept only `invoiceDue`.
+- Fix: the row now keeps the client from that answer (id, uuid, name, sid, pppoe_username, is_linked, linked_clients; a missing name is allowed) and passes it as `client`, as the client list does. A bill to a reseller has no client and opens as before.
+- Every bill starts ticked, the linked connections' too (user's decision 2026-12-09; before, only the opened client's bills were ticked). `bulk-invoice-pay-dialog.tsx` ticks all bills on open, and linked bills that load a moment later (list row) arrive ticked; a bill the collector unticked stays unticked. Same for the client list, the invoice list and the client view.
+- Tests: `tests/unit/invoices/invoice-row-actions-pay.test.tsx` (new, 2 tests); `bulk-invoice-pay-linked.test.tsx`: first test now expects every bill ticked and sent, untick/re-tick test, new late-loaded linked bills test.
+
+Checks run: `scripts/ai/typecheck` passed; `scripts/ai/test`: 2116 passed, 1 failed (`payment-column.test.tsx`, fails on master without this change too). Not checked in a browser.
+
 ## Review list: "Same number, not linked" filter on the client list (web) — 2026-12-09
 
 Branch `feat/shared-phone-review` in shadcn-client, on top of `feat/client-linked-connections` (committed as 695a109). Not committed.

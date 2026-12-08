@@ -166,9 +166,12 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     const discountLockTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const wasOpen = useRef(false);
     const allUuids = useMemo(() => invoices.map((item) => item.uuid), [invoices]);
-    // Only the opened client's bills start ticked: the collector ticks another connection
-    // when the customer pays for it too.
+    // Every bill starts ticked, the linked connections' too: the collector unticks what the
+    // customer does not pay now.
     const [selectedIds, setSelectedIds] = useState<string[]>(() => invoiceDue.map((item) => item.uuid));
+    // The bills already shown in this open. A bill joins the ticks once, when it first shows
+    // (linked bills arrive a moment after a list row opens); one the collector unticked stays so.
+    const shownIds = useRef<Set<string>>(new Set());
     // One receipt per connection: the receipts still to show, the first one on screen.
     const [receipts, setReceipts] = useState<InvoiceDetail[][]>([]);
     const [printOpen, setPrintOpen] = useState(false);
@@ -186,17 +189,31 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
 
     // A client list reuses the dialog of a row for whichever client the row shows next
     // (after a search, a page change or a refresh). Every open starts from this client's
-    // invoices only, so nothing chosen for an earlier client is paid or printed with it.
+    // bills (and its linked connections') only, so nothing chosen for an earlier client is
+    // paid or printed with it.
     useEffect(() => {
         if (open && !wasOpen.current) {
-            const uuids = invoiceDue.map((item) => item.uuid);
             setDiscounted({});
-            setSelectedIds(uuids);
-            reset(bulkPayDefaults(uuids, assignedFundId));
+            shownIds.current = new Set(allUuids);
+            setSelectedIds(allUuids);
+            reset(bulkPayDefaults(allUuids, assignedFundId));
             discountApplied.current = false;
         }
         wasOpen.current = open;
-    }, [open, invoiceDue, reset, assignedFundId]);
+    }, [open, allUuids, reset, assignedFundId]);
+
+    // Bills that show after the dialog opened (the linked connections, loaded for a list row) are ticked too.
+    useEffect(() => {
+        if (!open) return;
+        const fresh = allUuids.filter((uuid) => !shownIds.current.has(uuid));
+        if (fresh.length === 0) return;
+        fresh.forEach((uuid) => shownIds.current.add(uuid));
+        setSelectedIds((prev) => {
+            const next = [...new Set([...prev, ...fresh])];
+            setValue("invoice_ids", next);
+            return next;
+        });
+    }, [open, allUuids, setValue]);
 
     useEffect(() => () => {
         if (discountLockTimer.current != null) clearTimeout(discountLockTimer.current);
