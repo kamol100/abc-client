@@ -16,7 +16,16 @@ import InputField from "@/components/form/input-field";
 import CheckboxField from "@/components/form/checkbox-field";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { formatMoney, toApiDateString, toNumber } from "@/lib/helper/helper";
-import { InvoiceDueItem } from "@/components/clients/client-type";
+import { InvoiceDueItem, type ClientRow } from "@/components/clients/client-type";
+import { useClientDetail } from "@/components/clients/client-detail-query";
+import { connectionIdentity } from "@/components/clients/linked/client-linked-type";
+import {
+    advanceUse,
+    buildPayGroups,
+    receiptsByClient,
+    type PayGroup,
+} from "@/components/invoices/bulk-pay-groups";
+import { cn } from "@/lib/utils";
 import {
     BulkInvoicePayFormInput,
     BulkInvoicePayInput,
@@ -82,13 +91,29 @@ interface BulkInvoicePayDialogProps {
      * to use it first; the payment is then only for what is left.
      */
     walletBalance?: number | null;
+    /**
+     * The client the bills belong to. When it has linked connections (one customer, several
+     * connections), their unpaid bills are listed too, grouped by connection, so a collector
+     * can take the money for all of them at once. A list row only says that it is linked
+     * (`is_linked`); the connections are then loaded when the dialog opens.
+     */
+    client?: Pick<ClientRow, "id" | "uuid" | "name" | "sid" | "pppoe_username" | "is_linked" | "linked_clients"> | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * Opened from a list row, the linked connections arrive a moment later: the list keeps this
+ * height from the start, so nothing below it moves. Opened from the client view they are
+ * already known, and the list is only as tall as its bills (up to the same height).
+ */
+const LINKED_LIST_HEIGHT = "h-72";
+const LINKED_LIST_MAX_HEIGHT = "max-h-72";
+
 const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     invoiceDue,
     walletBalance,
+    client,
     open,
     onOpenChange,
 }) => {
@@ -105,21 +130,55 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
         });
     const canDiscount = hasPermission("invoices.apply-discount");
     const canChangePaymentDate = hasPermission("invoices.change-payment-date");
-    const [invoices, setInvoices] = useState(invoiceDue);
+    // A reseller's staff do not use a client wallet.
+    const usesWallet = !profile?.reseller;
+    const clientId = client?.id ?? client?.uuid ?? "";
+    // The list row does not carry the linked connections: read them from the client's detail.
+    const needsLinked = !!client?.is_linked && client.linked_clients == null && clientId !== "";
+    const { data: detail } = useClientDetail(clientId, { enabled: open && needsLinked });
+    const loadedLinked = needsLinked ? detail?.data?.linked_clients : undefined;
+    // Until the detail arrives the query answers with the list row, which has no connections.
+    const linkedLoading = needsLinked && loadedLinked == null;
+    const linkedClients = useMemo(() => client?.linked_clients ?? loadedLinked ?? [], [client?.linked_clients, loadedLinked]);
+    const grouped = !!client?.is_linked || linkedClients.length > 0;
+    // A discount given in this dialog changes a bill before the lists are loaded again: the
+    // changed bills, by invoice uuid, for as long as the dialog is open.
+    const [discounted, setDiscounted] = useState<Record<string, InvoiceDueItem>>({});
+    // The opened client's group, then one per linked connection with its own bills and advance.
+    const groups = useMemo<PayGroup[]>(
+        () =>
+            buildPayGroups({
+                own: { name: client?.name ?? "", identity: client ? connectionIdentity(client) : "", invoiceDue, walletBalance },
+                linked: linkedClients,
+                usesWallet,
+            }),
+        [client, invoiceDue, walletBalance, linkedClients, usesWallet],
+    );
+
+    // Every bill in the dialog: the client's own, then each linked connection's (they join the
+    // list when they are known: at once from the client view, after a moment from a list row).
+    const invoices = useMemo(
+        () => groups.flatMap((group) => group.invoices).map((item) => discounted[item.uuid] ?? item),
+        [groups, discounted],
+    );
     const discountLock = useRef(false);
     const discountApplied = useRef(false);
     const discountLockTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const wasOpen = useRef(false);
     const allUuids = useMemo(() => invoices.map((item) => item.uuid), [invoices]);
-    const [selectedIds, setSelectedIds] = useState<string[]>(allUuids);
-    const [paidInvoices, setPaidInvoices] = useState<InvoiceDetail[]>([]);
+    // Only the opened client's bills start ticked: the collector ticks another connection
+    // when the customer pays for it too.
+    const [selectedIds, setSelectedIds] = useState<string[]>(() => invoiceDue.map((item) => item.uuid));
+    // One receipt per connection: the receipts still to show, the first one on screen.
+    const [receipts, setReceipts] = useState<InvoiceDetail[][]>([]);
     const [printOpen, setPrintOpen] = useState(false);
+    const paidInvoices = receipts[0] ?? [];
     // The invoices the last payment was sent for. The receipt prints only these.
     const submittedIds = useRef<string[]>([]);
 
     const form = useForm<BulkInvoicePayFormInput>({
         resolver: zodResolver(BulkInvoicePaySchema),
-        defaultValues: bulkPayDefaults(allUuids, assignedFundId),
+        defaultValues: bulkPayDefaults(invoiceDue.map((item) => item.uuid), assignedFundId),
     });
 
     const { handleSubmit, watch, setValue, setError, reset } = form;
@@ -131,7 +190,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     useEffect(() => {
         if (open && !wasOpen.current) {
             const uuids = invoiceDue.map((item) => item.uuid);
-            setInvoices(invoiceDue);
+            setDiscounted({});
             setSelectedIds(uuids);
             reset(bulkPayDefaults(uuids, assignedFundId));
             discountApplied.current = false;
@@ -167,6 +226,20 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
         [setValue],
     );
 
+    /** A connection's tick box takes all of its bills. */
+    const toggleGroup = useCallback(
+        (uuids: string[], checked: boolean) => {
+            setSelectedIds((prev) => {
+                const next = checked
+                    ? [...new Set([...prev, ...uuids])]
+                    : prev.filter((id) => !uuids.includes(id));
+                setValue("invoice_ids", next);
+                return next;
+            });
+        },
+        [setValue],
+    );
+
     const toggleAll = useCallback(
         (checked: boolean) => {
             const next = checked ? allUuids : [];
@@ -177,25 +250,29 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     );
 
     const totals = useMemo(() => {
+        // Added up in paisa, so many bills never drift by a fraction of a taka.
         const selected = invoices.filter((item) => selectedIds.includes(item.uuid));
+        const sum = (pick: (item: InvoiceDueItem) => number) =>
+            selected.reduce((total, item) => total + Math.round(pick(item) * 100), 0) / 100;
         return {
-            amount: selected.reduce((sum, i) => sum + i.total_amount, 0),
-            discount: selected.reduce(
-                (sum, i) => sum + i.discount + i.line_total_discount,
-                0,
-            ),
-            paid: selected.reduce((sum, i) => sum + i.amount_paid, 0),
-            due: selected.reduce(
-                (sum, i) => sum + (i.after_discount_amount - i.amount_paid),
-                0,
-            ),
+            amount: sum((i) => i.total_amount),
+            discount: sum((i) => i.discount + i.line_total_discount),
+            paid: sum((i) => i.amount_paid),
+            due: sum((i) => i.after_discount_amount - i.amount_paid),
         };
     }, [invoices, selectedIds]);
 
-    // The advance goes first; money is collected only for what is left.
-    const useWallet = walletAvailable > 0 && watch("use_wallet") !== false;
-    const fromWallet = useWallet ? Math.min(walletAvailable, Math.floor(totals.due)) : 0;
+    // The advance goes first; money is collected only for what is left. Each connection's
+    // advance pays only that connection's own ticked bills.
+    const advance = useMemo(() => advanceUse(groups, invoices, selectedIds), [groups, invoices, selectedIds]);
+    // With one client the row names its whole advance, as before; with linked connections,
+    // the advance of the connections that have a ticked bill.
+    const walletOffered = grouped ? advance.available : walletAvailable;
+    const useWallet = advance.available > 0 && watch("use_wallet") !== false;
+    const fromWallet = useWallet ? advance.used : 0;
     const cashDue = Math.max(totals.due - fromWallet, 0);
+    // The row is there from the start whenever any connection holds an advance, so ticking moves nothing.
+    const showWalletRow = groups.some((group) => group.wallet > 0);
 
     // A part payment above what is due is refused at once, not on submit.
     const partialAmount = Number(watch("partial_amount")) || 0;
@@ -222,12 +299,10 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
 
     const handleDiscountApplied = useCallback((uuid: string, amount: number) => {
         discountApplied.current = true;
-        setInvoices((current) =>
-            current.map((item) =>
-                item.uuid === uuid ? applyInvoiceDiscount(item, amount) : item,
-            ),
-        );
-    }, []);
+        const bill = invoices.find((item) => item.uuid === uuid);
+        if (!bill) return;
+        setDiscounted((current) => ({ ...current, [uuid]: applyInvoiceDiscount(bill, amount) }));
+    }, [invoices]);
 
     const queryClient = useQueryClient();
     // Refetching while the host table shows its loading skeleton would unmount this
@@ -261,7 +336,8 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
         onSuccess: (response) => {
             const sent = new Set(submittedIds.current);
             const paid = toPaidInvoices(response).filter((invoice) => sent.has(String(invoice.uuid)));
-            setPaidInvoices(paid);
+            // One receipt per connection, shown one after the other.
+            setReceipts(receiptsByClient(paid));
             setPrintOpen(paid.length > 0);
             discountApplied.current = false;
             onOpenChange(false);
@@ -270,8 +346,17 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     });
 
     const handlePrintOpenChange = (nextOpen: boolean) => {
-        setPrintOpen(nextOpen);
-        if (!nextOpen) refreshLists();
+        if (nextOpen) {
+            setPrintOpen(true);
+            return;
+        }
+        // Closing a receipt shows the next connection's; the lists refresh after the last one.
+        if (receipts.length > 1) {
+            setReceipts((current) => current.slice(1));
+            return;
+        }
+        setPrintOpen(false);
+        refreshLists();
     };
 
     const onSubmit = (data: BulkInvoicePayInput) => {
@@ -304,7 +389,109 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
         submitBulkPay({ ...data, invoice_ids: invoiceIds, fund_id: fundId, use_wallet: fromWallet > 0 });
     };
 
-    const hasInvoices = invoices.length > 0;
+    const renderInvoiceRow = (item: InvoiceDueItem, indent: boolean) => {
+        const due = item.after_discount_amount - item.amount_paid;
+        const discountValue = item.discount + item.line_total_discount;
+        return (
+                <div
+                    key={item.uuid}
+                    className={cn("flex items-center gap-3 py-2 pr-3 hover:bg-muted/30", indent ? "border-t border-dashed pl-9" : "px-3")}
+                >
+                    <Checkbox
+                        checked={selectedIds.includes(
+                            item.uuid,
+                        )}
+                        onCheckedChange={(checked) =>
+                            toggleInvoice(
+                                item.uuid,
+                                checked === true,
+                            )
+                        }
+                    />
+                    <button
+                        type="button"
+                        className="flex-1 min-w-0 text-left"
+                        onClick={() =>
+                            toggleInvoice(
+                                item.uuid,
+                                !selectedIds.includes(
+                                    item.uuid,
+                                ),
+                            )
+                        }
+                    >
+                        <p className="text-sm truncate font-medium">
+                            {item.trackID}
+                            {item.invoice_type?.name
+                                ? ` - ${item.invoice_type.name}`
+                                : null}
+                        </p>
+                        <p className="text-xs text-muted-foreground truncate">
+                            {t(
+                                "invoice.bulk_pay.row.discount",
+                            )}
+                            : ৳
+                            {formatMoney(discountValue)}{" "}
+                            • {t("invoice.bulk_pay.row.paid")}
+                            : ৳
+                            {formatMoney(
+                                item.amount_paid,
+                            )}
+                        </p>
+                    </button>
+                    <span className="text-sm font-medium text-destructive whitespace-nowrap">
+                        ৳{formatMoney(due)}
+                    </span>
+                    {canDiscount && (
+                        <InvoiceDiscountDialog
+                            invoice={{
+                                uuid: item.uuid,
+                                trackID: item.trackID,
+                                invoice_type:
+                                    item.invoice_type,
+                                total_amount:
+                                    item.total_amount,
+                                discount: item.discount,
+                                line_total_discount:
+                                    item.line_total_discount,
+                                amount_paid:
+                                    item.amount_paid,
+                                after_discount_amount:
+                                    item.after_discount_amount,
+                            }}
+                            suspendListRefresh
+                            onOpenChange={handleDiscountOpenChange}
+                            onUpdated={(amount) =>
+                                handleDiscountApplied(
+                                    item.uuid,
+                                    amount,
+                                )
+                            }
+                            trigger={
+                                <MyButton
+                                    type="button"
+                                    size="icon"
+                                    variant="outline"
+                                    className="h-8 w-8"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                    }}
+                                    aria-label={t(
+                                        "invoice.discount_dialog.title",
+                                    )}
+                                >
+                                    <BadgePercent className="h-4 w-4" />
+                                </MyButton>
+                            }
+                        />
+                    )}
+                </div>
+        );
+    };
+
+    // A linked client with nothing due can still collect for its other connections.
+    const hasInvoices = invoices.length > 0 || (grouped && (linkedLoading || groups.some((group) => group.uuids.length > 0)));
+    const touchedGroups = groups.filter((group) => group.uuids.some((uuid) => selectedIds.includes(uuid)));
 
     return (
         <>
@@ -354,126 +541,129 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                 ) : (
                     <Form {...form}>
                         <div className="space-y-4">
-                            {/* Invoice list */}
+                            {/* Invoice list: one client's bills, or the bills of its linked connections by connection */}
                             <div className="rounded-md border">
                                 <div className="flex items-center gap-3 border-b px-3 py-2 bg-muted/50">
                                     <Checkbox
                                         checked={
-                                            selectedIds.length === allUuids.length
+                                            allUuids.length > 0 && selectedIds.length === allUuids.length
+                                                ? true
+                                                : grouped && selectedIds.length > 0
+                                                  ? "indeterminate"
+                                                  : false
                                         }
                                         onCheckedChange={(checked) =>
                                             toggleAll(checked === true)
                                         }
                                     />
                                     <span className="text-sm font-medium">
-                                        {t("invoice.bulk_pay.select_all")}
+                                        {t(grouped ? "invoice.bulk_pay.linked.select_all" : "invoice.bulk_pay.select_all")}
                                     </span>
+                                    {grouped && (
+                                        <span className="ml-auto text-xs text-muted-foreground">
+                                            {t("invoice.bulk_pay.linked.connection_count", {
+                                                selected: touchedGroups.length,
+                                                total: groups.filter((group) => group.uuids.length > 0).length,
+                                            })}
+                                        </span>
+                                    )}
                                 </div>
-                                <div className="max-h-48 overflow-y-auto divide-y">
-                                    {invoices.map((item) => {
-                                        const due =
-                                            item.after_discount_amount -
-                                            item.amount_paid;
-                                        const discountValue =
-                                            item.discount + item.line_total_discount;
-                                        return (
-                                            <div
-                                                key={item.uuid}
-                                                className="flex items-center gap-3 px-3 py-2 hover:bg-muted/30"
-                                            >
-                                                <Checkbox
-                                                    checked={selectedIds.includes(
-                                                        item.uuid,
-                                                    )}
-                                                    onCheckedChange={(checked) =>
-                                                        toggleInvoice(
-                                                            item.uuid,
-                                                            checked === true,
-                                                        )
-                                                    }
-                                                />
-                                                <button
-                                                    type="button"
-                                                    className="flex-1 min-w-0 text-left"
-                                                    onClick={() =>
-                                                        toggleInvoice(
-                                                            item.uuid,
-                                                            !selectedIds.includes(
-                                                                item.uuid,
-                                                            ),
-                                                        )
-                                                    }
-                                                >
-                                                    <p className="text-sm truncate font-medium">
-                                                        {item.trackID}
-                                                        {item.invoice_type?.name
-                                                            ? ` - ${item.invoice_type.name}`
-                                                            : null}
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground truncate">
-                                                        {t(
-                                                            "invoice.bulk_pay.row.discount",
-                                                        )}
-                                                        : ৳
-                                                        {formatMoney(discountValue)}{" "}
-                                                        • {t("invoice.bulk_pay.row.paid")}
-                                                        : ৳
-                                                        {formatMoney(
-                                                            item.amount_paid,
-                                                        )}
-                                                    </p>
-                                                </button>
-                                                <span className="text-sm font-medium text-destructive whitespace-nowrap">
-                                                    ৳{formatMoney(due)}
-                                                </span>
-                                                {canDiscount && (
-                                                    <InvoiceDiscountDialog
-                                                        invoice={{
-                                                            uuid: item.uuid,
-                                                            trackID: item.trackID,
-                                                            invoice_type:
-                                                                item.invoice_type,
-                                                            total_amount:
-                                                                item.total_amount,
-                                                            discount: item.discount,
-                                                            line_total_discount:
-                                                                item.line_total_discount,
-                                                            amount_paid:
-                                                                item.amount_paid,
-                                                            after_discount_amount:
-                                                                item.after_discount_amount,
-                                                        }}
-                                                        suspendListRefresh
-                                                        onOpenChange={handleDiscountOpenChange}
-                                                        onUpdated={(amount) =>
-                                                            handleDiscountApplied(
-                                                                item.uuid,
-                                                                amount,
-                                                            )
-                                                        }
-                                                        trigger={
-                                                            <MyButton
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="outline"
-                                                                className="h-8 w-8"
-                                                                onClick={(event) => {
-                                                                    event.stopPropagation();
-                                                                }}
-                                                                aria-label={t(
-                                                                    "invoice.discount_dialog.title",
+                                {grouped ? (
+                                    <div
+                                        className={cn(needsLinked ? LINKED_LIST_HEIGHT : LINKED_LIST_MAX_HEIGHT, "divide-y overflow-y-auto")}
+                                        data-testid="bulk-pay-groups"
+                                    >
+                                        {groups.map((group) => {
+                                            const bills = invoices.filter((item) => group.uuids.includes(item.uuid));
+                                            const tickedCount = bills.filter((item) => selectedIds.includes(item.uuid)).length;
+                                            const groupDue =
+                                                bills.reduce(
+                                                    (sum, item) => sum + Math.round((item.after_discount_amount - item.amount_paid) * 100),
+                                                    0,
+                                                ) / 100;
+                                            const none = bills.length === 0;
+                                            const boxId = `bulk-pay-group-${group.key}`;
+                                            return (
+                                                <div key={group.key}>
+                                                    <div className="flex items-center gap-3 bg-muted/30 px-3 py-2">
+                                                        <Checkbox
+                                                            id={boxId}
+                                                            disabled={none}
+                                                            checked={
+                                                                none
+                                                                    ? false
+                                                                    : tickedCount === bills.length
+                                                                      ? true
+                                                                      : tickedCount > 0
+                                                                        ? "indeterminate"
+                                                                        : false
+                                                            }
+                                                            onCheckedChange={(checked) =>
+                                                                toggleGroup(group.uuids, checked === true)
+                                                            }
+                                                        />
+                                                        <label htmlFor={boxId} className={cn("min-w-0 flex-1", !none && "cursor-pointer")}>
+                                                            <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+                                                                {group.name}
+                                                                {group.identity && (
+                                                                    <span className="font-mono text-xs font-normal text-muted-foreground">
+                                                                        {group.identity}
+                                                                    </span>
                                                                 )}
-                                                            >
-                                                                <BadgePercent className="h-4 w-4" />
-                                                            </MyButton>
-                                                        }
-                                                    />
-                                                )}
+                                                                {group.own && (
+                                                                    <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
+                                                                        {t("invoice.bulk_pay.linked.this_client")}
+                                                                    </span>
+                                                                )}
+                                                            </p>
+                                                            {(group.details || group.wallet > 0) && (
+                                                                <p className="truncate text-xs text-muted-foreground">
+                                                                    {[
+                                                                        group.details,
+                                                                        group.wallet > 0
+                                                                            ? t("invoice.bulk_pay.linked.advance", {
+                                                                                  amount: formatMoney(group.wallet),
+                                                                              })
+                                                                            : "",
+                                                                    ]
+                                                                        .filter(Boolean)
+                                                                        .join(" · ")}
+                                                                </p>
+                                                            )}
+                                                        </label>
+                                                        <span
+                                                            className={cn(
+                                                                "whitespace-nowrap text-sm font-semibold",
+                                                                none ? "text-muted-foreground" : "text-destructive",
+                                                            )}
+                                                        >
+                                                            {none ? t("invoice.bulk_pay.linked.no_due") : `৳${formatMoney(groupDue)}`}
+                                                        </span>
+                                                    </div>
+                                                    {bills.map((item) => renderInvoiceRow(item, true))}
+                                                </div>
+                                            );
+                                        })}
+                                        {linkedLoading && (
+                                            <div className="space-y-2 px-3 py-3" aria-busy="true" data-testid="bulk-pay-linked-loading">
+                                                <Skeleton className="h-9 w-full" />
+                                                <Skeleton className="h-9 w-full" />
                                             </div>
-                                        );
-                                    })}
-                                </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="max-h-48 overflow-y-auto divide-y">
+                                        {invoices.map((item) => renderInvoiceRow(item, false))}
+                                    </div>
+                                )}
                             </div>
+
+                            {grouped && (
+                                <p className="-mt-2 min-h-4 text-xs text-muted-foreground" aria-live="polite">
+                                    {touchedGroups.length > 1 &&
+                                        t("invoice.bulk_pay.linked.receipt_note", { count: touchedGroups.length })}
+                                </p>
+                            )}
 
                             {/* Totals */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
@@ -512,15 +702,16 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                             </div>
 
                             {/* Advance in the wallet. The balance is known when the dialog opens, so this row never appears late. */}
-                            {walletAvailable > 0 && (
+                            {showWalletRow && (
                                 <div className="flex flex-col gap-2 rounded-md border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
                                     <CheckboxField
                                         name="use_wallet"
                                         single
                                         label={{
-                                            labelText: t("invoice.bulk_pay.use_wallet.label", {
-                                                amount: formatMoney(walletAvailable),
-                                            }),
+                                            labelText: t(
+                                                grouped ? "invoice.bulk_pay.linked.use_advance" : "invoice.bulk_pay.use_wallet.label",
+                                                { amount: formatMoney(walletOffered) },
+                                            ),
                                         }}
                                     />
                                     <p className="text-sm text-muted-foreground" aria-live="polite">

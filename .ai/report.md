@@ -1,3 +1,66 @@
+## Linked connections, phase 4 (mobile app, isptik-mobile) — 2026-12-09
+
+Branch `feat/client-linked-connections` in isptik-mobile, from `main`. Not committed. Needs the isp-backend branch of the same name. (isptik-mobile has no report file of its own, so this entry lives here.)
+
+- **Subscriber pay screen** (`app/lib/features/subscriber/billing_pages.dart`, `subscriber_models.dart`): the signed-in connection and the customer's linked connections, each with a tick box and a tick box per bill; "Select all"; everything starts ticked, any tick can be removed, and the total follows the ticks (added in paisa). bKash is asked for exactly the ticked bills (`invoices`) and their total. Before this the app sent only an amount, so a customer who unticked an older bill still had the oldest bill paid.
+- **Staff collect payment** (`billing_admin_pages.dart` payment sheet; `field/reseller_pages.dart` `collectPayment`): every bill has a tick box and the amount follows the ticks. For a linked client the bills are grouped by connection; only the opened client's start ticked. One collection may cover several connections, and each gets its own receipt, shown one after the other. The three screens that collect (client view, Collect tab, reseller client page) now share that one flow. A list row only says "linked"; the sheet reads the connections from the client's full record.
+- **Client view** (`client_view/client_links.dart`): "Linked connections" card (name, ID, number with "same number", package, status, due; tap opens that client), "Unlink" with a confirmation, and a "Link connection" action with a client search. Shown with `clients.create`, as on the web.
+- **Phone already used**: adding a client, and editing one, with a number that another client of the same owner has now offers "Link and save" and saves again with `link_client`. The generic form got an optional `recover` hook for this (`backoffice/resource.dart`).
+- **Settings**: the read-only company settings list shows "SMS for linked connections".
+- **Texts**: English and Bangla (`app_en.arb`, `app_bn.arb`).
+- **Tests**: `test/linked_connections_test.dart` (9), two in `client_view_test.dart`, one in `clients_sort_new_client_test.dart`.
+
+Checks run: `flutter analyze lib test`: no errors. `flutter test`: 557 passed, 26 skipped (the live-API tests). Not checked on a phone or emulator; no real bKash payment or collection was made.
+
+## Linked connections, phase 4 (web): pay type for the signed-in customer — 2026-12-09
+
+Branch `feat/client-linked-connections` in shadcn-client. Not committed.
+
+- `types/pay-types.ts`: `opened_by` may also be `account`. The client portal's pay dialog uses the same `PayInvoice` component, so a signed-in customer with linked connections now gets them with tick boxes there too (the API sends them since this phase).
+
+Checks run: `scripts/ai/typecheck` passed; `tests/unit/pay` and `tests/unit/client-area` passed. The full unit suite was not rerun for this one-line type change. Not checked in a browser: the client portal's pay dialog with linked connections.
+
+## Linked connections, phase 3 (web): setting for combined SMS — 2026-12-08
+
+Branch `feat/client-linked-connections` in shadcn-client. Not committed.
+
+- **Setting**: "SMS for linked connections" on Settings → SMS → Message text (`sms_linked_connections`: Separate SMS / Bill and reminder / All bill messages), with an info text. Registry: `fields.ts`, `options.ts`, `sections.ts`.
+- **Select rule** (`components/settings/core/values.ts`): `strict` now also applies to a text select (a saved value that is not an option shows the default); before it only worked for number selects.
+- **Templates**: `{{connection_count}}` is offered for the bill, due reminder and payment templates.
+- **Lang**: `settings.fields.sms_linked_connections.*`, `settings.options.sms_linked_*` in `en.json` and `bn.json`.
+- **Tests**: `tests/unit/settings/sms-linked-connections.test.ts` (3); the settings fixture and the section-order test list the new key.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2112 passed, 1 failed (`payment-column.test.tsx`, older). Browser (vp tenant, 390 and 1280 wide): the setting shows on the SMS settings page with "Separate SMS" selected; no page errors. Not checked: changing the value in the browser, Bengali, a reseller's settings page.
+
+## Linked connections, phase 2 (web): pay several connections at once — 2026-12-08
+
+Branch `feat/client-linked-connections` in shadcn-client. Not committed. The `/pay/prototype` route, its components and its texts are removed.
+
+- **Pay page** (`components/pay/pay-invoice.tsx`, `pay-selection.ts`; used by `/pay`, `/pay/{key}` and the client portal's pay dialog): one row per connection with a tick box, "Select all", and a tick box per bill when a connection has more than one unpaid bill. Everything starts ticked. One "Pay ৳X with bKash" button sends the ticked invoice ids (`invoices`) and their total. One connection with one bill looks as before, without tick boxes. Amounts are added in paisa.
+- **Staff "Pay Invoices"** (`components/invoices/bulk-invoice-pay-dialog.tsx`, `bulk-pay-groups.ts`): for a linked client the bills are grouped by connection; a connection's tick box takes all its bills. Only the opened client's bills start ticked. Each connection's advance covers only its own ticked bills. Part payment, discount, fund and date work as before. After paying, one receipt per connection is shown, one after the other. Opened from a list row, the connections are loaded when the dialog opens (the list keeps a fixed height meanwhile). A client that is not linked sees the dialog as before.
+- **Form builder**: `onSubmitError` gets a third argument `{ resubmit(extraPayload) }`, which sends the refused payload again through the builder's own save. The client form's "Link and save" uses it; it no longer makes its own request.
+- **Shared pieces**: `useClientDetail(id, { enabled })` (the dialog reads linked connections through it), `LinkedClientSchema` in `client-type.ts` (no casts), the link dialog's dropdown gives the client uuid (`valueMapping`).
+- **Lang**: `pay.multi.*`, `invoice.bulk_pay.linked.*` in `en.json` and `bn.json`.
+- **Tests**: `tests/unit/pay/pay-multi-connections.test.tsx` (7), `tests/unit/invoices/bulk-invoice-pay-linked.test.tsx` (5); the pay button name changed in `pay-invoice-return.test.tsx`.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2108 passed, 1 failed (`payment-column.test.tsx`, fails the same on untouched `master`). Browser (Chromium script, vp tenant, 390x844 and 1280x900, two linked local clients with dues of 366.67 and 500): pay link and typed phone both list the two connections and show "Pay ৳866.67 with bKash"; the client view shows the linked block; the staff dialog shows both connections with only the opened one ticked. No page errors (only auth-session fetch errors caused by the script navigating away).
+
+Not verified: no payment was made in the browser (bKash sandbox, staff collection); the dialog opened from a list row; the client form's "Link and save" and the link dialog in a browser; Bengali; the receipt sequence on a real printer.
+
+## Linked connections: one customer, several connections on one phone number — phase 1 (web) — 2026-12-08
+
+Branch `feat/client-linked-connections` in shadcn-client, from `master`. Not committed. Needs the isp-backend branch of the same name.
+
+- **Client form** (`components/clients/client-form.tsx`): when the API refuses a save with `phone_linkable` and the user has `clients.create`, the form shows no error toast; a dialog (`components/clients/linked/client-phone-link-dialog.tsx`) names the customer that has the number and offers "Link and save", which sends the same payload again with `link_client`. Without `clients.create` (an edit-only user), and for a number of another owner, the translated error is shown as before.
+- **Form builder**: new optional `ignoreSubmitError` (FormBuilder → FormWrapper → `useEntitySubmit` → `useApiMutation.ignoreError`), so a caller that answers a failed save itself gets no toast.
+- **Client view** (`components/clients/client-view.tsx`): "Linked connections" block (`linked/client-linked-section.tsx`) under the ONU block, only for a linked client: name (opens that client), status, phone with a "Same number" mark, package, due, address; "Unlink" for users with `clients.create`. New header action "Link connection" (`linked/client-link-dialog.tsx`, client dropdown). A skeleton holds the block's place while only the list row is known (`is_linked`).
+- **Lang**: `client.link.*` and `client.actions.link` in `en.json` and `bn.json`, including the API's refusal messages (`client.link.errors.*`).
+- **Tests**: `tests/unit/clients/client-linked-connections.test.tsx` (4), one more in `client-view-action-keys.test.ts`.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2095 passed, 1 failed (`tests/unit/payments/payment-column.test.tsx`, fails the same way on untouched `master`).
+
+Not verified: no browser check at mobile or desktop width (the local database has no `client_groups` table until the migration is approved), so layout stability of the new block, the dialogs and the form flow is unverified.
+
 ## Staff reset password: wider dialog, strong / simple generators and Copy (web) — 2026-12-08
 
 Branch `feat/password-generate-copy` in shadcn-client, from `master`. Not committed.

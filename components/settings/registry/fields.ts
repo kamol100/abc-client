@@ -29,6 +29,7 @@ import {
   REMINDER_CHANNEL_OPTIONS,
   REMINDER_DAY_OPTIONS,
   SMS_CLIENT_NAME_LENGTH,
+  SMS_LINKED_CONNECTIONS_OPTIONS,
   SMS_SCHEDULE_OPTIONS,
   FILTER_POSITION_OPTIONS,
   ROW_ACTIONS_OPTIONS,
@@ -171,6 +172,18 @@ export const SETTINGS = {
     info: ["what", "empty", "example"].map((part) => ({
       title: `settings.fields.sms_client_name_length.info.${part}.title`,
       text: `settings.fields.sms_client_name_length.info.${part}.text`,
+    })),
+  }),
+
+  // One customer with several linked connections on one phone number: which bill SMS they
+  // get as one message. Nothing saved = every connection its own SMS.
+  sms_linked_connections: select({
+    options: SMS_LINKED_CONNECTIONS_OPTIONS,
+    default: "separate",
+    strict: true,
+    info: ["what", "choices", "text"].map((part) => ({
+      title: `settings.fields.sms_linked_connections.info.${part}.title`,
+      text: `settings.fields.sms_linked_connections.info.${part}.text`,
     })),
   }),
 

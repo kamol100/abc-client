@@ -21,7 +21,9 @@ type EntitySubmitOptions = {
     /** Closes the form: the caller's `onClose`, or the surrounding dialog. */
     onClose: () => void;
     onSuccess?: (response: Record<string, unknown> | undefined, payload: FieldValues) => void;
-    onSubmitError?: (error: unknown, payload: FieldValues) => void;
+    onSubmitError?: FormSubmitErrorHandler;
+    /** A failed save the caller answers itself (in `onSubmitError`): no error toast for it. */
+    ignoreSubmitError?: (error: unknown) => boolean;
     preparePayload?: (values: FieldValues) => Promise<FieldValues | false> | FieldValues | false;
     transformPayload?: (values: FieldValues) => FieldValues;
     extraPayload?: Record<string, unknown>;
@@ -34,6 +36,18 @@ type EntitySubmitOptions = {
     /** Saves the form itself, in place of the request to `api`. */
     customSave?: FormCustomSave;
 };
+
+/**
+ * Called when a save failed, with the error and the payload that was sent. `retry.resubmit`
+ * sends that payload again through the same save (same request, success handling and error
+ * handling), with the given fields added: for a refusal the user can answer, e.g. "this phone
+ * number is another client's; link the two?".
+ */
+export type FormSubmitErrorHandler = (
+    error: unknown,
+    payload: FieldValues,
+    retry: { resubmit: (extraPayload?: Record<string, unknown>) => void },
+) => void;
 
 /**
  * Runs after Zod validation and before anything is sent. Return an object of
@@ -132,6 +146,7 @@ export function useEntitySubmit({
     onClose,
     onSuccess,
     onSubmitError,
+    ignoreSubmitError,
     preparePayload,
     transformPayload,
     extraPayload,
@@ -147,6 +162,9 @@ export function useEntitySubmit({
     const { reset, setError } = form;
     const lastPayloadRef = useRef<FieldValues>({});
     const submittingRef = useRef(false);
+    // True from the moment a save is sent until its answer: `resubmit` is called later, from a
+    // callback that may hold an older render's state, so it reads this and not `isPending`.
+    const inFlightRef = useRef(false);
     const hold = useSubmitHold(submitHoldMs, onClose);
 
     const request = saveRequestOf({ api, mode, method, entityId: entityIdOf(data) });
@@ -166,11 +184,13 @@ export function useEntitySubmit({
             handleSaved(responseData as Record<string, unknown> | undefined);
         },
         onError: (error) => handleSaveFailed(error),
+        ignoreError: ignoreSubmitError,
     });
 
     /** The save went through: reset, tell the caller, close. */
     function handleSaved(response: Record<string, unknown> | undefined) {
         submittingRef.current = false;
+        inFlightRef.current = false;
         if (resetOnSuccess) reset();
         onSuccess?.(response, lastPayloadRef.current);
         hold.closeWhenDone();
@@ -186,11 +206,31 @@ export function useEntitySubmit({
      */
     function handleSaveFailed(error: unknown) {
         submittingRef.current = false;
+        inFlightRef.current = false;
         hold.cancel();
         Object.entries(serverFieldErrors(error)).forEach(([field, message]) => {
             setError(field, { type: "server", message });
         });
-        onSubmitError?.(error, lastPayloadRef.current);
+        onSubmitError?.(error, lastPayloadRef.current, { resubmit });
+    }
+
+    /** Sends a finished payload: through the caller's own save, or the request to `api`. */
+    async function send(payload: FieldValues, formValues: FieldValues) {
+        lastPayloadRef.current = payload;
+        inFlightRef.current = true;
+        hold.start();
+        if (customSave) {
+            await saveWithCustomHandler(payload, formValues);
+            return;
+        }
+        sendRequest(isFormData ? toFormData(payload) : payload);
+    }
+
+    /** The last payload again, with more fields: the answer to a refusal the user resolved. */
+    function resubmit(extraFields: Record<string, unknown> = {}) {
+        if ((!api && !customSave) || inFlightRef.current) return;
+        if (preventDuplicateSubmit) submittingRef.current = true;
+        void send({ ...lastPayloadRef.current, ...extraFields }, form.getValues());
     }
 
     /** Saves through the caller's own function in place of the request to `api`. */
@@ -202,7 +242,7 @@ export function useEntitySubmit({
             if (successMessage) toast.success(t(successMessage));
             handleSaved(response as Record<string, unknown> | undefined);
         } catch (error) {
-            toast.error(apiErrorText(error, t));
+            if (!ignoreSubmitError?.(error)) toast.error(apiErrorText(error, t));
             handleSaveFailed(error);
         } finally {
             setCustomSaving(false);
@@ -232,13 +272,7 @@ export function useEntitySubmit({
             }
             const payload = buildPayload(prepared, { transformPayload, extraPayload });
 
-            lastPayloadRef.current = payload;
-            hold.start();
-            if (customSave) {
-                await saveWithCustomHandler(payload, formValues);
-                return;
-            }
-            sendRequest(isFormData ? toFormData(payload) : payload);
+            await send(payload, formValues);
         } catch (error) {
             submittingRef.current = false;
             throw error;

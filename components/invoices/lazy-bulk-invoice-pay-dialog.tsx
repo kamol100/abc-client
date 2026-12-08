@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useEffect, useState } from "react";
-import { InvoiceDueItem } from "@/components/clients/client-type";
+import { InvoiceDueItem, type ClientRow } from "@/components/clients/client-type";
 
 type PayDialogComponent = typeof import("@/components/invoices/bulk-invoice-pay-dialog").default;
 
@@ -9,6 +9,8 @@ interface LazyBulkInvoicePayDialogProps {
     invoiceDue: InvoiceDueItem[];
     /** The advance the client holds in the wallet, when the caller knows it. */
     walletBalance?: number | null;
+    /** The client the bills belong to: a linked client also lists its other connections' bills. */
+    client?: Pick<ClientRow, "id" | "uuid" | "name" | "sid" | "pppoe_username" | "is_linked" | "linked_clients"> | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onLoadingChange?: (loading: boolean) => void;
@@ -17,6 +19,7 @@ interface LazyBulkInvoicePayDialogProps {
 const LazyBulkInvoicePayDialog: FC<LazyBulkInvoicePayDialogProps> = ({
     invoiceDue,
     walletBalance,
+    client,
     open,
     onOpenChange,
     onLoadingChange,
@@ -53,6 +56,7 @@ const LazyBulkInvoicePayDialog: FC<LazyBulkInvoicePayDialogProps> = ({
         <PayDialog
             invoiceDue={invoiceDue}
             walletBalance={walletBalance}
+            client={client}
             open={open}
             onOpenChange={onOpenChange}
         />

@@ -37,6 +37,16 @@ export const REMINDER_CHANNEL_OPTIONS: SettingOption[] = [
   { value: "sms", label: "settings.options.reminder_channel_sms" },
 ];
 
+/**
+ * Which bill SMS the linked connections of one customer (same phone number) get as one message.
+ * Same values as the API's CombinedSms::MODES.
+ */
+export const SMS_LINKED_CONNECTIONS_OPTIONS: SettingOption[] = [
+  { value: "separate", label: "settings.options.sms_linked_separate" },
+  { value: "bills", label: "settings.options.sms_linked_bills" },
+  { value: "all", label: "settings.options.sms_linked_all" },
+];
+
 /** 1 … 15 days before the payment deadline. */
 export const REMINDER_DAY_OPTIONS: SettingOption[] = range(1, 15)
   .map((day) => ({ value: day, label: `settings.options.reminder_day_${day}` }));

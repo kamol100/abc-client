@@ -3,7 +3,7 @@
 import { ReactNode, useCallback, useMemo } from "react";
 import { FieldValues } from "react-hook-form";
 import { z } from "zod";
-import type { FormCustomSave, FormValidate } from "@/components/form-builder/core/use-entity-submit";
+import type { FormCustomSave, FormSubmitErrorHandler, FormValidate } from "@/components/form-builder/core/use-entity-submit";
 import { applyFormFieldDefaults, toFormValues } from "@/components/form-builder/core/values";
 import { FieldArrayRenderer } from "@/components/form-builder/fields/field-array";
 import { fieldDefinitionOf } from "@/components/form-builder/fields/registry";
@@ -54,7 +54,9 @@ export type FormBuilderProps = {
   preventDuplicateSubmit?: boolean;
   resetOnSuccess?: boolean;
   skipInvalidate?: boolean;
-  onSubmitError?: (error: unknown, payload: FieldValues) => void;
+  onSubmitError?: FormSubmitErrorHandler;
+  /** A failed save the caller answers itself (in `onSubmitError`): no error toast for it. */
+  ignoreSubmitError?: (error: unknown) => boolean;
   /**
    * A check against live data, after Zod passed and before anything is sent. Return
    * `{ fieldName: message }` to stop the save and show the messages under those fields.
@@ -99,6 +101,7 @@ const FormBuilder = ({
   resetOnSuccess,
   skipInvalidate,
   onSubmitError,
+  ignoreSubmitError,
   idPrefix,
   reserveErrorSpace,
   validate,
@@ -188,6 +191,7 @@ const FormBuilder = ({
       resetOnSuccess={resetOnSuccess}
       skipInvalidate={skipInvalidate}
       onSubmitError={onSubmitError}
+      ignoreSubmitError={ignoreSubmitError}
       idPrefix={idPrefix}
       validate={validate}
       onSubmit={onSubmit}

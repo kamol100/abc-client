@@ -11,6 +11,7 @@ import {
     useEntitySubmit,
     type FormCustomSave,
     type FormValidate,
+    type FormSubmitErrorHandler,
 } from "@/components/form-builder/core/use-entity-submit";
 import { FieldOptionsProvider } from "@/components/form-builder/fields/field-shell";
 import { FormFooter } from "@/components/form-builder/layout/form-footer";
@@ -61,7 +62,9 @@ type FormWrapperProps = {
     resetOnSuccess?: boolean;
     /** Skip the string query-key invalidation. Callers update the precise cache themselves. */
     skipInvalidate?: boolean;
-    onSubmitError?: (error: unknown, payload: FieldValues) => void;
+    onSubmitError?: FormSubmitErrorHandler;
+    /** A failed save the caller answers itself (in `onSubmitError`): no error toast for it. */
+    ignoreSubmitError?: (error: unknown) => boolean;
     grids?: number;
     fullPage?: boolean;
     /** A check against live data, after Zod passed. Return `{ fieldName: message }` to stop the save. */
@@ -100,6 +103,7 @@ export default function FormWrapper({
     resetOnSuccess = true,
     skipInvalidate = false,
     onSubmitError,
+    ignoreSubmitError,
     grids = 1,
     fullPage = false,
     idPrefix,
@@ -136,6 +140,7 @@ export default function FormWrapper({
         onClose: handleClose,
         onSuccess,
         onSubmitError,
+        ignoreSubmitError,
         preparePayload,
         transformPayload,
         extraPayload,

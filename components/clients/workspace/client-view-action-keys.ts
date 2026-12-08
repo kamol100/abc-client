@@ -1,4 +1,5 @@
 import { useCanLockClients } from "@/components/clients/client-lock-permission";
+import { CLIENT_LINK_PERMISSION } from "@/components/clients/linked/client-linked-type";
 import { usePermissions, useProfile } from "@/context/app-provider";
 
 /** The four a support call needs most. With labelled buttons they carry a short name. */
@@ -13,6 +14,7 @@ export const CLIENT_VIEW_OTHER_ACTIONS = [
     "lock",
     "map",
     "onu",
+    "link",
     "switch",
     "delete",
 ] as const;
@@ -51,6 +53,8 @@ export function useClientViewActionKeys(): {
         map: hasPermission("clients.map.add"),
         // Bind an ONU to the client: the ONU page's permission.
         onu: hasPermission("clients.onu-bind"),
+        // Link the client to another connection of the same customer: allowed with clients.create.
+        link: hasPermission(CLIENT_LINK_PERMISSION),
         switch: hasPermission("clients.switch.reseller") && !profile?.reseller,
         delete: hasPermission("clients.delete"),
     };
