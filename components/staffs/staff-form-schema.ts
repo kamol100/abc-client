@@ -303,6 +303,7 @@ export const StaffResetPasswordFormFieldSchema = (): FieldConfig[] => [
     },
     placeholder: "staff.reset_password.password.placeholder",
     passwordPurpose: "new",
+    passwordTools: true,
   },
 ];
 

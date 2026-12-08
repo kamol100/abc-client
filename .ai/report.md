@@ -1,3 +1,19 @@
+## Staff reset password: wider dialog, strong / simple generators and Copy (web) — 2026-12-08
+
+Branch `feat/password-generate-copy` in shadcn-client, from `master`. Not committed.
+
+- **Dialog** (`components/staffs/staff-column.tsx`): the staff "Reset password" dialog is `md` (500 px) instead of `sm` (384 px).
+- **Buttons** (`components/form/password-field.tsx`): new `tools` option on `PasswordField` (FormBuilder: `passwordTools: true`) puts "Strong password", "Simple password" and "Copy" under the input, above the strength meter, each generator with a tooltip. A generator fills a new password, validates it, and shows it (type text) so the admin can read it; Copy copies the field's value (`copyTextToClipboard`, falls back to `execCommand` on http) and shows "Password copied" or an error toast; Copy is disabled while the field is empty. Turned on only for the staff reset field (`staff-form-schema.ts`).
+- **Generator** (`lib/auth/password-policy.ts` `generatePassword()`): 16 characters from `crypto.getRandomValues` (unbiased), at least one lower case, upper case, digit and symbol (`!@#$%*-_+?`), no look-alikes (0 O 1 l I); always meets the rule and scores "Very strong". `generateSimplePassword()`: three consonant+vowel syllables starting with a capital, then four digits (e.g. `Kutatu3227`: small letters, a capital and numbers, about 33 bits); meets the rule, scores "Good"; meant as a first password the user changes.
+- **Lang**: `password_policy.tools.*` in `en.json` and `bn.json`.
+- **Tests**: `tests/unit/form/password-tools.test.tsx` (3), two generator tests in `tests/unit/auth/password-policy.test.ts` (200 passwords each).
+
+Checks: see the end of this entry. Browser (Playwright, local CP company, staff list, 1440 px; not submitted): dialog 500 px wide, Copy disabled when empty, Strong gives a 16-character "Very strong" password and Simple a `Aaaaaa9999` "Good" one, both shown in clear text, the three buttons fit on one row, Copy shows "Password copied", the submit button stays at the same y throughout. Two `ClientFetchError` console errors from Auth.js on that page (session fetch), not from this dialog.
+
+Checks: typecheck passes; unit suite 2090 passed, 1 failed (`payment-column.test.tsx`, also fails on clean master).
+
+Not checked: 390 px, dark theme, an actual reset with a generated password.
+
 ## Strong passwords: forms, strength meter, login limit message (web) — 2026-12-08
 
 Branch `feat/strong-passwords` in shadcn-client (backend and mobile on the same branch name). Not committed. Full backend entry: `isp-backend/.ai/report.md`, same title date.

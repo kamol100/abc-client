@@ -122,3 +122,67 @@ function isPredictable(password: string): boolean {
     // Mostly runs or repeats, e.g. abcdefgh12345678XY or aaaa1111.
     return runs >= (lower.length - 1) * 0.75;
 }
+
+// No look-alikes (0/O, 1/l/I) so a password read out or typed from a screen is not mistyped.
+const GENERATED_LOWER = "abcdefghijkmnpqrstuvwxyz";
+const GENERATED_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const GENERATED_DIGITS = "23456789";
+const GENERATED_SYMBOLS = "!@#$%*-_+?";
+const GENERATED_ALL = GENERATED_LOWER + GENERATED_UPPER + GENERATED_DIGITS + GENERATED_SYMBOLS;
+
+function randomIndex(max: number): number {
+    // Rejection sampling: every index is equally likely.
+    const limit = Math.floor(0x100000000 / max) * max;
+    const buffer = new Uint32Array(1);
+    do {
+        crypto.getRandomValues(buffer);
+    } while (buffer[0] >= limit);
+    return buffer[0] % max;
+}
+
+const pick = (characters: string) => characters[randomIndex(characters.length)];
+
+/**
+ * A random password that meets the rule and scores "very strong": 16 characters with
+ * lower and upper case letters, digits and a symbol, from the browser's secure random source.
+ */
+export function generatePassword(length = 16): string {
+    const size = Math.min(Math.max(length, 12), PASSWORD_MAX_LENGTH);
+    for (;;) {
+        const characters = [pick(GENERATED_LOWER), pick(GENERATED_UPPER), pick(GENERATED_DIGITS), pick(GENERATED_SYMBOLS)];
+        while (characters.length < size) characters.push(pick(GENERATED_ALL));
+        for (let index = characters.length - 1; index > 0; index -= 1) {
+            const swap = randomIndex(index + 1);
+            [characters[index], characters[swap]] = [characters[swap], characters[index]];
+        }
+        const password = characters.join("");
+        if (passwordStrength(password) === 4) return password;
+    }
+}
+
+// Simple passwords: consonant + vowel syllables, easy to read out over the phone.
+const SIMPLE_CONSONANTS = "bcdfghjkmnprstvwz";
+const SIMPLE_VOWELS = "aeiou";
+
+/**
+ * A random password that is easy to read and type, such as "Tavimo4827": three letter
+ * syllables starting with a capital, then four digits. It has a small letter, a capital
+ * letter and a number and meets the rule (10 characters), but scores lower than
+ * generatePassword(); for a first password the user changes later.
+ */
+export function generateSimplePassword(): string {
+    for (;;) {
+        let letters = "";
+        for (let syllable = 0; syllable < 3; syllable += 1) {
+            letters += pick(SIMPLE_CONSONANTS) + pick(SIMPLE_VOWELS);
+        }
+        let digits = "";
+        for (let digit = 0; digit < 4; digit += 1) {
+            digits += pick(GENERATED_DIGITS);
+        }
+        const password = letters.charAt(0).toUpperCase() + letters.slice(1) + digits;
+        // Skip the rare draw the meter calls predictable (e.g. 2345 after few distinct letters).
+        if (passwordStrength(password) >= 1) return password;
+    }
+}
+

@@ -292,6 +292,15 @@
             "good": "Good",
             "strong": "Strong",
             "very_strong": "Very strong"
+        },
+        "tools": {
+            "generate_strong": "Strong password",
+            "generate_strong_hint": "16 random characters with upper and lower case letters, numbers and a symbol",
+            "generate_simple": "Simple password",
+            "generate_simple_hint": "Easy to read and type: a capital letter, small letters and numbers, such as Tavimo4827; best as a first password the user changes",
+            "copy": "Copy",
+            "copied": "Password copied",
+            "copy_failed": "Could not copy the password"
         }
     },
     "password_reset": {
