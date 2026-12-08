@@ -162,7 +162,7 @@ describe("ResetPasswordForm", () => {
     searchParamState.set("email", "user@resetco.test");
 
     render(<ResetPasswordForm />);
-    await user.type(screen.getByPlaceholderText("password_reset.password.placeholder"), "new-secret-pass");
+    await user.type(screen.getByPlaceholderText("password_reset.password.placeholder"), "new-secret-pass9");
     await user.type(
       screen.getByPlaceholderText("password_reset.password_confirmation.placeholder"),
       "different-pass"
@@ -184,10 +184,10 @@ describe("ResetPasswordForm", () => {
     });
 
     render(<ResetPasswordForm />);
-    await user.type(screen.getByPlaceholderText("password_reset.password.placeholder"), "new-secret-pass");
+    await user.type(screen.getByPlaceholderText("password_reset.password.placeholder"), "new-secret-pass9");
     await user.type(
       screen.getByPlaceholderText("password_reset.password_confirmation.placeholder"),
-      "new-secret-pass"
+      "new-secret-pass9"
     );
     await user.click(screen.getByRole("button", { name: "password_reset.submit_reset" }));
 
@@ -195,8 +195,8 @@ describe("ResetPasswordForm", () => {
       expect(postPublicDataMock).toHaveBeenCalledWith("/auth/reset-password", {
         token: "reset-token",
         email: "user@resetco.test",
-        password: "new-secret-pass",
-        password_confirmation: "new-secret-pass",
+        password: "new-secret-pass9",
+        password_confirmation: "new-secret-pass9",
         host: "localhost",
       });
     });
@@ -220,10 +220,10 @@ describe("ResetPasswordForm", () => {
     });
 
     render(<ResetPasswordForm />);
-    await user.type(screen.getByPlaceholderText("password_reset.password.placeholder"), "new-secret-pass");
+    await user.type(screen.getByPlaceholderText("password_reset.password.placeholder"), "new-secret-pass9");
     await user.type(
       screen.getByPlaceholderText("password_reset.password_confirmation.placeholder"),
-      "new-secret-pass"
+      "new-secret-pass9"
     );
     await user.click(screen.getByRole("button", { name: "password_reset.submit_reset" }));
 

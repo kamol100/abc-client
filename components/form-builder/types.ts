@@ -107,6 +107,11 @@ export type TextFieldConfig = BaseFieldConfig & {
     step?: string | number;
     /** Keep room for one line of error under this field, so its row never changes height. */
     reserveErrorSpace?: boolean;
+    /**
+     * For a password: "new" shows the strength meter and the rule, "confirm" is the new
+     * password typed again, "current" (default) is one the user already has.
+     */
+    passwordPurpose?: "current" | "new" | "confirm";
 };
 
 export type TextareaFieldConfig = BaseFieldConfig & {

@@ -269,7 +269,29 @@
         "errors": {
             "invalid_credentials": "Invalid credentials.",
             "account_locked": "Your account is locked. Please contact your administrator.",
-            "something_went_wrong": "Something went wrong."
+            "something_went_wrong": "Something went wrong.",
+            "too_many_attempts": "Too many login attempts. Please wait a minute and try again."
+        }
+    },
+    "password_policy": {
+        "errors": {
+            "required": "Password is required",
+            "min": "Password must be at least 8 characters",
+            "max": "Password must be at most 128 characters",
+            "letter": "Password must contain at least one letter",
+            "number": "Password must contain at least one number"
+        },
+        "requirements": {
+            "length": "{{min}}+ characters",
+            "letter": "A letter",
+            "number": "A number"
+        },
+        "strength": {
+            "too_weak": "Too weak",
+            "fair": "Fair",
+            "good": "Good",
+            "strong": "Strong",
+            "very_strong": "Very strong"
         }
     },
     "password_reset": {
@@ -430,7 +452,8 @@
         "back": "Back",
         "errors": {
             "invalid_credentials": "Invalid credentials.",
-            "something_went_wrong": "Something went wrong."
+            "something_went_wrong": "Something went wrong.",
+            "too_many_attempts": "Too many login attempts. Please wait a minute and try again."
         }
     },
     "user": {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { WalletResourceRowSchema } from "@/components/wallets/wallet-type";
 import { toApiDateString } from "@/lib/helper/helper";
 import { optionalBdMobile, requiredBdMobile } from "@/lib/phone";
+import { optionalStrongPassword } from "@/lib/auth/password-policy";
 
 const UserRefSchema = z.object({
     id: z.coerce.number().optional(),
@@ -107,7 +108,7 @@ const ResellerFormBaseSchema = z
             invalid_type_error: "reseller.name.errors.required",
         }).min(2, { message: "reseller.name.errors.min" }),
         username: z.string().nullable().optional(),
-        password: z.string().nullable().optional(),
+        password: optionalStrongPassword(),
         phone: requiredBdMobile("reseller.phone.errors.required"),
         network_id: z.coerce.number({
             invalid_type_error: "reseller.network.errors.required",

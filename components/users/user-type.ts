@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strongPassword, refineStrongPassword } from "@/lib/auth/password-policy";
 
 export const UserStatusSchema = z.coerce.number().pipe(z.union([z.literal(0), z.literal(1)]));
 
@@ -51,14 +52,11 @@ export type UserRow = z.infer<typeof UserRowSchema>;
 export type UserDetail = UserRow;
 
 export const CreateUserFormSchema = UserCoreSchema.extend({
-    password: z.string({
-        required_error: "user.password.errors.required",
-        invalid_type_error: "user.password.errors.invalid",
-    }).min(8, { message: "user.password.errors.min" }),
+    password: strongPassword(),
     confirm: z.string({
         required_error: "user.confirm_password.errors.required",
         invalid_type_error: "user.confirm_password.errors.invalid",
-    }).min(8, { message: "user.confirm_password.errors.min" }),
+    }).min(1, { message: "user.confirm_password.errors.required" }),
 }).superRefine((data, ctx) => {
     if (data.password !== data.confirm) {
         ctx.addIssue({
@@ -70,15 +68,10 @@ export const CreateUserFormSchema = UserCoreSchema.extend({
 }).transform(({ confirm, ...payload }) => payload);
 
 export const UpdateUserFormSchema = UserCoreSchema.extend({
-    password: z.string({
-        required_error: "user.password.errors.required",
-        invalid_type_error: "user.password.errors.invalid",
-    }).min(8, { message: "user.password.errors.min" }).optional(),
-    confirm: z.string({
-        required_error: "user.confirm_password.errors.required",
-        invalid_type_error: "user.confirm_password.errors.invalid",
-    }).min(8, { message: "user.confirm_password.errors.min" }).optional(),
+    password: z.string().optional(),
+    confirm: z.string().optional(),
 }).superRefine((data, ctx) => {
+    refineStrongPassword(data.password, ctx, ["password"]);
     if (data.password || data.confirm) {
         if (!data.password) {
             ctx.addIssue({
