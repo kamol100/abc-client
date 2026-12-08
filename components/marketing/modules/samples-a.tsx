@@ -98,7 +98,7 @@ export function SubscribersSample() {
     ["client.table.deadline", "10 Nov"],
     ["client.table.total_due", "৳ 0"],
   ];
-  const actions = ["reset_session", "change_package", "pay", "sms", "tickets", "client_sync"];
+  const actions = ["reset_session", "change_package", "pay", "sms", "tickets"];
   return (
     <div className="mkt-panel mkt-mod-s" role="img" aria-label={t("module_pages.subscribers.sample_alt")}>
       <div className="mkt-mod-s__bar">

@@ -13,7 +13,6 @@ export const CLIENT_VIEW_OTHER_ACTIONS = [
     "lock",
     "map",
     "switch",
-    "sync",
     "delete",
 ] as const;
 
@@ -50,7 +49,6 @@ export function useClientViewActionKeys(): {
         lock: canLock,
         map: hasPermission("clients.map.add"),
         switch: hasPermission("clients.switch.reseller") && !profile?.reseller,
-        sync: hasPermission("clients.mikrotik.sync"),
         delete: hasPermission("clients.delete"),
     };
 

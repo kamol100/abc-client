@@ -46,7 +46,6 @@
     "clients.lock",
     "clients.map",
     "clients.map.add",
-    "clients.mikrotik.sync",
     "clients.show",
     "clients.sms-status",
     "clients.status",

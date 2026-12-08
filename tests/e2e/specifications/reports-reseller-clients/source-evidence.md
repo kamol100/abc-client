@@ -50,7 +50,6 @@ Generated from static source inspection on 2026-11-12. Literal references can in
 - `clients.delete`
 - `clients.edit`
 - `clients.map.add`
-- `clients.mikrotik.sync`
 - `clients.show`
 - `clients.sms-status`
 - `invoices.access`
@@ -63,7 +62,6 @@ Generated from static source inspection on 2026-11-12. Literal references can in
 
 ## Observed API templates (not validated endpoints)
 
-- `/client-mikrotik-sync/${clientId}`
 - `/client-ping/${clientId}?ip=${encodeURIComponent(pingIp)}`
 - `/client-reset-session/${clientId}`
 - `/client-status/${clientId}`
