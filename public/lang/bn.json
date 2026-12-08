@@ -1975,6 +1975,7 @@
             "username": "ক্লায়েন্ট আইডি",
             "address": "ঠিকানা",
             "balance": "ব্যালেন্স",
+            "created_by": "তৈরি করেছেন",
             "connection_type": "কানেকশন টাইপ",
             "price": "দাম",
             "billing_deadline": "বিলিং ডেডলাইন",
