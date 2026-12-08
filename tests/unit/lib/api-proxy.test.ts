@@ -60,4 +60,13 @@ describe("apiGet", () => {
 
         await expect(apiGet({ url: "clients" })).resolves.toMatchObject({ success: false, status: 500 });
     });
+
+    // API-র 404 উত্তরে status না থাকলে HTTP status যোগ হয় কি না যাচাই করি, যাতে "পাওয়া যায়নি" আলাদা করে চেনা যায়।
+    test("Read request: adds the HTTP status to an error body that has none", async () => {
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+            new Response(JSON.stringify({ message: "Not Found" }), { status: 404 }),
+        ));
+
+        await expect(apiGet({ url: "tickets/abc" })).resolves.toEqual({ message: "Not Found", success: false, status: 404 });
+    });
 });

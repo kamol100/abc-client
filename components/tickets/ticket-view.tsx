@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ExternalLink, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
+import { ApiRequestError } from "@/lib/api/api-request-error";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import ClientViewLink from "@/components/clients/view-mode/client-view-link";
@@ -56,6 +57,26 @@ function TicketViewSkeleton() {
     );
 }
 
+/** The API answers 404 for a ticket assigned to another staff member, or one that is gone. */
+function isNotFound(error: unknown): boolean {
+    return error instanceof ApiRequestError && error.status === 404;
+}
+
+/** In place of the ticket when it cannot be opened, with the way back to the list. */
+function TicketUnavailable() {
+    const { t } = useTranslation();
+    return (
+        <div className={`${panel} mx-auto flex w-full max-w-lg flex-col items-center gap-3 p-8 text-center`}>
+            <h1 className="text-lg font-semibold">{t("ticket.unavailable.title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("ticket.unavailable.text")}</p>
+            <Link href="/tickets" className={actionLink}>
+                <ChevronLeft className="h-4 w-4" aria-hidden />
+                {t("ticket.back_to_list")}
+            </Link>
+        </div>
+    );
+}
+
 /**
  * A ticket as a conversation (left) with its details and client (right).
  * On a narrow screen the details move under the conversation.
@@ -64,15 +85,19 @@ const TicketView: FC<TicketViewProps> = ({ ticketId }) => {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
 
-    const { data, isLoading } = useApiQuery<ApiResponse<TicketRow>>({
+    const { data, isLoading, error } = useApiQuery<ApiResponse<TicketRow>>({
         queryKey: ["ticket", ticketId],
         url: `tickets/${ticketId}`,
         pagination: false,
+        retry: (failureCount, failure) => !isNotFound(failure) && failureCount < 2,
     });
 
     const ticket = data?.data;
 
     if (isLoading) return <TicketViewSkeleton />;
+    // Checked before the data: after assigning the ticket to someone else, the refetch is a 404
+    // while the old ticket is still cached.
+    if (isNotFound(error)) return <TicketUnavailable />;
     if (!ticket) return null;
 
     const client = ticket.client;

@@ -2694,6 +2694,10 @@
         "create_success": "Ticket created successfully",
         "no_messages": "No messages yet",
         "back_to_list": "Back to Tickets",
+        "unavailable": {
+            "title": "Ticket not available",
+            "text": "This ticket is assigned to another staff member, or it was deleted."
+        },
         "delete_confirmation": "Are you sure you want to delete this ticket?",
         "deleted_success": "Ticket deleted successfully"
     },
