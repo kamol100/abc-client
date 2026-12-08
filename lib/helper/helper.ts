@@ -226,6 +226,8 @@ export function isMenuFeatureLocked(
 export function subscriptionErrorKey(code: string | undefined): string | null {
     if (code === "subscription_expired") return "subscription.expired_action";
     if (code === "feature_not_in_plan") return "subscription.feature_not_in_plan";
+    // The demo tenant's plan: deletes and login, gateway and company changes are refused.
+    if (code === "demo_restricted") return "demo.action_blocked";
     return null;
 }
 

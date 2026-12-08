@@ -1,3 +1,16 @@
+## Demo tenant: banner, pay-page sandbox note, blocked-action message (web) — 2026-12-08
+
+Uncommitted on `feat/demo-tenant` in shadcn-client; backend on the same branch name in isp-backend.
+
+- **Banner** (`components/demo/demo-banner.tsx`, in `app/(dashboard)/layout.tsx`): a strip above every staff page when `/user-settings` has `demo` (demo tenant only): SMS in test mode, which actions are off. The reset time is not shown (removed at the user's request). Rendered from the page's first data, so it is in the first paint.
+- **Pay page** (`components/demo/demo-pay-note.tsx`, in `components/pay/pay-invoice.tsx`): when the bill carries `demo.bkash_sandbox`, shows the bKash sandbox wallet, OTP and PIN. Nothing for other companies.
+- **Blocked action**: API code `demo_restricted` maps to `demo.action_blocked` in `subscriptionErrorKey`, so mutation toasts say "This action is turned off in the demo."
+- **Types**: `DemoNotice` in `types/app.ts`; `AppData.demo`, `ClientPaymentData.demo`. Keys under `demo.*` in `en.json` and `bn.json`.
+
+Checks: typecheck passes; unit suite 2080 passed, 1 failed (`payment-column.test.tsx`, failing before this change); 4 new in `tests/unit/demo/demo-notice.test.tsx`. Browser (Playwright, local `cp.isp.test`): dashboard at 1440 and 390 px shows the banner (33 px and 81 px high), same box right after load and 2 s later, no horizontal scroll; staff map shows 7 staff on duty; `/pay/{uuid}` at 390 px shows the sandbox note in the server HTML, no console errors after the dev server rebuilt the page.
+
+Not checked in a browser: the blocked-delete toast, the SMS send page, dark theme, the client portal.
+
 ## Client "Created by": who added a client and when (backend, web) — 2026-12-08
 
 Branch `feat/client-created-by` in isp-backend and shadcn-client, merged locally into backend `main` and frontend `master` on 2026-12-08, not pushed.
