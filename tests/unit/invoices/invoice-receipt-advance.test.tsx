@@ -49,7 +49,7 @@ describe("Invoice receipt with an advance", () => {
         render(<InvoiceReceipt invoices={[adjusted]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,400.00");
-        expect(rowValue("invoice.receipt.paid_and_discount_advance")).toBe("1,400.00");
+        expect(rowValue("invoice.receipt.paid_advance")).toBe("1,400.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("0.00");
         expect(rowValue("invoice.receipt.advance_in_hand")).toBe("600.00");
     });
@@ -80,7 +80,7 @@ describe("Invoice receipt with an advance", () => {
         render(<InvoiceReceipt invoices={[partly]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,400.00");
-        expect(rowValue("invoice.receipt.paid_and_discount_advance")).toBe("500.00");
+        expect(rowValue("invoice.receipt.paid_advance")).toBe("500.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("900.00");
         expect(screen.queryByText("invoice.receipt.advance_in_hand")).not.toBeInTheDocument();
     });
@@ -118,15 +118,13 @@ describe("Invoice receipt with an advance", () => {
         } as InvoiceDetail;
         render(<InvoiceReceipt invoices={[cashAfter]} printSettings={basic} />);
 
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("200.00");
-        expect(screen.queryByText("invoice.receipt.paid_and_discount_advance")).not.toBeInTheDocument();
+        expect(rowValue("invoice.receipt.paid")).toBe("200.00");
+        expect(screen.queryByText("invoice.receipt.paid_advance")).not.toBeInTheDocument();
         expect(rowValue("invoice.receipt.total_due")).toBe("700.00");
     });
 
     // অগ্রিম থেকে পরিশোধের লেখা ইংরেজি ও বাংলা দুই ফাইলেই আছে কি না যাচাই করি।
     it("Paid from advance labels: exist in both English and Bangla", () => {
-        expect(en.invoice.receipt.paid_and_discount_advance).toBeTruthy();
-        expect(bn.invoice.receipt.paid_and_discount_advance).toBeTruthy();
         expect(en.invoice.receipt.paid_advance).toBeTruthy();
         expect(bn.invoice.receipt.paid_advance).toBeTruthy();
     });
@@ -149,7 +147,7 @@ describe("Invoice receipt with an advance", () => {
         const { unmount } = render(
             <InvoiceReceipt invoices={[recharge({ id: 3, name: "Advance", sid: 3 })]} printSettings={basic} />,
         );
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("600.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("600.00");
         expect(screen.queryByText("invoice.receipt.advance_in_hand")).not.toBeInTheDocument();
         unmount();
 
@@ -186,8 +184,8 @@ describe("Invoice receipt of a bill cleared by an advance payment", () => {
         render(<InvoiceReceipt invoices={[cleared(28, payment)]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("500.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("1,000.00");
-        expect(screen.queryByText("invoice.receipt.paid_and_discount_advance")).not.toBeInTheDocument();
+        expect(rowValue("invoice.receipt.paid")).toBe("1,000.00");
+        expect(screen.queryByText("invoice.receipt.paid_advance")).not.toBeInTheDocument();
         expect(screen.queryByText("invoice.receipt.previous_advance")).not.toBeInTheDocument();
         expect(rowValue("invoice.receipt.total_due")).toBe("0.00");
         expect(rowValue("invoice.receipt.advance_in_hand")).toBe("500.00");
@@ -207,7 +205,7 @@ describe("Invoice receipt of a bill cleared by an advance payment", () => {
         render(<InvoiceReceipt invoices={[cleared(28, payment)]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("1,500.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("1,500.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("0.00");
         expect(rowValue("invoice.receipt.advance_in_hand")).toBe("500.00");
         expect(screen.getByText(/^INV-27, INV-28 \//)).toBeInTheDocument();
@@ -219,7 +217,7 @@ describe("Invoice receipt of a bill cleared by an advance payment", () => {
         render(<InvoiceReceipt invoices={[cleared(27, payment), cleared(28, payment)]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("1,500.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("1,500.00");
         expect(rowValue("invoice.receipt.advance_in_hand")).toBe("500.00");
     });
 
@@ -230,7 +228,7 @@ describe("Invoice receipt of a bill cleared by an advance payment", () => {
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
         expect(rowValue("invoice.receipt.previous_advance")).toBe("200.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("500.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("500.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("300.00");
         expect(screen.queryByText("invoice.receipt.advance_in_hand")).not.toBeInTheDocument();
     });
@@ -241,7 +239,7 @@ describe("Invoice receipt of a bill cleared by an advance payment", () => {
         render(<InvoiceReceipt invoices={[cleared(28, payment), adjusted]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,900.00");
-        expect(rowValue("invoice.receipt.paid_and_discount_advance")).toBe("1,900.00");
+        expect(rowValue("invoice.receipt.paid_advance")).toBe("1,900.00");
     });
 
     // আগের অগ্রিমের লেখা ইংরেজি ও বাংলা দুই ফাইলেই আছে কি না যাচাই করি।

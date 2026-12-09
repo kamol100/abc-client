@@ -1,3 +1,25 @@
+## Linked collection: one combined receipt (web + mobile) — 2026-12-09
+
+User's decision 2026-12-09: bills of linked connections paid together print on one receipt with the full total (was: one receipt per connection). Unticked bills are not on it. Seen on vp: INV38 + INV40 (link-client) + INV39 printed 546.67 then 500; now one receipt of 1046.67.
+
+Web, branch `fix/linked-combined-receipt` in shadcn-client. Not committed.
+- `bulk-invoice-pay-dialog.tsx`: the print dialog gets every paid bill at once; `receiptsByClient` removed from `bulk-pay-groups.ts`.
+- `invoice-receipt.tsx`: with bills of several clients, the advanced layout names each bill's connection ("INV38 (link-client): …"). Basic already joins names and adds up totals.
+- Lang: `invoice.bulk_pay.linked.receipt_note` (en, bn) now says one receipt.
+- Tests: `bulk-invoice-pay-linked.test.tsx` (one receipt with all paid bills), new `invoice-receipt-linked.test.tsx`.
+
+Mobile, branch `fix/linked-combined-receipt` in isptik-mobile. Not committed.
+- `field/reseller_pages.dart`: `receiptOf` builds one receipt for the collection (names, IDs, phones joined; amount = whole payment; all paid invoices to print); `collectPayment` shows it once.
+- `print/thermal_receipt.dart`: advanced layout names each bill's connection when the receipt has several clients.
+- Tests: `linked_connections_test.dart` (one receipt of 1,850), two new in `receipt_print_test.dart`.
+
+Follow-up the same day: the basic receipt showed 1,066.67 for that collection. INV38 had a 20 discount; "Total Bill" was before the discount and "Paid & Discount" added the discount back, and the amount in words used paid + discount in both layouts. User's decision: "Bill after discount".
+- Basic layout (web `invoice-receipt.tsx`, mobile `thermal_receipt.dart` + `ReceiptTotals.billAfterDiscount`): Total Bill = bill with the discount off it, then "Paid" (or "Paid (Advance)") = money received, then Total Due. The staff Advance Payment receipt uses "Paid" too. Amount in words = money received, basic and advanced. "Paid & Discount" strings removed (web en/bn, mobile arb + regenerated l10n).
+- On vp's data the receipt now reads Total Bill 1,046.67 / Paid 1,046.67 / Total Due 0.00 / "One Thousand Forty Seven Taka" (rendered from the real API answers).
+- Tests updated to the new rows (receipt, advance, last payment, client due, design, print settings preview; mobile receipt figures); new cases for the vp discount collection on both.
+
+Checks run: web `scripts/ai/typecheck` passed; `scripts/ai/test` 2118 passed, 1 failed (`payment-column.test.tsx`, fails on master too). Mobile `flutter test` 563 passed; `flutter analyze` no errors/warnings (117 old infos). Not checked in a browser or on a device.
+
 ## Pay from the invoice list lists linked connections too — 2026-12-09
 
 On `master` in shadcn-client. Not committed.

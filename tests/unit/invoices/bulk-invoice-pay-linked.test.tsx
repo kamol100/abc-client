@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BulkInvoicePayDialog from "@/components/invoices/bulk-invoice-pay-dialog";
-import { advanceUse, buildPayGroups, receiptsByClient } from "@/components/invoices/bulk-pay-groups";
+import { advanceUse, buildPayGroups } from "@/components/invoices/bulk-pay-groups";
 import type { InvoiceDueItem } from "@/components/clients/client-type";
 import type { InvoiceDetail } from "@/components/invoices/invoice-type";
 
@@ -24,9 +24,20 @@ vi.mock("@/context/app-provider", () => ({
     }),
 }));
 
-vi.mock("@/hooks/use-api-mutation", () => ({ default: () => ({ mutate, isPending: false }) }));
+// The payment's answer is handed to the dialog by the test, as the API would.
+const mutation = vi.hoisted(() => ({ onSuccess: undefined as ((response: unknown) => void) | undefined }));
+vi.mock("@/hooks/use-api-mutation", () => ({
+    default: (options: { onSuccess?: (response: unknown) => void }) => {
+        mutation.onSuccess = options.onSuccess;
+        return { mutate, isPending: false };
+    },
+}));
 vi.mock("@/components/clients/client-detail-query", () => ({ useClientDetail: () => ({ data: detail.current }) }));
-vi.mock("@/components/invoices/invoice-print-dialog", () => ({ default: () => null }));
+// The receipt shows which bills it prints.
+vi.mock("@/components/invoices/invoice-print-dialog", () => ({
+    default: ({ invoices, open }: { invoices: InvoiceDetail[]; open: boolean }) =>
+        open ? <div data-testid="receipt">{invoices.map((invoice) => invoice.uuid).join(",")}</div> : null,
+}));
 vi.mock("@/components/invoices/invoice-discount-dialog", () => ({ default: () => null }));
 vi.mock("@/components/select-dropdown", () => ({ default: () => null }));
 vi.mock("@/components/form/DatePicker", () => ({ default: () => null }));
@@ -116,15 +127,26 @@ describe("Pay invoices for linked connections", () => {
         expect(noWallet.map((group) => group.wallet)).toEqual([0, 0, 0]);
     });
 
-    // পরিশোধের পর রসিদ সংযোগ অনুযায়ী আলাদা হয় কি না যাচাই করি।
-    it("Receipts after a collection: one receipt per connection", () => {
-        const paid = [
-            { uuid: "h1", client: { uuid: "home" } },
-            { uuid: "o1", client: { uuid: "office" } },
-            { uuid: "h2", client: { uuid: "home" } },
-        ] as unknown as InvoiceDetail[];
+    // কয়েকটি সংযোগের বিল একসাথে পরিশোধ করলে সব বিল একটি রসিদেই ছাপা হয়, যাতে রসিদে পুরো টাকার যোগফল থাকে, যাচাই করি।
+    it("Receipt after a collection: every paid bill, of every connection, prints on one receipt", async () => {
+        const user = userEvent.setup();
+        renderDialog();
+        await user.click(submit());
 
-        expect(receiptsByClient(paid).map((receipt) => receipt.map((invoice) => invoice.uuid))).toEqual([["h1", "h2"], ["o1"]]);
+        const paidBill = (uuid: string, client: string) => ({
+            id: uuid,
+            trackID: uuid.toUpperCase(),
+            status: "paid",
+            total_amount: 500,
+            after_discount_amount: 500,
+            amount_paid: 500,
+            client: { id: 1, uuid: client, name: client, status: 1 },
+            lines: [],
+        });
+        act(() => mutation.onSuccess?.([paidBill("h1", "home"), paidBill("h2", "home"), paidBill("o1", "office")]));
+
+        expect(screen.getAllByTestId("receipt")).toHaveLength(1);
+        expect(screen.getByTestId("receipt")).toHaveTextContent("h1,h2,o1");
     });
 
     // ডায়ালগ খুললে খোলা ক্লায়েন্ট ও লিংকড সংযোগের সব বিল টিক থাকে এবং সবগুলো পেমেন্টে যায় কি না যাচাই করি।
