@@ -179,7 +179,7 @@ describe("Invoice receipt: receipt design", () => {
         expect(screen.getByText("VP Net").style.color).toBe("");
         expect(screen.getByText("Dhaka")).toHaveStyle({ fontSize: "17px", lineHeight: "20px" });
         expect(screen.getByText("invoice.receipt.total_bill")).toHaveStyle({ fontSize: "21px", lineHeight: "25px" });
-        expect(screen.getByText("800.00")).toHaveStyle({ fontSize: "22px", lineHeight: "26px" });
+        expect(screen.getByText("750.00")).toHaveStyle({ fontSize: "22px", lineHeight: "26px" });
         expect(screen.getByText("invoice.receipt.thank_you")).toHaveStyle({ fontSize: "20px", lineHeight: "24px" });
         expect(container.querySelector("[data-receipt-rule]")?.className).toContain("border-b-2 border-black border-solid");
     });

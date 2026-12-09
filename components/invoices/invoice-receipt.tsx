@@ -222,8 +222,8 @@ const BasicInvoiceReceipt = ({
     clientContacts,
     totalBillLabel,
     totalBill,
-    paidAndDiscountLabel,
-    paidAndDiscount,
+    paidLabel,
+    paid,
     totalDue,
     advanceInHand,
     previousAdvance,
@@ -248,12 +248,13 @@ const BasicInvoiceReceipt = ({
     clientNames: string[];
     clientPppoeUsernames: string[];
     clientContacts: string[];
-    /** "Total bill", or "Total due" when the client's whole due is printed. */
+    /** "Total bill", or "Total due" when the client's whole due is printed. Any discount is already off it. */
     totalBillLabel: string;
     totalBill: number;
-    /** "Paid & Discount", with "(Advance)" when the payment came from the wallet. */
-    paidAndDiscountLabel: string;
-    paidAndDiscount: number;
+    /** "Paid", with "(Advance)" when the payment came from the wallet. */
+    paidLabel: string;
+    /** The money received. The amount in words says the same. */
+    paid: number;
     totalDue: number;
     /** What the client still holds in the wallet. The row shows only above 0. */
     advanceInHand: number;
@@ -363,8 +364,8 @@ const BasicInvoiceReceipt = ({
                         />
                     )}
                     <BasicMoneyRow
-                        label={paidAndDiscountLabel}
-                        value={formatMoney(paidAndDiscount, 2)}
+                        label={paidLabel}
+                        value={formatMoney(paid, 2)}
                         labelStyle={{ ...labelStyle, fontWeight: 700 }}
                         valueStyle={amountStyle}
                         inkClassName={inkClassName}
@@ -401,7 +402,7 @@ const BasicInvoiceReceipt = ({
                         <div className="pt-[1.15em] text-center">
                             {showAmountInWords && (
                                 <p className="break-words" style={wordsStyle}>
-                                    {amountInWords(paidAndDiscount)} {t("invoice.receipt.taka")}.
+                                    {amountInWords(paid)} {t("invoice.receipt.taka")}.
                                 </p>
                             )}
                             {showThankYou && (
@@ -605,11 +606,19 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
         return Array.from(new Set(contacts));
     }, [safeInvoices]);
 
+    // A receipt for several linked connections names each bill's connection beside it.
+    const severalClients = useMemo(
+        () => new Set(safeInvoices.map((invoice) => String(invoice.client?.uuid ?? invoice.client?.id ?? ""))).size > 1,
+        [safeInvoices],
+    );
+
     const invoiceGroups = useMemo(
         () =>
             safeInvoices.map((invoice, invoiceIndex) => {
                 const invoiceLabel =
                     invoice.trackID || (invoice.id ? `#${invoice.id}` : `#${invoiceIndex + 1}`);
+                const clientName = invoice.client?.name?.trim();
+                const itemLabel = severalClients && clientName ? `${invoiceLabel} (${clientName})` : invoiceLabel;
                 // The minus line of the advance is not an item: the totals show it as paid.
                 const hasAdvance = toNumber(invoice.advance_amount) > 0;
                 const itemLines = (invoice.lines ?? []).filter(
@@ -634,10 +643,11 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                 return {
                     key: `${invoice.uuid ?? invoice.id ?? invoiceLabel}-${invoiceIndex}`,
                     invoiceLabel,
+                    itemLabel,
                     lines,
                 };
             }),
-        [safeInvoices],
+        [safeInvoices, severalClients],
     );
 
     // Bills cleared by a staff Advance Payment: the basic receipt prints that payment,
@@ -674,8 +684,9 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
         }
         return sum;
     }, [safeInvoices]);
-    // "Paid & Discount": what this receipt settles. The amount in words says the same.
-    const paidAndDiscount = totals.currentPaid + totals.currentDiscount;
+    // The basic receipt's bill has the discount already off it, so the bill, what was
+    // received and what is left add up. The amount in words is what was received.
+    const billAfterDiscount = Math.max(totals.currentBill - totals.currentDiscount, 0);
     // Paid from the wallet: the paid rows say "(Advance)".
     const paidFromAdvance = totals.currentAdvance > 0;
 
@@ -798,13 +809,9 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                 clientPppoeUsernames={clientPppoeUsernames}
                 clientContacts={clientContacts}
                 totalBillLabel={t(showClientDue ? "invoice.receipt.total_due" : "invoice.receipt.total_bill")}
-                totalBill={(advancePayment ? advancePayment.bill : totals.currentBill) + otherDueTotal}
-                paidAndDiscountLabel={t(
-                    paidFromAdvance && !advancePayment
-                        ? "invoice.receipt.paid_and_discount_advance"
-                        : "invoice.receipt.paid_and_discount",
-                )}
-                paidAndDiscount={advancePayment ? advancePayment.received : paidAndDiscount}
+                totalBill={(advancePayment ? advancePayment.bill : billAfterDiscount) + otherDueTotal}
+                paidLabel={t(paidFromAdvance && !advancePayment ? "invoice.receipt.paid_advance" : "invoice.receipt.paid")}
+                paid={advancePayment ? advancePayment.received : totals.currentPaid}
                 totalDue={(advancePayment ? advancePayment.due : totals.amountDue) + otherDueTotal}
                 // As the payment left it, so a reprint shows the same.
                 advanceInHand={advancePayment ? advancePayment.advance_left : advanceInHand}
@@ -950,7 +957,7 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                                     data-receipt-item-row
                                 >
                                     <span className={itemLabelClass}>
-                                        {lineIndex === 0 ? `${group.invoiceLabel}: ` : ""}
+                                        {lineIndex === 0 ? `${group.itemLabel}: ` : ""}
                                         {line.description} {line.quantity}x{formatMoney(line.unitPrice)}
                                     </span>
                                     <span className="shrink-0 tabular-nums">{formatMoney(line.amount)}</span>
@@ -964,7 +971,7 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                                 )}
                                 data-receipt-item-row
                             >
-                                <span className={itemLabelClass}>{group.invoiceLabel}: —</span>
+                                <span className={itemLabelClass}>{group.itemLabel}: —</span>
                                 <span className="shrink-0 tabular-nums">{formatMoney(0)}</span>
                             </div>
                         )}
@@ -1057,7 +1064,7 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
                     >
                         {showAmountInWords && (
                             <p className="break-words" style={footerStyle}>
-                                {amountInWords(paidAndDiscount)} {t("invoice.receipt.only")}
+                                {amountInWords(totals.currentPaid)} {t("invoice.receipt.only")}
                             </p>
                         )}
                         {showThankYou && (

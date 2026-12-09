@@ -1,11 +1,10 @@
 import type { InvoiceDueItem, LinkedClient } from "@/components/clients/client-type";
 import { connectionIdentity } from "@/components/clients/linked/client-linked-type";
-import type { InvoiceDetail } from "@/components/invoices/invoice-type";
 import { toNumber } from "@/lib/helper/helper";
 
 /**
  * The staff "Pay Invoices" dialog for a customer with linked connections: the bills are
- * grouped by connection. Each connection keeps its own advance, and gets its own receipt.
+ * grouped by connection. Each connection keeps its own advance; one receipt prints them all.
  */
 
 export type PayGroup = {
@@ -92,14 +91,4 @@ export function advanceUse(
     }
 
     return { available, used };
-}
-
-/** The paid bills split by client, in the order paid: each connection prints its own receipt. */
-export function receiptsByClient(paid: InvoiceDetail[]): InvoiceDetail[][] {
-    const byClient = new Map<string, InvoiceDetail[]>();
-    for (const invoice of paid) {
-        const key = String(invoice.client?.uuid ?? invoice.client?.id ?? "");
-        byClient.set(key, [...(byClient.get(key) ?? []), invoice]);
-    }
-    return [...byClient.values()];
 }

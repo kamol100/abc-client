@@ -2537,8 +2537,6 @@
             "in_words": "In words",
             "only": "Only",
             "total_bill": "Total Bill",
-            "paid_and_discount": "Paid & Discount",
-            "paid_and_discount_advance": "Paid & Discount (Adv.)",
             "paid_advance": "Paid (Advance)",
             "total_due": "Total Due",
             "other_due": "Other Due",
@@ -2685,7 +2683,7 @@
                 "advance": "Advance ৳{{amount}}",
                 "no_due": "No due",
                 "use_advance": "Use each connection's advance for its own bills (৳{{amount}})",
-                "receipt_note": "One collection for {{count}} connections. Each connection gets its own payment and receipt."
+                "receipt_note": "One collection for {{count}} connections, printed on one receipt with the full total."
             },
             "row": {
                 "discount": "Discount",

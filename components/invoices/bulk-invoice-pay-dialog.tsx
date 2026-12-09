@@ -22,7 +22,6 @@ import { connectionIdentity } from "@/components/clients/linked/client-linked-ty
 import {
     advanceUse,
     buildPayGroups,
-    receiptsByClient,
     type PayGroup,
 } from "@/components/invoices/bulk-pay-groups";
 import { cn } from "@/lib/utils";
@@ -172,10 +171,10 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     // The bills already shown in this open. A bill joins the ticks once, when it first shows
     // (linked bills arrive a moment after a list row opens); one the collector unticked stays so.
     const shownIds = useRef<Set<string>>(new Set());
-    // One receipt per connection: the receipts still to show, the first one on screen.
-    const [receipts, setReceipts] = useState<InvoiceDetail[][]>([]);
+    // The bills the last payment paid. One receipt prints them all, the linked connections' too,
+    // so its total is what the customer handed over.
+    const [paidInvoices, setPaidInvoices] = useState<InvoiceDetail[]>([]);
     const [printOpen, setPrintOpen] = useState(false);
-    const paidInvoices = receipts[0] ?? [];
     // The invoices the last payment was sent for. The receipt prints only these.
     const submittedIds = useRef<string[]>([]);
 
@@ -353,8 +352,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
         onSuccess: (response) => {
             const sent = new Set(submittedIds.current);
             const paid = toPaidInvoices(response).filter((invoice) => sent.has(String(invoice.uuid)));
-            // One receipt per connection, shown one after the other.
-            setReceipts(receiptsByClient(paid));
+            setPaidInvoices(paid);
             setPrintOpen(paid.length > 0);
             discountApplied.current = false;
             onOpenChange(false);
@@ -365,11 +363,6 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     const handlePrintOpenChange = (nextOpen: boolean) => {
         if (nextOpen) {
             setPrintOpen(true);
-            return;
-        }
-        // Closing a receipt shows the next connection's; the lists refresh after the last one.
-        if (receipts.length > 1) {
-            setReceipts((current) => current.slice(1));
             return;
         }
         setPrintOpen(false);
