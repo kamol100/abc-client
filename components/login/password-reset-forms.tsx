@@ -240,11 +240,13 @@ export function ResetPasswordForm({ companyLogoUrl, companyName, className }: Pa
                 name="password"
                 label={{ labelText: "password_reset.password.label" }}
                 placeholder="password_reset.password.placeholder"
+                purpose="new"
               />
               <PasswordField
                 name="password_confirmation"
                 label={{ labelText: "password_reset.password_confirmation.label" }}
                 placeholder="password_reset.password_confirmation.placeholder"
+                purpose="confirm"
               />
               {formError ? (
                 <div className="grid gap-2">

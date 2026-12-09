@@ -25,7 +25,7 @@ Paths below are repository-relative; backend paths refer to the sibling checkout
 - `GET /clients` → `clients.access`; `GET /clients/{client}` → `clients.show`; `POST /clients` → `clients.create`; `PUT /clients/{client}` → `clients.edit`; `DELETE /clients/{client}` → `clients.delete`.
 - `GET /client-next-sid` → `clients.next-sid`; advisory display only, not a guaranteed reserved identifier.
 - `PUT /client-status/{client}` → `clients.status`; missing-bill activation may return `internet_bill_required` with a billing preview.
-- `PUT /clients-change-package/{client}` → `clients.change.package`; `POST /client-reset-session/{client}` → `client.reset.session`; `POST /client-mikrotik-sync/{client}` → `clients.mikrotik.sync`.
+- `PUT /clients-change-package/{client}` → `clients.change.package`; `POST /client-reset-session/{client}` → `clients.reset.session`.
 - `PUT /clients/{client}/lock` → `clients.lock`; controller additionally restricts locking to users allowed to see locked clients. Frontend uses Admin/Super Admin role names.
 - `POST /clients/{client}/add-client-map` → `clients.map.add`.
 - Image upload/read/delete: `/clients/{client}/images/{field}`, corresponding `clients.image.upload`, `clients.image.show`, `clients.image.remove`; allowed fields `photo`, `nid_front`, `nid_back`. Upload validator accepts actual JPEG/PNG/WebP images and enforces a configured size limit; message currently says 2 MB.

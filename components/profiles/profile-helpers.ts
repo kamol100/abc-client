@@ -1,4 +1,4 @@
-import { adminLogout } from "@/lib/actions";
+import { signOutStaff } from "@/lib/auth/staff-sign-out";
 
 export function getProfileInitials(name: string): string {
   return name
@@ -12,6 +12,6 @@ export function getProfileInitials(name: string): string {
 
 export async function runAdminProfileLogout(): Promise<void> {
   const loginUrl = new URL("/admin", window.location.origin).toString();
-  await adminLogout();
+  await signOutStaff();
   window.location.assign(loginUrl);
 }

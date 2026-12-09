@@ -1,13 +1,13 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Eye, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
 import InvoiceViewDialog from "@/components/invoices/invoice-view-dialog";
 import type { InvoiceRow } from "@/components/invoices/invoice-type";
-import MyButton from "@/components/my-button";
 import ResellerBillPayDialog from "@/components/reseller-bills/reseller-bill-pay-dialog";
 import {
     resellerBillDue,
@@ -40,52 +40,36 @@ const BillStatus: FC<{ status: ResellerBillRow["status"] }> = ({ status }) => {
     );
 };
 
+/** A reseller bill row's actions (⚙ → Row actions on the reseller bills list). */
 const BillActions: FC<{ bill: ResellerBillRow }> = ({ bill }) => {
-    const { t } = useTranslation();
     const { hasPermission } = usePermissions();
-    const [viewOpen, setViewOpen] = useState(false);
-    const [payOpen, setPayOpen] = useState(false);
-    const canPay = hasPermission("reseller-invoices.pay") && resellerBillIsUnpaid(bill);
 
-    return (
-        <>
-            <div className="mr-2 flex items-center justify-end gap-2">
-                {canPay && (
-                    <MyButton
-                        variant="outline"
-                        type="button"
-                        tooltip="reseller_bill.pay.title"
-                        tooltipPlacement="top"
-                        tooltipDelay={0}
-                        onClick={() => setPayOpen(true)}
-                        aria-label={t("reseller_bill.pay.title")}
-                    >
-                        <Wallet className="h-4 w-4" />
-                    </MyButton>
-                )}
-                <MyButton
-                    variant="outline"
-                    type="button"
-                    tooltip="invoice.actions.view"
-                    tooltipPlacement="top"
-                    tooltipDelay={0}
-                    onClick={() => setViewOpen(true)}
-                    aria-label={t("invoice.actions.view")}
-                >
-                    <Eye className="h-4 w-4" />
-                </MyButton>
-            </div>
-            {canPay && <ResellerBillPayDialog bill={bill} open={payOpen} onOpenChange={setPayOpen} />}
-            {/* The bill is not one of the reseller's own invoices, so it is shown from the row. */}
-            <InvoiceViewDialog
-                invoiceKey={bill.id ?? ""}
-                fallback={bill as unknown as InvoiceRow}
-                fetchDetail={false}
-                open={viewOpen}
-                onOpenChange={setViewOpen}
-            />
-        </>
-    );
+    const actions: RowAction[] = [
+        {
+            key: "pay",
+            label: "reseller_bill.pay.title",
+            icon: Wallet,
+            permitted: hasPermission("reseller-invoices.pay"),
+            visible: resellerBillIsUnpaid(bill),
+            dialog: (state) => <ResellerBillPayDialog bill={bill} {...state} />,
+        },
+        {
+            key: "view",
+            label: "invoice.actions.view",
+            icon: Eye,
+            // The bill is not one of the reseller's own invoices, so it is shown from the row.
+            dialog: (state) => (
+                <InvoiceViewDialog
+                    invoiceKey={bill.id ?? ""}
+                    fallback={bill as unknown as InvoiceRow}
+                    fetchDetail={false}
+                    {...state}
+                />
+            ),
+        },
+    ];
+
+    return <RowActions actions={actions} defaultStyle="icons" className="mr-2" />;
 };
 
 export const resellerBillColumns: ColumnDef<ResellerBillRow>[] = [

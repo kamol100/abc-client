@@ -1,11 +1,13 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import { RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { BkashPaymentRetry } from "@/components/bkash-payments/bkash-payment-retry";
-import { DeleteModal } from "@/components/delete-modal";
+import { useBkashPaymentRetry } from "@/components/bkash-payments/bkash-payment-retry";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import {
   canDeleteBkashPayment,
   canRetryBkashPayment,
@@ -30,6 +32,30 @@ function StatusBadge({ status }: { status: BkashPaymentStatus }) {
   return <Badge className={cn("whitespace-nowrap", STATUS_STYLES[status])}>{t(`bkash_payment.status.${status}`)}</Badge>;
 }
 
+/**
+ * Who paid: the client (with its PPPoE name), else the reseller (a wallet recharge from the
+ * reseller's panel, marked "(Reseller)", with the bKash number it paid from), else just that number.
+ */
+export function PayerCell({ payment }: { payment: BkashPaymentRow }) {
+  const { t } = useTranslation();
+  const { client, reseller, payer_account: phone } = payment;
+  const name = client ? client.name ?? phone : reseller?.name ?? phone;
+  const detail = client ? client.pppoe_username : reseller?.name ? phone : null;
+  const isReseller = !client && !!reseller?.name;
+
+  return (
+    <div className="flex flex-col">
+      <span className="whitespace-nowrap">
+        {name ?? "—"}
+        {isReseller ? (
+          <span className="ml-1 text-muted-foreground">({t("payment.reseller.label")})</span>
+        ) : null}
+      </span>
+      {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}
+    </div>
+  );
+}
+
 function PurposeLabel({ purpose }: { purpose: BkashPaymentRow["purpose"] }) {
   const { t } = useTranslation();
   return <span>{t(`bkash_payment.purpose.${purpose}`)}</span>;
@@ -39,6 +65,42 @@ function formatDateTime(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+type BkashPaymentActionsProps = {
+  payment: BkashPaymentRow;
+  canRetry: boolean;
+  canDelete: boolean;
+};
+
+/** A bKash payment row's actions (⚙ → Row actions on the bKash payments list). */
+function BkashPaymentActions({ payment, canRetry, canDelete }: BkashPaymentActionsProps) {
+  const { retry, isPending } = useBkashPaymentRetry(payment.id);
+
+  const actions: RowAction[] = [
+    {
+      key: "retry",
+      label: "bkash_payment.retry",
+      icon: RotateCw,
+      showLabel: true,
+      permitted: canRetry,
+      visible: canRetryBkashPayment(payment),
+      loading: isPending,
+      disabled: isPending,
+      onSelect: retry,
+    },
+    deleteRowAction({
+      api_url: `/bkash-payments/${payment.id}`,
+      keys: "bkash-payments",
+      confirmMessage: "bkash_payment.delete_confirmation",
+      message: "bkash_payment.delete_success",
+      permitted: canDelete,
+      visible: canDeleteBkashPayment(payment),
+    }),
+  ];
+
+  // The cell keeps its width whether or not the button shows, so rows do not shift.
+  return <RowActions actions={actions} defaultStyle="icons" empty={null} className="mr-3 min-h-8 md:min-w-32" />;
 }
 
 export const BkashPaymentColumns = (canRetry: boolean, canDelete = false): ColumnDef<BkashPaymentRow>[] => [
@@ -59,14 +121,7 @@ export const BkashPaymentColumns = (canRetry: boolean, canDelete = false): Colum
   {
     id: "payer",
     header: ({ column }) => <DataTableColumnHeader column={column} title="bkash_payment.payer" />,
-    cell: ({ row }) => (
-      <div className="flex flex-col">
-        <span>{row.original.client?.name ?? row.original.payer_account ?? "—"}</span>
-        {row.original.client?.pppoe_username ? (
-          <span className="text-xs text-muted-foreground">{row.original.client.pppoe_username}</span>
-        ) : null}
-      </div>
-    ),
+    cell: ({ row }) => <PayerCell payment={row.original} />,
     enableSorting: false,
   },
   {
@@ -111,18 +166,7 @@ export const BkashPaymentColumns = (canRetry: boolean, canDelete = false): Colum
       <DataTableColumnHeader column={column} className="mr-3 flex justify-end capitalize" title="common.actions" />
     ),
     cell: ({ row }) => (
-      // The cell keeps its width whether or not the button shows, so rows do not shift.
-      <div className="mr-3 flex min-h-8 min-w-32 items-center justify-end">
-        {canRetry && canRetryBkashPayment(row.original) ? <BkashPaymentRetry id={row.original.id} /> : null}
-        {canDelete && canDeleteBkashPayment(row.original) ? (
-          <DeleteModal
-            api_url={`/bkash-payments/${row.original.id}`}
-            keys="bkash-payments"
-            confirmMessage="bkash_payment.delete_confirmation"
-            message="bkash_payment.delete_success"
-          />
-        ) : null}
-      </div>
+      <BkashPaymentActions payment={row.original} canRetry={canRetry} canDelete={canDelete} />
     ),
   },
 ];

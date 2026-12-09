@@ -44,7 +44,7 @@ describe("Invoice receipt for the newest payment", () => {
         render(<InvoiceReceipt invoices={[bill(400, 200)]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("700.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("200.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("200.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("500.00");
         // কথায় লেখা টাকা সবসময় "পরিশোধ ও ছাড়"-এর সমান।
         expect(screen.getByText("Two Hundred invoice.receipt.taka.")).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe("Invoice receipt for the newest payment", () => {
         render(<InvoiceReceipt invoices={[bill(700, 300)]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("500.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("300.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("300.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("200.00");
         expect(screen.getByText("Three Hundred invoice.receipt.taka.")).toBeInTheDocument();
     });
@@ -86,7 +86,7 @@ describe("Invoice receipt for the newest payment", () => {
         render(<InvoiceReceipt invoices={[bill(0, 0)]} printSettings={basic} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("900.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("0.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("0.00");
         expect(rowValue("invoice.receipt.total_due")).toBe("900.00");
     });
 

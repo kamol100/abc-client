@@ -1,3 +1,391 @@
+## Pay page: setting "Customers may choose which bills to pay" — 2026-12-09
+
+User's request 2026-12-09: the pay link (`/pay/{uuid}`) and `/pay` by phone show tick boxes; add a setting on the invoice list ⚙ "allow user check/uncheck invoice before pay". Allowed → customer ticks and unticks; not allowed → tick boxes disabled. Default: not allowed.
+
+Branch `feat/pay-page-choose-bills` in isp-backend, shadcn-client and isptik-mobile. Not committed.
+
+Backend:
+- New `app/Services/Invoices/PayBillChoice.php`: reads setting `pay_page_choose_bills` for the client's owner (reseller, or company); off unless saved on.
+- `ClientPaymentResource`: pay page answer carries `can_choose_bills`.
+- `BkashController::create`: while the setting is off, the ticked bills must include every bill the page lists (`ClientBillSelection::listed`; `opened_by` link/account includes linked connections, phone = same-number connections). Otherwise 422 "All the listed invoices must be paid together…". Amount-only (advance) payments unchanged.
+- `SettingPermissions`: key saved with the general settings permission.
+- Tests in `tests/Feature/WalletMoneyFlowsTest.php` (refused partial payment while off, owner's setting read, resource flag).
+
+Web:
+- Invoice list ⚙ → new group "Customer pay page" with the toggle (`registry/fields.ts`, `registry/sections.ts`).
+- `components/pay/pay-invoice.tsx`: tick boxes disabled unless `can_choose_bills`; note "All bills are paid together" under the pay button when locked; sends `opened_by`.
+- `use-bkash-payment.ts` sends `opened_by`; `types/pay-types.ts`.
+- Lang en/bn: `settings.fields.pay_page_choose_bills.*`, `settings.groups.pay_page`, `pay.multi.all_bills_note`.
+- Tests: `pay-multi-connections.test.tsx` (locked case), settings fixture/sections/fields tests.
+
+Mobile:
+- Subscriber pay screen: tick boxes locked unless `can_choose_bills`, note shown; sends `opened_by: account`.
+- Settings screen: On/Off row for the new setting. arb + gen-l10n.
+- Tests: `linked_connections_test.dart` (locked case).
+
+Checks run: web `scripts/ai/typecheck` passed; `scripts/ai/test` 2120 passed, 1 failed (`payment-column.test.tsx`, fails on master too). Mobile `flutter test` 564 passed; `flutter analyze` no errors/warnings. Backend targeted tests pass; full suite: see below. Not checked in a browser or on a device.
+
+## Linked collection: one combined receipt (web + mobile) — 2026-12-09
+
+User's decision 2026-12-09: bills of linked connections paid together print on one receipt with the full total (was: one receipt per connection). Unticked bills are not on it. Seen on vp: INV38 + INV40 (link-client) + INV39 printed 546.67 then 500; now one receipt of 1046.67.
+
+Web, branch `fix/linked-combined-receipt` in shadcn-client. Not committed.
+- `bulk-invoice-pay-dialog.tsx`: the print dialog gets every paid bill at once; `receiptsByClient` removed from `bulk-pay-groups.ts`.
+- `invoice-receipt.tsx`: with bills of several clients, the advanced layout names each bill's connection ("INV38 (link-client): …"). Basic already joins names and adds up totals.
+- Lang: `invoice.bulk_pay.linked.receipt_note` (en, bn) now says one receipt.
+- Tests: `bulk-invoice-pay-linked.test.tsx` (one receipt with all paid bills), new `invoice-receipt-linked.test.tsx`.
+
+Mobile, branch `fix/linked-combined-receipt` in isptik-mobile. Not committed.
+- `field/reseller_pages.dart`: `receiptOf` builds one receipt for the collection (names, IDs, phones joined; amount = whole payment; all paid invoices to print); `collectPayment` shows it once.
+- `print/thermal_receipt.dart`: advanced layout names each bill's connection when the receipt has several clients.
+- Tests: `linked_connections_test.dart` (one receipt of 1,850), two new in `receipt_print_test.dart`.
+
+Follow-up the same day: the basic receipt showed 1,066.67 for that collection. INV38 had a 20 discount; "Total Bill" was before the discount and "Paid & Discount" added the discount back, and the amount in words used paid + discount in both layouts. User's decision: "Bill after discount".
+- Basic layout (web `invoice-receipt.tsx`, mobile `thermal_receipt.dart` + `ReceiptTotals.billAfterDiscount`): Total Bill = bill with the discount off it, then "Paid" (or "Paid (Advance)") = money received, then Total Due. The staff Advance Payment receipt uses "Paid" too. Amount in words = money received, basic and advanced. "Paid & Discount" strings removed (web en/bn, mobile arb + regenerated l10n).
+- On vp's data the receipt now reads Total Bill 1,046.67 / Paid 1,046.67 / Total Due 0.00 / "One Thousand Forty Seven Taka" (rendered from the real API answers).
+- Tests updated to the new rows (receipt, advance, last payment, client due, design, print settings preview; mobile receipt figures); new cases for the vp discount collection on both.
+
+Checks run: web `scripts/ai/typecheck` passed; `scripts/ai/test` 2118 passed, 1 failed (`payment-column.test.tsx`, fails on master too). Mobile `flutter test` 563 passed; `flutter analyze` no errors/warnings (117 old infos). Not checked in a browser or on a device.
+
+## Pay from the invoice list lists linked connections too — 2026-12-09
+
+On `master` in shadcn-client. Not committed.
+
+- Cause: the client list opens the bulk pay dialog with `client`, so it loads the linked connections. The invoice list (`components/invoices/invoice-row-actions.tsx`) passed only the bills, so the dialog showed only that client's bills. `GET /invoice-due/{invoice}` already returns the whole client (with `is_linked`); the row kept only `invoiceDue`.
+- Fix: the row now keeps the client from that answer (id, uuid, name, sid, pppoe_username, is_linked, linked_clients; a missing name is allowed) and passes it as `client`, as the client list does. A bill to a reseller has no client and opens as before.
+- Every bill starts ticked, the linked connections' too (user's decision 2026-12-09; before, only the opened client's bills were ticked). `bulk-invoice-pay-dialog.tsx` ticks all bills on open, and linked bills that load a moment later (list row) arrive ticked; a bill the collector unticked stays unticked. Same for the client list, the invoice list and the client view.
+- Tests: `tests/unit/invoices/invoice-row-actions-pay.test.tsx` (new, 2 tests); `bulk-invoice-pay-linked.test.tsx`: first test now expects every bill ticked and sent, untick/re-tick test, new late-loaded linked bills test.
+
+Checks run: `scripts/ai/typecheck` passed; `scripts/ai/test`: 2116 passed, 1 failed (`payment-column.test.tsx`, fails on master without this change too). Not checked in a browser.
+
+## Review list: "Same number, not linked" filter on the client list (web) — 2026-12-09
+
+Branch `feat/shared-phone-review` in shadcn-client, on top of `feat/client-linked-connections` (committed as 695a109). Not committed.
+
+- `components/clients/client-filter-schema.ts`: new option `showSharedPhone`; the client list (`client-table.tsx`) turns it on. It adds a dropdown "Phone number check" with one choice, "Same number, not linked", which sends `shared_phone=1`. Not on the archived list or the reseller report.
+- Lang: `client.shared_phone.*` in `en.json` and `bn.json`.
+- Tests: one added to `client-filter-schema.test.ts`; `reseller-client-table.test.tsx` lists the new filter.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2113 passed, 1 failed (`payment-column.test.tsx`, older). Not verified in a browser: my script could not open the filter panel, so the dropdown was not clicked through; only the API was called directly.
+
+## Linked connections, phase 4 (mobile app, isptik-mobile) — 2026-12-09
+
+Branch `feat/client-linked-connections` in isptik-mobile, from `main`. Not committed. Needs the isp-backend branch of the same name. (isptik-mobile has no report file of its own, so this entry lives here.)
+
+- **Subscriber pay screen** (`app/lib/features/subscriber/billing_pages.dart`, `subscriber_models.dart`): the signed-in connection and the customer's linked connections, each with a tick box and a tick box per bill; "Select all"; everything starts ticked, any tick can be removed, and the total follows the ticks (added in paisa). bKash is asked for exactly the ticked bills (`invoices`) and their total. Before this the app sent only an amount, so a customer who unticked an older bill still had the oldest bill paid.
+- **Staff collect payment** (`billing_admin_pages.dart` payment sheet; `field/reseller_pages.dart` `collectPayment`): every bill has a tick box and the amount follows the ticks. For a linked client the bills are grouped by connection; only the opened client's start ticked. One collection may cover several connections, and each gets its own receipt, shown one after the other. The three screens that collect (client view, Collect tab, reseller client page) now share that one flow. A list row only says "linked"; the sheet reads the connections from the client's full record.
+- **Client view** (`client_view/client_links.dart`): "Linked connections" card (name, ID, number with "same number", package, status, due; tap opens that client), "Unlink" with a confirmation, and a "Link connection" action with a client search. Shown with `clients.create`, as on the web.
+- **Phone already used**: adding a client, and editing one, with a number that another client of the same owner has now offers "Link and save" and saves again with `link_client`. The generic form got an optional `recover` hook for this (`backoffice/resource.dart`).
+- **Settings**: the read-only company settings list shows "SMS for linked connections".
+- **Texts**: English and Bangla (`app_en.arb`, `app_bn.arb`).
+- **Tests**: `test/linked_connections_test.dart` (9), two in `client_view_test.dart`, one in `clients_sort_new_client_test.dart`.
+
+Checks run: `flutter analyze lib test`: no errors. `flutter test`: 557 passed, 26 skipped (the live-API tests). Not checked on a phone or emulator; no real bKash payment or collection was made.
+
+## Linked connections, phase 4 (web): pay type for the signed-in customer — 2026-12-09
+
+Branch `feat/client-linked-connections` in shadcn-client. Not committed.
+
+- `types/pay-types.ts`: `opened_by` may also be `account`. The client portal's pay dialog uses the same `PayInvoice` component, so a signed-in customer with linked connections now gets them with tick boxes there too (the API sends them since this phase).
+
+Checks run: `scripts/ai/typecheck` passed; `tests/unit/pay` and `tests/unit/client-area` passed. The full unit suite was not rerun for this one-line type change. Not checked in a browser: the client portal's pay dialog with linked connections.
+
+## Linked connections, phase 3 (web): setting for combined SMS — 2026-12-08
+
+Branch `feat/client-linked-connections` in shadcn-client. Not committed.
+
+- **Setting**: "SMS for linked connections" on Settings → SMS → Message text (`sms_linked_connections`: Separate SMS / Bill and reminder / All bill messages), with an info text. Registry: `fields.ts`, `options.ts`, `sections.ts`.
+- **Select rule** (`components/settings/core/values.ts`): `strict` now also applies to a text select (a saved value that is not an option shows the default); before it only worked for number selects.
+- **Templates**: `{{connection_count}}` is offered for the bill, due reminder and payment templates.
+- **Lang**: `settings.fields.sms_linked_connections.*`, `settings.options.sms_linked_*` in `en.json` and `bn.json`.
+- **Tests**: `tests/unit/settings/sms-linked-connections.test.ts` (3); the settings fixture and the section-order test list the new key.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2112 passed, 1 failed (`payment-column.test.tsx`, older). Browser (vp tenant, 390 and 1280 wide): the setting shows on the SMS settings page with "Separate SMS" selected; no page errors. Not checked: changing the value in the browser, Bengali, a reseller's settings page.
+
+## Linked connections, phase 2 (web): pay several connections at once — 2026-12-08
+
+Branch `feat/client-linked-connections` in shadcn-client. Not committed. The `/pay/prototype` route, its components and its texts are removed.
+
+- **Pay page** (`components/pay/pay-invoice.tsx`, `pay-selection.ts`; used by `/pay`, `/pay/{key}` and the client portal's pay dialog): one row per connection with a tick box, "Select all", and a tick box per bill when a connection has more than one unpaid bill. Everything starts ticked. One "Pay ৳X with bKash" button sends the ticked invoice ids (`invoices`) and their total. One connection with one bill looks as before, without tick boxes. Amounts are added in paisa.
+- **Staff "Pay Invoices"** (`components/invoices/bulk-invoice-pay-dialog.tsx`, `bulk-pay-groups.ts`): for a linked client the bills are grouped by connection; a connection's tick box takes all its bills. Only the opened client's bills start ticked. Each connection's advance covers only its own ticked bills. Part payment, discount, fund and date work as before. After paying, one receipt per connection is shown, one after the other. Opened from a list row, the connections are loaded when the dialog opens (the list keeps a fixed height meanwhile). A client that is not linked sees the dialog as before.
+- **Form builder**: `onSubmitError` gets a third argument `{ resubmit(extraPayload) }`, which sends the refused payload again through the builder's own save. The client form's "Link and save" uses it; it no longer makes its own request.
+- **Shared pieces**: `useClientDetail(id, { enabled })` (the dialog reads linked connections through it), `LinkedClientSchema` in `client-type.ts` (no casts), the link dialog's dropdown gives the client uuid (`valueMapping`).
+- **Lang**: `pay.multi.*`, `invoice.bulk_pay.linked.*` in `en.json` and `bn.json`.
+- **Tests**: `tests/unit/pay/pay-multi-connections.test.tsx` (7), `tests/unit/invoices/bulk-invoice-pay-linked.test.tsx` (5); the pay button name changed in `pay-invoice-return.test.tsx`.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2108 passed, 1 failed (`payment-column.test.tsx`, fails the same on untouched `master`). Browser (Chromium script, vp tenant, 390x844 and 1280x900, two linked local clients with dues of 366.67 and 500): pay link and typed phone both list the two connections and show "Pay ৳866.67 with bKash"; the client view shows the linked block; the staff dialog shows both connections with only the opened one ticked. No page errors (only auth-session fetch errors caused by the script navigating away).
+
+Not verified: no payment was made in the browser (bKash sandbox, staff collection); the dialog opened from a list row; the client form's "Link and save" and the link dialog in a browser; Bengali; the receipt sequence on a real printer.
+
+## Linked connections: one customer, several connections on one phone number — phase 1 (web) — 2026-12-08
+
+Branch `feat/client-linked-connections` in shadcn-client, from `master`. Not committed. Needs the isp-backend branch of the same name.
+
+- **Client form** (`components/clients/client-form.tsx`): when the API refuses a save with `phone_linkable` and the user has `clients.create`, the form shows no error toast; a dialog (`components/clients/linked/client-phone-link-dialog.tsx`) names the customer that has the number and offers "Link and save", which sends the same payload again with `link_client`. Without `clients.create` (an edit-only user), and for a number of another owner, the translated error is shown as before.
+- **Form builder**: new optional `ignoreSubmitError` (FormBuilder → FormWrapper → `useEntitySubmit` → `useApiMutation.ignoreError`), so a caller that answers a failed save itself gets no toast.
+- **Client view** (`components/clients/client-view.tsx`): "Linked connections" block (`linked/client-linked-section.tsx`) under the ONU block, only for a linked client: name (opens that client), status, phone with a "Same number" mark, package, due, address; "Unlink" for users with `clients.create`. New header action "Link connection" (`linked/client-link-dialog.tsx`, client dropdown). A skeleton holds the block's place while only the list row is known (`is_linked`).
+- **Lang**: `client.link.*` and `client.actions.link` in `en.json` and `bn.json`, including the API's refusal messages (`client.link.errors.*`).
+- **Tests**: `tests/unit/clients/client-linked-connections.test.tsx` (4), one more in `client-view-action-keys.test.ts`.
+
+Checks run: `scripts/ai/frontend-check`: typecheck passed; unit 2095 passed, 1 failed (`tests/unit/payments/payment-column.test.tsx`, fails the same way on untouched `master`).
+
+Not verified: no browser check at mobile or desktop width (the local database has no `client_groups` table until the migration is approved), so layout stability of the new block, the dialogs and the form flow is unverified.
+
+## Staff reset password: wider dialog, strong / simple generators and Copy (web) — 2026-12-08
+
+Branch `feat/password-generate-copy` in shadcn-client, from `master`. Not committed.
+
+- **Dialog** (`components/staffs/staff-column.tsx`): the staff "Reset password" dialog is `md` (500 px) instead of `sm` (384 px).
+- **Buttons** (`components/form/password-field.tsx`): new `tools` option on `PasswordField` (FormBuilder: `passwordTools: true`) puts "Strong password", "Simple password" and "Copy" under the input, above the strength meter, each generator with a tooltip. A generator fills a new password, validates it, and shows it (type text) so the admin can read it; Copy copies the field's value (`copyTextToClipboard`, falls back to `execCommand` on http) and shows "Password copied" or an error toast; Copy is disabled while the field is empty. Turned on only for the staff reset field (`staff-form-schema.ts`).
+- **Generator** (`lib/auth/password-policy.ts` `generatePassword()`): 16 characters from `crypto.getRandomValues` (unbiased), at least one lower case, upper case, digit and symbol (`!@#$%*-_+?`), no look-alikes (0 O 1 l I); always meets the rule and scores "Very strong". `generateSimplePassword()`: three consonant+vowel syllables starting with a capital, then four digits (e.g. `Kutatu3227`: small letters, a capital and numbers, about 33 bits); meets the rule, scores "Good"; meant as a first password the user changes.
+- **Lang**: `password_policy.tools.*` in `en.json` and `bn.json`.
+- **Tests**: `tests/unit/form/password-tools.test.tsx` (3), two generator tests in `tests/unit/auth/password-policy.test.ts` (200 passwords each).
+
+Checks: see the end of this entry. Browser (Playwright, local CP company, staff list, 1440 px; not submitted): dialog 500 px wide, Copy disabled when empty, Strong gives a 16-character "Very strong" password and Simple a `Aaaaaa9999` "Good" one, both shown in clear text, the three buttons fit on one row, Copy shows "Password copied", the submit button stays at the same y throughout. Two `ClientFetchError` console errors from Auth.js on that page (session fetch), not from this dialog.
+
+Checks: typecheck passes; unit suite 2090 passed, 1 failed (`payment-column.test.tsx`, also fails on clean master).
+
+Not checked: 390 px, dark theme, an actual reset with a generated password.
+
+## Strong passwords: forms, strength meter, login limit message (web) — 2026-12-08
+
+Branch `feat/strong-passwords` in shadcn-client (backend and mobile on the same branch name). Not committed. Full backend entry: `isp-backend/.ai/report.md`, same title date.
+
+- **Rule** (`lib/auth/password-policy.ts`): same as the API, 8–128 characters, a letter, a number. `strongPassword()`, `optionalStrongPassword()`, `refineStrongPassword()`, and `passwordStrength()` (0–4) for the meter. The leak check is API-only.
+- **Field** (`components/form/password-field.tsx`, `password-strength-meter.tsx`): `purpose` = `current` | `new` | `confirm` sets `autocomplete`; `new` shows 4 bars, a label and the checklist (8+ characters, a letter, a number), always at the same height. Show/hide existed; pasting is not blocked. `InputField` got `autoComplete` and `addon`. FormBuilder: `passwordPurpose` on password fields.
+- **Forms using the rule**: staff create, staff reset password (row action, no old password), reseller create, company create, user create/edit (fields were plain `text`, now password), demo approval password (was `text`), change password (tenant and reseller), e-mail reset page. Client portal forms unchanged.
+- **Login**: `auth/auth.ts` forwards the visitor IP with `LOGIN_FORWARD_SECRET` (`lib/auth/login-forwarding.ts`; X-Real-IP, else the last X-Forwarded-For entry) and maps `too_many_attempts` to its own error code; staff and client login forms show `login.errors.too_many_attempts` / `client_login.errors.too_many_attempts`.
+- **Lang**: `password_policy.*` and the two login keys in `en.json` and `bn.json`.
+- **Tests**: new `tests/unit/auth/password-policy.test.ts`, `login-forwarding.test.ts`; weak passwords in 3 tests strengthened; 4 field-markup snapshots updated (only `autocomplete="current-password"` added).
+
+Checks: typecheck passes; unit suite 2085 passed, 1 failed (`payment-column.test.tsx`, also fails on clean master). Browser (Playwright, local `cp.isp.test:3000/reset-password`, 1440 and 390 px): meter shows Too weak / Fair / Good / Very strong as typed, the confirm field stays at the same y while typing, paste not blocked, show/hide switches the type, no console errors. The 5 px horizontal scroll at 390 px is the card's existing `min-w-[400px]`.
+
+Not checked in a browser: the staff reset dialog, change password dialog, staff/reseller/company/user create forms, demo approval, the 429 toast, dark theme. Needs `LOGIN_FORWARD_SECRET` in the web server env (see the backend entry).
+
+## Strong passwords (mobile, isptik-mobile) — 2026-12-08
+
+Branch `feat/strong-passwords` in isptik-mobile. Not committed.
+
+- `lib/core/security/password_policy.dart` (same rule and score as the web), `lib/core/widgets/password_input.dart` (`PasswordInput` with show/hide and the strength meter, `passwordProblemText`).
+- Staff and reseller create/edit (`FieldType.password` in `resource.dart`) and the e-mail reset page (`more_pages.dart`) use it; a set password must meet the rule.
+- Login: a 429 shows the existing `errorTooManyTries`; the show/hide tooltip is now translated.
+- l10n: new keys in `app_en.arb` / `app_bn.arb`, `passwordRule` text updated; `flutter gen-l10n` run.
+- Test: `test/password_policy_test.dart` (3). `flutter analyze lib`: no errors or warnings; `flutter test`: 545 passed, 26 skipped. Not checked on a device.
+
+## Demo tenant: banner, pay-page sandbox note, blocked-action message (web) — 2026-12-08
+
+Uncommitted on `feat/demo-tenant` in shadcn-client; backend on the same branch name in isp-backend.
+
+- **Banner** (`components/demo/demo-banner.tsx`, in `app/(dashboard)/layout.tsx`): a strip above every staff page when `/user-settings` has `demo` (demo tenant only): SMS in test mode, which actions are off. The reset time is not shown (removed at the user's request). Rendered from the page's first data, so it is in the first paint.
+- **Pay page** (`components/demo/demo-pay-note.tsx`, in `components/pay/pay-invoice.tsx`): when the bill carries `demo.bkash_sandbox`, shows the bKash sandbox wallet, OTP and PIN. Nothing for other companies.
+- **Blocked action**: API code `demo_restricted` maps to `demo.action_blocked` in `subscriptionErrorKey`, so mutation toasts say "This action is turned off in the demo."
+- **Types**: `DemoNotice` in `types/app.ts`; `AppData.demo`, `ClientPaymentData.demo`. Keys under `demo.*` in `en.json` and `bn.json`.
+
+Checks: typecheck passes; unit suite 2080 passed, 1 failed (`payment-column.test.tsx`, failing before this change); 4 new in `tests/unit/demo/demo-notice.test.tsx`. Browser (Playwright, local `cp.isp.test`): dashboard at 1440 and 390 px shows the banner (33 px and 81 px high), same box right after load and 2 s later, no horizontal scroll; staff map shows 7 staff on duty; `/pay/{uuid}` at 390 px shows the sandbox note in the server HTML, no console errors after the dev server rebuilt the page.
+
+Not checked in a browser: the blocked-delete toast, the SMS send page, dark theme, the client portal.
+
+## Client "Created by": who added a client and when (backend, web) — 2026-12-08
+
+Branch `feat/client-created-by` in isp-backend and shadcn-client, merged locally into backend `main` and frontend `master` on 2026-12-08, not pushed.
+
+- **Found:** `clients.created_by` existed but nothing filled it for a client added through the form (only MikroTik sync and bulk import did), and `ClientResource` returned it through a `createdBy` relation that did not exist. Older rows hold ids that are not users.
+- **Create** (`ClientService::createClient`): `created_by` is the logged-in user. `StoreClientRequest` and `UpdateClientRequest` drop `created_by` from the input, so it is set once by the server and never changed by a form.
+- **Show** (`GET /clients/{uuid}`): `created_by` is `{name}` or `null` (name only, and only when the login belongs to the client's own company), `created_at` is ISO 8601. New relation `Client::createdBy()`. `created_at` is also in list rows when the query selects it.
+- **Migration** `2026_12_16_100000_backfill_client_created_by_from_activity_log.php`: copies the creator from the activity log (`created` entry) onto clients that have none, same company only; a creator already set is left alone. Not run. On local MySQL it would fill all 20 clients that have no creator.
+- **Web** (`components/clients/basic-view.tsx`): the Email row of the Basic Information card is replaced by "Created by" (`client.basic_view.created_by`, en + bn): staff name, then date and time; only the time when the creator is unknown; a dash when neither. The card still has 8 rows.
+
+Checks: backend full suite (`pest --parallel`, SQLite) 4052 passed, 5 new in `ClientCreatedByTest`, one assertion added to the create test; Pint on the new files. Web: typecheck passes; unit suite passes except `payment-column.test.tsx`, which already failed before this change (2 new in `client-info-cards.test.tsx`). Browser (Playwright, local, CP company): a client with a creator shows "cp 12 Nov 2026, 18:44", one without shows the time only; the card stayed 334 px high with 8 rows while loading.
+
+Deploy needs `php artisan migrate` for the backfill. The mobile app's client view was not changed. The email is no longer shown in the client view's basic card; it is still in the edit form.
+
+## Own SMS gateway only when ISPTIK allows it (web part) — 2026-12-07
+
+Uncommitted on `feat/private-sms-gateway-access` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/companies/companies-column.tsx`, `company-type.ts`: new "Own SMS gateway" column (gateway in use, the switch, "Resellers: X of Y allowed") and a "Resellers SMS access" row action, both for `companies.edit`.
+- `components/companies/sms-gateway-access/`: `private-sms-gateway-switch.tsx` (asks before turning off an account that is on its own gateway), `reseller-sms-access-dialog.tsx` (one switch per reseller), `sms-gateway-badge.tsx`.
+- `components/sms-sent/sms-gateway.tsx`, `sms-gateway-status.ts`: the "own private gateway" choice is disabled with a lock note unless `private_allowed`.
+- `public/lang/{en,bn}.json`: `company.sms_gateway_access.*`, `sms_sent.gateway.private_not_allowed`.
+- Test: `tests/unit/companies/private-sms-gateway-switch.test.tsx` (3 new).
+
+Checks: `scripts/ai/check`: typecheck passes; unit suite passes except `payment-column.test.tsx`, which also fails on clean master. Checked in a browser locally (Companies column, resellers dialog, locked and unlocked private choice); details in the backend entry.
+
+## Pay page: missing "Total Due" label and part payments — 2026-12-07
+
+Committed on `fix/pay-page-partial-paid` (shadcn-client only), not merged.
+
+- `public/lang/{en,bn}.json`: `pay.result.total_due` was missing, so `/pay/{key}` showed the raw key twice. Added it with `total_paid`, `paid_badge`, `invoice_paid`, `invoice_due`.
+- `components/pay/pay-invoice.tsx`, `types/pay-types.ts`: the API (`InvoiceDueResource`) already sends `amount_paid` and `remaining` per invoice. A partly paid invoice now shows "Paid X · Due Y" under its amount; the top card gets an "already paid" badge and the summary an "Already Paid" row, so Total Invoices − Discount − Already Paid = Total Due. Rows show only when something was paid. The same component serves the client portal pay dialog. No backend change.
+
+Checks: typecheck passes; unit suite passes except `payment-column.test.tsx`, which also fails on clean master. Not checked in a browser.
+
+## Recharge payment delete: "Client will be inactive" checkbox (web part) — 2026-12-07
+
+Uncommitted on `feat/recharge-delete-inactive` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/wallets/chain-delete-modal.tsx`, `wallet-type.ts`: for a reseller's client recharge (`linked.client_extension_days`), the delete confirmation shows a ticked "Client will be inactive" checkbox and what will happen; unticking sends `deactivate_client=0`. The dialog size does not change when the box is toggled beyond its own text.
+- `public/lang/{en,bn}.json`: `wallet.chain_delete.client_inactive.*`.
+- Tests: `tests/unit/wallets/chain-delete-modal.test.tsx` (3 new).
+
+Checks: `scripts/ai/check`: typecheck passes; unit suite passes except `payment-column.test.tsx`, which also fails on clean master. Not checked in a browser.
+
+## Company and reseller boundary (web part) — 2026-12-07
+
+Uncommitted on `fix/reseller-boundary` in shadcn-client, isp-backend and isptik-mobile. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `lib/auth/impersonation-storage.ts`, `lib/auth/staff-sign-out.ts`: staff logout (sidebar, profile, browser-close) and a new sign-in remove `isp_original_token` and `isp_impersonation_state` from localStorage. `context/app-provider.tsx` reads the keys from the same file.
+- `public/lang/{en,bn}.json`: `permission.errors.reseller_company_only_feature`, `permission.errors.reseller_permission_ceiling`.
+- No menu change was needed: the API no longer reports the company-only permissions for a reseller's staff, so those menu items hide by themselves.
+- Test: `tests/unit/auth/staff-sign-out.test.ts` (2 new).
+
+Checks: `scripts/ai/check`: typecheck passes, 2,061 of 2,062 unit tests pass. The failing test, `payment-column.test.tsx`, also fails on clean master. Not checked in a browser.
+
+## Audit: company vs reseller boundary (backend, web, mobile) — 2026-12-07
+
+Read-only audit, no application code changed. Result: the boundary does not hold on the write side. Findings and fix order were given to the user in the session; no fix is approved yet.
+
+- Proven by a temporary Pest probe (SQLite, deleted afterwards): reseller staff credit their own reseller wallet with no permission (`POST /reseller-wallet-recharge`); `reseller_id: null` in the body creates company-owned zones and funds; `user_id` in `PUT /staffs/{uuid}` re-points a staff row at any user and the next update resets that user's password; `permission-remove` / `permission-add` / `roles` edit and delete act on any role by id; `GET /new-clients/clients?scope=with_resellers` exports every client of the company with no permission.
+- Read in code, not run: expense and salary `fund_id` can debit a company fund; invoice `client_id` accepts a company client; `Networks`, `Agent`, `User`, `TicketMessage` and the MikroTik sync list have no reseller filter; several dropdown routes without a permission list company users and all resellers.
+- Web: report pages send `scope=with_resellers` by default; `isp_original_token` (impersonator's token) stays in localStorage after logout.
+- Reverse direction: company staff cannot open a reseller's client, invoice, staff or non-Admin role by uuid; only the reseller's Admin role and packages are reachable.
+
+Checks: probe run with `scripts/ai/backend-test` (5 probes, all reproduced). No typecheck or unit run, since nothing changed.
+
+## Resellers set their own client next ID and SID prefix (web part) — 2026-12-07
+
+Uncommitted on `feat/reseller-own-client-sid` in shadcn-client and isp-backend. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/resellers/reseller-settings-dialog.tsx`: "Client next ID" and "Client SID prefix" removed; the dialog keeps the termination-date switch and its hour.
+- `components/settings/registry/{define,fields,permissions}.ts`, `core/visibility.ts`: the `resellerPermission` option and `resellers.client-next-id` are removed; reseller staff see both settings like any other client setting.
+- Tests: `tests/unit/resellers/reseller-settings.test.tsx`, `tests/unit/settings/client-settings-fields.test.ts` updated.
+
+Checks: typecheck passes; `tests/unit/resellers` + `tests/unit/settings` 315 passed; full run 1 failure, `payment-column.test.tsx`, which also fails on clean master. Not checked in a browser.
+
+## Change package and Reset session need permissions (web part) — 2026-12-07
+
+Uncommitted on `fix/client-package-session-permissions` in shadcn-client and isp-backend (mobile: `fix/app-permissions-follow-web`). Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/clients/client-row-actions.tsx`, `components/clients/workspace/client-view-action-keys.ts`: Change package needs `clients.change.package`, Reset session needs `clients.reset.session`. Both were shown to everyone; the API now refuses them without the permission.
+- `tests/unit/clients/client-view-action-keys.test.ts` (2 new). E2E spec docs updated for the renamed route (`clients.reset.session`).
+
+Checks: `scripts/ai/check`: typecheck passes, 2051 of 2052 unit tests pass. The failing test, `payment-column.test.tsx`, also fails on clean master. Not checked in a browser.
+
+## Payment list: reseller name and reseller filter (backend, web, mobile) — 2026-12-06
+
+Uncommitted on `feat/payment-bill-to` in shadcn-client, isp-backend and isptik-mobile. Full entry: `isp-backend/.ai/report.md`, same title date.
+
+- `components/payments/payment-column.tsx`: `PaymentPayerName` shows the reseller's name with "Reseller" under it when the payment has no client (the API's new `bill_to`). A client's payment is unchanged.
+- `payment-filter-schema.ts`, `payment-table.tsx`: Reseller dropdown (`bill_to_reseller_id`, `/dropdown-resellers`) for company staff, not for a reseller.
+- `payment-type.ts`: `bill_to`. `public/lang/en.json`, `bn.json`: `payment.reseller.label`.
+
+Checks: `scripts/ai/check`: typecheck + 2050 unit tests pass (4 new in `tests/unit/payments`). Not checked in a browser: the backend migration is not run locally (needs approval).
+
+## bKash payments: reseller name on a reseller's wallet recharge (backend, web) — 2026-12-06
+
+Uncommitted on `feat/bkash-payment-reseller-name` in isp-backend and shadcn-client.
+
+- A wallet recharge from a reseller's panel has no client, so the Paid by column fell back to the bKash number. The payment already stores `reseller_id`; nothing loaded it. Backend: `BkashPayment::reseller()`, eager-loaded in `BkashPaymentController::index` (without global scopes, as `client` is, since the model has no tenant scope and `visibleTo` is the boundary), and `BkashPaymentResource` sends `reseller: {id (uuid), name}` or null.
+- Web: `PayerCell` in `bkash-payment-column.tsx`: client name + PPPoE name (unchanged); else reseller name with the bKash number under it; else the number alone (a company's own recharge). `reseller` added to `BkashPaymentRowSchema`.
+
+Checks: backend `tests/Feature/BkashCheckoutTest.php` 22 passed (new: the company list names the reseller on its recharge, null on a company row); Pint passes on the changed app files. Web `scripts/ai/check`: typecheck + 2046 unit tests pass (3 new in `tests/unit/bkash-payment/bkash-payment-payer.test.tsx`). Browser (Playwright, local cp tenant, 1366×820 and 390×780): no local bKash rows, so the list response was swapped in the browser for a reseller recharge, a client payment and a company recharge; each row showed as above, no page errors. Not checked: a real reseller recharge.
+
+Needs: commit and merge (approval). No migration or permission change.
+
+## Mobile client view: refresh button on the Client MAC row — 2026-12-06
+
+Uncommitted on `feat/router-mac-refresh` in isptik-mobile (mobile only; the web button is already on master).
+
+- On the phone the web's "Router Mac" (`user_mac_address`, the client's own router) is the **Client MAC** row; the phone's "Router MAC" row is the MikroTik's own MAC (`router_mac_address`), which does not change when a client swaps routers. So the button sits on the Client MAC row. It reloads the session (`/client-online-status/{id}`, read live from MikroTik): Client MAC, Router name (brand), IP and uptime all update.
+- `client_view_page.dart`: `_SessionRefreshButton` (44×44, spinner in place of the icon while reading, disabled meanwhile). Old values stay during the read. `core/widgets/common.dart`: `InfoRow` gained an optional `trailing` widget; the row's top and bottom padding goes to it.
+- `AdminRepository.onlineStatus` threw nothing before: any error became "no session", so a failed refresh would have blanked the card. It now rethrows connection and server errors (an offline answer still gives no session), so `LoadCubit` keeps the values on screen and the button shows "Could not read the router from MikroTik. Showing the last values." The two users (client view, line check) draw a failed load like no session, as before.
+- Strings `refreshFromMikrotik`, `routerInfoRefreshFailed` in en and bn; generated localizations rebuilt.
+
+Checks: `flutter test` 521 passed (2 new in `test/client_view_test.dart`: refresh shows the new MAC and router name; a failed refresh keeps both and shows the message). `flutter analyze` on the changed folders: no errors or warnings (13 deprecation infos, the same before). Not done: device check.
+
+Needs: commit and merge (approval).
+
+## Client view: refresh button on the Router Mac row — 2026-12-06
+
+Uncommitted on `feat/router-mac-refresh` (web only).
+
+- Cause: the API reads the MAC live from MikroTik on every call (`/ppp/active` caller-id, or the PPP secret's last caller-id when offline; `client_router` is the brand from that MAC). The view kept the answer it had: `client-router-info` has a 30 s stale time and is not refetched while the view stays open, so a changed router kept showing the old MAC and brand.
+- `components/clients/client-router-info.tsx`: new `RouterInfoRefreshButton` (ghost, 28 px, `-my-0.5` so the 36 px row keeps its height) after the Router Mac value. It refetches the router-info query, so MAC, Router Name, IP, uptime and last logout all update. The old values stay while fetching; only the icon spins and the button is disabled. A failed read shows a toast and keeps the last values. Keys `client.basic_view.router_info_refresh` and `router_info_refresh_failed` in en and bn.
+
+Checks: `scripts/ai/check`: typecheck + 2043 unit tests pass (2 new in `tests/unit/clients/client-router-info.test.tsx`: refresh shows the new MAC and brand; a failed refresh keeps the old MAC and shows the error). Browser (Playwright, local cp tenant, client view page, 1366×820 and 390×780; local MikroTik is not reachable, so the router-info answer was stubbed in the browser with a different MAC on the second read): the click makes a second request, the icon spins, the old MAC stays until the new one arrives, the new MAC and brand show, row height 36 px before/during/after (same as the IP row), no scroll change, no page errors. Not checked: a real MikroTik, the modal and drawer client views.
+
+Needs: commit and merge (approval).
+
+## Fund transfer link on the fund transactions list (backend, web) — 2026-12-06
+
+Uncommitted on `feat/fund-transfer-link` in isp-backend and shadcn-client. User picked option B of four prototypes (canvas https://claude.ai/artifact/7hVrzTQEsXW9bPuvnz1e35): a bracket in a left gutter joins the two rows of a transfer.
+
+- A transfer is two rows that already point at each other through `transfer_id` ("transfer" on the sending fund, "deposit" on the receiving fund). Backend: `FundTransaction::transferPair()` (belongsTo self on `transfer_id`) replaces `transfer()`, which loaded a Staff by `transfer_by` (a fund id), so the old `transfer` field in the list was wrong data; nothing read it (web, mobile). `FundTransactionResource` now sends `transfer_pair: { id (uuid), tns_id, direction: in|out, fund: {id, name} }` or null. `index`, `show` and `getFundTransactions` eager-load `transferPair.fund`.
+- Web: new `components/fund-transactions/fund-transfer-link.tsx`. `transferNeighbor` looks for the other row right above or below in the rows on screen; `TransferBracket` draws the half-bracket in a new first column (`transfer_link`, 24 px, not hideable), with a round arrow badge on the line between the rows pointing the way the money went. When the other row is not next to it (filtered to one fund, another row in between, page break), `TransferPairLine` under the Type badge says "to Bank · TNS-0048" / "from bKash · TNS-0047". Colors from `--warning` / `--warning-foreground`. Keys `fund_transaction.transfer_pair.*` in en and bn.
+
+Checks: backend `php artisan test tests/Feature/FundTransactionControllerTest.php` 49 passed (2 new: both legs list each other with direction and fund; a non-transfer row has `transfer_pair: null`). Pint passes on the changed app files; the test file already failed Pint before this change. Web `scripts/ai/check`: typecheck + 2041 unit tests pass (5 new in `tests/unit/fund-transactions/fund-transfer-link.test.tsx`). Browser (Playwright, local cp tenant, 1366×820 light and dark, 390×780): the real API rows carry `transfer_pair`; there are no transfers in local data, so the list response was swapped in the browser for one with an adjacent pair and a pair split by another row: one bracket with its arrow on the adjacent pair, "from/to" lines on the split pair, no page errors, row heights unchanged for rows that are not transfers. No local data was written. Not checked: a real transfer created through the form, the per-fund view (`/funds/{id}` transactions dialog).
+
+Needs: merge (approval). No migration, no permission change.
+
+## Staff location feedback: full-screen map, "no signal" fix, mobile location access — 2026-12-06
+
+Uncommitted on `feat/staff-map-fullscreen` (web), `fix/staff-location-clock` (backend), `feat/location-access-button` (mobile). User decisions: repair the times already saved on production; the mobile button is for all staff.
+
+- "No signal for 360 / 541 min" while the marker moved: the backend converted each time to UTC before saving (`->utc()` in `DutyService::record`, `dayWindow`, `DutyHours::windowOn`). Eloquent and the query builder write a date's wall-clock text in its own zone and read it back as app time, so on a server with `APP_TIMEZONE=Asia/Dhaka` "last seen" read back 6 h early. The same shift hit route point times, the route day window and automatic duty ends. New `App\Services\StaffLocation\AppClock::at()` puts every saved or compared instant on the app clock; all three places use it. Repair migration `2026_12_12_100000_repair_staff_location_times` moves old `staff_locations.recorded_at` (rows about one offset behind their `created_at`), `ended_at` of auto-ended duties, and lifts `last_located_at` to the newest repaired point. It does nothing when the app clock is UTC. Production's `APP_TIMEZONE` was not checked from here: exactly 360 min points to Asia/Dhaka.
+- Web: full-screen button on the map (`hooks/use-fullscreen.ts`: browser Fullscreen API, Escape exits; where the API is missing, e.g. iPhone Safari, the map covers the window and Escape still exits). In full screen the map shows Clients, Route history (icons only on phones) and ✕. Clients / Route history buttons got `Users` / `Route` icons. Leaflet redraws on container resize. The route date now uses `DatePicker` (form `route_date`, future days disabled, not clearable). New `components/controls/portal-layer.tsx`: `DatePopover` renders its calendar into the region a `PortalLayerProvider` names (the map box, `z-[1100]` above Leaflet), so it shows in full screen; elsewhere unchanged (body). `DatePicker` gained `disabledDays`.
+- Mobile: `DeviceLocation.access()` / `requestAccess()`; `LocationAccessRow` inside the language card on the staff More page: "Allow" prompts, "Settings" when refused for good, re-checks on resume, hidden once granted.
+
+Checks: backend `php artisan test` 3920 passed; the two new Dhaka-clock tests fail on the old code and pass now; repair migration test passes. Pint passes on changed files. Web `scripts/ai/check`: typecheck + 2036 tests pass; help check ok. Browser (Playwright, local cp tenant, 1366×820 and 390×780, native full screen and the overlay fallback): enter, Clients / Route history toggles, calendar opens inside the full-screen map, picking a day, ✕ and Escape exit, no page errors, scroll unchanged. No tracked staff locally, so markers and routes were not seen. Mobile `flutter test` 519 passed; analyzer has no errors or warnings in changed files. Not done: device check, production.
+
+Needs (approval): merge; `php artisan migrate` on production (runs the repair). Same `->utc()`-then-save pattern exists in `app/Services/Referrals/*` (not touched).
+
+## Duty start/end permission and duty hours (backend, web, mobile) — 2026-12-06
+
+Uncommitted on `feat/duty-schedule` in all three repos. User decisions: staff without the permission go on duty by themselves when the app is opened (or comes back to the front) inside their hours, with no background-location permission; staff with the permission keep the switch, and their own end time replaces the fixed 22:00 cut-off.
+
+- New permission `staffs.duty-start-end` (hr feature; company and reseller Admin roles get it from `update:permission`, other roles only when granted). Without it, `POST /staff-duty/start` and `/end` answer 403.
+- Staff duty hours: migration `2026_12_11_100000_add_duty_hours_to_staffs_table` adds `duty_start_time` (default 07:00) and `duty_end_time` (default 00:00 = midnight). An end at or before the start is on the next day. `App\Services\StaffLocation\DutyHours` works out the windows on the ISP clock.
+- `GET /staff-duty` and `POST /staff-duty/locations` open the duty for a tracked staff member without the permission when the hours have begun (`DutyService::scheduled`). Any open duty past the end of the hours ends at the end time (`END_AUTO`), both on the next request and in `staff-duty:auto-end`, which now runs every five minutes per staff member instead of hourly against `config('staff_location.auto_end_time')` (removed). The response gains `can_start_end`, `duty_hours`, `duty.ends_at` and `next_start_at`; `auto_end_time` is gone.
+- Staff form (web): "Duty starts" / "Duty ends" time inputs next to the location tracking switch, for viewers with `staffs.location-tracking`; the API drops the fields for anyone else. The form builder's text field accepts `type: "time"`.
+- Mobile: without the permission the duty card shows "Duty hours 7:00 AM – 12:00 AM" with no switch and no dialog. Refreshing (app open, back to the front, or a timer at the next start) starts sharing, asking for location access first. Signing out stops sharing without ending the duty. The notification reads "You are on duty until …".
+
+Checks: backend full suite 3917 passed (6 new duty-hours tests; the manual-duty tests now grant the permission). Pint passes on changed files except `app/Models/Staff.php`, which already failed before. Web `scripts/ai/check`: typecheck + 2032 tests pass (the staff payload snapshot gained the two fields), help check ok. Mobile `flutter test` 515 passed, analyzer clean.
+
+Needs (approval each): `php artisan migrate` and `php artisan update:permission`, locally and on production. Not done: browser and phone check. Not committed.
+
+## Remove payment methods and departments (backend, web, mobile) — 2026-12-06
+
+Uncommitted on `chore/remove-payment-methods-departments` in all three repos (isp-backend, shadcn-client, isptik-mobile). Investigation first: neither feature was used. No table pointed at either one; the "payment method" on receipts, invoices and the `{{payment_method}}` SMS placeholder comes from the fund or wallet, not this table. The one real dependency was bKash.
+
+- Backend: deleted both controllers, requests, resources, models, `PaymentMethodFactory`, `PaymentMethodSeeder`, `DepartmentSeeder`, the dead expense filter `PaymentMethodId` (no such column on `expenses`), their routes (CRUD + `dropdown.payment.methods`, `dropdown.departments`), seeding in `CompanyConfigJob`, `LookupDataSeeder` and demo `TenantSeeder`/`DemoData`, the reseller export/purge entries, and the 10 permission names in `UpdatePermission`, `PermissionSeeder`, `RolesPermissionsSeeder`, `RolePermissionAssignmentSeeder`, `FeatureSeeder`. `CLAUDE.md` route table and `.phpstorm.meta.php` updated.
+- bKash: `BkashController::create` no longer looks for a `payment_methods` row named like "bkash". It now checks first that whoever bills the client has an active bKash payment gateway with every credential (`BkashGateway::credentials`), the same check that already ran later; message unchanged ("bKash setting not done yet correctly!"). `BkashWalletRecharge` checks the bKash fund; only its message changed from "Baksh payment method not created yet!" to "The bKash fund is not set up yet."
+- Migration `2026_12_10_100000_drop_payment_methods_and_departments_tables` drops both tables (down recreates them empty).
+- Web: removed the two group-icon aliases in `components/permissions/permission-group-icons.ts` and the 10 names from `content/help/permission-catalog.json` (by hand: regenerating it pulled ~60 unrelated changes, so the checked copy has drifted from the backend; left for a separate task).
+- Mobile: removed the two Back office → Lists and settings items (`catalog.dart`), their labels in `app_en.arb` / `app_bn.arb` (generated files rebuilt), and their mock data in `tool/mock_api.mjs`.
+
+Checks: backend `php artisan test` (SQLite) 3912 passed, including new `RemovedPaymentMethodsDepartmentsTest` (tables gone, no routes, `update:permission` deletes the old permissions and role grants); tests that created payment methods for bKash now pass without them. Pint passes on changed files except `LookupDataSeeder.php`, which already failed before this change. Web `scripts/ai/check`: typecheck + 2029 unit tests pass; `scripts/check-help-content.mjs` ok. Mobile: `flutter test` 503 passed, `flutter analyze` no errors or warnings.
+
+Needs, after merge (approval each): `php artisan migrate` and `php artisan update:permission` locally and on production. Not done: browser and device check. Not committed.
+
+## Row actions setting: menu or icons per list page — 2026-12-05
+
+Uncommitted on `feat/row-actions-style` (frontend only; the API stores company settings as open key/value, so no backend change or migration). Prototype approved the same day: https://claude.ai/artifact/MzZw9F1CYTcJS3UpX9ANz8
+
+- New company setting `row_actions_<page>` ("Menu (⋯)" / "Icon buttons") in each list page's ⚙ dialog, between the page's own settings and the filter position. 60 pages are registered in `components/data-table/toolbar/list-pages.ts` (`ROW_ACTION_PAGES`). Each page's default is the look it had before, so nothing changes until a company picks: menu for clients, archived clients, resellers, ONUs; icons everywhere else. 31 new list page ids. `NO_FILTER_PAGES` lists the 30 pages whose ⚙ must not offer a filter position (no filter, or platform support, which keeps its inline filter).
+- `components/data-table/row-actions/row-actions.tsx` (`RowActions`): every table lists its actions once (label, icon, `permitted`, `visible`, href / link / onSelect / dialog, danger, loading, disabled, `showLabel` for today's text buttons, `hint`, `keepMenuOpen`). Icons style shows the first 5 and puts the rest under ⋯. The column keeps a fixed width on desktop. Phones always get the ⋯ menu, chosen in CSS (`md:hidden`) so the first paint is already right. `deleteRowAction` and `chainDeleteRowAction` wrap the usual deletes. `DataTable` reads the setting from `toolbar.page` or the new `rowActionsPage` prop (client-view tabs, OLT view, nested tables follow their main list).
+- Dialogs: the user asked for a shared dialog host per table, then for no breakage. A single table-level slot would show stale row data and lose row context, so each row keeps its own dialogs, but a dialog is mounted only while it is open (mounted closed, opened on the next frame, removed after the close animation). Same saving at rest (Clients had ~11 dialogs mounted per row; now none until clicked). Visible difference: a dialog appears one frame (~16 ms) later.
+- Self-triggering edit forms and dialogs got optional `open`/`onOpenChange` (no trigger when given; unchanged otherwise): ~45 forms, `DeleteModal`, `ChainDeleteModal`, `ExpenseTransactionDeleteModal`, `PingDialog`, `SalaryShow`, referral and subscription dialogs.
+- Migrated 66 tables (clients and invoices by hand, the rest by four agents on separate file sets, then reviewed). Client-portal tables (`/client/invoices`, `/client/tickets`) are unchanged: clients never see ⚙.
+- Clients action order now follows the approved prototype (View, Edit, Pay, SMS, Reset session first), so those five are the icons in icons mode.
+
+Not identical to before (all small): icon-only buttons that had no accessible name now have one (tooltip + aria-label); the notifications "Mark read/unread" text button gained an icon; text buttons are outline instead of filled; rows with no permitted action show "-" where some showed an empty ⋯ menu; company subscriptions show Cancel before Delete (delete is always last); the ONU reboot note sits under its label. Kept identical after review: ONU ⋯ button name (`menuLabel`), reseller "Switch to reseller" keeps the menu open (`keepMenuOpen`).
+
+Checks: `scripts/ai/check` passes: typecheck, 293 files, 2029 tests. 15 new tests in `tests/unit/data-table/row-actions.test.tsx` and the list-pages test; settings golden fixture extended for the new keys only (additions). Changed existing tests only where a dialog now mounts on click (`findBy…` after the click) or a name became the real label; no assertion dropped. E2E selectors checked by reading (role names, `Open menu`, lucide icon filters); Playwright not run.
+
+Browser (cp tenant, Chromium via Playwright, light theme, read-only): desktop 1440 — clients row shows ⋯ + View, menu lists all 15 actions in order; invoices row shows Edit, Pay, View, Delete icons; View dialog opens in ~80 ms and leaves the DOM after closing; opening menus and dialogs moved nothing and kept the scroll position; ⚙ on invoices shows "Row actions: Icon buttons"; no page errors. Phone 390 — one ⋯ per row with every action. Load layout shift: desktop 0.000 on both pages; phone 0.139 (invoices) and 0.025 (clients), all from the toolbar row at ~0.7 s before any row renders — no toolbar code changed, so this looks pre-existing, but a master baseline could not be measured (a second dev server cannot log in: auth is tied to :3000).
+
+Not done: switching a page to the other style in the browser (it saves a company setting), dark theme, and the other 64 pages in a browser. Not committed.
+
 ## Staff live location: map screen and staff form switch — 2026-12-05
 
 Uncommitted on `feat/staff-live-location` (worktree `shadcn-client.worktrees/staff-live-location`; backend and mobile have the same branch name). Prototype approved the same day: https://claude.ai/artifact/D1C9GDWP5iSWNsuxiCWYYw

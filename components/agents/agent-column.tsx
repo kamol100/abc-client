@@ -1,14 +1,14 @@
 "use client";
 
-import { FC, useState } from "react";
-import { Eye, Plus } from "lucide-react";
+import { FC } from "react";
+import { Edit, Eye, Plus } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import DisplayCount from "@/components/display-count";
 import MyBadge from "@/components/my-badge";
-import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import AgentForm from "@/components/agents/agent-form";
 import AgentTransactionForm from "@/components/agent-transactions/agent-transaction-form";
@@ -27,11 +27,9 @@ function AgentStatusCell({ status }: { status: AgentRow["status"] }) {
     );
 }
 
+/** An agent row's actions (⚙ → Row actions on the agents list). */
 const AgentActionsCell: FC<{ agent: AgentRow }> = ({ agent }) => {
-    const { t } = useTranslation();
     const { hasPermission } = usePermissions();
-    const [openTransactionForm, setOpenTransactionForm] = useState(false);
-    const [openTransactions, setOpenTransactions] = useState(false);
 
     const canEdit = hasPermission("agents.edit");
     const canDelete = hasPermission("agents.delete");
@@ -42,75 +40,67 @@ const AgentActionsCell: FC<{ agent: AgentRow }> = ({ agent }) => {
         return null;
     }
 
-    return (
-        <div className="flex items-center justify-end gap-2 mr-3">
-            {canEdit && (
+    const actions: RowAction[] = [
+        {
+            key: "edit",
+            label: "agent.edit_title",
+            icon: Edit,
+            permitted: canEdit,
+            dialog: (state) => (
                 <AgentForm
                     mode="edit"
                     data={{ id: agent.id }}
                     api="/agents"
                     method="PUT"
+                    {...state}
                 />
-            )}
-            {canCreateTransaction && (
-                <>
-                    <MyButton
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setOpenTransactionForm(true)}
-                        tooltip={t("agent_transaction.create_title")}
-                    >
-                        <Plus className="h-4 w-4" />
-                    </MyButton>
-                    <AgentTransactionForm
-                        agentId={agent.id}
-                        agentName={agent.name}
-                        agentBalance={agent.balance}
-                        open={openTransactionForm}
-                        onOpenChange={setOpenTransactionForm}
+            ),
+        },
+        {
+            key: "add_transaction",
+            label: "agent_transaction.create_title",
+            icon: Plus,
+            permitted: canCreateTransaction,
+            dialog: (state) => (
+                <AgentTransactionForm
+                    agentId={agent.id}
+                    agentName={agent.name}
+                    agentBalance={agent.balance}
+                    {...state}
+                />
+            ),
+        },
+        {
+            key: "view",
+            label: "common.view",
+            icon: Eye,
+            permitted: canViewTransactions,
+            dialog: (state) => (
+                <MyDialog
+                    {...state}
+                    size="4xl"
+                    title="agent_transaction.title_plural"
+                >
+                    <AgentTransactionTable
+                        apiUrl={`agent-transactions/${agent.id}`}
+                        queryKey={`agent-transactions-${agent.id}`}
+                        includeAgentFilter={false}
+                        showAgentColumn={false}
+                        hideCreateAction
                     />
-                </>
-            )}
-            {canViewTransactions && (
-                <>
-                    <MyButton
-                        type="button"
-                        variant="outline"
-                        onClick={() => setOpenTransactions(true)}
-                        tooltip={t("common.view")}
-                    >
-                        <Eye />
-                    </MyButton>
+                </MyDialog>
+            ),
+        },
+        deleteRowAction({
+            api_url: `/agents/${agent.id}`,
+            keys: "agents",
+            confirmMessage: "agent.delete_confirmation",
+            buttonText: "common.confirm_delete",
+            permitted: canDelete,
+        }),
+    ];
 
-                    {openTransactions && (
-                        <MyDialog
-                            open={openTransactions}
-                            onOpenChange={setOpenTransactions}
-                            size="4xl"
-                            title="agent_transaction.title_plural"
-                        >
-                            <AgentTransactionTable
-                                apiUrl={`agent-transactions/${agent.id}`}
-                                queryKey={`agent-transactions-${agent.id}`}
-                                includeAgentFilter={false}
-                                showAgentColumn={false}
-                                hideCreateAction
-                            />
-                        </MyDialog>
-                    )}
-                </>
-            )}
-            {canDelete && (
-                <DeleteModal
-                    api_url={`/agents/${agent.id}`}
-                    keys="agents"
-                    confirmMessage="agent.delete_confirmation"
-                    buttonText="common.confirm_delete"
-                />
-            )}
-        </div>
-    );
+    return <RowActions actions={actions} defaultStyle="icons" className="mr-3" />;
 };
 
 export function useAgentColumns(): ColumnDef<AgentRow>[] {

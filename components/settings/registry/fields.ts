@@ -17,7 +17,6 @@ import {
   type DashboardVisibilitySettingKey,
 } from "@/components/dashboard/dashboard-visibility";
 import { date, number, select, text, toggle, type SelectSetting, type SettingDefinition, type ToggleSetting } from "@/components/settings/registry/define";
-import { RESELLER_CLIENT_NEXT_ID_PERMISSION } from "@/components/settings/registry/permissions";
 import {
   CLIENT_AUTO_INACTIVE_TIME_OPTIONS,
   CLIENT_AUTO_INACTIVE_TIME_RANGE,
@@ -30,19 +29,26 @@ import {
   REMINDER_CHANNEL_OPTIONS,
   REMINDER_DAY_OPTIONS,
   SMS_CLIENT_NAME_LENGTH,
+  SMS_LINKED_CONNECTIONS_OPTIONS,
   SMS_SCHEDULE_OPTIONS,
   FILTER_POSITION_OPTIONS,
+  ROW_ACTIONS_OPTIONS,
   DEFAULT_NOTIFICATION_BELL_LIMIT,
   NOTIFICATION_BELL_LIMIT_OPTIONS,
   toNotificationBellLimit,
 } from "@/components/settings/registry/options";
 import {
   DEFAULT_FILTER_POSITION,
-  LIST_PAGE_IDS,
+  FILTER_PAGE_IDS,
+  ROW_ACTION_PAGES,
+  ROW_ACTION_PAGE_IDS,
   filterPositionKey,
+  rowActionsKey,
   toFilterPosition,
   type FilterPositionSettingKey,
+  type RowActionsSettingKey,
 } from "@/components/data-table/toolbar/list-pages";
+import { toRowActionsStyle } from "@/components/data-table/row-actions/row-actions-style";
 
 /** One "show on dashboard" switch per dashboard card. On until turned off; hidden without the card's permission. */
 const dashboardSettings = Object.fromEntries(
@@ -52,9 +58,9 @@ const dashboardSettings = Object.fromEntries(
   ]),
 ) as Record<DashboardVisibilitySettingKey, ToggleSetting>;
 
-/** One "filter position" per list page (inline in the toolbar, or a panel below it). */
+/** One "filter position" per list page with a filter (inline in the toolbar, or a panel below it). */
 const filterPositionSettings = Object.fromEntries(
-  LIST_PAGE_IDS.map((page) => [
+  FILTER_PAGE_IDS.map((page) => [
     filterPositionKey(page),
     select({
       options: FILTER_POSITION_OPTIONS,
@@ -65,6 +71,24 @@ const filterPositionSettings = Object.fromEntries(
     }),
   ]),
 ) as Record<FilterPositionSettingKey, SelectSetting>;
+
+/** One "row actions" style per list page with row actions; the default is the page's look before the setting. */
+const rowActionsSettings = Object.fromEntries(
+  ROW_ACTION_PAGE_IDS.map((page) => {
+    const fallback = ROW_ACTION_PAGES[page] ?? "dropdown";
+    return [
+      rowActionsKey(page),
+      select({
+        options: ROW_ACTIONS_OPTIONS,
+        default: fallback,
+        strict: true,
+        read: (raw) => toRowActionsStyle(raw, fallback),
+        label: "settings.fields.row_actions.label",
+        description: "settings.fields.row_actions.description",
+      }),
+    ];
+  }),
+) as Record<RowActionsSettingKey, SelectSetting>;
 
 export const SETTINGS = {
   // ── General: ID prefixes ───────────────────────────────────────────
@@ -91,6 +115,8 @@ export const SETTINGS = {
   // On: staff are logged out once every tab of the app has been closed
   // (components/login/browser-close-logout.tsx). The client portal is not affected.
   logout_on_browser_close: toggle({ description: "settings.fields.logout_on_browser_close.description" }),
+  // Off by default: customers pay every unpaid bill the pay page lists (the API enforces it).
+  pay_page_choose_bills: toggle({ description: "settings.fields.pay_page_choose_bills.description" }),
 
   // ── General: clients ───────────────────────────────────────────────
   payment_deadline: select({ options: PAYMENT_DEADLINE_OPTIONS, default: PAYMENT_DEADLINE_RANGE.fallback, strict: true }),
@@ -99,7 +125,9 @@ export const SETTINGS = {
   // The company's switch covers its own clients; each reseller's switch is set by the
   // company from the reseller list (reseller settings dialog), never by the reseller.
   auto_inactive_client_termination_date: toggle({ companyOnly: true }),
+  // The hour is the company's too: a reseller's is set with its switch in the reseller settings dialog.
   auto_inactive_client_time: select({
+    companyOnly: true,
     options: CLIENT_AUTO_INACTIVE_TIME_OPTIONS,
     default: CLIENT_AUTO_INACTIVE_TIME_RANGE.fallback,
     strict: true,
@@ -118,12 +146,10 @@ export const SETTINGS = {
   }),
   // The SID the next new client gets (shown on the client add page). The API moves it
   // forward after each new client. Empty = off: the add page shows no SID.
-  // A reseller's number is set by the company (reseller settings dialog) unless the
-  // reseller was given the permission to set its own.
+  // The company and each reseller have their own; a reseller's staff set the reseller's.
   client_next_id: number({
     min: 1,
     max: 4294967295,
-    resellerPermission: RESELLER_CLIENT_NEXT_ID_PERMISSION,
     info: ["what", "off"].map((part) => ({
       title: `settings.fields.client_next_id.info.${part}.title`,
       text: `settings.fields.client_next_id.info.${part}.text`,
@@ -134,7 +160,6 @@ export const SETTINGS = {
   // existing clients change too (ui/sid-prefix-confirm.tsx). Set by the same people as client_next_id.
   client_sid_prefix: text({
     pattern: /^[A-Za-z0-9_-]{1,10}$/,
-    resellerPermission: RESELLER_CLIENT_NEXT_ID_PERMISSION,
     info: ["what", "apply"].map((part) => ({
       title: `settings.fields.client_sid_prefix.info.${part}.title`,
       text: `settings.fields.client_sid_prefix.info.${part}.text`,
@@ -149,6 +174,18 @@ export const SETTINGS = {
     info: ["what", "empty", "example"].map((part) => ({
       title: `settings.fields.sms_client_name_length.info.${part}.title`,
       text: `settings.fields.sms_client_name_length.info.${part}.text`,
+    })),
+  }),
+
+  // One customer with several linked connections on one phone number: which bill SMS they
+  // get as one message. Nothing saved = every connection its own SMS.
+  sms_linked_connections: select({
+    options: SMS_LINKED_CONNECTIONS_OPTIONS,
+    default: "separate",
+    strict: true,
+    info: ["what", "choices", "text"].map((part) => ({
+      title: `settings.fields.sms_linked_connections.info.${part}.title`,
+      text: `settings.fields.sms_linked_connections.info.${part}.text`,
     })),
   }),
 
@@ -181,15 +218,17 @@ export const SETTINGS = {
   lon: number(),
 
   // ── Device monitoring ──────────────────────────────────────────────
-  device_monitor_interval: select({ options: MONITOR_INTERVAL_OPTIONS, default: 0 }),
-  device_monitor_fail_threshold: select({ options: MONITOR_FAIL_THRESHOLD_OPTIONS, default: 2 }),
+  // Monitoring and OLT polling are the company's: a reseller never manages them.
+  device_monitor_interval: select({ companyOnly: true, options: MONITOR_INTERVAL_OPTIONS, default: 0 }),
+  device_monitor_fail_threshold: select({ companyOnly: true, options: MONITOR_FAIL_THRESHOLD_OPTIONS, default: 2 }),
 
   // ── OLT polling ────────────────────────────────────────────────────
-  olt_poll_interval: select({ options: OLT_POLL_INTERVAL_OPTIONS, default: 0 }),
-  onu_rx_power_low_dbm: number(ONU_RX_LOW_DBM_RANGE),
+  olt_poll_interval: select({ companyOnly: true, options: OLT_POLL_INTERVAL_OPTIONS, default: 0 }),
+  onu_rx_power_low_dbm: number({ ...ONU_RX_LOW_DBM_RANGE, companyOnly: true }),
 
   // ── Telegram ───────────────────────────────────────────────────────
-  telegram_bot_token: text(),
+  // The company's bot sends every Telegram message, a reseller's too.
+  telegram_bot_token: text({ companyOnly: true }),
 
   // ── Notifications page ⚙: how many notifications the header bell lists ──
   notification_bell_limit: select({
@@ -204,6 +243,7 @@ export const SETTINGS = {
 
   // ── List pages: where the desktop filter opens ─────────────────────
   ...filterPositionSettings,
+  ...rowActionsSettings,
 } satisfies Record<string, SettingDefinition>;
 
 export type SettingKey = keyof typeof SETTINGS;

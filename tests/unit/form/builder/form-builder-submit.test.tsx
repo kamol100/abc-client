@@ -366,6 +366,7 @@ describe("FormBuilder submit", () => {
             expect(onSubmitError).toHaveBeenCalledWith(
                 expect.objectContaining({ success: false, message: "zone.save_failed" }),
                 { name: "North" },
+                { resubmit: expect.any(Function) },
             );
             expect(toast.error).toHaveBeenCalledWith("zone.save_failed");
             expect(onClose).not.toHaveBeenCalled();
@@ -414,6 +415,30 @@ describe("FormBuilder submit", () => {
             await typeNameAndSave();
 
             expect(await screen.findByText("latitude.range")).toBeInTheDocument();
+        });
+
+        // ব্যর্থ সেভের পর কলার বাড়তি ঘর দিয়ে একই পেলোড আবার পাঠাতে পারে; সেটি ফর্মের নিজের সেভ পথেই যায় এবং সফল হলে ফর্ম বন্ধ হয় কি না যাচাই করি।
+        it("Form submission - refused save answered by the caller: resubmit sends the same payload with the added fields, with no error toast, and closes on success", async () => {
+            mockApi((request) =>
+                request.method === "GET" || (request.data as { link?: string } | undefined)?.link
+                    ? undefined
+                    : { success: false, message: "zone.needs_link", status: 422, code: "needs_link" },
+            );
+            const onClose = vi.fn();
+            const onSuccess = vi.fn();
+            renderForm({
+                onClose,
+                onSuccess,
+                ignoreSubmitError: (error) => (error as { code?: string }).code === "needs_link",
+                onSubmitError: (_error, _payload, { resubmit }) => resubmit({ link: "zone-2" }),
+            });
+            await typeNameAndSave();
+
+            await waitFor(() => expect(writeRequests()).toHaveLength(2));
+            expect(writeRequests()[1]).toEqual({ url: "/zones", method: "POST", data: { name: "North", link: "zone-2" } });
+            await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+            expect(onSuccess).toHaveBeenCalledWith(expect.anything(), { name: "North", link: "zone-2" });
+            expect(toast.error).not.toHaveBeenCalled();
         });
 
         // ফর্মের ইনপুট ও অবস্থা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «ignores a 422 message for a name with no field, and lets the next save go through»।
@@ -517,7 +542,7 @@ describe("FormBuilder submit", () => {
 
             expect(await screen.findByText("zone.name.taken")).toBeInTheDocument();
             expect(toast.error).toHaveBeenCalledWith("zone.save_failed");
-            expect(onSubmitError).toHaveBeenCalledWith(failure, { name: "North" });
+            expect(onSubmitError).toHaveBeenCalledWith(failure, { name: "North" }, { resubmit: expect.any(Function) });
             expect(onClose).not.toHaveBeenCalled();
             expect(inputById("name")).toHaveValue("North");
         });

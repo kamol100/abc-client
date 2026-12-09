@@ -30,6 +30,7 @@ const InvoiceTypeTable: FC = () => {
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
+        page: "invoice_types",
         features: {
             columns: true,
             add: hasPermission("invoice-types.create") ? InvoiceTypeForm : undefined,

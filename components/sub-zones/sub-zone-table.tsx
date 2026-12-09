@@ -36,6 +36,7 @@ const SubZoneTable: FC = () => {
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
+        page: "sub_zones",
         features: {
             columns: true,
             add: SubZoneForm,

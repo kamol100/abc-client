@@ -43,4 +43,22 @@ describe("Truncated text", () => {
 
         expect(screen.queryByRole("tooltip")).toBeNull();
     });
+
+    // নাম ও তারিখের মতো আলাদা স্টাইলের অংশ এক লাইনে কাটা হয় এবং টুলটিপে পুরো লেখা দেখায় কি না যাচাই করি।
+    it("Truncated text: styled parts are cut as one line and the tooltip shows the whole text", async () => {
+        const user = userEvent.setup();
+        const { container } = render(
+            <TruncatedText text="Mohammad Abdur Rahman 12 Nov 2026, 12:44">
+                Mohammad Abdur Rahman <span className="text-muted-foreground">12 Nov 2026, 12:44</span>
+            </TruncatedText>,
+        );
+        const line = container.querySelector<HTMLElement>("[data-truncated-text]");
+        expect(line?.className).toContain("truncate");
+        expect(line?.textContent).toBe("Mohammad Abdur Rahman 12 Nov 2026, 12:44");
+        setWidths(line!, 320, 120);
+
+        await user.hover(line!);
+
+        await waitFor(() => expect(screen.getByRole("tooltip")).toHaveTextContent("Mohammad Abdur Rahman 12 Nov 2026, 12:44"));
+    });
 });

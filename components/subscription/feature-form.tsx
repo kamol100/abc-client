@@ -9,6 +9,9 @@ type Props = {
   api?: string;
   method?: "POST" | "PUT";
   data?: Partial<FeatureRow> & { id: string };
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export default function FeatureForm({
@@ -16,12 +19,16 @@ export default function FeatureForm({
   api = "/features",
   method = "POST",
   data,
+  open,
+  onOpenChange,
 }: Props) {
   return (
     <MyDialog
       size="xl"
       title={mode === "create" ? "subscription.feature.create" : "subscription.feature.edit"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={FeatureFormFieldSchema(mode)}

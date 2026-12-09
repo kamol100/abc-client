@@ -110,7 +110,7 @@ describe("staff impersonation action", () => {
     renderActions();
 
     await user.click(screen.getByRole("button", { name: "staff.impersonate.tooltip" }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("staff.impersonate.confirm")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "staff.impersonate.confirm_action" }));

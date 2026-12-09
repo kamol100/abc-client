@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strongPassword } from "@/lib/auth/password-policy";
 
 export const ChangePasswordFormSchema = z
   .object({
@@ -11,12 +12,7 @@ export const ChangePasswordFormSchema = z
       .min(1, {
         message: "user_profile.change_password.current_password.errors.required",
       }),
-    password: z
-      .string({
-        required_error: "user_profile.change_password.password.errors.required",
-        invalid_type_error: "user_profile.change_password.password.errors.required",
-      })
-      .min(8, { message: "user_profile.change_password.password.errors.min" }),
+    password: strongPassword(),
     password_confirmation: z
       .string({
         required_error:

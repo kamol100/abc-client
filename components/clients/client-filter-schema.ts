@@ -5,6 +5,11 @@ export type ClientFilterOptions = {
     showNetwork?: boolean;
     /** Packages of the listed clients; the reseller clients report passes its own list. */
     packageApi?: string;
+    /**
+     * The review filter of the client list: clients whose phone number another client has too,
+     * without the two being linked. Not for the archived list or a report.
+     */
+    showSharedPhone?: boolean;
 };
 
 export const CLIENT_PACKAGE_FILTER_API = "/dropdown-client-packages";
@@ -12,6 +17,7 @@ export const CLIENT_PACKAGE_FILTER_API = "/dropdown-client-packages";
 export const ClientFilterSchema = ({
     showNetwork = true,
     packageApi = CLIENT_PACKAGE_FILTER_API,
+    showSharedPhone = false,
 }: ClientFilterOptions = {}): FieldConfig[] => {
     return [
         {
@@ -68,6 +74,19 @@ export const ClientFilterSchema = ({
                 { value: 0, label: "common.inactive" },
             ],
         },
+        ...(showSharedPhone
+            ? [
+                {
+                    type: "dropdown",
+                    name: "shared_phone",
+                    placeholder: "client.shared_phone.placeholder",
+                    permission: true,
+                    isClearable: true,
+                    // One choice: the list then shows the clients to review, same numbers together.
+                    options: [{ value: 1, label: "client.shared_phone.not_linked" }],
+                } satisfies FieldConfig,
+            ]
+            : []),
     ];
 };
 

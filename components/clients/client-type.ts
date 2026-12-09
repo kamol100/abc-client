@@ -66,6 +66,30 @@ export const InvoiceDueItemSchema = z.object({
 
 export type InvoiceDueItem = z.infer<typeof InvoiceDueItemSchema>;
 
+/**
+ * Another connection of the client's customer (`linked_clients` of GET /clients/{id}): one
+ * customer with several internet connections, each its own client.
+ */
+export const LinkedClientSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    sid: z.string().nullable().optional(),
+    pppoe_username: z.string().nullable().optional(),
+    phone: z.string().nullable().optional(),
+    status: z.coerce.number().nullable().optional(),
+    current_address: z.string().nullable().optional(),
+    package: ClientPackageRefSchema.nullable().optional(),
+    total_due: z.coerce.number().nullable().optional(),
+    /** It has the same phone number as the client on screen. */
+    same_phone: z.boolean().optional(),
+    /** The advance it holds. It pays only this connection's own bills. */
+    wallet_balance: z.coerce.number().nullable().optional(),
+    /** Its unpaid bills, in the shape of the client's own `invoiceDue`. */
+    invoiceDue: z.array(InvoiceDueItemSchema).nullable().optional(),
+});
+
+export type LinkedClient = z.infer<typeof LinkedClientSchema>;
+
 export const ClientRowSchema = z.object({
     id: z.coerce.string().optional(),
     uuid: z.string().optional(),
@@ -105,6 +129,10 @@ export const ClientRowSchema = z.object({
     wallet: z.object({ balance: z.coerce.number().optional() }).passthrough().nullable().optional(),
     /** Bound ONUs (OnuSummary in components/onu/onu-type.ts); only read for display. */
     onus: z.array(z.object({ id: z.string() }).passthrough()).nullable().optional(),
+    /** One of several connections of a customer (linked connections); the list row sends it too. */
+    is_linked: z.boolean().optional(),
+    /** The customer's other connections (linked connections); detail API only. */
+    linked_clients: z.array(LinkedClientSchema).nullable().optional(),
     router_info: z.object({
         ip_address: z.string().nullable().optional(),
         user_mac_address: z.string().nullable().optional(),

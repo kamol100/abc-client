@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { DASHBOARD_VISIBILITY_ITEMS } from "@/components/dashboard/dashboard-visibility";
 import { SETTING_KEYS } from "@/components/settings/registry/fields";
 import { SECTIONS, sectionKeys, type SectionName } from "@/components/settings/registry/sections";
-import { LIST_PAGES, LIST_PAGE_IDS, filterPositionKey, listSettingsSection } from "@/components/data-table/toolbar/list-pages";
+import {
+  LIST_PAGES,
+  LIST_PAGE_IDS,
+  NO_FILTER_PAGES,
+  ROW_ACTION_PAGES,
+  filterPositionKey,
+  listSettingsSection,
+  rowActionsKey,
+} from "@/components/data-table/toolbar/list-pages";
 
 const PREFIXES = ["invoice_prefix", "pid_prefix", "expense_id_prefix", "tns_id_prefix", "product_code_prefix", "ticket_code_prefix"];
 const CLIENT = [
@@ -16,10 +24,10 @@ const CLIENT = [
   "create_invoice_billing_type_auto",
 ];
 
-// Each list page's ⚙ dialog: its own settings, then where its filter opens.
+// Each list page's ⚙ dialog: its own settings, then how rows show their actions, then where its filter opens.
 const LIST_EXTRA: Record<string, string[]> = {
   clients: CLIENT,
-  invoices: ["invoice_prefix"],
+  invoices: ["invoice_prefix", "pay_page_choose_bills"],
   payments: ["pid_prefix"],
   expenses: ["expense_id_prefix"],
   fund_transactions: ["tns_id_prefix"],
@@ -30,7 +38,14 @@ const LIST_EXTRA: Record<string, string[]> = {
   notifications: ["notification_bell_limit"],
 };
 const LIST_EXPECTED = Object.fromEntries(
-  LIST_PAGE_IDS.map((page) => [listSettingsSection(page), [...(LIST_EXTRA[page] ?? []), filterPositionKey(page)]]),
+  LIST_PAGE_IDS.map((page) => [
+    listSettingsSection(page),
+    [
+      ...(LIST_EXTRA[page] ?? []),
+      ...(ROW_ACTION_PAGES[page] ? [rowActionsKey(page)] : []),
+      ...(NO_FILTER_PAGES.has(page) ? [] : [filterPositionKey(page)]),
+    ],
+  ]),
 );
 
 // Order on each page and dialog, as shown before the registry refactor.
@@ -40,6 +55,7 @@ const EXPECTED = {
   dashboard: DASHBOARD_VISIBILITY_ITEMS.map((item) => item.settingKey),
   sms: [
     "sms_client_name_length",
+    "sms_linked_connections",
     "sms_after_client_create",
     "sms_after_client_activated",
     "sms_after_client_deactivated",

@@ -23,13 +23,19 @@ const QUERY_KEYS = "fund-transactions,funds,expenses";
 
 interface ExpenseTransactionDeleteModalProps {
   api_url: string;
+  /**
+   * Controlled: the dialog opens from elsewhere (e.g. a row action) and shows no
+   * button of its own. Leave both unset for the usual delete button.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
  * Delete confirmation for a fund transaction written for an expense. The user
  * picks what happens to the expense: back to pending (default) or deleted too.
  */
-export function ExpenseTransactionDeleteModal({ api_url }: ExpenseTransactionDeleteModalProps) {
+export function ExpenseTransactionDeleteModal({ api_url, open, onOpenChange }: ExpenseTransactionDeleteModalProps) {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const groupId = useId();
@@ -54,11 +60,13 @@ export function ExpenseTransactionDeleteModal({ api_url }: ExpenseTransactionDel
 
   return (
     <MyDialog
-      trigger={<MyButton action="delete" icon={true} />}
+      trigger={open === undefined ? <MyButton action="delete" icon={true} /> : undefined}
+      open={open}
       size="md"
       loading={isPending}
-      onOpenChange={(open) => {
-        if (!open) setAction(DEFAULT_ACTION);
+      onOpenChange={(next) => {
+        if (!next) setAction(DEFAULT_ACTION);
+        onOpenChange?.(next);
       }}
       footer={({ close, loading }) => (
         <>

@@ -16,6 +16,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm, type SubmitErrorHandler } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { clearImpersonationStorage } from "@/lib/auth/impersonation-storage";
 
 const DEFAULT_LOGIN_API = "/auth/login";
 const DEFAULT_LOGO = "/static/logo.png";
@@ -64,7 +65,9 @@ export function LoginForm({
     const message =
       authCode === "account_locked"
         ? "login.errors.account_locked"
-        : authError === "CredentialsSignin"
+        : authCode === "too_many_attempts"
+          ? "login.errors.too_many_attempts"
+          : authError === "CredentialsSignin"
           ? "login.errors.invalid_credentials"
           : "login.errors.something_went_wrong";
     toast({
@@ -83,6 +86,8 @@ export function LoginForm({
           !callbackUrl.startsWith("/login")
           ? callbackUrl
           : "/dashboard";
+      // A new sign-in starts a new session: nothing an earlier account kept may outlive it.
+      clearImpersonationStorage();
       const result = await signIn("credentials", {
         ...data,
         host: window.location.hostname,

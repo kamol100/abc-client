@@ -5,10 +5,12 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TicketView from "@/components/tickets/ticket-view";
 import type { TicketMessage, TicketRow } from "@/components/tickets/ticket-type";
+import { ApiRequestError } from "@/lib/api/api-request-error";
 
 const state = vi.hoisted(() => ({
     permissions: new Set<string>(["tickets.access", "tickets.reply", "tickets.status.update", "clients.show"]),
     ticket: null as unknown,
+    ticketError: null as unknown,
     messages: [] as unknown[],
     calls: [] as { url: string; payload: unknown }[],
 }));
@@ -31,7 +33,7 @@ vi.mock("@/hooks/use-api-query", () => ({
     default: ({ url }: { url: string }) =>
         url.endsWith("/messages")
             ? { data: { success: true, data: state.messages }, isLoading: false }
-            : { data: { success: true, data: state.ticket }, isLoading: false },
+            : { data: { success: true, data: state.ticket }, isLoading: false, error: state.ticketError },
 }));
 
 vi.mock("@/hooks/use-api-mutation", () => ({
@@ -89,6 +91,7 @@ describe("Ticket view", () => {
     beforeEach(() => {
         state.permissions = new Set(["tickets.access", "tickets.reply", "tickets.status.update", "clients.show"]);
         state.ticket = ticket();
+        state.ticketError = null;
         state.calls = [];
         // Newest first, as the API sends them.
         state.messages = [
@@ -239,5 +242,15 @@ describe("Ticket view", () => {
         state.permissions.delete("tickets.status.update");
         render(<QueryClientProvider client={new QueryClient()}><TicketView ticketId="42" /></QueryClientProvider>);
         expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    });
+    // টিকিট অন্য স্টাফকে অ্যাসাইন করা থাকলে (API 404) ফাঁকা পাতার বদলে "দেখা যাচ্ছে না" বার্তা ও তালিকায় ফেরার লিংক দেখায় কি না দেখি।
+    it("Ticket view: show a not available message with a link back to the list when the API answers 404", () => {
+        // The old ticket is still cached after assigning it away; the 404 wins.
+        state.ticketError = new ApiRequestError("Not Found", 404);
+        render(<QueryClientProvider client={new QueryClient()}><TicketView ticketId="42" /></QueryClientProvider>);
+
+        expect(screen.getByRole("heading", { name: "ticket.unavailable.title" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /ticket\.back_to_list/ })).toHaveAttribute("href", "/tickets");
+        expect(screen.queryByRole("region", { name: "ticket.conversation" })).not.toBeInTheDocument();
     });
 });

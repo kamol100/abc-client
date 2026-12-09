@@ -308,16 +308,24 @@ export default function PlanFeatureMatrix({
   planId,
   initial = [],
   readOnly = false,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   planId: string;
   initial?: SelectedFeature[];
   readOnly?: boolean;
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canManagePermissions = !readOnly && hasPermission("features.permissions");
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : internalOpen;
+  const setOpen = controlled ? (next: boolean) => onOpenChange?.(next) : setInternalOpen;
   const [selected, setSelected] = useState<SelectedFeature[]>(initial);
   const [syncedSignature, setSyncedSignature] = useState(() => selectionSignature(initial));
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -474,7 +482,7 @@ export default function PlanFeatureMatrix({
       description="subscription.plan.inspector.read_only_hint"
       open={open}
       onOpenChange={closeInspector}
-      trigger={<MyButton action="edit" icon={false} title="subscription.plan.features" />}
+      trigger={controlled ? undefined : <MyButton action="edit" icon={false} title="subscription.plan.features" />}
     >
       {isLoading ? (
         <FormLoader grids={1} fieldCount={4} />

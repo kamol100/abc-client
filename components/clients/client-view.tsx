@@ -4,14 +4,13 @@ import { FC, useEffect, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
 import {
     ArrowLeft,
     ArrowRightLeft,
-    CloudUpload,
     CreditCard,
     Edit,
     FilePlus,
+    Link2,
     Lock,
     MapPin,
     MessageSquare,
@@ -19,6 +18,7 @@ import {
     Package,
     PackagePlus,
     RotateCcw,
+    Router,
     Ticket,
     Trash2,
     Unlock,
@@ -49,11 +49,11 @@ import PaymentTable from "@/components/payments/payment-table";
 import InvoiceTable from "@/components/invoices/invoice-table";
 import ClientProductTable from "@/components/products/client-product-table";
 import ClientOnuSection from "@/components/clients/client-onu-section";
+import ClientLinkedSection, { ClientLinkedSkeleton } from "@/components/clients/linked/client-linked-section";
 import { ClientIpPingButton } from "@/components/clients/client-router-info";
 import type { OnuSummary } from "@/components/onu/onu-type";
 import type { InvoiceRow } from "@/components/invoices/invoice-type";
 import type { TicketRow } from "@/components/tickets/ticket-type";
-import useApiMutation from "@/hooks/use-api-mutation";
 import { clientViewPageHref } from "@/components/clients/view-mode/client-view-mode";
 import ClientViewFrame, { type ClientViewVariant } from "@/components/clients/workspace/client-view-frame";
 import { useClientViewActionKeys, type ClientViewAction } from "@/components/clients/workspace/client-view-action-keys";
@@ -74,6 +74,9 @@ const ClientInvoiceCreateDialog = dynamic(() => import("@/components/clients/cli
 const ClientChangePackageDialog = dynamic(() => import("@/components/clients/client-change-package-dialog"), {
     ssr: false,
 });
+const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
+const ClientLinkDialog = dynamic(() => import("@/components/clients/linked/client-link-dialog"), { ssr: false });
+const ClientUnlinkDialog = dynamic(() => import("@/components/clients/linked/client-unlink-dialog"), { ssr: false });
 const ClientSwitchDialog = dynamic(() => import("@/components/clients/client-switch-dialog"), { ssr: false });
 const ClientSessionResetDialog = dynamic(() => import("@/components/clients/client-session-reset-dialog"), {
     ssr: false,
@@ -160,6 +163,9 @@ type DialogName =
     | "reset"
     | "lock"
     | "map"
+    | "onu"
+    | "link"
+    | "unlink"
     | "switch"
     | "delete";
 
@@ -291,22 +297,6 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
         [],
     );
 
-    const { mutate: syncMikrotikClient, isPending: isSyncing } = useApiMutation<{
-        action?: "created" | "exists";
-    }>({
-        url: `/client-mikrotik-sync/${viewId}`,
-        method: "POST",
-        invalidateKeys: "clients",
-        defaultErrorMessage: "client.sync.failed",
-        onSuccess: (result) => {
-            if (result?.action === "exists") {
-                toast.info(t("client.sync.already_exists"));
-                return;
-            }
-            toast.success(t("client.sync.created"));
-        },
-    });
-
     if (!isLoading && !client) return null;
 
     const canCreateInvoice = can.invoice;
@@ -324,6 +314,9 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
     const onuCount =
         client?.onus?.length ??
         (isSummary ? Number((client as { onus_count?: unknown } | undefined)?.onus_count) || 0 : 0);
+    // Linked connections: the list row only says that there are some; they come with the full record.
+    const linkedClients = client?.linked_clients ?? [];
+    const showClient = (id: string) => (onNavigate ? onNavigate(id) : router.push(clientViewPageHref(id)));
 
     const sectionAllowed: Record<SectionId, boolean> = {
         invoices: true,
@@ -395,18 +388,20 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
             icon: MapPin,
             onClick: () => open("map"),
         },
+        onu: {
+            label: "client.actions.bind_onu",
+            icon: Router,
+            onClick: () => open("onu"),
+        },
+        link: {
+            label: "client.actions.link",
+            icon: Link2,
+            onClick: () => open("link"),
+        },
         switch: {
             label: "client.actions.client_switch",
             icon: ArrowRightLeft,
             onClick: () => open("switch"),
-        },
-        sync: {
-            label: "client.actions.client_sync",
-            icon: CloudUpload,
-            disabled: isSyncing,
-            onClick: () => {
-                if (!isSyncing) syncMikrotikClient();
-            },
         },
         delete: {
             label: "client.actions.delete",
@@ -600,9 +595,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 <ClientPinSearch
                                     currentClientId={viewId}
                                     currentClient={client as ClientRow | undefined}
-                                    onSelect={(id) =>
-                                        onNavigate ? onNavigate(id) : router.push(clientViewPageHref(id))
-                                    }
+                                    onSelect={showClient}
                                 />
                             </div>
                         )}
@@ -676,6 +669,16 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                 )}
                 {canSeeOnus && !client?.onus && onuCount > 0 && <ClientOnuSkeleton count={onuCount} />}
 
+                {linkedClients.length > 0 ? (
+                    <ClientLinkedSection
+                        linked={linkedClients}
+                        onOpen={showClient}
+                        onUnlink={can.link && !busy ? () => open("unlink") : undefined}
+                    />
+                ) : (
+                    client?.is_linked === true && !client.linked_clients && <ClientLinkedSkeleton />
+                )}
+
                 {tabsLayout ? (
                     <section className="space-y-3 border-t pt-4" data-list-layout="tabs">
                         <div className="flex flex-wrap items-center gap-2">
@@ -746,6 +749,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                             <BulkInvoicePayDialog
                                 invoiceDue={client.invoiceDue ?? []}
                                 walletBalance={client.wallet?.balance}
+                                client={client}
                                 open={dialog === "pay"}
                                 onOpenChange={onOpenChange("pay")}
                             />
@@ -830,6 +834,29 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 clientId={viewId}
                                 open={dialog === "map"}
                                 onOpenChange={onOpenChange("map")}
+                            />
+                        )}
+                        {opened.has("onu") && (
+                            <ClientBindOnuDialog
+                                client={client}
+                                clientUuid={viewId}
+                                open={dialog === "onu"}
+                                onOpenChange={onOpenChange("onu")}
+                            />
+                        )}
+                        {opened.has("link") && (
+                            <ClientLinkDialog
+                                client={client}
+                                clientUuid={viewId}
+                                open={dialog === "link"}
+                                onOpenChange={onOpenChange("link")}
+                            />
+                        )}
+                        {opened.has("unlink") && (
+                            <ClientUnlinkDialog
+                                clientUuid={viewId}
+                                open={dialog === "unlink"}
+                                onOpenChange={onOpenChange("unlink")}
                             />
                         )}
                         {opened.has("switch") && (

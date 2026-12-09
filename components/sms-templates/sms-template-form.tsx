@@ -21,6 +21,9 @@ type SmsTemplateFormProps = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<SmsTemplateRow> & { id: number };
+  /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 type SmsTemplateFormLayoutProps = {
@@ -113,6 +116,8 @@ const SmsTemplateForm: FC<SmsTemplateFormProps> = ({
   api = "/sms-templates",
   method = "POST",
   data = undefined,
+  open,
+  onOpenChange,
 }) => {
   const formSchema = useMemo(() => SmsTemplateFormFieldSchema(), []);
 
@@ -120,7 +125,9 @@ const SmsTemplateForm: FC<SmsTemplateFormProps> = ({
     <MyDialog
       size="3xl"
       title={mode === "create" ? "sms_template.create_title" : "sms_template.edit_title"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={formSchema}

@@ -48,6 +48,7 @@ const StaffTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "staffs",
     features: {
       columns: true,
       add: FormLink,

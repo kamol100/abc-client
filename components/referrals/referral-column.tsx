@@ -4,7 +4,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import CompanyForm from "@/components/companies/company-form";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import MyButton from "@/components/my-button";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { Banknote, Building2, Check, Eye, FilePlus, History, UserX, X } from "lucide-react";
 import { ReferralDetail, ReferralSellerDetail, ReferralTermValue } from "@/components/referrals/referral-detail";
 import { ReferralDecisionForm } from "@/components/referrals/referral-form";
 import { ReferralContractForm, ReferralDeactivateForm } from "@/components/referrals/referral-seller-form";
@@ -39,23 +40,60 @@ function CommissionCell({ row }: { row: ReferralRow }) {
   );
 }
 
+/**
+ * A referral row's actions (⚙ → Row actions on the referrals / platform referrals
+ * page). What the row allows comes from the API (`actions`) and the user's permissions.
+ */
 function ReferralRowActions({ row, endpoint, actions }: { row: ReferralRow; endpoint: string; actions?: ReferralActions }) {
   const { hasPermission } = usePermissions();
   const pending = row.status === "pending";
-  const provisioning = pending && !row.tenant_linked && row.demo_request_id == null && actions?.can_attribute
-    && hasPermission("platform-referrals.attribute") && hasPermission("companies.create");
-  return (
-    <div className="flex min-w-24 flex-wrap justify-end gap-1.5">
-      {hasPermission(`${endpoint}.show`) && <ReferralDetail row={row} endpoint={endpoint} />}
-      {provisioning && <CompanyForm
-        referral={{ uuid: row.uuid, prospectName: row.prospect_name }}
-        trigger={<MyButton size="sm" variant="default" icon={false} title="referral.actions.create_company" />}
-      />}
-      {pending && row.tenant_available && actions?.can_approve && hasPermission("platform-referrals.approve") && <ReferralDecisionForm row={row} operation="approve" />}
-      {pending && actions?.can_reject && hasPermission("platform-referrals.reject") && <ReferralDecisionForm row={row} operation="reject" />}
-      {row.status === "payable" && actions?.can_record_payout && hasPermission("platform-referrals.payout") && <ReferralDecisionForm row={row} operation="payout" />}
-    </div>
-  );
+  const rowActions: RowAction[] = [
+    {
+      key: "details",
+      label: "referral.details",
+      icon: Eye,
+      showLabel: true,
+      permitted: hasPermission(`${endpoint}.show`),
+      dialog: (state) => <ReferralDetail row={row} endpoint={endpoint} {...state} />,
+    },
+    {
+      key: "create_company",
+      label: "referral.actions.create_company",
+      icon: Building2,
+      showLabel: true,
+      permitted: hasPermission("platform-referrals.attribute") && hasPermission("companies.create"),
+      visible: pending && !row.tenant_linked && row.demo_request_id == null && !!actions?.can_attribute,
+      dialog: (state) => <CompanyForm referral={{ uuid: row.uuid, prospectName: row.prospect_name }} {...state} />,
+    },
+    {
+      key: "approve",
+      label: "referral.actions.approve",
+      icon: Check,
+      showLabel: true,
+      permitted: hasPermission("platform-referrals.approve"),
+      visible: pending && !!row.tenant_available && !!actions?.can_approve,
+      dialog: (state) => <ReferralDecisionForm row={row} operation="approve" {...state} />,
+    },
+    {
+      key: "reject",
+      label: "referral.actions.reject",
+      icon: X,
+      showLabel: true,
+      permitted: hasPermission("platform-referrals.reject"),
+      visible: pending && !!actions?.can_reject,
+      dialog: (state) => <ReferralDecisionForm row={row} operation="reject" {...state} />,
+    },
+    {
+      key: "payout",
+      label: "referral.actions.payout",
+      icon: Banknote,
+      showLabel: true,
+      permitted: hasPermission("platform-referrals.payout"),
+      visible: row.status === "payable" && !!actions?.can_record_payout,
+      dialog: (state) => <ReferralDecisionForm row={row} operation="payout" {...state} />,
+    },
+  ];
+  return <RowActions actions={rowActions} defaultStyle="icons" />;
 }
 
 function ReferralSellerName({ row }: { row: ReferralRow }) {
@@ -121,15 +159,37 @@ function SellerStatus({ seller }: { seller: ReferralSeller }) {
   return <>{t(`common.${seller.status}`)}</>;
 }
 
+/** A referral seller row's actions (⚙ → Row actions on the referral sellers page). */
 function SellerActions({ seller }: { seller: ReferralSeller }) {
   const { hasPermission } = usePermissions();
-  return (
-    <div className="flex flex-wrap justify-end gap-1.5">
-      {hasPermission("platform-referral-sellers.show") && <ReferralSellerDetail seller={seller} />}
-      {hasPermission("platform-referral-sellers.contracts.create") && <ReferralContractForm seller={seller} />}
-      {seller.status === "active" && hasPermission("platform-referral-sellers.deactivate") && <ReferralDeactivateForm seller={seller} />}
-    </div>
-  );
+  const actions: RowAction[] = [
+    {
+      key: "contract_history",
+      label: "referral.contract_history",
+      icon: History,
+      showLabel: true,
+      permitted: hasPermission("platform-referral-sellers.show"),
+      dialog: (state) => <ReferralSellerDetail seller={seller} {...state} />,
+    },
+    {
+      key: "contract",
+      label: "referral.actions.contract",
+      icon: FilePlus,
+      showLabel: true,
+      permitted: hasPermission("platform-referral-sellers.contracts.create"),
+      dialog: (state) => <ReferralContractForm seller={seller} {...state} />,
+    },
+    {
+      key: "deactivate",
+      label: "referral.actions.deactivate",
+      icon: UserX,
+      showLabel: true,
+      permitted: hasPermission("platform-referral-sellers.deactivate"),
+      visible: seller.status === "active",
+      dialog: (state) => <ReferralDeactivateForm seller={seller} {...state} />,
+    },
+  ];
+  return <RowActions actions={actions} defaultStyle="icons" />;
 }
 
 export const referralSellerColumns: ColumnDef<ReferralSeller>[] = [

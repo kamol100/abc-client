@@ -16,24 +16,25 @@ const CLIENT_SETTINGS_FIELDS = [
 ] as const;
 
 describe("client settings fields", () => {
-    // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps the client fields from general settings in that order, then the filter position»।
-    it("Client settings fields: keeps the client fields from general settings in that order, then the filter position", () => {
-        expect(sectionKeys("list_clients")).toEqual([...CLIENT_SETTINGS_FIELDS, "filter_position_clients"]);
+    // ক্লায়েন্ট লিস্টের ⚙ ডায়ালগে জেনারেল সেটিংসের ক্লায়েন্ট ফিল্ডগুলো একই ক্রমে থাকে, তারপর সারির অ্যাকশন স্টাইল ও ফিল্টারের অবস্থান থাকে কি না যাচাই করি।
+    it("Client settings fields: keeps the client fields from general settings in that order, then row actions and the filter position", () => {
+        expect(sectionKeys("list_clients")).toEqual([...CLIENT_SETTINGS_FIELDS, "row_actions_clients", "filter_position_clients"]);
         expect(sectionKeys("general")).toEqual(expect.arrayContaining([...CLIENT_SETTINGS_FIELDS]));
         expect(sectionKeys("list_clients")).not.toContain("invoice_prefix");
     });
 
-    // রিসেলারের স্টাফ শুধু অনুমতি পেলে "ক্লায়েন্টের পরবর্তী আইডি" সেটিং দেখে; কোম্পানির স্টাফ সবসময় দেখে।
-    it("Client next ID: hide it from reseller staff until they get the permission, and always show it to company staff", () => {
-        const context = (allowed: string[], isReseller: boolean) => ({
-            hasPermission: (permission: string) => allowed.includes(permission),
+    // "ক্লায়েন্টের পরবর্তী আইডি" ও "এসআইডি প্রিফিক্স" রিসেলারের স্টাফ ও কোম্পানির স্টাফ দুজনেই দেখে; আলাদা কোনো অনুমতি লাগে না।
+    it("Client next ID and SID prefix: show them to reseller staff and to company staff, with no extra permission", () => {
+        const context = (isReseller: boolean) => ({
+            hasPermission: () => false,
             valueOf: () => null,
             isReseller,
         });
 
-        expect(isSettingVisible("client_next_id", context([], true))).toBe(false);
-        expect(isSettingVisible("client_next_id", context(["resellers.client-next-id"], true))).toBe(true);
-        expect(isSettingVisible("client_next_id", context([], false))).toBe(true);
+        expect(isSettingVisible("client_next_id", context(true))).toBe(true);
+        expect(isSettingVisible("client_sid_prefix", context(true))).toBe(true);
+        expect(isSettingVisible("client_next_id", context(false))).toBe(true);
+        expect(isSettingVisible("client_sid_prefix", context(false))).toBe(true);
     });
 
     // "ক্লায়েন্ট রিচার্জে ইনভয়েস তৈরি" শুধু রিসেলারের স্টাফ দেখে; কোম্পানির স্টাফ দেখে না।
@@ -88,6 +89,18 @@ describe("client settings fields", () => {
         expect(visible).toBe(false);
     });
 
+    // "ক্লায়েন্ট অটো ইনঅ্যাক্টিভ সময়" শুধু কোম্পানির; ইনভয়েস-ডিউ সুইচ চালু থাকলেও রিসেলারের স্টাফ এটি দেখে না, কোম্পানির স্টাফ দেখে।
+    it("Client auto inactive time: hide it from reseller staff even when their invoice-due switch is on, and show it to company staff", () => {
+        const context = (isReseller: boolean) => ({
+            hasPermission: () => true,
+            valueOf: (key: string) => key === "auto_inactive_client_invoice_due",
+            isReseller,
+        });
+
+        expect(isSettingVisible("auto_inactive_client_time", context(true))).toBe(false);
+        expect(isSettingVisible("auto_inactive_client_time", context(false))).toBe(true);
+    });
+
     // "ক্লায়েন্টের পরবর্তী আইডি"-র ব্যাখ্যা লেবেলের নিচে নয়, ইনফো বাটনের পপআপে থাকে।
     it("Client next ID: explain it from the info button and not in a line under the label", () => {
         const field = fieldOf("client_next_id");
@@ -111,18 +124,6 @@ describe("client settings fields", () => {
         expect(validateSetting("client_sid_prefix", typed)).toBe(problem);
     });
 
-    // রিসেলারের স্টাফ শুধু অনুমতি পেলে প্রিফিক্স সেটিং দেখে, পরবর্তী আইডির মতোই।
-    it("Client SID prefix: hide it from reseller staff until they get the permission", () => {
-        const context = (allowed: string[]) => ({
-            hasPermission: (permission: string) => allowed.includes(permission),
-            valueOf: () => null,
-            isReseller: true,
-        });
-
-        expect(isSettingVisible("client_sid_prefix", context([]))).toBe(false);
-        expect(isSettingVisible("client_sid_prefix", context(["resellers.client-next-id"]))).toBe(true);
-    });
-
     // অ্যাপের সেটিংস যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps %s available from general settings and its list's ⚙ dialog»।
     it.each([
         ["invoice_prefix", "list_invoices", "filter_position_invoices"],
@@ -133,6 +134,8 @@ describe("client settings fields", () => {
         ["ticket_code_prefix", "list_tickets", "filter_position_tickets"],
     ] as const)("Client settings fields: keeps %s available from general settings and its list's ⚙ dialog", (key, section, position) => {
         expect(sectionKeys("general")).toContain(key);
-        expect(sectionKeys(section)).toEqual([key, position]);
+        // The invoices dialog also holds the pay page switch.
+        const own = section === "list_invoices" ? [key, "pay_page_choose_bills"] : [key];
+        expect(sectionKeys(section).filter((name) => !name.startsWith("row_actions_"))).toEqual([...own, position]);
     });
 });

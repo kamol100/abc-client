@@ -32,6 +32,7 @@ const ResellerBillTable: FC = () => {
         title: pagination?.total
             ? `${t("reseller_bill.title")} (${pagination.total})`
             : t("reseller_bill.title"),
+        page: "reseller_bills",
     };
 
     return (

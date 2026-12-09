@@ -59,12 +59,13 @@ describe("OnuActionsMenu", () => {
     });
 
     // ONU-এর অবস্থা ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «offers reboot with onus.reboot only and opens the confirmation»।
-    it("ONU actions: offers reboot with onus.reboot only and opens the confirmation", () => {
+    it("ONU actions: offers reboot with onus.reboot only and opens the confirmation", async () => {
         state.permissions = ["onus.reboot"];
         render(<OnuActionsMenu onu={onu("online")} />);
         expect(screen.queryByRole("menuitem", { name: /onu.bind.button/ })).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole("menuitem", { name: /onu.reboot.button/ }));
-        expect(screen.getByText("onu.reboot.title")).toBeInTheDocument();
+        // The dialog mounts closed and opens on the next frame.
+        expect(await screen.findByText("onu.reboot.title")).toBeInTheDocument();
     });
 
     // ONU-এর অবস্থা ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «disables reboot while the OLT needs a new connection test»।
@@ -84,12 +85,12 @@ describe("OnuActionsMenu", () => {
     });
 
     // ONU-এর অবস্থা ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «disables reboot for an offline ONU and keeps bind for onus.edit»।
-    it("ONU actions: disables reboot for an offline ONU and keeps bind for onus.edit", () => {
+    it("ONU actions: disables reboot for an offline ONU and keeps bind for onus.edit", async () => {
         state.permissions = ["onus.edit", "onus.reboot"];
         render(<OnuActionsMenu onu={onu("los")} />);
         expect(screen.getByRole("menuitem", { name: /onu.reboot.button/ })).toBeDisabled();
         fireEvent.click(screen.getByRole("menuitem", { name: /onu.bind.button/ }));
-        expect(screen.getByText("bind-dialog-open")).toBeInTheDocument();
+        expect(await screen.findByText("bind-dialog-open")).toBeInTheDocument();
     });
 });
 

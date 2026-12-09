@@ -27,8 +27,6 @@ const GROUP_ALIASES: Record<string, string> = {
   notifications: "company-settings",
   "company-profile": "company-settings",
   "invoice-test": "invoices",
-  "payment-methods": "payment-gateways",
-  departments: "staffs",
 };
 
 type MenuIconSource = {

@@ -49,7 +49,7 @@ describe("Invoice receipt with the client's other unpaid invoices", () => {
         render(<InvoiceReceipt invoices={[invoice]} printSettings={basic(true)} otherDue={[800, 200]} />);
 
         expect(rowValues("invoice.receipt.total_due")).toEqual(["2,000.00", "1,500.00"]);
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("500.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("500.00");
         expect(screen.queryByText("invoice.receipt.total_bill")).not.toBeInTheDocument();
         expect(document.querySelector("[data-receipt-root]")).not.toHaveTextContent("800");
     });
@@ -59,7 +59,7 @@ describe("Invoice receipt with the client's other unpaid invoices", () => {
         render(<InvoiceReceipt invoices={[invoice]} printSettings={basic(false)} otherDue={[800, 200]} />);
 
         expect(rowValue("invoice.receipt.total_bill")).toBe("1,000.00");
-        expect(rowValue("invoice.receipt.paid_and_discount")).toBe("500.00");
+        expect(rowValue("invoice.receipt.paid")).toBe("500.00");
         expect(rowValues("invoice.receipt.total_due")).toEqual(["500.00"]);
     });
 

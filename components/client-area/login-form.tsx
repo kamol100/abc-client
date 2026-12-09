@@ -36,6 +36,8 @@ export function ClientLoginForm({
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || CLIENT_DASHBOARD_PATH;
   const authError = searchParams.get("error");
+  const authCode = searchParams.get("code");
+  const authNotice = authCode ? `${authError ?? ""}:${authCode}` : authError;
 
   const [host, setHost] = useState("");
   const [isPending, setIsPending] = useState(false);
@@ -67,14 +69,16 @@ export function ClientLoginForm({
   }, [companyLogoUrl]);
 
   useEffect(() => {
-    if (!authError || handledAuthError === authError) return;
+    if (!authNotice || handledAuthError === authNotice) return;
     const message =
-      authError === "CredentialsSignin"
-        ? t("client_login.errors.invalid_credentials")
-        : t("client_login.errors.something_went_wrong");
+      authCode === "too_many_attempts"
+        ? t("client_login.errors.too_many_attempts")
+        : authError === "CredentialsSignin"
+          ? t("client_login.errors.invalid_credentials")
+          : t("client_login.errors.something_went_wrong");
     toast({ title: message, variant: "destructive" });
-    setHandledAuthError(authError);
-  }, [authError, handledAuthError, t]);
+    setHandledAuthError(authNotice);
+  }, [authCode, authError, authNotice, handledAuthError, t]);
 
   const onSubmit = async (data: ClientLogin) => {
     setIsPending(true);
@@ -95,6 +99,7 @@ export function ClientLoginForm({
       if (result?.error) {
         const loginUrl = new URL(CLIENT_LOGIN_PATH, window.location.origin);
         loginUrl.searchParams.set("error", result.error);
+        if (result.code) loginUrl.searchParams.set("code", result.code);
         if (callbackUrl) loginUrl.searchParams.set("callbackUrl", callbackUrl);
         window.location.href = loginUrl.toString();
         return;

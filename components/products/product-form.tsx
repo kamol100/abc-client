@@ -13,6 +13,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<ProductRow> & { id: string };
+    /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const ProductForm: FC<Props> = ({
@@ -20,13 +23,17 @@ const ProductForm: FC<Props> = ({
     api = "/products",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     const { t } = useTranslation();
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "product.create_title" : "product.edit_title"}
-            trigger={<FormTrigger mode={mode} aria-label={t(mode === "create" ? "product.create_title" : "product.edit_title")} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} aria-label={t(mode === "create" ? "product.create_title" : "product.edit_title")} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 preventDuplicateSubmit

@@ -25,6 +25,12 @@ export type DeleteModalProps = {
   tooltipPlacement?: MyButtonProps["tooltipPlacement"];
   /** Show an optional "reason" field; its text is sent as `{ reason }` in the DELETE body. */
   withReason?: boolean;
+  /**
+   * Controlled: the dialog opens from elsewhere (e.g. a row action) and shows no
+   * button of its own. Leave both unset for the usual delete button.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const REASON_MAX_LENGTH = 500;
@@ -40,7 +46,10 @@ export function DeleteModal({
   tooltip,
   tooltipPlacement,
   withReason = false,
+  open,
+  onOpenChange,
 }: DeleteModalProps) {
+  const controlled = open !== undefined;
   const { t } = useTranslation();
   const reasonId = useId();
   const [reason, setReason] = useState("");
@@ -62,13 +71,15 @@ export function DeleteModal({
 
   return (
     <MyDialog
-      trigger={children ?? (
+      trigger={controlled ? undefined : children ?? (
         <MyButton action="delete" icon={true} tooltip={tooltip} tooltipPlacement={tooltipPlacement} />
       )}
+      open={open}
       size="sm"
       loading={isPending}
-      onOpenChange={(open) => {
-        if (!open) setReason("");
+      onOpenChange={(next) => {
+        if (!next) setReason("");
+        onOpenChange?.(next);
       }}
       footer={({ close, loading }) => (
         <>

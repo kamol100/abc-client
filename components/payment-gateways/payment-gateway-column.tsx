@@ -2,10 +2,11 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, CircleDashed } from "lucide-react";
+import { CheckCircle2, CircleDashed, Edit } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import { usePermissions } from "@/context/app-provider";
 import type { PaymentGatewayRow } from "./payment-gateway-type";
 import PaymentGatewayStatusToggle from "./payment-gateway-status-toggle";
@@ -115,6 +116,7 @@ function PaymentGatewayModeCell({ gateway }: { gateway: PaymentGatewayRow }) {
   );
 }
 
+/** A payment gateway row's actions (⚙ → Row actions on the payment gateways list). */
 function PaymentGatewayActionsCell({ gateway }: { gateway: PaymentGatewayRow }) {
   const { hasPermission } = usePermissions();
   const canEdit = hasPermission("payment-gateways.edit");
@@ -125,30 +127,37 @@ function PaymentGatewayActionsCell({ gateway }: { gateway: PaymentGatewayRow }) 
     return <span className="text-muted-foreground">—</span>;
   }
 
-  return (
-    <div className="flex items-center justify-end gap-2 mr-3">
-      {/* {canSetDefault && (
-        <PaymentGatewayDefaultAction
-          gatewayId={gateway.id}
-          isDefault={Boolean(gateway.is_default)}
-        />
-      )} */}
-      {canEdit && (
+  const actions: RowAction[] = [
+    // Set default stays off, as before:
+    // {canSetDefault && (
+    //   <PaymentGatewayDefaultAction
+    //     gatewayId={gateway.id}
+    //     isDefault={Boolean(gateway.is_default)}
+    //   />
+    // )}
+    {
+      key: "edit",
+      label: "payment_gateway.edit_title",
+      icon: Edit,
+      permitted: canEdit,
+      dialog: (state) => (
         <PaymentGatewayForm
           mode="edit"
           data={{ id: gateway.id }}
           api="payment-gateways"
           method="PUT"
+          {...state}
         />
-      )}
-      {canDelete && (
-        <DeleteModal
-          api_url={`/payment-gateways/${gateway.id}`}
-          keys="paymentGateways"
-          confirmMessage="payment_gateway.delete_confirmation"
-          buttonText="common.confirm_delete"
-        />
-      )}
-    </div>
-  );
+      ),
+    },
+    deleteRowAction({
+      api_url: `/payment-gateways/${gateway.id}`,
+      keys: "paymentGateways",
+      confirmMessage: "payment_gateway.delete_confirmation",
+      buttonText: "common.confirm_delete",
+      permitted: canDelete,
+    }),
+  ];
+
+  return <RowActions actions={actions} defaultStyle="icons" empty={null} className="mr-3" />;
 }

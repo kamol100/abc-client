@@ -46,4 +46,38 @@ describe("Client details cards", () => {
         const skeleton = renderWithQuery(<ClientViewSkeleton variant="overlay" />);
         expect(rowCounts(skeleton.container)).toEqual(expected);
     });
+
+    // বেসিক তথ্য কার্ডে ইমেইলের বদলে "তৈরি করেছেন" সারিতে স্টাফের নাম ও তৈরির সময় দেখায় কি না যাচাই করি।
+    it("Client details cards: the basic card shows who added the client and when, and no email row", () => {
+        const { container } = renderWithQuery(
+            <ClientBasicView
+                client={{ name: "Rahim", email: "rahim@example.test", created_by: { name: "Karim" }, created_at: "2026-11-12T12:44:04" }}
+            />,
+        );
+        const basic = container.querySelector('[data-client-info-card="basic"]');
+        const row = [...(basic?.querySelectorAll("[data-client-info-row]") ?? [])].find((item) =>
+            item.textContent?.includes("client.basic_view.created_by"),
+        );
+
+        expect(row?.textContent).toContain("Karim 12 Nov 2026, 12:44");
+        // Name and date are one line that is cut at the end, so a long name pushes the date out of view.
+        const line = row?.querySelectorAll("[data-truncated-text]");
+        expect(line).toHaveLength(1);
+        expect(line?.[0]?.textContent).toBe("Karim 12 Nov 2026, 12:44");
+        expect(basic?.textContent).not.toContain("common.email");
+        expect(basic?.textContent).not.toContain("rahim@example.test");
+    });
+
+    // কে তৈরি করেছে জানা না থাকলে সারিতে শুধু তৈরির সময় থাকে, আর কিছুই না থাকলে ড্যাশ দেখায় কি না যাচাই করি।
+    it("Client details cards: a client with no recorded creator shows only the time, or a dash when there is neither", () => {
+        const createdRow = (node: React.ReactElement) =>
+            [...renderWithQuery(node).container.querySelectorAll("[data-client-info-row]")].find((item) =>
+                item.textContent?.includes("client.basic_view.created_by"),
+            )?.textContent;
+
+        expect(createdRow(<ClientBasicView client={{ name: "Rahim", created_by: null, created_at: "2026-11-12T12:44:04" }} />)).toBe(
+            "client.basic_view.created_by12 Nov 2026, 12:44",
+        );
+        expect(createdRow(<ClientBasicView client={{ name: "Rahim", created_by: null }} />)).toBe("client.basic_view.created_by—");
+    });
 });

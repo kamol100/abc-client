@@ -22,6 +22,9 @@ type Props = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<TelegramRow> & { id: string };
+  /** Controlled (e.g. a row action opens it): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 function TelegramNotificationOptions({ platform }: { platform: boolean }) {
@@ -86,6 +89,8 @@ const TelegramForm: FC<Props> = ({
   api = "/telegram",
   method = "POST",
   data = undefined,
+  open,
+  onOpenChange,
 }) => {
   const fields = TelegramFormFieldSchema();
   const { profile } = useProfile();
@@ -95,7 +100,9 @@ const TelegramForm: FC<Props> = ({
     <MyDialog
       size="3xl"
       title={mode === "create" ? "telegram.create_title" : "telegram.edit_title"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={fields}

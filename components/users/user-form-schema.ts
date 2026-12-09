@@ -35,23 +35,25 @@ export const UserFormSchema = ({ mode = "create" }: Props): FieldConfig[] => {
             placeholder: "user.email.placeholder",
         },
         {
-            type: "text",
+            type: "password",
             label: {
                 labelText: "user.password.label",
                 mandatory: true,
             },
             name: "password",
             placeholder: "user.password.placeholder",
+            passwordPurpose: "new",
             permission: mode === "create",
         },
         {
-            type: "text",
+            type: "password",
             label: {
                 labelText: "user.confirm_password.label",
                 mandatory: true,
             },
             name: "confirm",
             placeholder: "user.confirm_password.placeholder",
+            passwordPurpose: "confirm",
             permission: mode === "create",
         },
         {

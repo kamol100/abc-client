@@ -4,9 +4,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ImportIcon, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import { MikrotikSyncRow } from "@/components/mikrotik-sync/mikrotik-sync-type";
-import MyButton from "@/components/my-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePermissions } from "@/context/app-provider";
 import { cellIndex } from "@/lib/helper/helper";
@@ -222,43 +222,43 @@ export function useMikrotikSyncColumns({
           Boolean(syncRow.client_in_app) &&
           syncRow.syncd_status !== "imported";
 
-        if (!canImport && !canResolve && !canDeleteImported && !canDeleteAppOnly) return null;
+        const canDelete = hasPermission("mikrotik-sync.delete");
 
         return (
-          <div className="mr-3 flex items-end justify-end gap-2">
-            {canImport && (
-              <MyButton
-                action="edit"
-                url={`/mikrotik-sync/import/${syncRow.id}`}
-              >
-                <ImportIcon className="h-4 w-4" />
-              </MyButton>
-            )}
-            {canResolve && (
-              <MyButton
-                variant="outline"
-                size="sm"
-                onClick={() => onIndividualSync(syncRow.id)}
-                loading={syncingId === syncRow.id}
-                className="h-8 w-8 p-0 hover:bg-primary hover:text-primary-foreground"
-              >
-                <RefreshCw className="h-4 w-4" />
-                <span className="sr-only">{t("mikrotik_sync.actions.individual_sync")}</span>
-              </MyButton>
-            )}
-            {(canDeleteImported || canDeleteAppOnly) && (
-              <DeleteModal
-                api_url={`/mikrotik-sync/${syncRow.id}`}
-                keys="mikrotik-sync"
-                confirmMessage={
-                  canDeleteAppOnly
-                    ? "mikrotik_sync.messages.delete_client_confirmation"
-                    : "mikrotik_sync.messages.delete_confirmation"
-                }
-                buttonText="common.confirm_delete"
-              />
-            )}
-          </div>
+          <RowActions
+            defaultStyle="icons"
+            className="mr-3"
+            empty={null}
+            actions={[
+              {
+                key: "import",
+                label: "mikrotik_sync.actions.import",
+                icon: ImportIcon,
+                permitted: hasPermission("mikrotik-sync.show"),
+                visible: canImport,
+                href: `/mikrotik-sync/import/${syncRow.id}`,
+              },
+              {
+                key: "individual_sync",
+                label: "mikrotik_sync.actions.individual_sync",
+                icon: RefreshCw,
+                permitted: hasPermission("mikrotik-sync.individual-sync"),
+                visible: canResolve,
+                loading: syncingId === syncRow.id,
+                onSelect: () => onIndividualSync(syncRow.id),
+              },
+              deleteRowAction({
+                permitted: canDelete,
+                visible: canDeleteImported || canDeleteAppOnly,
+                api_url: `/mikrotik-sync/${syncRow.id}`,
+                keys: "mikrotik-sync",
+                confirmMessage: canDeleteAppOnly
+                  ? "mikrotik_sync.messages.delete_client_confirmation"
+                  : "mikrotik_sync.messages.delete_confirmation",
+                buttonText: "common.confirm_delete",
+              }),
+            ]}
+          />
         );
       },
     },

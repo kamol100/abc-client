@@ -26,6 +26,8 @@ export type SmsGatewayStatus = {
   billing_mode: "wallet" | "provider" | null;
   platform_rate: number | null;
   wallet_required: boolean | null;
+  /** ISPTIK allows this account its own gateway (or it already sends through one). */
+  private_allowed?: boolean;
 };
 
 export function isSmsSendingSetting(key: string): boolean {

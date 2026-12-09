@@ -46,6 +46,7 @@ const ClientPackageTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    page: "client_packages",
     features: {
       columns: true,
       add: canCreate ? FormComponent : undefined,

@@ -54,6 +54,14 @@ export function CompanyProfile({ profile }: CompanyProfileProps) {
   const canAccessSettings = hasPermission("company-settings.access");
   // The first settings page this user may open; no link when there is none.
   const settingsHref = firstSettingsPath(hasPermission);
+  // A reseller's staff open the reseller's profile: the company's is not theirs to read or change.
+  const resellerUuid = profile.reseller?.uuid;
+  const organizationHref = resellerUuid
+    ? `/reseller-profile/${resellerUuid}`
+    : `/company-profile/${profile.company?.uuid}`;
+  const organizationLabel = resellerUuid
+    ? t("user_profile.reseller_profile")
+    : t("user_profile.company_profile");
 
   return (
     <>
@@ -100,11 +108,11 @@ export function CompanyProfile({ profile }: CompanyProfileProps) {
           {canAccessSettings && (
             <DropdownMenuItem asChild>
               <Link
-                href={`/company-profile/${profile?.company?.uuid}`}
+                href={organizationHref}
                 className="flex items-center gap-2"
               >
                 <FolderOpen className="h-4 w-4" />
-                {t("user_profile.company_profile")}
+                {organizationLabel}
               </Link>
             </DropdownMenuItem>
           )}

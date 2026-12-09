@@ -12,6 +12,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<InvoiceTypeRow> & { id: number };
+    /** Controlled (e.g. a table row action): no trigger button of its own. Omit for the usual edit button. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const InvoiceTypeForm: FC<Props> = ({
@@ -19,12 +22,16 @@ const InvoiceTypeForm: FC<Props> = ({
     api = "/invoice-types",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "invoice_type.create_title" : "invoice_type.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={InvoiceTypeFormFieldSchema()}

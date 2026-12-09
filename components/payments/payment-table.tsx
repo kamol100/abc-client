@@ -88,7 +88,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
         page: "payments",
         features: {
             columns: true,
-            filter: { filter: PaymentFilterSchema(canViewAllPayments) },
+            filter: { filter: PaymentFilterSchema(canViewAllPayments, !profile?.reseller) },
         },
     } : false;
 
@@ -102,6 +102,8 @@ const PaymentTable: FC<PaymentTableProps> = ({
                 data={payments}
                 setFilter={setFilter}
                 toolbar={toolbar}
+                // Without the toolbar (client view tab) the row actions still follow the payments list's setting.
+                rowActionsPage="payments"
                 columns={PaymentColumns}
                 pagination={pagination}
                 setCurrentPage={setCurrentPage}

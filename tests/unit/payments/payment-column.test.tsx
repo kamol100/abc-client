@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PaymentColumns } from "@/components/payments/payment-column";
@@ -63,13 +64,13 @@ const clientColumn = PaymentColumns.find(
     (column) => "accessorKey" in column && column.accessorKey === "client.name",
 );
 
-const renderClientCell = (client: PaymentRow["client"]) => {
+const renderClientCell = (client: PaymentRow["client"], billTo?: PaymentRow["bill_to"]) => {
     const cell = clientColumn?.cell;
 
     expect(typeof cell).toBe("function");
     if (typeof cell !== "function") return;
 
-    return render(cell({ row: { original: { client } } } as never) as ReactElement, { wrapper: QueryWrapper });
+    return render(cell({ row: { original: { client, bill_to: billTo } } } as never) as ReactElement, { wrapper: QueryWrapper });
 };
 
 describe("payment client column", () => {
@@ -117,6 +118,27 @@ describe("payment client column", () => {
         expect(view?.getByText("Kamal")).toBeInTheDocument();
     });
 
+    // রিসেলারের ওয়ালেট রিচার্জে ক্লায়েন্ট থাকে না; তখন ক্লায়েন্ট কলামে রিসেলারের নাম ও "Reseller" লেখা দেখায় কি না যাচাই করি।
+    it("Payment column: shows the reseller name, marked as a reseller, when a reseller paid", () => {
+        permissions.allowed = true;
+
+        const view = renderClientCell(null, { type: "reseller", id: "reseller-uuid", name: "North Net" });
+
+        expect(view?.getByText("North Net")).toBeInTheDocument();
+        expect(view?.getByText("payment.reseller.label")).toBeInTheDocument();
+        expect(view?.queryByRole("link")).not.toBeInTheDocument();
+    });
+
+    // ক্লায়েন্টের পেমেন্টে আগের মতোই ক্লায়েন্টের নাম দেখায়, রিসেলারের চিহ্ন দেখায় না কি না যাচাই করি।
+    it("Payment column: keeps the client name and no reseller mark when a client paid", () => {
+        permissions.allowed = true;
+
+        const view = renderClientCell({ id: 12, uuid: "client-uuid", name: "Kamal" }, null);
+
+        expect(view?.getByRole("link", { name: "Kamal" })).toBeInTheDocument();
+        expect(view?.queryByText("payment.reseller.label")).not.toBeInTheDocument();
+    });
+
     // পেমেন্টের তালিকা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows a dash when the payment has no client»।
     it("Payment column: shows a dash when the payment has no client", () => {
         permissions.allowed = true;
@@ -139,9 +161,14 @@ const renderActionsCell = (payment: Partial<PaymentRow>) => {
     return render(cell({ row: { original: { id: "pay-uuid", amount: 500, ...payment } } } as never) as ReactElement);
 };
 
+/** The confirmation is mounted when the row's Delete action is clicked. */
+const openDelete = async () => {
+    await userEvent.click(screen.getByRole("button", { name: /delete/i }));
+};
+
 describe("payment delete action", () => {
     // পেমেন্টের সাথে fund লেনদেন যুক্ত থাকলে মোছার বোতাম যুক্ত এন্ট্রির তালিকাসহ নিশ্চিতকরণ খোলে এবং fund লেনদেনের আইডি পায় কি না যাচাই করি।
-    it("Payment delete: uses the linked-entries confirmation with the fund transaction ID when the payment has one", () => {
+    it("Payment delete: uses the linked-entries confirmation with the fund transaction ID when the payment has one", async () => {
         const view = renderActionsCell({
             linked: {
                 source: null,
@@ -155,17 +182,19 @@ describe("payment delete action", () => {
             },
         });
 
-        const modal = view?.getByTestId("chain-delete");
+        await openDelete();
+        const modal = await view?.findByTestId("chain-delete");
         expect(modal).toHaveTextContent("/payments/pay-uuid FT-0007");
         expect(modal).toHaveAttribute("data-description", "payment.chain_delete_description");
         expect(view?.queryByTestId("plain-delete")).not.toBeInTheDocument();
     });
 
     // API যুক্ত এন্ট্রির তথ্য না পাঠালে আগের সাধারণ মোছার নিশ্চিতকরণই দেখায় কি না যাচাই করি।
-    it("Payment delete: keeps the plain confirmation when the API sends no linked entries", () => {
+    it("Payment delete: keeps the plain confirmation when the API sends no linked entries", async () => {
         const view = renderActionsCell({ linked: null });
 
-        expect(view?.getByTestId("plain-delete")).toHaveTextContent("/payments/pay-uuid");
+        await openDelete();
+        expect(await view?.findByTestId("plain-delete")).toHaveTextContent("/payments/pay-uuid");
         expect(view?.queryByTestId("chain-delete")).not.toBeInTheDocument();
     });
 });

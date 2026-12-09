@@ -19,6 +19,7 @@ export default function FeatureTable() {
 
   const toolbar: DataTableToolbarConfig = {
     title: t("subscription.feature.title"),
+    page: "subscription_features",
     features: {
       add: hasPermission("features.create") ? FeatureForm : undefined,
     },

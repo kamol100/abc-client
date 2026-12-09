@@ -21,8 +21,13 @@ vi.mock("react-i18next", () => ({
     useTranslation: () => ({ t: translate }),
 }));
 
+const mutationUrl = vi.hoisted(() => ({ current: "" }));
+
 vi.mock("@/hooks/use-api-mutation", () => ({
-    default: () => ({ mutateAsync: deleteItem, isPending: false }),
+    default: (options: { url: string }) => {
+        mutationUrl.current = options.url;
+        return { mutateAsync: deleteItem, isPending: false };
+    },
 }));
 
 const billPayment = LinkedPaymentChainSchema.parse({
@@ -81,5 +86,53 @@ describe("ChainDeleteModal for a payment", () => {
         await user.click(confirmDelete);
 
         expect(deleteItem).toHaveBeenCalledTimes(1);
+    });
+});
+
+const clientRecharge = LinkedPaymentChainSchema.parse({
+    source: "reseller_wallet",
+    amount: 500,
+    payment: "PAY-12",
+    invoice: "INV-12",
+    invoice_deleted: false,
+    wallet: true,
+    client_extension_days: 15,
+});
+
+describe("ChainDeleteModal for a reseller's client recharge", () => {
+    // রিসেলারের ক্লায়েন্ট রিচার্জের পেমেন্ট মোছার সময় "Client will be inactive" চেকবক্স টিক দেওয়া অবস্থায় দেখায় এবং মোছার অনুরোধে ক্লায়েন্ট বন্ধ করার নির্দেশ যায় কি না যাচাই করি।
+    it("Client recharge delete confirmation: shows \"Client will be inactive\" ticked and asks the API to deactivate the client", async () => {
+        const user = userEvent.setup();
+        render(<ChainDeleteModal api_url="/payments/pay-uuid" linked={clientRecharge} />);
+
+        await user.click(screen.getByRole("button"));
+
+        expect(screen.getByRole("checkbox", { name: "Client will be inactive" })).toHaveAttribute("data-state", "checked");
+        expect(screen.getByText(/^This recharge gave the client 15 days\./)).toBeInTheDocument();
+        expect(mutationUrl.current).toBe("/payments/pay-uuid?deactivate_client=1");
+    });
+
+    // চেকবক্সের টিক তুলে দিলে ক্লায়েন্ট চালু থাকার বার্তা দেখায় এবং মোছার অনুরোধে ক্লায়েন্ট চালু রাখার নির্দেশ যায় কি না যাচাই করি।
+    it("Client recharge delete confirmation - unticked: says the client keeps running and asks the API to keep it active", async () => {
+        const user = userEvent.setup();
+        render(<ChainDeleteModal api_url="/payments/pay-uuid" linked={clientRecharge} />);
+
+        await user.click(screen.getByRole("button"));
+        await user.click(screen.getByRole("checkbox", { name: "Client will be inactive" }));
+
+        expect(screen.getByRole("checkbox", { name: "Client will be inactive" })).toHaveAttribute("data-state", "unchecked");
+        expect(screen.getByText(/the client keeps running with the 15 days of this recharge/)).toBeInTheDocument();
+        expect(mutationUrl.current).toBe("/payments/pay-uuid?deactivate_client=0");
+    });
+
+    // সাধারণ বিল পেমেন্ট মোছার নিশ্চিতকরণে এই চেকবক্স দেখায় না এবং মোছার ঠিকানায় বাড়তি কিছু যোগ হয় না কি না যাচাই করি।
+    it("Ordinary payment delete confirmation: has no \"Client will be inactive\" choice and sends the plain delete", async () => {
+        const user = userEvent.setup();
+        render(<ChainDeleteModal api_url="/payments/pay-uuid" linked={billPayment} />);
+
+        await user.click(screen.getByRole("button"));
+
+        expect(screen.queryByRole("checkbox", { name: "Client will be inactive" })).not.toBeInTheDocument();
+        expect(mutationUrl.current).toBe("/payments/pay-uuid");
     });
 });

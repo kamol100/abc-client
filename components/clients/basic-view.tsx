@@ -17,6 +17,7 @@ import ClientSmsStatus from "@/components/clients/client-sms-status";
 import ClientWhatsAppLink from "@/components/clients/client-whatsapp-link";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
 import ClientRouterInfo, { ClientConnectionStatus } from "@/components/clients/client-router-info";
+import { formatDateTime } from "@/components/monitoring/monitoring-format";
 import { formatMoney } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,9 @@ type ClientDetail = ClientRow & {
     } | null;
     billing_type?: string | null;
     invoice_day?: string | null;
+    /** The staff login that added the client; null when it was never recorded. */
+    created_by?: { name?: string | null } | null;
+    created_at?: string | null;
 };
 
 interface Props {
@@ -79,6 +83,8 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
         loading || summaryOnly ? <ClientInfoValuePlaceholder /> : content;
 
     const balance = client?.wallet?.balance ?? 0;
+    const createdBy = client?.created_by?.name?.trim() || null;
+    const createdAt = client?.created_at ? formatDateTime(client.created_at) : null;
     const packagePrice = client?.package && "price" in client.package ? client.package.price : undefined;
 
     return (
@@ -125,7 +131,22 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                 <ClientInfoRow label={t("common.password")}>{detailValue(text(client?.pppoe_password))}</ClientInfoRow>
                 <ClientInfoRow label={t("client.zone.label")}>{value(text(client?.zone?.name))}</ClientInfoRow>
                 <ClientInfoRow label={t("client.basic_view.address")}>{value(text(client?.current_address))}</ClientInfoRow>
-                <ClientInfoRow label={t("common.email")}>{value(text(client?.email))}</ClientInfoRow>
+                <ClientInfoRow label={t("client.basic_view.created_by")}>
+                    {detailValue(
+                        createdBy || createdAt ? (
+                            // One line: the name, then the date; cut at the end of the date, whole in a tooltip.
+                            <TruncatedText text={[createdBy, createdAt].filter(Boolean).join(" ")}>
+                                {createdBy}
+                                {createdBy && createdAt && " "}
+                                {createdAt && (
+                                    <span className="font-normal tabular-nums text-muted-foreground">{createdAt}</span>
+                                )}
+                            </TruncatedText>
+                        ) : (
+                            <ClientInfoEmpty />
+                        ),
+                    )}
+                </ClientInfoRow>
                 <ClientInfoRow label={t("client.basic_view.balance")}>
                     {detailValue(
                         <span className="tabular-nums">

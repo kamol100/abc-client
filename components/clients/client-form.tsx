@@ -2,7 +2,13 @@
 
 import { FieldValues } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { FC } from "react";
+import dynamic from "next/dynamic";
+import { FC, useState } from "react";
+import {
+  CLIENT_LINK_PERMISSION,
+  phoneHoldersOf,
+  type PhoneHolder,
+} from "@/components/clients/linked/client-linked-type";
 import AccordionFormBuilder from "@/components/form-wrapper/accordion-form-builder";
 import ClientImageFields from "@/components/clients/client-image-fields";
 import ClientFormFieldSchema from "@/components/clients/client-form-schema";
@@ -20,7 +26,17 @@ type Props = {
   onClose?: () => void;
 };
 
+const ClientPhoneLinkDialog = dynamic(() => import("@/components/clients/linked/client-phone-link-dialog"), {
+  ssr: false,
+});
+
 const CLIENT_IMAGE_KEYS = ["photo", "nid_front", "nid_back"] as const;
+
+/**
+ * A save the API refused because the phone number belongs to a client the new one can be linked
+ * to: who has the number, and the form's own way to send the same save again.
+ */
+type PhoneLinkOffer = { holders: PhoneHolder[]; resubmit: (extraPayload: Record<string, unknown>) => void };
 
 function omitClientImages(values: FieldValues): FieldValues {
   const payload = { ...values };
@@ -53,6 +69,10 @@ const ClientForm: FC<Props> = ({
     enabled: mode === "create",
   });
   const nextSid = nextSidResponse?.data?.sid ?? undefined;
+  const canLink = hasPermission(CLIENT_LINK_PERMISSION);
+  // The offer stays while its dialog closes, so the dialog does not empty on the way out.
+  const [linkOffer, setLinkOffer] = useState<PhoneLinkOffer | null>(null);
+  const [linkOfferOpen, setLinkOfferOpen] = useState(false);
 
   if (denied) {
     return (
@@ -86,6 +106,15 @@ const ClientForm: FC<Props> = ({
       onSuccess={() => {
         if (mode === "create" && nextSid !== undefined) updateSettings({ client_next_id: nextSid + 1 });
       }}
+      // A phone number that belongs to a customer of the same owner: instead of the error, the
+      // form offers to save this client as another connection of that customer.
+      ignoreSubmitError={(error) => canLink && phoneHoldersOf(error).length > 0}
+      onSubmitError={(error, _payload, { resubmit }) => {
+        const holders = canLink ? phoneHoldersOf(error) : [];
+        if (holders.length === 0) return;
+        setLinkOffer({ holders, resubmit });
+        setLinkOfferOpen(true);
+      }}
       sectionSlots={{
         client_images: <ClientImageFields />,
       }}
@@ -93,7 +122,28 @@ const ClientForm: FC<Props> = ({
     />
   );
 
-  if (!showNotRechargedNotice) return form;
+  const linkDialog = linkOffer && (
+    <ClientPhoneLinkDialog
+      open={linkOfferOpen}
+      holders={linkOffer.holders}
+      onCancel={() => setLinkOfferOpen(false)}
+      // The same save again, as another connection of the customer that has the number. The
+      // form saves it the way it saves any client; a second refusal comes back here.
+      onConfirm={(holderId) => {
+        setLinkOfferOpen(false);
+        linkOffer.resubmit({ link_client: holderId });
+      }}
+    />
+  );
+
+  if (!showNotRechargedNotice) {
+    return (
+      <>
+        {form}
+        {linkDialog}
+      </>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -104,6 +154,7 @@ const ClientForm: FC<Props> = ({
         {t("client.reseller_create_notice")}
       </p>
       {form}
+      {linkDialog}
     </div>
   );
 };

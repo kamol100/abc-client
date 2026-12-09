@@ -3,15 +3,15 @@ import InputField from "@/components/form/input-field";
 import { defineField } from "@/components/form-builder/fields/define-field";
 import type { TextFieldConfig } from "@/components/form-builder/types";
 
-type InputConfig = TextFieldConfig & { type: "text" | "email" | "number" | "tel" };
+type InputConfig = TextFieldConfig & { type: "text" | "email" | "number" | "tel" | "time" };
 
 /**
- * One-line inputs: text, email, number, and tel (a Bangladeshi mobile number; the
- * input itself removes a typed +88 on blur). In a filter they get a clear button
- * once they hold a value.
+ * One-line inputs: text, email, number, tel (a Bangladeshi mobile number; the
+ * input itself removes a typed +88 on blur), and time (a time of day, "HH:mm"). In a
+ * filter they get a clear button once they hold a value.
  */
 export const textField = defineField<InputConfig>({
-    types: ["text", "email", "number", "tel"],
+    types: ["text", "email", "number", "tel", "time"],
     isTextInput: true,
     render: ({ field, name }) => (
         <InputField

@@ -1,12 +1,12 @@
 "use client";
 import { LogOut } from "lucide-react";
-import { adminLogout } from "@/lib/actions";
+import { signOutStaff } from "@/lib/auth/staff-sign-out";
 import { useTranslation } from "react-i18next";
 export default function Logout() {
   const { t } = useTranslation();
   const handleLogout = async () => {
     const loginUrl = new URL("/admin", window.location.origin).toString();
-    await adminLogout();
+    await signOutStaff();
     window.location.assign(loginUrl);
   };
 

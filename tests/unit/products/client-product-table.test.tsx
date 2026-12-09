@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ClientProductTable from "@/components/products/client-product-table";
 
@@ -91,15 +91,18 @@ describe("PRODUCTS-004 client products section", () => {
         expect(screen.getByText("PRO7")).toBeTruthy();
         expect(screen.getByText("INV-0042")).toBeTruthy();
         expect(screen.getByText("Rafi")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "common.delete" })).toBeNull();
         expect(screen.queryByTestId("delete")).toBeNull();
     });
 
     // পণ্য ও স্টকের হিসাব যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows delete for staff who can delete stock-outs»।
-    it("Client product table: shows delete for staff who can delete stock-outs", () => {
+    it("Client product table: shows delete for staff who can delete stock-outs", async () => {
         state.granted = ["products-out.report", "products-out.delete"];
         render(<ClientProductTable clientUuid={clientUuid} />);
 
-        expect(screen.getByTestId("delete").dataset.url).toBe("/products-out/019aac07-0000-7000-8000-000000000020");
+        // The delete dialog is mounted when its row action is clicked.
+        fireEvent.click(screen.getByRole("button", { name: "common.delete" }));
+        expect((await screen.findByTestId("delete")).dataset.url).toBe("/products-out/019aac07-0000-7000-8000-000000000020");
     });
 
     // পণ্য ও স্টকের হিসাব যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «renders nothing and does not fetch without products-out.report»।

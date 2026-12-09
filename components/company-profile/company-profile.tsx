@@ -20,10 +20,14 @@ type CompanyProfileClientProps = {
 const CompanyProfileClient: FC<CompanyProfileClientProps> = ({
   companyId,
   resellerId,
-  isReseller = false,
+  isReseller: resellerRoute = false,
 }) => {
   const { t } = useTranslation();
   const { profile } = useProfile();
+  // A reseller's staff own the reseller's profile only. Whatever the route says, they never
+  // read or change the company's: the company profile URL shows them their own reseller's.
+  const ownResellerUuid = profile?.reseller?.uuid;
+  const isReseller = resellerRoute || Boolean(ownResellerUuid);
   const { hasPermission } = usePermissions();
   const { subscription } = useSubscription();
 
@@ -32,7 +36,7 @@ const CompanyProfileClient: FC<CompanyProfileClientProps> = ({
 
   // Route param takes priority; when absent, use the authenticated profile context.
   const resolvedProfileId = isReseller
-    ? resellerId ?? profile?.reseller?.uuid ?? ""
+    ? (resellerRoute ? resellerId : undefined) ?? ownResellerUuid ?? ""
     : companyId ?? profile?.company?.uuid ?? "";
 
   const profileEndpoint = isReseller
@@ -192,14 +196,12 @@ const CompanyProfileClient: FC<CompanyProfileClientProps> = ({
             <span className="text-sm">{company.phone || "-"}</span>
           </div>
 
-          {!isReseller && (
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
-              <span className="text-sm font-medium sm:w-40">
-                {t("company_profile.support_phone.label")}
-              </span>
-              <span className="text-sm">{company.support_phone || "-"}</span>
-            </div>
-          )}
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
+            <span className="text-sm font-medium sm:w-40">
+              {t("company_profile.support_phone.label")}
+            </span>
+            <span className="text-sm">{company.support_phone || "-"}</span>
+          </div>
 
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
             <span className="text-sm font-medium sm:w-40">

@@ -14,6 +14,9 @@ type Props = {
   api?: string;
   method?: "GET" | "POST" | "PUT";
   data?: Partial<ClientPackageRow> & { id?: number };
+  /** Controlled (e.g. from a row action): no trigger button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const ClientPackageForm: FC<Props> = ({
@@ -21,6 +24,8 @@ const ClientPackageForm: FC<Props> = ({
   api = "/packages",
   method = "POST",
   data = undefined,
+  open,
+  onOpenChange,
 }) => {
   const { profile } = useProfile();
   const lockExceptPrice = mode === "edit" && !!profile?.reseller;
@@ -41,7 +46,9 @@ const ClientPackageForm: FC<Props> = ({
     <MyDialog
       size="xl"
       title={mode === "create" ? "package.create_title_client" : "package.edit_title"}
-      trigger={<FormTrigger mode={mode} />}
+      trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
     >
       <FormBuilder
         formSchema={ClientPackageFormFieldSchema({ lockExceptPrice })}

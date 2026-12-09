@@ -5,7 +5,9 @@ import { CalendarIcon, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { enUS, bn } from "react-day-picker/locale";
 import { MyButton } from "@/components/my-button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { usePortalLayer } from "@/components/controls/portal-layer";
 import { parseLanguage } from "@/lib/i18n/languages";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +51,7 @@ export function DatePopover({
     children,
 }: DatePopoverProps) {
     const { t } = useTranslation();
+    const layer = usePortalLayer();
 
     return (
         <div className="relative w-full">
@@ -74,9 +77,19 @@ export function DatePopover({
                         </span>
                     </MyButton>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                    {children}
-                </PopoverContent>
+                {/* The ui PopoverContent, with the portal target of the region it opens in (see PortalLayerProvider). */}
+                <PopoverPrimitive.Portal container={layer?.container ?? undefined}>
+                    <PopoverPrimitive.Content
+                        align="start"
+                        sideOffset={4}
+                        className={cn(
+                            "z-50 w-auto rounded-md border bg-popover p-0 text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+                            layer?.className
+                        )}
+                    >
+                        {children}
+                    </PopoverPrimitive.Content>
+                </PopoverPrimitive.Portal>
             </Popover>
             {showClear && (
                 <button

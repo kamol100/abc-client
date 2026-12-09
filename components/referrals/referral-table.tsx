@@ -17,6 +17,8 @@ import { ReferralEnrollmentForm } from "@/components/referrals/referral-seller-f
 import { referralMoney } from "@/components/referrals/referral-amount";
 import { referralStatuses, type ReferralList, type ReferralSeller, type ReferralTotals } from "@/components/referrals/referral-type";
 import { usePermissions } from "@/context/app-provider";
+import { SettingsButton } from "@/components/settings/ui/settings-button";
+import { listSettingsSection } from "@/components/data-table/toolbar/list-pages";
 import useApiQuery, { type PaginatedApiResponse } from "@/hooks/use-api-query";
 import { copyTextToClipboard } from "@/lib/helper/helper";
 
@@ -78,6 +80,8 @@ export default function ReferralTable({ platform = false }: { platform?: boolean
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const endpoint = platform ? "platform-referrals" : "referrals";
+  // The list page behind ⚙ → Row actions.
+  const listPage = platform ? "platform_referrals" : "referrals";
   const allowed = hasPermission(`${endpoint}.access`);
   const [status, setStatus] = useState<string | null>(null);
   const params = useMemo(() => status ? { status } : undefined, [status]);
@@ -121,13 +125,15 @@ export default function ReferralTable({ platform = false }: { platform?: boolean
             </div>
             {canAdd && <ReferralCaptureForm assisted={platform} />}
             {query.isLoading && addPermission && <Skeleton className="h-8 w-28" />}
+            <SettingsButton section={listSettingsSection(listPage)} />
           </div>
         </div>
         {query.isError && <ReferralQueryError retry={() => void query.refetch()} />}
         {(!query.isError || result) && (
           <DataTable columns={columns} data={result?.data ?? []} toolbar={false}
             pagination={result?.pagination} setCurrentPage={query.setCurrentPage}
-            isLoading={query.isLoading} isFetching={query.isFetching} queryKey={endpoint} />
+            isLoading={query.isLoading} isFetching={query.isFetching} queryKey={endpoint}
+            rowActionsPage={listPage} />
         )}
       </Card>
     </section>
@@ -152,13 +158,15 @@ export function ReferralSellerTable() {
             <MyButton url="/platform-referrals" variant="outline" icon={false} title="referral.platform_title" />
           )}
           {hasPermission("platform-referral-sellers.create") && <ReferralEnrollmentForm />}
+          <SettingsButton section={listSettingsSection("referral_sellers")} />
         </div>
       </header>
       {query.isError && <ReferralQueryError retry={() => void query.refetch()} />}
       {(!query.isError || query.data) && (
         <DataTable columns={referralSellerColumns} data={query.data?.data.data ?? []} toolbar={false}
           pagination={query.data?.data.pagination} setCurrentPage={query.setCurrentPage}
-          isLoading={query.isLoading} isFetching={query.isFetching} queryKey={endpoint} />
+          isLoading={query.isLoading} isFetching={query.isFetching} queryKey={endpoint}
+          rowActionsPage="referral_sellers" />
       )}
     </section>
   );

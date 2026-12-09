@@ -2,7 +2,9 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../data-table/data-table-column-header";
-import { DeleteModal } from "../delete-modal";
+import { Edit } from "lucide-react";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import SubjectForm from "./subject-form";
 import { SubjectRow } from "./subject-type";
 
@@ -27,24 +29,31 @@ export const SubjectColumns: ColumnDef<SubjectRow>[] = [
                 title="common.actions"
             />
         ),
-        cell: ({ row }) => {
-            const subject = row.original;
-            return (
-                <div className="flex items-end justify-end gap-2 mr-3">
-                    <SubjectForm
-                        mode="edit"
-                        data={{ id: subject.id }}
-                        api="/subjects"
-                        method="PUT"
-                    />
-                    <DeleteModal
-                        api_url={`/subjects/${subject.id}`}
-                        keys="subjects"
-                        confirmMessage="subject.delete_confirmation"
-                        buttonText="common.confirm_delete"
-                    />
-                </div>
-            );
-        },
+        cell: ({ row }) => <SubjectRowActions subject={row.original} />,
     },
 ];
+
+function SubjectRowActions({ subject }: { subject: SubjectRow }) {
+    return (
+        <RowActions
+            defaultStyle="icons"
+            className="mr-3"
+            actions={[
+                {
+                    key: "edit",
+                    label: "subject.edit_title",
+                    icon: Edit,
+                    dialog: (state) => (
+                        <SubjectForm mode="edit" data={{ id: subject.id }} api="/subjects" method="PUT" {...state} />
+                    ),
+                },
+                deleteRowAction({
+                    api_url: `/subjects/${subject.id}`,
+                    keys: "subjects",
+                    confirmMessage: "subject.delete_confirmation",
+                    buttonText: "common.confirm_delete",
+                }),
+            ]}
+        />
+    );
+}

@@ -2,6 +2,7 @@
 
 import type { SettingOption } from "@/components/settings/registry/define";
 import { FILTER_POSITIONS } from "@/components/data-table/toolbar/list-pages";
+import { ROW_ACTIONS_STYLES } from "@/components/data-table/row-actions/row-actions-style";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -34,6 +35,16 @@ export const SMS_SCHEDULE_OPTIONS: SettingOption[] = range(7, 20)
 /** Only SMS today; voice reminders use their own switch. */
 export const REMINDER_CHANNEL_OPTIONS: SettingOption[] = [
   { value: "sms", label: "settings.options.reminder_channel_sms" },
+];
+
+/**
+ * Which bill SMS the linked connections of one customer (same phone number) get as one message.
+ * Same values as the API's CombinedSms::MODES.
+ */
+export const SMS_LINKED_CONNECTIONS_OPTIONS: SettingOption[] = [
+  { value: "separate", label: "settings.options.sms_linked_separate" },
+  { value: "bills", label: "settings.options.sms_linked_bills" },
+  { value: "all", label: "settings.options.sms_linked_all" },
 ];
 
 /** 1 … 15 days before the payment deadline. */
@@ -70,4 +81,10 @@ export function toNotificationBellLimit(raw: unknown): number {
 export const FILTER_POSITION_OPTIONS: SettingOption[] = FILTER_POSITIONS.map((position) => ({
   value: position,
   label: `settings.options.filter_position_${position}`,
+}));
+
+/** How a list page shows each row's actions. */
+export const ROW_ACTIONS_OPTIONS: SettingOption[] = ROW_ACTIONS_STYLES.map((style) => ({
+  value: style,
+  label: `settings.options.row_actions_${style}`,
 }));

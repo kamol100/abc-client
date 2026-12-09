@@ -12,6 +12,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<TjBoxRow> & { id: number };
+    /** Controlled (e.g. from a row action): no trigger button of its own. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const TjBoxForm: FC<Props> = ({
@@ -19,12 +22,16 @@ const TjBoxForm: FC<Props> = ({
     api = "/tj-boxes",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     return (
         <MyDialog
             size="xl"
             title={mode === "create" ? "tj_box.create_title" : "tj_box.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={TjBoxFormFieldSchema()}

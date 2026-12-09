@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import BkashPaymentReportsChips, { bkashStatusChips } from "@/components/bkash-payments/bkash-payment-reports";
 import { BkashPaymentColumns } from "@/components/bkash-payments/bkash-payment-column";
@@ -17,7 +18,7 @@ vi.mock("@/components/delete-modal", () => ({
 }));
 
 vi.mock("@/components/bkash-payments/bkash-payment-retry", () => ({
-  BkashPaymentRetry: () => <button type="button">retry</button>,
+  useBkashPaymentRetry: () => ({ retry: vi.fn(), isPending: false }),
 }));
 
 const reports = BkashPaymentReportsSchema.parse({ recorded: 170, expired: 30, failed: 0 });
@@ -57,12 +58,14 @@ describe("bKash payment list", () => {
   });
 
   // মেয়াদ শেষ হওয়া পেমেন্টেই কেবল মোছার বোতাম আসে, তাও অনুমতি থাকলে, কিনা যাচাই করি।
-  it("bKash payment row: shows the delete button only for an expired payment and only with the delete permission", () => {
+  it("bKash payment row: shows the delete button only for an expired payment and only with the delete permission", async () => {
     expect(canDeleteBkashPayment({ status: "expired" })).toBe(true);
     expect(canDeleteBkashPayment({ status: "recorded" })).toBe(false);
 
     const expired = actionsCell(true, "expired");
-    expect(screen.getByRole("button", { name: /delete \/bkash-payments\// })).toBeInTheDocument();
+    // The confirmation is mounted when the row's Delete action is clicked.
+    await userEvent.click(screen.getByRole("button", { name: "common.delete" }));
+    expect(await screen.findByRole("button", { name: /delete \/bkash-payments\// })).toBeInTheDocument();
     expired.unmount();
 
     const recorded = actionsCell(true, "recorded");

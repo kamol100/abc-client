@@ -35,6 +35,7 @@ const UnitTypeTable: FC = () => {
         : t("unit_type.title_plural");
 
     const toolbar: DataTableToolbarConfig = {
+        page: "unit_types",
         title: toolbarTitle,
         features: {
             columns: true,

@@ -1,7 +1,7 @@
 "use client";
 
 import { Control, Controller, FieldValues, RegisterOptions } from "react-hook-form";
-import type { DayPickerLocale } from "react-day-picker";
+import type { DayPickerLocale, Matcher } from "react-day-picker";
 import { DateInput } from "@/components/controls/date-input";
 import { DateRangeInput } from "@/components/controls/date-range-input";
 import type { DatePickerMode, DatePickerValue } from "@/components/controls/date-format";
@@ -19,6 +19,8 @@ type DatePickerProps = {
     mode?: DatePickerMode;
     className?: string;
     disabled?: boolean;
+    /** Single mode only: days that cannot be picked (for example `{ after: new Date() }`). */
+    disabledDays?: Matcher | Matcher[];
     required?: boolean;
     dateFormat?: string;
     rangeDateFormat?: string;
@@ -52,6 +54,7 @@ const DatePicker = ({
     mode = "single",
     className,
     disabled = false,
+    disabledDays,
     required = false,
     dateFormat = "MM/dd/yyyy",
     rangeDateFormat = "MM/dd/yyyy - MM/dd/yyyy",
@@ -108,6 +111,7 @@ const DatePicker = ({
                             onClear={handleClear}
                             placeholder={placeholder}
                             disabled={disabled}
+                            disabledDays={disabledDays}
                             hasError={Boolean(error)}
                             dateFormat={dateFormat}
                             closeOnSelect={closeOnSelectDate}

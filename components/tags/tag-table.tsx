@@ -26,6 +26,7 @@ const TagTable: FC = () => {
         : t("tag.title_plural");
 
     const toolbar: DataTableToolbarConfig = {
+        page: "tags",
         title: toolbarTitle,
         features: {
             columns: true,

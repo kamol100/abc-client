@@ -24,7 +24,7 @@ export const staffImageFields = [
 
 type Props = {
   mode?: "create" | "edit";
-  /** Shows the "Location tracking" switch: only for viewers with `staffs.location-tracking`. */
+  /** Shows the "Location tracking" switch and the duty hours: only for viewers with `staffs.location-tracking`. */
   canSetLocationTracking?: boolean;
 };
 
@@ -58,6 +58,7 @@ export const StaffFormSchema = ({ mode = "create", canSetLocationTracking = fals
           name: "password",
           label: { labelText: "staff.password.label" },
           placeholder: "staff.password.placeholder",
+          passwordPurpose: "new",
           permission: mode === "create",
         },
         {
@@ -180,6 +181,18 @@ export const StaffFormSchema = ({ mode = "create", canSetLocationTracking = fals
           permission: canSetLocationTracking,
         },
         {
+          type: "time",
+          name: "duty_start_time",
+          label: { labelText: "staff.duty_start_time.label", tooltip: "staff.duty_hours.tooltip" },
+          permission: canSetLocationTracking,
+        },
+        {
+          type: "time",
+          name: "duty_end_time",
+          label: { labelText: "staff.duty_end_time.label", tooltip: "staff.duty_hours.tooltip" },
+          permission: canSetLocationTracking,
+        },
+        {
           type: "textarea",
           name: "present_address",
           label: { labelText: "staff.present_address.label" },
@@ -289,6 +302,8 @@ export const StaffResetPasswordFormFieldSchema = (): FieldConfig[] => [
       mandatory: true,
     },
     placeholder: "staff.reset_password.password.placeholder",
+    passwordPurpose: "new",
+    passwordTools: true,
   },
 ];
 

@@ -50,7 +50,6 @@ Generated from static source inspection on 2026-11-12. Literal references can in
 - `clients.delete`
 - `clients.edit`
 - `clients.map.add`
-- `clients.mikrotik.sync`
 - `clients.show`
 - `clients.sms-status`
 - `invoices.access`
@@ -63,7 +62,6 @@ Generated from static source inspection on 2026-11-12. Literal references can in
 
 ## Observed API templates (not validated endpoints)
 
-- `/client-mikrotik-sync/${clientId}`
 - `/client-ping/${clientId}?ip=${encodeURIComponent(pingIp)}`
 - `/client-reset-session/${clientId}`
 - `/client-status/${clientId}`
@@ -192,7 +190,7 @@ Generated from static source inspection on 2026-11-12. Literal references can in
 - GET `/clients-history/{client}` → `clients.history`; `HistoryController::clientHistory`; `../isp-backend/routes/api.php:657`
 - GET `/client-online-status` → `client.online.status.batch`; `ClientController::onlineStatusBatch`; `../isp-backend/routes/api.php:658`
 - GET `/client-online-status/{uuid}` → `client.online.status`; `ClientController::onlineStatus`; `../isp-backend/routes/api.php:659`
-- POST `/client-reset-session/{client}` → `client.reset.session`; `ClientController::resetSession`; `../isp-backend/routes/api.php:660`
+- POST `/client-reset-session/{client}` → `clients.reset.session`; `ClientController::resetSession`; `../isp-backend/routes/api.php:660`
 - GET `/dropdown-devices` → `device.dropdown`; `DeviceController::dropdownList`; `../isp-backend/routes/api.php:694`
 - POST `/olts/{device}/access/detect-community` → `olts.access-detect-community`; `OltAccessController::detectCommunity`; `../isp-backend/routes/api.php:696`
 - GET `/dropdown-networks` → `dropdown.networks`; `NetworksController::dropdownList`; `../isp-backend/routes/api.php:697`

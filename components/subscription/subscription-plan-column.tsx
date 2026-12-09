@@ -2,7 +2,9 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { Edit, ListChecks } from "lucide-react";
 import MyBadge from "@/components/my-badge";
 import PlanFeatureMatrix from "@/components/subscription/plan-feature-matrix";
 import SubscriptionPlanForm from "@/components/subscription/subscription-plan-form";
@@ -61,31 +63,43 @@ function PlanStatus({ active }: { active?: boolean }) {
   );
 }
 
+/** A plan row's actions (⚙ → Row actions on the subscription plans list). */
 function PlanActions({ plan }: { plan: SubscriptionPlanRow }) {
   const { hasPermission } = usePermissions();
 
-  return (
-    <div className="flex items-center justify-end gap-2">
-      {hasPermission("subscription-plans.features") && (
+  const actions: RowAction[] = [
+    {
+      key: "features",
+      label: "subscription.plan.features",
+      icon: ListChecks,
+      showLabel: true,
+      permitted: hasPermission("subscription-plans.features"),
+      dialog: (state) => (
         <PlanFeatureMatrix
           planId={plan.id}
           initial={(plan.features ?? []).map((feature) => ({
             id: feature.id,
             expired_mode: feature.expired_mode as "full" | "read_only" | "disabled",
           }))}
+          {...state}
         />
-      )}
-      {hasPermission("subscription-plans.edit") && (
-        <SubscriptionPlanForm mode="edit" data={plan} api="/subscription-plans" method="PUT" />
-      )}
-      {hasPermission("subscription-plans.delete") && (
-        <DeleteModal
-          api_url={`/subscription-plans/${plan.id}`}
-          keys="subscription-plans"
-          confirmMessage="subscription.plan.delete_confirm"
-          buttonText="common.confirm_delete"
-        />
-      )}
-    </div>
-  );
+      ),
+    },
+    {
+      key: "edit",
+      label: "subscription.plan.edit",
+      icon: Edit,
+      permitted: hasPermission("subscription-plans.edit"),
+      dialog: (state) => <SubscriptionPlanForm mode="edit" data={plan} api="/subscription-plans" method="PUT" {...state} />,
+    },
+    deleteRowAction({
+      permitted: hasPermission("subscription-plans.delete"),
+      api_url: `/subscription-plans/${plan.id}`,
+      keys: "subscription-plans",
+      confirmMessage: "subscription.plan.delete_confirm",
+      buttonText: "common.confirm_delete",
+    }),
+  ];
+
+  return <RowActions actions={actions} defaultStyle="icons" />;
 }

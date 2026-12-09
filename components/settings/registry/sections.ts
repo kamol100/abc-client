@@ -13,8 +13,11 @@ import { SETTINGS_PERMISSIONS } from "@/components/settings/registry/permissions
 import {
   LIST_PAGES,
   LIST_PAGE_IDS,
+  NO_FILTER_PAGES,
+  ROW_ACTION_PAGES,
   filterPositionKey,
   listSettingsSection,
+  rowActionsKey,
   type ListPageId,
   type ListSettingsSectionName,
 } from "@/components/data-table/toolbar/list-pages";
@@ -70,7 +73,7 @@ const SMS_SECTION: SettingsSection = {
     {
       title: "settings.groups.sms_message",
       permission: SETTINGS_PERMISSIONS.sms,
-      keys: ["sms_client_name_length"],
+      keys: ["sms_client_name_length", "sms_linked_connections"],
     },
     {
       title: "settings.groups.sms_client_events",
@@ -120,7 +123,10 @@ const TELEGRAM_SECTION: SettingsSection = {
  */
 const LIST_PAGE_GROUPS: Partial<Record<ListPageId, SettingsGroup[]>> = {
   clients: [{ keys: CLIENT_KEYS, permission: SETTINGS_PERMISSIONS.generalClients }],
-  invoices: [{ keys: ["invoice_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
+  invoices: [
+    { keys: ["invoice_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes },
+    { title: "settings.groups.pay_page", keys: ["pay_page_choose_bills"], permission: SETTINGS_PERMISSIONS.general },
+  ],
   payments: [{ keys: ["pid_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   expenses: [{ keys: ["expense_id_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   fund_transactions: [{ keys: ["tns_id_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
@@ -131,15 +137,15 @@ const LIST_PAGE_GROUPS: Partial<Record<ListPageId, SettingsGroup[]>> = {
   notifications: [{ title: "settings.groups.notification_bell", keys: ["notification_bell_limit"] }],
 };
 
-/** The ⚙ dialog of a list page: its own settings, then where its filter opens. */
+/** The ⚙ dialog of a list page: its own settings, then how rows show their actions, then where its filter opens. */
 function listSection(page: ListPageId): SettingsSection {
+  const groups: SettingsGroup[] = [...(LIST_PAGE_GROUPS[page] ?? [])];
+  if (ROW_ACTION_PAGES[page]) groups.push({ title: "settings.groups.row_actions", keys: [rowActionsKey(page)] });
+  if (!NO_FILTER_PAGES.has(page)) groups.push({ title: "settings.groups.filter", keys: [filterPositionKey(page)] });
   return {
     title: LIST_PAGES[page],
     description: "settings.sections.list_page.description",
-    groups: [
-      ...(LIST_PAGE_GROUPS[page] ?? []),
-      { title: "settings.groups.filter", keys: [filterPositionKey(page)] },
-    ],
+    groups,
   };
 }
 

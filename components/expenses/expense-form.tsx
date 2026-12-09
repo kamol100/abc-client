@@ -20,6 +20,9 @@ type Props = {
     api?: string;
     method?: "GET" | "POST" | "PUT";
     data?: Partial<ExpenseRow> & { id: number };
+    /** Controlled (e.g. a table row action): no trigger button of its own. Omit for the usual edit button. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 const ExpenseForm: FC<Props> = ({
@@ -27,6 +30,8 @@ const ExpenseForm: FC<Props> = ({
     api = "/expenses",
     method = "POST",
     data = undefined,
+    open,
+    onOpenChange,
 }) => {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
@@ -62,7 +67,9 @@ const ExpenseForm: FC<Props> = ({
         <MyDialog
             size="3xl"
             title={mode === "create" ? "expense.create_title" : "expense.edit_title"}
-            trigger={<FormTrigger mode={mode} />}
+            trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
+            open={open}
+            onOpenChange={onOpenChange}
         >
             <FormBuilder
                 formSchema={formSchema}

@@ -3,9 +3,10 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { format, isValid, parse } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { Edit, ListChecks, X } from "lucide-react";
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
-import MyButton from "@/components/my-button";
 import CompanySubscriptionForm from "@/components/subscription/company-subscription-form";
 import { CompanySubscriptionRow } from "@/components/subscription/company-subscription-type";
 import PlanFeatureMatrix from "@/components/subscription/plan-feature-matrix";
@@ -45,57 +46,64 @@ function SubscriptionStatus({ status }: { status: string }) {
   );
 }
 
+/** A company subscription row's actions (⚙ → Row actions on the company subscriptions list). */
 function SubscriptionActions({ row }: { row: CompanySubscriptionRow }) {
   const { hasPermission } = usePermissions();
-
-  return (
-    <div className="flex items-center justify-end gap-2">
-      {row.plan?.id ? (
-        <PlanFeatureMatrix
-          planId={row.plan.id}
-          readOnly
-          initial={(row.plan.features ?? []).flatMap((feature) =>
-            feature.expired_mode === "full" || feature.expired_mode === "read_only" || feature.expired_mode === "disabled"
-              ? [{ id: feature.id, expired_mode: feature.expired_mode }]
-              : []
-          )}
-        />
-      ) : null}
-      {hasPermission("company-subscriptions.edit") && (
-        <CompanySubscriptionForm mode="edit" data={row} api="/company-subscriptions" method="PUT" />
-      )}
-      {hasPermission("company-subscriptions.delete") && (
-        <DeleteModal
-          api_url={`/company-subscriptions/${row.id}`}
-          keys="company-subscriptions"
-          confirmMessage="subscription.company.delete_confirm"
-          buttonText="common.confirm_delete"
-        />
-      )}
-      <CancelSubscription id={row.id} />
-    </div>
-  );
-}
-
-function CancelSubscription({ id }: { id: string }) {
-  const { hasPermission } = usePermissions();
-  const mutation = useApiMutation<ApiResponse<unknown>>({
-    url: `/company-subscriptions/${id}/cancel`,
+  const cancel = useApiMutation<ApiResponse<unknown>>({
+    url: `/company-subscriptions/${row.id}/cancel`,
     method: "POST",
     invalidateKeys: "company-subscriptions",
     successMessage: "subscription.company.canceled",
   });
+  const planId = row.plan?.id;
 
-  if (!hasPermission("company-subscriptions.cancel")) return null;
+  const actions: RowAction[] = [
+    {
+      // Read-only: shows what the plan gives; no permission, as before.
+      key: "features",
+      label: "subscription.plan.features",
+      icon: ListChecks,
+      showLabel: true,
+      visible: !!planId,
+      dialog: (state) => (
+        <PlanFeatureMatrix
+          planId={planId ?? ""}
+          readOnly
+          initial={(row.plan?.features ?? []).flatMap((feature) =>
+            feature.expired_mode === "full" || feature.expired_mode === "read_only" || feature.expired_mode === "disabled"
+              ? [{ id: feature.id, expired_mode: feature.expired_mode }]
+              : []
+          )}
+          {...state}
+        />
+      ),
+    },
+    {
+      key: "edit",
+      label: "subscription.company.edit",
+      icon: Edit,
+      permitted: hasPermission("company-subscriptions.edit"),
+      dialog: (state) => <CompanySubscriptionForm mode="edit" data={row} api="/company-subscriptions" method="PUT" {...state} />,
+    },
+    {
+      key: "cancel",
+      label: "subscription.company.cancel",
+      icon: X,
+      permitted: hasPermission("company-subscriptions.cancel"),
+      loading: cancel.isPending,
+      disabled: cancel.isPending,
+      onSelect: () => cancel.mutate(),
+    },
+    deleteRowAction({
+      permitted: hasPermission("company-subscriptions.delete"),
+      api_url: `/company-subscriptions/${row.id}`,
+      keys: "company-subscriptions",
+      confirmMessage: "subscription.company.delete_confirm",
+      buttonText: "common.confirm_delete",
+    }),
+  ];
 
-  return (
-    <MyButton
-      action="cancel"
-      tooltip="subscription.company.cancel"
-      loading={mutation.isPending}
-      onClick={() => mutation.mutate()}
-    />
-  );
+  return <RowActions actions={actions} defaultStyle="icons" />;
 }
 
 export const CompanySubscriptionColumns: ColumnDef<CompanySubscriptionRow>[] = [

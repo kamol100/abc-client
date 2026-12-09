@@ -38,6 +38,7 @@ const RoleTable: FC = () => {
 
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
+        page: "roles",
         features: {
             columns: true,
             add: RoleForm,

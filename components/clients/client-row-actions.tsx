@@ -3,26 +3,19 @@
 import MyButton from "@/components/my-button";
 import MyTooltip from "@/components/my-tooltip";
 import { MyDialog } from "@/components/my-dialog";
-import { DataTableRowActions } from "@/components/data-table/data-table-row-actions";
 import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
-import {
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePermissions, useProfile, useSettings } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { Row } from "@tanstack/react-table";
 import {
     ArrowRightLeft,
-    CloudUpload,
     CreditCard,
     Edit,
     Eye,
-    Loader2,
     FilePlus,
     FileText,
     Lock,
@@ -30,16 +23,15 @@ import {
     MessageSquare,
     Package,
     RotateCcw,
+    Router,
     Ticket,
     Trash2,
     TriangleAlert,
     Unlock,
     Wallet,
 } from "lucide-react";
-import Link from "next/link";
 import { FC, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
 import LazyBulkInvoicePayDialog from "@/components/invoices/lazy-bulk-invoice-pay-dialog";
 import ClientChangePackageDialog from "@/components/clients/client-change-package-dialog";
 import ClientSwitchDialog from "@/components/clients/client-switch-dialog";
@@ -53,8 +45,10 @@ import dynamic from "next/dynamic";
 import { ResellerRechargeDialog } from "@/components/wallets/reseller-recharge";
 import { ClientWalletRechargeDialog } from "@/components/wallets/wallet-transaction";
 import { clientTotalDue } from "@/components/clients/client-due";
+import { RowActions, type RowAction, type RowDialogState } from "@/components/data-table/row-actions/row-actions";
 
 const ClientTicketDialog = dynamic(() => import("@/components/clients/client-ticket"), { ssr: false });
+const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
 const ClientAddMapDialog = dynamic(() => import("@/components/clients/client-add-map-dialog"), { ssr: false });
 const ClientInvoiceCreateDialog = dynamic(() => import("@/components/clients/client-invoice-create-dialog"), { ssr: false });
 
@@ -62,6 +56,10 @@ interface ClientRowActionsProps {
     row: Row<ClientRow>;
 }
 
+/**
+ * A client row's actions. Shown as a ⋯ menu with a quick "View" next to it, or as
+ * icons (⚙ → Row actions on the clients list). Each dialog is mounted only while open.
+ */
 const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
     const { t } = useTranslation();
     const { settings } = useSettings();
@@ -70,22 +68,164 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
     const { hasPermission } = usePermissions();
     const { profile } = useProfile();
     const isResellerUser = !!profile?.reseller;
-    const [ticketOpen, setTicketOpen] = useState(false);
     const client = row.original;
     const clientId = getClientId(client) ?? "";
-    const [resetOpen, setResetOpen] = useState(false);
-    const [changePackageOpen, setChangePackageOpen] = useState(false);
-    const [createInvoiceOpen, setCreateInvoiceOpen] = useState(false);
-    const canCreateInvoice = hasPermission("invoices.create");
-    const [bulkPayOpen, setBulkPayOpen] = useState(false);
-    const [smsOpen, setSmsOpen] = useState(false);
-    const [walletRechargeOpen, setWalletRechargeOpen] = useState(false);
-    const [lockOpen, setLockOpen] = useState(false);
-    const [mapOpen, setMapOpen] = useState(false);
-    const [switchOpen, setSwitchOpen] = useState(false);
-    const canAddMap = hasPermission("clients.map.add");
-    const canSwitchClient = hasPermission("clients.switch.reseller") && !isResellerUser;
-    const [deleteOpen, setDeleteOpen] = useState(false);
+    const isLocked = client.is_locked === true;
+    // Modal / drawer: the eye shows a spinner from the click until the view is on screen.
+    const viewOpening = useClientViewOpening(clientId);
+
+    // Order = priority: in the icons style the first five are buttons, the rest go under ⋯.
+    const actions: RowAction[] = [
+        {
+            key: "view",
+            label: "client.actions.view",
+            icon: Eye,
+            permitted: hasPermission("clients.show"),
+            loading: viewOpening,
+            link: (props) => <ClientViewLink clientId={clientId} {...props} />,
+        },
+        {
+            key: "edit",
+            label: "client.actions.edit",
+            icon: Edit,
+            permitted: hasPermission("clients.edit"),
+            href: `/clients/edit/${clientId}`,
+            newTab: !!client_edit_open_on_new_tab,
+        },
+        {
+            key: "pay",
+            label: "client.actions.pay",
+            icon: CreditCard,
+            permitted: hasPermission("invoices.pay"),
+            dialog: (state) => (
+                <LazyBulkInvoicePayDialog
+                    invoiceDue={client.invoiceDue ?? []}
+                    walletBalance={client.wallet?.balance}
+                    client={client}
+                    {...state}
+                />
+            ),
+        },
+        {
+            key: "sms",
+            label: "client.actions.sms",
+            icon: MessageSquare,
+            permitted: hasPermission("sms-send.access"),
+            visible: !!client.phone,
+            dialog: (state) => <ClientSmsDialog client={client} {...state} />,
+        },
+        {
+            key: "reset_session",
+            label: "client.actions.reset_session",
+            icon: RotateCcw,
+            permitted: hasPermission("clients.reset.session"),
+            dialog: (state) => <ClientSessionResetDialog clientId={clientId} {...state} />,
+        },
+        {
+            key: "change_package",
+            label: "client.actions.change_package",
+            icon: Package,
+            permitted: hasPermission("clients.change.package"),
+            dialog: (state) => <ClientChangePackageDialog client={client} {...state} />,
+        },
+        {
+            key: "create_invoice",
+            label: "client.actions.create_invoice",
+            icon: FilePlus,
+            permitted: hasPermission("invoices.create"),
+            dialog: (state) => <ClientInvoiceCreateDialog client={client} {...state} />,
+        },
+        {
+            key: "invoice_history",
+            label: "client.actions.invoice_history",
+            icon: FileText,
+            permitted: hasPermission("invoices.access"),
+            href: `/invoices/client/${clientId}`,
+        },
+        {
+            key: "ticket",
+            label: "client.actions.tickets",
+            icon: Ticket,
+            permitted: hasPermission("tickets.create"),
+            dialog: (state) => <ClientTicketDialog client={client} clientUuid={clientId} {...state} />,
+        },
+        {
+            key: "bind-onu",
+            label: "client.actions.bind_onu",
+            icon: Router,
+            permitted: hasPermission("clients.onu-bind"),
+            dialog: (state) => <ClientBindOnuDialog client={client} clientUuid={clientId} {...state} />,
+        },
+        {
+            key: "recharge",
+            // A reseller recharges the client by days; the company takes an advance payment.
+            label: isResellerUser ? "client.actions.client_recharge" : "client.actions.advance_payment",
+            icon: Wallet,
+            permitted: hasPermission("clients.advanced-payment") || hasPermission("clients.wallet-recharge"),
+            dialog: (state) => isResellerUser ? (
+                <ResellerRechargeDialog client={client} {...state} />
+            ) : (
+                <ClientWalletRechargeDialog
+                    clientUuid={clientId}
+                    client={client}
+                    dueAmount={clientTotalDue(client.invoiceDue)}
+                    {...state}
+                />
+            ),
+        },
+        {
+            key: "lock",
+            label: isLocked ? "client.actions.unlock" : "client.actions.lock",
+            icon: isLocked ? Unlock : Lock,
+            permitted: canLockClients,
+            dialog: (state) => <ClientLockDialog clientId={clientId} isLocked={isLocked} {...state} />,
+        },
+        {
+            key: "map",
+            label: "client.actions.add_map",
+            icon: MapPin,
+            permitted: hasPermission("clients.map.add"),
+            dialog: (state) => <ClientAddMapDialog clientId={clientId} {...state} />,
+        },
+        {
+            key: "switch",
+            label: "client.actions.client_switch",
+            icon: ArrowRightLeft,
+            permitted: hasPermission("clients.switch.reseller") && !isResellerUser,
+            dialog: (state) => <ClientSwitchDialog client={client} {...state} />,
+        },
+        {
+            key: "delete",
+            label: "client.actions.delete",
+            icon: Trash2,
+            danger: true,
+            permitted: hasPermission("clients.delete"),
+            dialog: (state) => <ClientDeleteDialog clientId={clientId} {...state} />,
+        },
+    ];
+
+    return (
+        <RowActions
+            actions={actions}
+            defaultStyle="dropdown"
+            pinned={["view"]}
+            adornment={isLocked && (
+                <MyTooltip content="client.lock.locked" placement="top" delay={0}>
+                    <span
+                        className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground"
+                        aria-label={t("client.lock.locked")}
+                    >
+                        <Lock className="h-4 w-4" aria-hidden />
+                    </span>
+                </MyTooltip>
+            )}
+        />
+    );
+};
+
+/** Confirms deleting a client, optionally from MikroTik too. */
+function ClientDeleteDialog({ clientId, open, onOpenChange }: { clientId: string } & RowDialogState) {
+    const { t } = useTranslation();
     const [mikrotikDelete, setMikrotikDelete] = useState(false);
 
     const { mutateAsync: deleteClient, isPending: isDeleting } = useApiMutation({
@@ -98,314 +238,70 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
         defaultErrorMessage: "common.delete_failed",
     });
 
-    const { mutate: syncMikrotikClient, isPending: isSyncing } = useApiMutation<{
-        action?: "created" | "exists";
-        message?: string;
-    }>({
-        url: `/client-mikrotik-sync/${clientId}`,
-        method: "POST",
-        invalidateKeys: "clients",
-        defaultErrorMessage: "client.sync.failed",
-        onSuccess: (data) => {
-            if (data?.action === "exists") {
-                toast.info(t("client.sync.already_exists"));
-                return;
-            }
-            toast.success(t("client.sync.created"));
-        },
-    });
-
-    const isLocked = client.is_locked === true;
-    // Modal / drawer: the eye shows a spinner from the click until the view is on screen.
-    const viewOpening = useClientViewOpening(clientId);
-
     const handleDelete = async (close: () => void) => {
         await deleteClient();
         close();
     };
 
-    const handleDeleteOpenChange = (open: boolean) => {
-        setDeleteOpen(open);
-        if (!open) setMikrotikDelete(false);
+    const handleOpenChange = (next: boolean) => {
+        onOpenChange(next);
+        if (!next) setMikrotikDelete(false);
     };
 
     return (
-        <div className="flex items-center justify-end gap-1">
-            <DataTableRowActions row={row}>
-                {hasPermission("clients.show") && (
-                    <DropdownMenuItem className="cursor-pointer" asChild>
-                        <ClientViewLink clientId={clientId}>
-                            <Eye className="mr-2 h-4 w-4" />
-                            {t("client.actions.view")}
-                        </ClientViewLink>
-                    </DropdownMenuItem>
-                )}
-                {hasPermission("clients.edit") && (
-                    <DropdownMenuItem className="cursor-pointer" asChild>
-                        <Link target={client_edit_open_on_new_tab ? "_blank" : "_self"} href={`/clients/edit/${clientId}`}>
-                            <Edit className="mr-2 h-4 w-4" />
-                            {t("client.actions.edit")}
-                        </Link>
-                    </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onSelect={() => setResetOpen(true)}>
-                    <RotateCcw className="mr-2 h-4 w-4" />
-                    {t("client.actions.reset_session")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setChangePackageOpen(true)}>
-                    <Package className="mr-2 h-4 w-4" />
-                    {t("client.actions.change_package")}
-                </DropdownMenuItem>
-                {canCreateInvoice && (
-                    <DropdownMenuItem className="cursor-pointer" onSelect={() => setCreateInvoiceOpen(true)}>
-                        <FilePlus className="mr-2 h-4 w-4" />
-                        {t("client.actions.create_invoice")}
-                    </DropdownMenuItem>
-                )}
-                {hasPermission("invoices.access") && (
-                    <DropdownMenuItem className="cursor-pointer" asChild>
-                        <Link href={`/invoices/client/${clientId}`}>
-                            <FileText className="mr-2 h-4 w-4" />
-                            {t("client.actions.invoice_history")}
-                        </Link>
-                    </DropdownMenuItem>
-                )}
-                {hasPermission("invoices.pay") && (
-                    <DropdownMenuItem onSelect={() => setBulkPayOpen(true)}>
-                        <CreditCard className="mr-2 h-4 w-4" />
-                        {t("client.actions.pay")}
-                    </DropdownMenuItem>
-                )}
-                {hasPermission("sms-send.access") && client.phone && (
-                    <DropdownMenuItem
-                        className="cursor-pointer"
-                        onSelect={() => setSmsOpen(true)}
-                    >
-                        <MessageSquare className="mr-2 h-4 w-4" />
-                        {t("client.actions.sms")}
-                    </DropdownMenuItem>
-                )}
-                {hasPermission("tickets.create") && (
-                    <DropdownMenuItem className="cursor-pointer" onSelect={() => setTicketOpen(true)}>
-                        <Ticket className="mr-2 h-4 w-4" />
-                        {t("client.actions.tickets")}
-                    </DropdownMenuItem>
-                )}
-                {hasPermission("clients.mikrotik.sync") && (
-                    <DropdownMenuItem
-                        className="cursor-pointer"
-                        disabled={isSyncing}
-                        onSelect={() => {
-                            if (!isSyncing) syncMikrotikClient();
-                        }}
-                    >
-                        <CloudUpload className="mr-2 h-4 w-4" />
-                        {t("client.actions.client_sync")}
-                    </DropdownMenuItem>
-                )}
-                {(hasPermission("clients.advanced-payment") || hasPermission("clients.wallet-recharge")) && (
-                    <DropdownMenuItem onSelect={() => setWalletRechargeOpen(true)}>
-                        <Wallet className="mr-2 h-4 w-4" />
-                        {/* A reseller recharges the client by days; the company takes an advance payment. */}
-                        {t(isResellerUser ? "client.actions.client_recharge" : "client.actions.advance_payment")}
-                    </DropdownMenuItem>
-                )}
-                {canLockClients && (
-                    <DropdownMenuItem
-                        className="cursor-pointer"
-                        onSelect={() => setLockOpen(true)}
-                    >
-                        {isLocked ? (
-                            <Unlock className="mr-2 h-4 w-4" />
-                        ) : (
-                            <Lock className="mr-2 h-4 w-4" />
-                        )}
-                        {t(isLocked ? "client.actions.unlock" : "client.actions.lock")}
-                    </DropdownMenuItem>
-                )}
-                {canAddMap && (
-                    <DropdownMenuItem
-                        className="cursor-pointer"
-                        onSelect={() => setMapOpen(true)}
-                    >
-                        <MapPin className="mr-2 h-4 w-4" />
-                        {t("client.actions.add_map")}
-                    </DropdownMenuItem>
-                )}
-                {canSwitchClient && (
-                    <DropdownMenuItem
-                        className="cursor-pointer"
-                        onSelect={() => setSwitchOpen(true)}
-                    >
-                        <ArrowRightLeft className="mr-2 h-4 w-4" />
-                        {t("client.actions.client_switch")}
-                    </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                {hasPermission("clients.delete") && (
-                    <DropdownMenuItem
-                        onSelect={() => setDeleteOpen(true)}
-                        className="text-destructive cursor-pointer focus:text-destructive"
-                    >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        {t("client.actions.delete")}
-                    </DropdownMenuItem>
-                )}
-            </DataTableRowActions>
-            {hasPermission("clients.show") && (
-                <MyTooltip content="client.actions.view" placement="top" delay={0}>
-                    <MyButton variant="ghost" size="icon" className="h-8 w-8 p-0" asChild>
-                        <ClientViewLink clientId={clientId} aria-label={t("client.actions.view")}>
-                            {viewOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
-                        </ClientViewLink>
-                    </MyButton>
-                </MyTooltip>
+        <MyDialog
+            open={open}
+            onOpenChange={handleOpenChange}
+            size="sm"
+            loading={isDeleting}
+            footer={({ close, loading }) => (
+                <>
+                    <MyButton
+                        action="cancel"
+                        variant="outline"
+                        size="default"
+                        onClick={close}
+                        disabled={loading}
+                        title={t("common.cancel")}
+                    />
+                    <MyButton
+                        action="delete"
+                        variant="default"
+                        size="default"
+                        onClick={() => handleDelete(close)}
+                        disabled={loading}
+                        loading={loading}
+                        title={t("common.delete")}
+                    />
+                </>
             )}
-            {isLocked && (
-                <MyTooltip content="client.lock.locked" placement="top" delay={0}>
-                    <span
-                        className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground"
-                        aria-label={t("client.lock.locked")}
-                    >
-                        <Lock className="h-4 w-4" aria-hidden />
-                    </span>
-                </MyTooltip>
-            )}
-
-            <ClientSessionResetDialog
-                clientId={clientId}
-                open={resetOpen}
-                onOpenChange={setResetOpen}
-            />
-
-            <ClientChangePackageDialog
-                client={client}
-                open={changePackageOpen}
-                onOpenChange={setChangePackageOpen}
-            />
-
-            {canCreateInvoice && (
-                <ClientInvoiceCreateDialog
-                    client={client}
-                    open={createInvoiceOpen}
-                    onOpenChange={setCreateInvoiceOpen}
-                />
-            )}
-
-            <LazyBulkInvoicePayDialog
-                invoiceDue={client.invoiceDue ?? []}
-                walletBalance={client.wallet?.balance}
-                open={bulkPayOpen}
-                onOpenChange={setBulkPayOpen}
-            />
-
-            <ClientSmsDialog
-                client={client}
-                open={smsOpen}
-                onOpenChange={setSmsOpen}
-            />
-            <ClientTicketDialog
-                client={client}
-                clientUuid={clientId}
-                open={ticketOpen}
-                onOpenChange={setTicketOpen}
-            />
-
-            {isResellerUser ? (
-                <ResellerRechargeDialog
-                    client={client}
-                    open={walletRechargeOpen}
-                    onOpenChange={setWalletRechargeOpen}
-                />
-            ) : (
-                <ClientWalletRechargeDialog
-                    clientUuid={clientId}
-                    client={client}
-                    dueAmount={clientTotalDue(client.invoiceDue)}
-                    open={walletRechargeOpen}
-                    onOpenChange={setWalletRechargeOpen}
-                />
-            )}
-
-            {canLockClients && (
-                <ClientLockDialog
-                    clientId={clientId}
-                    isLocked={isLocked}
-                    open={lockOpen}
-                    onOpenChange={setLockOpen}
-                />
-            )}
-
-            {canAddMap && (
-                <ClientAddMapDialog
-                    clientId={clientId}
-                    open={mapOpen}
-                    onOpenChange={setMapOpen}
-                />
-            )}
-
-            {canSwitchClient && (
-                <ClientSwitchDialog
-                    client={client}
-                    open={switchOpen}
-                    onOpenChange={setSwitchOpen}
-                />
-            )}
-
-            <MyDialog
-                open={deleteOpen}
-                onOpenChange={handleDeleteOpenChange}
-                size="sm"
-                loading={isDeleting}
-                footer={({ close, loading }) => (
-                    <>
-                        <MyButton
-                            action="cancel"
-                            variant="outline"
-                            size="default"
-                            onClick={close}
-                            disabled={loading}
-                            title={t("common.cancel")}
-                        />
-                        <MyButton
-                            action="delete"
-                            variant="default"
-                            size="default"
-                            onClick={() => handleDelete(close)}
-                            disabled={loading}
-                            loading={loading}
-                            title={t("common.delete")}
-                        />
-                    </>
-                )}
-            >
-                <div className="flex flex-col items-center text-center gap-4">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-                        <TriangleAlert className="h-8 w-8 text-destructive" />
-                    </div>
-                    <div className="space-y-2">
-                        <DialogTitle className="text-center">
-                            {t("common.confirm_delete")}
-                        </DialogTitle>
-                        <DialogDescription className="text-center">
-                            {t("client.delete_confirmation")}
-                        </DialogDescription>
-                    </div>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                        <Checkbox
-                            checked={mikrotikDelete}
-                            onCheckedChange={(checked) =>
-                                setMikrotikDelete(checked === true)
-                            }
-                        />
-                        <span className="text-sm text-muted-foreground">
-                            {t("client.delete_mikrotik")}
-                        </span>
-                    </label>
+        >
+            <div className="flex flex-col items-center text-center gap-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
+                    <TriangleAlert className="h-8 w-8 text-destructive" />
                 </div>
-            </MyDialog>
-        </div>
+                <div className="space-y-2">
+                    <DialogTitle className="text-center">
+                        {t("common.confirm_delete")}
+                    </DialogTitle>
+                    <DialogDescription className="text-center">
+                        {t("client.delete_confirmation")}
+                    </DialogDescription>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox
+                        checked={mikrotikDelete}
+                        onCheckedChange={(checked) =>
+                            setMikrotikDelete(checked === true)
+                        }
+                    />
+                    <span className="text-sm text-muted-foreground">
+                        {t("client.delete_mikrotik")}
+                    </span>
+                </label>
+            </div>
+        </MyDialog>
     );
-};
+}
 
 export default ClientRowActions;

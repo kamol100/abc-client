@@ -23,11 +23,6 @@ type Common = {
   info?: SettingInfoPart[];
   /** Only users with this permission see the setting. */
   permission?: string;
-  /**
-   * A reseller's staff see the setting only with this permission. Without it the
-   * company sets it for them (reseller settings dialog). Company staff are not affected.
-   */
-  resellerPermission?: string;
   /** Read the stored value with a rule of its own instead of the kind's rule. */
   read?: (raw: unknown) => SettingValue;
   /**

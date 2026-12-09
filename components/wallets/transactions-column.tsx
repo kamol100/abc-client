@@ -8,8 +8,9 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import { Badge } from "@/components/ui/badge";
 import DisplayCount from "@/components/display-count";
 import { WalletTransactionRow } from "@/components/wallets/wallet-type";
-import { DeleteModal } from "@/components/delete-modal";
-import { ChainDeleteModal } from "@/components/wallets/chain-delete-modal";
+import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { chainDeleteRowAction } from "@/components/wallets/chain-delete-row-action";
 
 const TRANSACTION_TYPE_BADGE_STYLES: Record<string, string> = {
   deposit: "theme-badge-success",
@@ -39,20 +40,17 @@ const TransactionTypeCell = ({
 /** A transaction of a payment names what goes with it; any other is a plain delete. */
 const TransactionDeleteCell = ({ row }: { row: WalletTransactionRow }) => {
   const api = `/wallet-transactions/${row.id}`;
+  const linked = row.linked;
+  const deleteAction = linked
+    ? chainDeleteRowAction({ api_url: api, linked })
+    : deleteRowAction({
+      api_url: api,
+      keys: "wallet-transactions,client-wallets,clients",
+      confirmMessage: "wallet.transaction_delete_confirmation",
+    });
 
-  return (
-    <div className="flex items-center justify-end mr-2">
-      {row.linked ? (
-        <ChainDeleteModal api_url={api} linked={row.linked} />
-      ) : (
-        <DeleteModal
-          api_url={api}
-          keys="wallet-transactions,client-wallets,clients"
-          confirmMessage="wallet.transaction_delete_confirmation"
-        />
-      )}
-    </div>
-  );
+  // In the client wallet's view dialog it follows the client wallets list's row actions setting.
+  return <RowActions actions={[deleteAction]} defaultStyle="icons" className="mr-2" />;
 };
 
 const deleteColumn: ColumnDef<WalletTransactionRow> = {

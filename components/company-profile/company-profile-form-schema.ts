@@ -1,8 +1,7 @@
 import { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 
-const CompanyProfileFormFieldSchema = (
-  options: { includeSupportPhone?: boolean } = {},
-): FormFieldConfig[] => [
+// The same fields for a company and for a reseller: each prints its own support number on its receipts.
+const CompanyProfileFormFieldSchema = (): FormFieldConfig[] => [
   {
     type: "text",
     name: "name",
@@ -20,18 +19,14 @@ const CompanyProfileFormFieldSchema = (
     },
     placeholder: "company_profile.phone.placeholder",
   },
-  ...(options.includeSupportPhone
-    ? [
-        {
-          type: "tel" as const,
-          name: "support_phone",
-          label: {
-            labelText: "company_profile.support_phone.label",
-          },
-          placeholder: "company_profile.support_phone.placeholder",
-        },
-      ]
-    : []),
+  {
+    type: "tel",
+    name: "support_phone",
+    label: {
+      labelText: "company_profile.support_phone.label",
+    },
+    placeholder: "company_profile.support_phone.placeholder",
+  },
   {
     type: "email",
     name: "email",

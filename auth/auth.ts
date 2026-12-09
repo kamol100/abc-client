@@ -3,6 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import { z } from 'zod';
 import { authConfig } from './auth.config';
 import { accountKindForLoginApi } from '@/lib/auth/account-kind';
+import { loginForwardHeaders } from '@/lib/auth/login-forwarding';
 const BASE_URL = `${process.env.NEXTAPI_URL}/api/v1`;
 
 /** 1 year in seconds — keeps NextAuth JWT/cookie aligned with backend token lifetime */
@@ -29,6 +30,11 @@ class AccountLockedError extends CredentialsSignin {
     code = "account_locked";
 }
 
+/** The API refused the login: too many tries for this account or IP in the last minute. */
+class TooManyAttemptsError extends CredentialsSignin {
+    code = "too_many_attempts";
+}
+
 interface LoginApiResponse {
     success?: boolean;
     token?: string;
@@ -36,7 +42,11 @@ interface LoginApiResponse {
     user?: LoginApiUser;
 }
 
-async function getLogin(credentials: LoginRequestCredentials, userAgent: string): Promise<LoginApiResponse> {
+async function getLogin(
+    credentials: LoginRequestCredentials,
+    userAgent: string,
+    forwardHeaders: Record<string, string>,
+): Promise<LoginApiResponse> {
     try {
         const hostQuery = credentials?.host
             ? `?host=${encodeURIComponent(credentials.host)}`
@@ -44,6 +54,7 @@ async function getLogin(credentials: LoginRequestCredentials, userAgent: string)
         const headers: Record<string, string> = {
             "Content-type": "application/json",
             "X-Requested-With": "XMLHttpRequest",
+            ...forwardHeaders,
         };
         if (userAgent !== "") {
             headers["X-Client-User-Agent"] = userAgent;
@@ -72,9 +83,16 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
 
                 if (parsedCredentials.success) {
                     const userAgent = request.headers.get("user-agent") ?? "";
-                    const data = await getLogin(parsedCredentials.data, userAgent);
+                    const data = await getLogin(
+                        parsedCredentials.data,
+                        userAgent,
+                        loginForwardHeaders(request.headers),
+                    );
                     if (data?.code === "account_locked") {
                         throw new AccountLockedError();
+                    }
+                    if (data?.code === "too_many_attempts") {
+                        throw new TooManyAttemptsError();
                     }
                     const isAuthenticated = data?.success ?? Boolean(data?.token);
                     if (!isAuthenticated || !data?.token) {

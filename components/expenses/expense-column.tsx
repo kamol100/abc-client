@@ -2,10 +2,12 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { FC, useEffect, useState } from "react";
+import { Edit } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ChoiceMenu from "@/components/choice-menu";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { DeleteModal } from "@/components/delete-modal";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import ExpenseForm from "@/components/expenses/expense-form";
 import {
     EXPENSE_STATUS_OPTIONS,
@@ -87,27 +89,35 @@ function ExpenseStatusSelect({ expense }: { expense: ExpenseRow }) {
     );
 }
 
+/** An expense row's actions (⚙ → Row actions on the expenses list). Delete has no permission check, as before. */
 const ExpenseActions: FC<{ expense: ExpenseRow }> = ({ expense }) => {
     const { hasPermission } = usePermissions();
     const canEdit = hasPermission("expenses.edit");
 
-    return (
-        <div className="flex items-end justify-end gap-1 mr-2">
-            {canEdit ? (
+    const actions: RowAction[] = [
+        {
+            key: "edit",
+            label: "expense.edit_title",
+            icon: Edit,
+            permitted: canEdit,
+            dialog: (state) => (
                 <ExpenseForm
                     mode="edit"
                     data={{ id: expense.id }}
                     api="/expenses"
                     method="PUT"
+                    {...state}
                 />
-            ) : null}
-            <DeleteModal
-                api_url={`/expenses/${expense.id}`}
-                keys="expenses"
-                confirmMessage="expense.delete_confirmation"
-            />
-        </div>
-    );
+            ),
+        },
+        deleteRowAction({
+            api_url: `/expenses/${expense.id}`,
+            keys: "expenses",
+            confirmMessage: "expense.delete_confirmation",
+        }),
+    ];
+
+    return <RowActions actions={actions} defaultStyle="icons" className="mr-2" />;
 };
 
 export const ExpenseColumns: ColumnDef<ExpenseRow>[] = [

@@ -89,8 +89,11 @@ type BaseFieldConfig = {
 };
 
 export type TextFieldConfig = BaseFieldConfig & {
-    /** "tel": a Bangladeshi mobile number; phone keypad, and a typed +88 is removed on blur. */
-    type: "text" | "email" | "password" | "number" | "tel";
+    /**
+     * "tel": a Bangladeshi mobile number; phone keypad, and a typed +88 is removed on blur.
+     * "time": a time of day, sent as "HH:mm".
+     */
+    type: "text" | "email" | "password" | "number" | "tel" | "time";
     watchForFilter?: boolean;
     /**
      * Inside a field array: the key the API uses for this value when it differs from
@@ -104,6 +107,13 @@ export type TextFieldConfig = BaseFieldConfig & {
     step?: string | number;
     /** Keep room for one line of error under this field, so its row never changes height. */
     reserveErrorSpace?: boolean;
+    /**
+     * For a password: "new" shows the strength meter and the rule, "confirm" is the new
+     * password typed again, "current" (default) is one the user already has.
+     */
+    passwordPurpose?: "current" | "new" | "confirm";
+    /** For a password: Generate and Copy buttons under the input (an admin setting someone else's password). */
+    passwordTools?: boolean;
 };
 
 export type TextareaFieldConfig = BaseFieldConfig & {

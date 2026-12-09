@@ -27,6 +27,10 @@ export type InputFieldProps = {
     labelSuffix?: React.ReactNode;
     prefix?: React.ReactNode;
     suffix?: React.ReactNode;
+    /** The input's autocomplete hint, e.g. "new-password" so password managers offer one. */
+    autoComplete?: string;
+    /** Shown under the input, above the error message (e.g. a password strength meter). */
+    addon?: React.ReactNode;
 };
 
 const InputField: React.FC<InputFieldProps> = ({
@@ -47,6 +51,8 @@ const InputField: React.FC<InputFieldProps> = ({
     labelSuffix,
     prefix,
     suffix,
+    autoComplete,
+    addon,
 }) => {
     const control = useFieldControl(controlProp);
     const id = useFieldId(name);
@@ -82,7 +88,7 @@ const InputField: React.FC<InputFieldProps> = ({
                             placeholder={placeholder ? t(placeholder as string) : ""}
                             type={type}
                             inputMode={isTel ? "tel" : undefined}
-                            autoComplete={isTel ? "tel" : undefined}
+                            autoComplete={isTel ? "tel" : autoComplete}
                             step={step}
                             value={readOnly ? defaultValue ?? value ?? "" : value ?? ""}
                             onChange={onChange}
@@ -120,6 +126,7 @@ const InputField: React.FC<InputFieldProps> = ({
                     );
                 }}
             />
+            {addon}
         </FieldShell>
     );
 };

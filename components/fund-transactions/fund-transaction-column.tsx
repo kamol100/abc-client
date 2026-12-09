@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ColumnDef } from "@tanstack/react-table";
 import { usePermissions } from "@/context/app-provider";
@@ -7,10 +8,17 @@ import { formatMoney, toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Badge } from "@/components/ui/badge";
-import { DeleteModal } from "@/components/delete-modal";
-import { ChainDeleteModal } from "@/components/wallets/chain-delete-modal";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
+import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
+import { chainDeleteRowAction } from "@/components/wallets/chain-delete-row-action";
 import { ExpenseTransactionDeleteModal } from "@/components/fund-transactions/expense-transaction-delete-modal";
-import { FundTransactionRow } from "./fund-transaction-type";
+import {
+  TransferBracket,
+  TransferPairLine,
+  transferNeighbor,
+  type TransferNeighbor,
+} from "@/components/fund-transactions/fund-transfer-link";
+import { FundTransactionRow } from "@/components/fund-transactions/fund-transaction-type";
 import DisplayCount from "../display-count";
 
 const TYPE_BADGE_STYLES: Record<string, string> = {
@@ -29,45 +37,63 @@ const TYPE_AMOUNT_STYLES: Record<string, string> = {
   salary: "theme-tone-danger",
 };
 
+/**
+ * A fund transaction row's actions (⚙ → Row actions on the fund transactions list).
+ * One delete per row: the payment chain, the expense choice, or the plain confirmation.
+ */
 const FundTransactionActions = ({ row }: { row: FundTransactionRow }) => {
   const { hasPermission } = usePermissions();
   const canDelete = hasPermission("fund-transactions.delete");
+  const api = `/fund-transactions/${row.id}`;
+  const linked = row.linked;
 
-  // A row written for a payment takes the payment with it: that needs payments.delete too.
-  const canDeleteRow = canDelete && (!row.linked || hasPermission("payments.delete"));
-
-  if (!canDeleteRow) {
-    return <span className="text-muted-foreground">—</span>;
+  let deleteAction: RowAction;
+  if (linked) {
+    // A row written for a payment takes the payment with it: that needs payments.delete too.
+    deleteAction = chainDeleteRowAction({
+      api_url: api,
+      linked,
+      permitted: canDelete && hasPermission("payments.delete"),
+    });
+  } else if (row.transaction_type === "expense") {
+    deleteAction = {
+      key: "delete",
+      label: "common.delete",
+      icon: Trash2,
+      danger: true,
+      permitted: canDelete,
+      dialog: (state) => <ExpenseTransactionDeleteModal api_url={api} {...state} />,
+    };
+  } else {
+    deleteAction = deleteRowAction({
+      api_url: api,
+      keys: "fund-transactions,funds",
+      confirmMessage: "fund_transaction.delete_confirmation",
+      permitted: canDelete,
+    });
   }
 
-  return (
-    <div className="flex items-center justify-end gap-2 mr-2">
-      {row.linked ? (
-        <ChainDeleteModal api_url={`/fund-transactions/${row.id}`} linked={row.linked} />
-      ) : row.transaction_type === "expense" ? (
-        <ExpenseTransactionDeleteModal api_url={`/fund-transactions/${row.id}`} />
-      ) : (
-        <DeleteModal
-          api_url={`/fund-transactions/${row.id}`}
-          keys="fund-transactions,funds"
-          confirmMessage="fund_transaction.delete_confirmation"
-        />
-      )}
-    </div>
-  );
+  return <RowActions actions={[deleteAction]} defaultStyle="icons" empty="—" className="mr-2" />;
 };
 
 const TransactionTypeCell = ({
-  transactionType,
+  row,
+  neighbor,
 }: {
-  transactionType: FundTransactionRow["transaction_type"];
+  row: FundTransactionRow;
+  neighbor: TransferNeighbor;
 }) => {
   const { t } = useTranslation();
+  const transactionType = row.transaction_type;
   const key = `fund_transaction.transaction_type.options.${transactionType}`;
   return (
-    <Badge className={cn(TYPE_BADGE_STYLES[transactionType])}>
-      {t(key)}
-    </Badge>
+    <>
+      <Badge className={cn(TYPE_BADGE_STYLES[transactionType])}>
+        {t(key)}
+      </Badge>
+      {/* The bracket shows the other row when it is right next to this one. */}
+      {row.transfer_pair && !neighbor && <TransferPairLine pair={row.transfer_pair} />}
+    </>
   );
 };
 
@@ -76,12 +102,26 @@ export const getFundTransactionColumns = (
 ): ColumnDef<FundTransactionRow>[] => {
   const columns: ColumnDef<FundTransactionRow>[] = [
     {
+      // The bracket joining the two rows of a fund transfer.
+      id: "transfer_link",
+      header: () => null,
+      cell: ({ row, table }) => (
+        <TransferBracket
+          neighbor={transferNeighbor(row, table)}
+          direction={row.original.transfer_pair?.direction}
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+      meta: { className: "relative w-6 min-w-6 p-0" },
+    },
+    {
       accessorKey: "tns_id",
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="fund_transaction.tns_id.label" />
       ),
       cell: ({ row }) => (
-        <span className="font-medium text-sm">{row.original.tns_id ?? "—"}</span>
+        <span className="whitespace-nowrap font-medium text-sm">{row.original.tns_id ?? "—"}</span>
       ),
       enableSorting: false,
     },
@@ -119,8 +159,8 @@ export const getFundTransactionColumns = (
           title="fund_transaction.transaction_type.label"
         />
       ),
-      cell: ({ row }) => (
-        <TransactionTypeCell transactionType={row.original.transaction_type} />
+      cell: ({ row, table }) => (
+        <TransactionTypeCell row={row.original} neighbor={transferNeighbor(row, table)} />
       ),
       enableSorting: false,
     },

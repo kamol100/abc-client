@@ -112,13 +112,13 @@ describe("Invoice print settings page", () => {
         const dueSwitch = await screen.findByRole("switch", { name: "settings.invoice_print.flags.include_invoice_due" });
         expect(dueSwitch).not.toBeChecked();
         expect(basicReceipt()).toHaveTextContent("invoice.receipt.total_bill");
-        expect(basicReceipt()).not.toHaveTextContent("1,600.00");
+        expect(basicReceipt()).not.toHaveTextContent("1,550.00");
 
         await user.click(dueSwitch);
         expect(basicReceipt()).not.toHaveTextContent("invoice.receipt.total_bill");
-        expect(basicReceipt()).toHaveTextContent("1,600.00");
+        expect(basicReceipt()).toHaveTextContent("1,550.00");
         expect(basicReceipt()).toHaveTextContent("1,050.00");
-        expect(originalReceipt()).not.toHaveTextContent("1,600");
+        expect(originalReceipt()).not.toHaveTextContent("1,550");
 
         await user.click(screen.getByRole("radio", { name: "settings.invoice_print.modes.advanced" }));
         expect(screen.getByRole("switch", { name: "settings.invoice_print.flags.include_invoice_due" })).toBeChecked();
@@ -142,8 +142,8 @@ describe("Invoice print settings page", () => {
         expect(screen.getByLabelText("settings.invoice_print.font_size")).toBeInTheDocument();
         expect(basicReceipt()).toHaveTextContent("VP Net");
         expect(basicReceipt()).toHaveTextContent("mahi");
-        expect(basicReceipt()).toHaveTextContent("800.00");
-        expect(basicReceipt()).toHaveTextContent("Five Hundred Fifty");
+        expect(basicReceipt()).toHaveTextContent("750.00");
+        expect(basicReceipt()).toHaveTextContent("Five Hundred invoice.receipt.taka");
         expect(basicReceipt()).toHaveStyle({ fontSize: "28px", fontWeight: "700" });
         expect(originalReceipt()).toHaveTextContent("VP Net");
         expect(originalReceipt()).not.toHaveTextContent("670@01711000000");

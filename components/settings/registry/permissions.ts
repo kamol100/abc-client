@@ -30,12 +30,6 @@ export const SETTINGS_PERMISSIONS = {
   menuLayout: "menu-layout.edit",
 } as const;
 
-/**
- * Lets a reseller set its own "client next ID". The company gives it on the reseller's
- * permissions page; until then the company sets the number in the reseller settings dialog.
- */
-export const RESELLER_CLIENT_NEXT_ID_PERMISSION = "resellers.client-next-id";
-
 /** A reseller's own settings page. Open to any staff of a reseller, hidden from company staff; it is not in SETTINGS_PAGES because no permission opens it. */
 export const MY_SETTINGS_PAGE = { url: "/settings/my-settings", title: "menu.settings.my_settings.title" } as const;
 

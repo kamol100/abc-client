@@ -1,4 +1,5 @@
 import { useCanLockClients } from "@/components/clients/client-lock-permission";
+import { CLIENT_LINK_PERMISSION } from "@/components/clients/linked/client-linked-type";
 import { usePermissions, useProfile } from "@/context/app-provider";
 
 /** The four a support call needs most. With labelled buttons they carry a short name. */
@@ -12,8 +13,9 @@ export const CLIENT_VIEW_OTHER_ACTIONS = [
     "product",
     "lock",
     "map",
+    "onu",
+    "link",
     "switch",
-    "sync",
     "delete",
 ] as const;
 
@@ -43,14 +45,17 @@ export function useClientViewActionKeys(): {
         ticket: hasPermission("tickets.create"),
         sms: hasPermission("sms-send.access"),
         edit: hasPermission("clients.edit"),
-        package: true,
-        reset: true,
+        package: hasPermission("clients.change.package"),
+        reset: hasPermission("clients.reset.session"),
         wallet: hasPermission("clients.advanced-payment") || hasPermission("clients.wallet-recharge"),
         product: hasPermission("products-out.create"),
         lock: canLock,
         map: hasPermission("clients.map.add"),
+        // Bind an ONU to the client: the ONU page's permission.
+        onu: hasPermission("clients.onu-bind"),
+        // Link the client to another connection of the same customer: allowed with clients.create.
+        link: hasPermission(CLIENT_LINK_PERMISSION),
         switch: hasPermission("clients.switch.reseller") && !profile?.reseller,
-        sync: hasPermission("clients.mikrotik.sync"),
         delete: hasPermission("clients.delete"),
     };
 
