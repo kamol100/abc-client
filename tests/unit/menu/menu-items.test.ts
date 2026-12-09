@@ -105,6 +105,7 @@ describe("admin menu order", () => {
       "/communication-logs",
       "/funds",
       "/fund-transactions",
+      "/fund-statement",
       "/my-wallets",
       "/client-wallets",
       "/reports/income-expense",

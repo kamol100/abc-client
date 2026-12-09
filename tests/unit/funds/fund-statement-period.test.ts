@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidPeriod, matchingPreset, statementPeriod } from "@/components/funds/fund-statement-period";
+import { isValidPeriod, matchingPreset, shiftPeriod, statementPeriod } from "@/components/funds/fund-statement-period";
 
 describe("Fund statement period", () => {
   const today = new Date(2026, 1, 9, 23, 30);
@@ -23,5 +23,21 @@ describe("Fund statement period", () => {
     expect(isValidPeriod({ from: "2026-02-01", to: "2026-02-01" })).toBe(true);
     expect(isValidPeriod({ from: "", to: "2026-02-01" })).toBe(false);
     expect(isValidPeriod({ from: "2026-02-10", to: "2026-02-01" })).toBe(false);
+  });
+
+  // গতকাল ও গত ৭ দিনের বোতামে সঠিক তারিখ আসে, মাসের শুরুতেও আগের মাসে যায় কিনা যাচাই করি।
+  it("Fund statement: gives yesterday and the last 7 days, across the start of a month", () => {
+    const first = new Date(2026, 2, 1, 8, 0);
+    expect(statementPeriod("yesterday", first)).toEqual({ from: "2026-02-28", to: "2026-02-28" });
+    expect(statementPeriod("last7", first)).toEqual({ from: "2026-02-23", to: "2026-03-01" });
+    expect(matchingPreset({ from: "2026-02-08", to: "2026-02-08" }, today)).toBe("yesterday");
+  });
+
+  // আগের/পরের বোতামে একই দৈর্ঘ্যের সময়কাল আসে: দিন থেকে দিন, পুরো মাস থেকে পুরো মাস কিনা যাচাই করি।
+  it("Fund statement: moves a day by a day, 7 days by 7 days and a whole month to the next month", () => {
+    expect(shiftPeriod({ from: "2026-03-01", to: "2026-03-01" }, -1)).toEqual({ from: "2026-02-28", to: "2026-02-28" });
+    expect(shiftPeriod({ from: "2026-02-23", to: "2026-03-01" }, 1)).toEqual({ from: "2026-03-02", to: "2026-03-08" });
+    expect(shiftPeriod({ from: "2026-01-01", to: "2026-01-31" }, 1)).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+    expect(shiftPeriod({ from: "2026-03-01", to: "2026-03-31" }, -1)).toEqual({ from: "2026-02-01", to: "2026-02-28" });
   });
 });

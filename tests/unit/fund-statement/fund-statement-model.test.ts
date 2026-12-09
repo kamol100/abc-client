@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildCashBook,
+  buildFundCards,
+  pickFunds,
+  type StatementFund,
+  type StatementTransfer,
+} from "@/components/fund-statement/fund-statement-model";
+
+const fund = (id: string, values: Partial<StatementFund>): StatementFund => ({
+  id,
+  name: id,
+  staff: null,
+  opening: 0,
+  collected: 0,
+  received: 0,
+  in: 0,
+  handed_over: 0,
+  withdrawn: 0,
+  expense: 0,
+  salary: 0,
+  out: 0,
+  closing: 0,
+  balance: 0,
+  proven: true,
+  sources: {},
+  ...values,
+});
+
+const transfer = (id: string, from: string, to: string, amount: number): StatementTransfer => ({
+  id,
+  tns_id: null,
+  from: { id: from, name: from },
+  to: { id: to, name: to },
+  amount,
+  by: null,
+  date: "2026-12-09",
+  at: null,
+});
+
+// The sample day of the prototypes, cut down: Rahim collects and hands over to the office.
+const rahim = fund("rahim", {
+  staff: "Rahim",
+  opening: 12400,
+  closing: 15900,
+  sources: { bill: { amount: 16000, count: 21 }, advance: { amount: "2500", count: "4" } },
+});
+const office = fund("office", {
+  opening: 48000,
+  closing: 43500,
+  sources: {
+    reseller_recharge: { amount: 6000, count: 2 },
+    salary: { amount: 18000, count: 3 },
+    withdraw: { amount: 4000, count: 1 },
+    expense: { amount: 3500, count: 1 },
+  },
+});
+const handOver = transfer("t1", "rahim", "office", 15000);
+
+describe("Fund statement cash book", () => {
+  // ক্যাশ বইয়ে দুই দিকের মোট সমান হয় আর ফান্ডের মধ্যে ট্রান্সফার জমা-খরচে না গুনে আলাদা দেখায় কিনা যাচাই করি।
+  it("Fund statement cash book: balances both sides and keeps transfers between shown funds apart", () => {
+    const book = buildCashBook([rahim, office], [handOver]);
+
+    expect(book.received.map((group) => [group.key, group.amount, group.count])).toEqual([
+      ["bill", 16000, 21],
+      ["advance", 2500, 4],
+      ["reseller_recharge", 6000, 2],
+    ]);
+    expect(book.paid.map((group) => [group.key, group.amount])).toEqual([
+      ["salary", 18000],
+      ["expense", 3500],
+      ["withdraw", 4000],
+    ]);
+    expect(book.opening + book.receivedTotal).toBe(book.paidTotal + book.closing);
+    expect(book.receivedSide).toBe(84900);
+    expect(book.paidSide).toBe(84900);
+    expect(book.balanced).toBe(true);
+    expect(book.transfers).toEqual([handOver]);
+    expect(book.closingByFund.map((line) => line.id)).toEqual(["office", "rahim"]);
+  });
+
+  // একটি ফান্ড বাছাই করলে অন্য ফান্ডে পাঠানো টাকা খরচের দিকে নিজের লাইনে আসে, ফলে হিসাব মেলে কিনা যাচাই করি।
+  it("Fund statement cash book: counts a transfer to a fund that is not shown as money out", () => {
+    const book = buildCashBook([rahim], [handOver]);
+
+    expect(book.paid).toEqual([
+      expect.objectContaining({ key: "transfer_out", amount: 15000, count: 1, share: 100 }),
+    ]);
+    expect(book.transfers).toEqual([]);
+    expect(book.opening + book.receivedTotal).toBe(book.paidTotal + book.closing);
+  });
+
+  // প্রতিটি দলের ভেতরে ফান্ডগুলো বড় থেকে ছোট ক্রমে আসে আর শূন্য অঙ্কের দল বাদ যায় কিনা যাচাই করি।
+  it("Fund statement cash book: lists each group's funds biggest first and leaves out empty groups", () => {
+    const karim = fund("karim", { sources: { bill: { amount: 9800, count: 9 } } });
+    const book = buildCashBook([karim, rahim, office], []);
+
+    expect(book.received[0].parts.map((part) => part.id)).toEqual(["rahim", "karim"]);
+    expect(book.received.some((group) => group.key === "other_in")).toBe(false);
+    expect(book.received[0].share).toBeCloseTo((25800 / 34300) * 100, 0);
+  });
+});
+
+describe("Fund statement cash book check", () => {
+  // কোনো কারণে দুই দিকের হিসাব না মিললে দুই দিকের নিজস্ব মোট আলাদা থাকে আর গরমিল ধরা পড়ে কিনা যাচাই করি।
+  it("Fund statement cash book: totals each side from its own lines and flags sides that differ", () => {
+    // Sources say 100 came in, but the fund's closing did not move: the sides must not show the same total.
+    const book = buildCashBook([fund("cash", { opening: 0, closing: 0, sources: { other_in: { amount: 100, count: 1 } } })]);
+
+    expect(book.receivedSide).toBe(100);
+    expect(book.paidSide).toBe(0);
+    expect(book.balanced).toBe(false);
+  });
+});
+
+describe("Fund statement fund cards", () => {
+  // অতীতের কোনো দিনে ফান্ড শূন্যের নিচে থাকলে মোট জের সেই ঋণাত্মক অঙ্ক ধরে, বারে শুধু ধনাত্মক ফান্ড জায়গা পায় কিনা যাচাই করি।
+  it("Fund statement fund cards: keeps a fund below zero in the total and leaves it out of the bar", () => {
+    const below = fund("below", { opening: 0, closing: -500 });
+    const above = fund("above", { opening: 1000, closing: 1500 });
+    const { cards, closing, net } = buildFundCards([below, above]);
+
+    expect(closing).toBe(1000);
+    expect(net).toBe(0);
+    expect(cards.find((card) => card.id === "below")).toEqual(expect.objectContaining({ closing: -500, share: 0 }));
+    expect(cards.find((card) => card.id === "above")?.share).toBe(100);
+    expect(closing).toBe(buildCashBook([below, above]).closing);
+  });
+
+  // প্রতিটি ফান্ড কার্ডে শুরু থেকে শেষ জের, জমা, খরচ ও কোন ফান্ডে/থেকে ট্রান্সফার দেখায় কিনা যাচাই করি।
+  it("Fund statement fund cards: shows each fund from opening to closing with what moved it", () => {
+    const { cards, closing, net } = buildFundCards([rahim, office], [handOver]);
+
+    expect(cards.map((card) => card.id)).toEqual(["office", "rahim"]);
+    expect(closing).toBe(59400);
+    expect(net).toBe(-1000);
+    const rahimCard = cards.find((card) => card.id === "rahim");
+    expect(rahimCard?.net).toBe(3500);
+    expect(rahimCard?.lines).toEqual([
+      { kind: "in", source: "bill", amount: 16000, count: 21 },
+      { kind: "in", source: "advance", amount: 2500, count: 4 },
+      { kind: "transfer_out", fund: "office", amount: 15000, count: 1 },
+    ]);
+    expect(cards.find((card) => card.id === "office")?.lines[1]).toEqual({
+      kind: "transfer_in",
+      fund: "rahim",
+      amount: 15000,
+      count: 1,
+    });
+    expect(cards.reduce((sum, card) => sum + card.share, 0)).toBeCloseTo(100, 0);
+  });
+
+  // "সব ফান্ড" বাছাইয়ে সব ফান্ড আর একটি ফান্ড বাছাইয়ে শুধু সেটি আসে কিনা যাচাই করি।
+  it("Fund statement fund filter: keeps every fund for all and only the picked fund otherwise", () => {
+    expect(pickFunds([rahim, office], "all")).toHaveLength(2);
+    expect(pickFunds([rahim, office], "office")).toEqual([office]);
+  });
+});
