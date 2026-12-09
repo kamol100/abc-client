@@ -47,6 +47,11 @@ export type ClientPaymentData = {
    * connections (pay link) or the ones on the same phone number (typed number).
    */
   connections?: ClientPaymentData[];
+  /**
+   * Whether the customer may untick bills before paying (the owner's setting, off by default).
+   * Off: every listed bill is paid and the tick boxes are locked.
+   */
+  can_choose_bills?: boolean;
   /** Advance money the client holds. Only the client portal sends it. */
   wallet_balance?: number;
   /** Only for a client of the demo tenant. */

@@ -134,6 +134,8 @@ describe("client settings fields", () => {
         ["ticket_code_prefix", "list_tickets", "filter_position_tickets"],
     ] as const)("Client settings fields: keeps %s available from general settings and its list's ⚙ dialog", (key, section, position) => {
         expect(sectionKeys("general")).toContain(key);
-        expect(sectionKeys(section).filter((name) => !name.startsWith("row_actions_"))).toEqual([key, position]);
+        // The invoices dialog also holds the pay page switch.
+        const own = section === "list_invoices" ? [key, "pay_page_choose_bills"] : [key];
+        expect(sectionKeys(section).filter((name) => !name.startsWith("row_actions_"))).toEqual([...own, position]);
     });
 });

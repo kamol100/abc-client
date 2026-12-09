@@ -417,7 +417,8 @@
             "no_due": "No due",
             "pay_button": "Pay ৳{{amount}} with bKash",
             "select_one": "Select at least one invoice to pay.",
-            "one_payment_note": "One bKash payment for {{count}} connections. Each connection gets its own receipt."
+            "one_payment_note": "One bKash payment for {{count}} connections. Each connection gets its own receipt.",
+            "all_bills_note": "All unpaid bills are paid together."
         },
         "bkash": {
             "creating": "Processing...",
@@ -6134,6 +6135,7 @@
             "prefix_description": "Used at the start of new IDs."
         },
         "groups": {
+            "pay_page": "Customer pay page",
             "notification_bell": "Notification bell",
             "row_actions": "Row actions",
             "filter": "Filter",
@@ -6324,6 +6326,10 @@
             "payment_deadline": {
                 "label": "Payment Deadline",
                 "placeholder": "Select payment deadline"
+            },
+            "pay_page_choose_bills": {
+                "label": "Allow customers to tick and untick bills before paying",
+                "description": "Off: the pay link, the /pay page, the client portal and the app pay every unpaid bill they show, and the tick boxes are locked."
             },
             "logout_on_browser_close": {
                 "label": "Log out automatically when the browser is closed",

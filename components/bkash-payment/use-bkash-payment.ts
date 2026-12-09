@@ -77,6 +77,11 @@ export type BkashPaymentParams = {
    * connections. Left out, the amount pays the client's own dues, oldest first.
    */
   invoiceIds?: string[];
+  /**
+   * How the pay page was opened ("link", "phone" or "account"). When the owner does not let
+   * customers choose, the API checks that every bill such a page lists is paid.
+   */
+  openedBy?: string;
   callbackPath?: string;
   returnTarget?: BkashReturnTarget;
 };
@@ -237,6 +242,7 @@ export function useBkashPayment() {
           amount: params.amount,
           invoice: params.invoiceTrack,
           ...(params.invoiceIds ? { invoices: params.invoiceIds } : {}),
+          ...(params.openedBy ? { opened_by: params.openedBy } : {}),
           callback: callbackUrl,
         });
 
