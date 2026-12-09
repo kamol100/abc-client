@@ -76,6 +76,24 @@ describe("fundTransactionAccess", () => {
     });
   });
 
+  // "সব ফান্ড পরিচালনা" পারমিশন থাকলে অ্যাডমিন না হয়েও যেকোনো ফান্ড বেছে নিতে পারে কি না যাচাই করি।
+  it("Fund transaction form: lets a non-admin with the manage all funds permission choose any fund", () => {
+    expect(
+      fundTransactionAccess({
+        roles: ["Manager"],
+        canManageAllFunds: true,
+        staff: { fund: assignedFund },
+        presetFund: { uuid: "counter", name: "counter", balance: 80 },
+      }),
+    ).toMatchObject({
+      canChooseFund: true,
+      lockFund: false,
+      blockSubmit: false,
+      fundUuid: "counter",
+      fundOption: null,
+    });
+  });
+
   // ফান্ডের লেনদেন যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «blocks a non-admin who has no fund account»।
   it("Fund transaction form: blocks a non-admin who has no fund account", () => {
     expect(

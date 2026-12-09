@@ -8,11 +8,13 @@ import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import FundFilterSchema from "@/components/funds/fund-filter-schema";
 import FundForm from "@/components/funds/fund-form";
+import FundStatement from "@/components/funds/fund-statement";
 import { getFundColumns } from "@/components/funds/fund-column";
 import { FundReport, FundRow } from "@/components/funds/fund-type";
 import StatChips, { useStatChipsToolbar } from "@/components/stat-chips";
 import { useSidebar } from "@/components/ui/sidebar";
 import MyButton from "@/components/my-button";
+import { usePermissions } from "@/context/app-provider";
 import { toNumber } from "@/lib/helper/helper";
 
 type FundListPayload = {
@@ -63,6 +65,7 @@ const FundTable: FC<FundTableProps> = ({
     0;
 
   const { isMobile } = useSidebar();
+  const { hasPermission } = usePermissions();
   // One toolbar row, as on the invoice list.
   const { title: toolbarTitle, density } = useStatChipsToolbar({
     title: t(toolbarTitleKey),
@@ -94,6 +97,13 @@ const FundTable: FC<FundTableProps> = ({
             density={density}
           />
         ),
+      },
+    ],
+    end: [
+      {
+        key: "statement",
+        node: <FundStatement />,
+        show: hasPermission("fund-transactions.statement"),
       },
     ],
     page: "funds",

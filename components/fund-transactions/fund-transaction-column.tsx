@@ -49,7 +49,12 @@ const FundTransactionActions = ({ row }: { row: FundTransactionRow }) => {
 
   let deleteAction: RowAction;
   if (linked) {
-    deleteAction = chainDeleteRowAction({ api_url: api, linked, permitted: canDelete });
+    // A row written for a payment takes the payment with it: that needs payments.delete too.
+    deleteAction = chainDeleteRowAction({
+      api_url: api,
+      linked,
+      permitted: canDelete && hasPermission("payments.delete"),
+    });
   } else if (row.transaction_type === "expense") {
     deleteAction = {
       key: "delete",
