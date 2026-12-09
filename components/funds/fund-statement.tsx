@@ -14,7 +14,7 @@ import {
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import MyTooltip from "@/components/my-tooltip";
-import { Input } from "@/components/ui/input";
+import FundStatementPeriodInput from "@/components/funds/fund-statement-period-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -101,20 +101,13 @@ const FundStatementBody: FC = () => {
             </MyButton>
           ))}
         </div>
-        <div className="flex flex-1 flex-wrap items-end gap-2 sm:justify-end">
-          {(["from", "to"] as const).map((edge) => (
-            <label key={edge} className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>{t(`fund.statement.${edge}`)}</span>
-              <Input
-                type="date"
-                className="h-9 w-40"
-                value={period[edge]}
-                min={edge === "to" ? period.from : undefined}
-                max={edge === "from" ? period.to : undefined}
-                onChange={(event) => setPeriod((current) => ({ ...current, [edge]: event.target.value }))}
-              />
-            </label>
-          ))}
+        <div className="flex flex-1 sm:justify-end">
+          <FundStatementPeriodInput
+            id="fund-statement-dialog-period"
+            period={period}
+            onChange={setPeriod}
+            className="w-full sm:w-60"
+          />
         </div>
       </div>
 

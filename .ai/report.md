@@ -1,3 +1,135 @@
+## Fund Statement — backend and frontend review — 2026-12-09
+
+**Result: changes requested. Four P2 correctness issues remain.** The tested company/reseller boundaries held, and the focused regression suites passed. This is not yet an approval of the financial report: some supported scenarios produce incorrect totals or attribution. No application fixes were made during this review.
+
+### Scope
+
+Reviewed the tracked and untracked implementation/test changes on `feat/fund-statement` in both repositories: backend based on `9e756f16`, frontend based on `350369b`. Included the new statement service, controller response, permission publication/access, page and menu, both display models/views, shared period picker, translations, and tests. There were 24 changed implementation/test/translation files at the start; their hashes were unchanged after review. The existing frontend `.ai/report.md` changes and all pre-existing application work were preserved.
+
+The previously merged ledger rules are the accepted baseline: pull-only transfers, prevention of negative current fund balances, restricted fund create/update payloads, and `payments.delete` for deleting payment-linked fund rows. These are not reported as unwanted new changes. Earlier demo-seeder and linked-connection work is outside this review.
+
+### Findings
+
+#### 1. [P2] A deposit with a dangling payment reference is counted twice
+
+Location: [FundStatementDetail.php:46](/Users/kamol/Documents/www/isp-backend/app/Services/Funds/FundStatementDetail.php:46), together with the `other_in` condition at line 51.
+
+When `ft.payment_id` is non-null but the referenced payment no longer exists, the left join gives `p.source = NULL` and `p.id = NULL`. That satisfies both `bill` and `other_in`. A single BDT 100 deposit consequently contributes BDT 100 to Bill collection and BDT 100 to Other deposit, although the ledger collected/closing amounts are only BDT 100. This violates the stated missing-payment classification and the promise that source totals sum to collected money.
+
+Reproduced in an isolated SQLite test with a deliberately dangling payment id: both source amounts were 10,000 paisa. Foreign-key checking was deferred for this fixture; this demonstrates the legacy/orphan condition, not evidence that production currently contains such rows. Ordinary deletion under the current `nullOnDelete` foreign key clears `payment_id` and does not trigger this overlap.
+
+Recommendation: require a matched payment (`p.id IS NOT NULL`) in the Bill classification and keep the source predicates mutually exclusive. Add a missing-payment regression case alongside the no-payment case.
+
+#### 2. [P2] Statement queries can combine different ledger snapshots
+
+Location: [FundTransactionController.php:304](/Users/kamol/Documents/www/isp-backend/app/Http/Controllers/V1/Admin/FundTransactionController.php:304), especially the separate queries at lines 305–306 and the later transfer query.
+
+Funds/balances, ledger sums, source sums, and transfers are read independently without a consistent database snapshot. A payment committed after the ledger query but before the source query can appear in source totals without appearing in closing/collected. A transfer in the corresponding interval can similarly appear in the transfer list without the matching period balances.
+
+A deterministic interleaving probe inserted a BDT 100 deposit after `statements()` returned its sums and before the real source query ran. The endpoint returned `collected = 0`, `closing = 0`, `sources.other_in.amount = 100`, and `proven = true`; the actual current fund balance was 100. This controls the write timing in one test connection; a real concurrent MySQL run was not performed.
+
+The default frontend masks this inconsistency: [fund-statement-cash-book.tsx:99](/Users/kamol/Documents/www/shadcn-client/components/fund-statement/fund-statement-cash-book.tsx:99) prints `book.total` on both sides, where that value is calculated from opening plus Received only. For this payload, Received lines sum to 100 and Paid plus closing sums to 0, but both footers show 100. The same masking occurs for finding 1.
+
+Recommendation: read the entire response from one consistent snapshot, including the initial fund balances and final transfers; confirm the database isolation mode provides that guarantee. Also calculate each cash-book side independently and surface a reconciliation error when they differ, rather than printing an assumed equal total.
+
+#### 3. [P2] bKash transfers identify the collector as the recording staff member
+
+Location: [FundStatementDetail.php:124](/Users/kamol/Documents/www/isp-backend/app/Services/Funds/FundStatementDetail.php:124).
+
+The new transfer `by` field comes from `transactionBy`. For bKash pulls, `FundLedger::transfer()` deliberately stores the selected original collector in `transaction_by` on both transfer rows so that the collector's reserved bKash balance is reduced correctly. This is not necessarily the receiver who records the pull.
+
+Reproduced through the actual transfer endpoint: Collector collected BDT 1,000 into bKash; Manager recorded a BDT 400 pull into Manager's own fund, selecting Collector's collection. The statement returned `by: Collector`. The requested meaning is Manager, the person who recorded that transfer.
+
+Recommendation: obtain the recording actor from a trustworthy actor/audit record, or persist it separately for new transfers. Preserve the existing collector attribution used by bKash accounting. Do not infer a historical actor merely from the fund's current staff assignment.
+
+#### 4. [P2] Fund-card summary discards negative historical closing balances
+
+Location: [fund-statement-model.ts:233](/Users/kamol/Documents/www/shadcn-client/components/fund-statement/fund-statement-model.ts:233).
+
+`buildFundCards()` applies `Math.max(0, closing)` before summing the displayed closing total. Individual cards and the cash book retain the signed values, so the two views disagree.
+
+The current no-negative rule protects the balance at the time of a write, not every historical date. An open-period, backdated BDT 500 withdrawal can precede today's BDT 1,000 deposit in transaction-date order while the current fund remains positive at BDT 500. The isolated backend probe accepted these transactions and reported yesterday's closing as -50,000 paisa. Feeding that closing into the actual frontend model produced summary total 0, individual card -500, and net change -500. This can occur without a current ledger/balance mismatch.
+
+Recommendation: calculate the displayed closing total from signed balances. If the distribution bar needs a positive-only denominator, calculate and label that separately; retain visible information about negative funds.
+
+### Tenant isolation, permissions, and compatibility
+
+- No new cross-company or cross-reseller disclosure was found in the inspected paths and executed tests. Fund ids originate from company/reseller-scoped `Fund` queries. The raw source aggregation is limited to those ids. Transfer and related-fund reads retain model scopes. This conclusion assumes supported relationship integrity; production data was not inspected.
+- Existing own-fund and foreign-company statement tests passed. An additional statement-specific probe granted `statement-all` to reseller staff and confirmed it still excluded company funds and sibling-reseller funds, including explicit requests for their UUIDs. Company staff likewise did not receive reseller funds. The new permission expands read access within the existing owner boundary; it does not grant fund movement rights.
+- The API retains the existing statement fields and adds `sources`, `source_totals`, and `transfers`. The existing Funds Statement dialog remains compatible with those response fields. Fund create/update payloads remain `name`, `short_name`, `account_number`, and `staff_id`. The payment-linked fund-row deletion permission remains enforced in the API and frontend action.
+- The fund picker filters the loaded `funds`/transfers and is absent from the query parameters/key. Date changes fetch a new period. Internal transfers are excluded from source totals; transfers crossing the selected fund boundary become separate lines. Positive-balance examples reconcile in the model tests.
+- The default cash book, fixed header toggle slot, requested presets, period navigation, range input, and permission-gated menu are implemented. Loading/error/empty states are present. English and Bengali each add the same 43 translation keys. Theme tokens and accessible names were inspected. Actual mobile/desktop geometry, dark-mode rendering, scroll behavior, and browser network requests were not verified in a browser.
+
+### Checks actually run
+
+**Backend**
+
+- `scripts/ai/backend-test` on `FundLedgerArchitectureTest`, `FundControllerTest`, `FundTransactionControllerTest`, `FundTransactionObserverTest`, `FundReportAcceptanceTest`, `BooksCheckCommandTest`, `BookPeriodSettingTest`, `ExpenseFundJobTest`, `SalaryFundJobTest`, `DashboardFundSummaryTest`, and `UpdatePermissionCommandTest`: **158 passed, 752 assertions**. SQLite in memory only.
+- Five temporary review probes: **5 passed, 24 assertions**. Four confirm the failure conditions described above; the fifth verifies statement-specific reseller isolation. These passing probes do not mean the reproduced bugs are fixed. The temporary test file was removed from the checkout after saving it at `/private/tmp/isp-fund-statement-review-probes.php`.
+- `scripts/ai/lint` on all six changed PHP files: **passed**.
+- `scripts/ai/analyse --debug` on the five changed production PHP files: **failed, 19 diagnostics**. A separate analysis of the unchanged HEAD controller reported the same 13 controller diagnostics. The new `FundStatementDetail.php` adds six diagnostics at lines 118, 121–124, and 126: an unresolvable map callback type and undeclared model/relation properties. Thus changed-file PHPStan is not green, even after accounting for the older controller errors.
+
+**Frontend**
+
+- `npm exec vitest run -- tests/unit/fund-statement tests/unit/funds tests/unit/fund-transactions tests/unit/menu/menu-items.test.ts`: **8 files, 57 tests passed**.
+- `scripts/ai/typecheck --incremental false`: **passed**. The first default typecheck could not write `tsconfig.tsbuildinfo` because of the sandbox; disabling incremental caching completed the check without modifying that file.
+- Executed the actual statement model through TypeScript transpilation with numeric fixtures: confirmed source-overlap footer 200 versus actual Paid side 100; mixed-snapshot footer 100 versus Paid side 0; negative historical summary 0 versus card -500. Probe outputs are saved in `/private/tmp/isp-fund-statement-model-probes.log`.
+- Compared the added locale keys: **43 English, 43 Bengali, no key mismatch**.
+
+Full application suites, production MySQL behavior/strict-mode execution, production data integrity, and browser end-to-end/visual checks were not run. Frontend lint is already documented as unavailable with the current Next/ESLint configuration and was not presented as a passing check.
+
+### Rollout and review-only changes
+
+Retain the operator rollout sequence already agreed for the merged ledger work: `migrate` (including `widen_funds_balance`), `update:permission` (also publishes `statement-all`), then `books:check`, followed by a human decision about `--opening-balances`. None of these commands was run against an application database during this review. There was no install, deployment, commit, push, or real payment/router operation.
+
+Only review reports were retained as repository edits. All pre-existing implementation, tests, translations, and untracked feature files remain unchanged. Address the four findings, clear the new PHPStan diagnostics, and add targeted regression coverage before treating the statement as ready to merge.
+
+---
+
+## Fund statement page (cash book ⇄ fund cards) — 2026-12-09
+
+User's request 2026-12-09: a daily fund statement, filterable by date. From four prototypes (canvas https://claude.ai/artifact/FkDE4UdstZbT5anpyA4LgT) the user picked B (cash book, default) and C (fund cards), with one switch button between them; new menu item "Fund Statement" under Funds, page `/fund-statement`. Access: Admin sees every fund by default; the Admin decides for others through permissions.
+
+Step 1, user's choice: `fix/fund-ledger-integrity` (it holds `FundLedger::statements` and `GET /fund-statement`) was brought up to date with main/master and merged locally. Conflicts resolved: fund payload stays `name, short_name, account_number, staff_id`; main's `transfer_pair` replaces the branch's `transfer` relation (test updated); removed `ClientNextId::RESELLER_PERMISSION` line dropped; payment-row delete still needs `payments.delete` on master's row-actions column. Backend suite 4,177 passed; frontend typecheck passed, unit suite passed on rerun (two timeouts under load the first time). Merge commits: backend main 9e756f16, frontend master 350369b. Not pushed.
+
+Step 2, branch `feat/fund-statement` in isp-backend and shadcn-client. Not committed.
+
+Backend:
+- New `app/Services/Funds/FundStatementDetail.php`: per fund, money in by source (bill, advance = `wallet_recharge`, reseller recharge, company recharge, other deposit) and money out (salary, expense, withdraw), amount + count; one query grouped by `fund_id` only (MySQL strict safe). `transfers()` lists transfers touching the shown funds (either end).
+- `GET /fund-statement` also returns `sources` per fund, `source_totals` and `transfers`. Existing keys unchanged (Funds page Statement dialog unaffected).
+- New permission `fund-transactions.statement-all` (`FundAccess::STATEMENT_ALL`, `seesAllFundsInStatement`): see every fund on the statement without moving money. Admin / manage-all keep seeing all; others see their own fund only. Added to `UpdatePermission` (feature finance + reseller admin) and `PermissionSeeder`.
+- Tests: two new cases in `tests/Feature/FundLedgerArchitectureTest.php` (sources add up to collected/out, transfers listed apart; own fund + transfers into it, then all funds with statement-all).
+
+Web:
+- `app/(dashboard)/fund-statement/page.tsx`, `components/fund-statement/` (view, toolbar, cash book, fund cards, money, model).
+- Default view is the cash book; an icon button beside the title switches to fund cards and back (same slot, tooltip + aria-label).
+- Filters: Today / Yesterday / Last 7 days / This month, previous/next period, from–to days, fund picker (filters the loaded answer, no new request). A fund picked alone shows transfers to/from other funds as its own lines so both sides still balance.
+- `fund-statement-period.ts`: presets `yesterday`, `last7`; `shiftPeriod`.
+- Menu item under Funds (permission `fund-transactions.statement`), breadcrumb, lang `fund_statement.*` and `menu.funds.statement.title` (en, bn).
+- Tests: `tests/unit/fund-statement/fund-statement-model.test.ts`, `fund-statement-view.test.tsx`, period test cases, menu order test.
+
+Checks run: web `scripts/ai/typecheck` passed; `scripts/ai/check` 2132 passed, 2 failed: `payment-column.test.tsx` (fails on master too) and `invoice-print-settings.test.tsx` (timeout under load; passes alone). Backend ledger test file 29 passed; full suite 4,179 passed. Statement queries run read-only on local MySQL (company 5): per-source sums equal `collected` / out − handed over for every fund; transfers list total equals handed over.
+
+Local `update:permission` run (user asked): created the fund statement/manage-all permissions; it also removed the obsolete `clients.mikrotik.sync` (code already on main). API then answered 200 for cp (7 funds, 29 transfers in 1–9 Dec).
+
+Browser check (Chromium via Playwright, cp tenant, local MySQL): menu item under Funds; cash book opens by default; switch to fund cards and back, button keeps its exact position; This month, previous period, one fund picked (both sides balance: 188,400); dark mode; 360/390/768/1440 widths. Found and fixed: on phones the date row ran off the screen (next button clipped); transfer arrows on fund cards too close to the label. After the fix controls end 16 px inside the edge at 360 and 390. At 360 the period buttons scroll sideways a little. Console: only authjs "Failed to fetch" from the script navigating mid session request.
+
+Production: `update:permission` (statement, statement-all, manage-all), plus the ledger branch's migrate (`widen_funds_balance`) and `books:check` before deciding on `--opening-balances`.
+
+### Review fixes (review report /private/tmp/isp-fund-statement-review-report.md) — 2026-12-09
+
+All four findings and the PHPStan errors were confirmed (the reviewer's probes passed on the old code), then fixed. User chose option (a) for the transfer name.
+
+1. Deposit with a payment that is gone counted twice: a source now needs the payment row (`p.id IS NOT NULL`); `other_in` is "no payment row". Test: deposit with a missing payment counts once.
+2. Parts read at different moments: the whole statement is read in one `DB::transaction` (one InnoDB REPEATABLE READ snapshot; local MySQL 8.0.46 is REPEATABLE-READ, no app override; production not checked). The cash book now adds up each side on its own (`receivedSide`, `paidSide`, `balanced`) and shows a warning when they differ, instead of one shared total. Tests: reads run inside one transaction; unbalanced payload shows the warning.
+3. bKash pull named the collector as "by": transfers from the bKash fund now carry `collection_of` (whose bKash collection) and `by: null`; other transfers keep `by` (who recorded it). Page shows "bKash collection of X". Tests backend + page.
+4. Fund cards dropped funds below zero from the total: total is now signed (same as the cash book); only the bar uses funds above zero; a fund below zero is shown in the danger tone. Test.
+5. PHPStan: `FundStatementDetail.php` now passes (`scripts/ai/analyse`); controller keeps its 13 pre-existing errors, none in `statement()`.
+
+Reviewer probes after the fix: probes 1 and 2 now fail (bugs gone); probe 3 (negative past closing) still passes by design, its display is fixed in the frontend; probe 4 still passes because it writes in the request's own transaction, which a transaction always sees, so it cannot stand for another connection; probe 5 (isolation) passes.
+
+Checks: backend ledger file 32 passed; backend full suite 4,182 passed. Web typecheck passed; `scripts/ai/check` 2136 passed, 2 failed (same two as before: `payment-column` fails on master, `invoice-print-settings` load timeout). Browser (cp, This month): both side totals 905,150, no warning, bKash pulls read "bKash collection of Rafiqul Islam", others "by Shafiqul Islam", no page errors.
+
 ## Pay page: setting "Customers may choose which bills to pay" — 2026-12-09
 
 User's request 2026-12-09: the pay link (`/pay/{uuid}`) and `/pay` by phone show tick boxes; add a setting on the invoice list ⚙ "allow user check/uncheck invoice before pay". Allowed → customer ticks and unticks; not allowed → tick boxes disabled. Default: not allowed.

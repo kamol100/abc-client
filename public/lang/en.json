@@ -4449,8 +4449,6 @@
             "open": "Statement",
             "title": "Fund Statement",
             "description": "Opening + money in − money out = closing, for every fund.",
-            "from": "From",
-            "to": "To",
             "presets": {
                 "today": "Today",
                 "month": "This month",
@@ -5925,6 +5923,9 @@
             "title": "Funds",
             "transaction": {
                 "title": "Fund Transactions"
+            },
+            "statement": {
+                "title": "Fund Statement"
             }
         },
         "staffs": {
@@ -11141,6 +11142,64 @@
             "wallet": "Wallet number",
             "otp": "OTP",
             "pin": "PIN"
+        }
+    },
+    "fund_statement": {
+        "title": "Fund Statement",
+        "period": "Period",
+        "fund": "Fund",
+        "all_funds": "All funds",
+        "presets": {
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "last7": "Last 7 days",
+            "month": "This month"
+        },
+        "previous": "Previous period",
+        "next": "Next period",
+        "switch": {
+            "to_fund_cards": "Show each fund",
+            "to_cash_book": "Show cash book"
+        },
+        "count_one": "{{count}} entry",
+        "count_other": "{{count}} entries",
+        "sources": {
+            "bill": "Bill collection",
+            "advance": "Advance payment",
+            "reseller_recharge": "Reseller recharge",
+            "company_recharge": "Company recharge",
+            "other_in": "Other deposit",
+            "salary": "Salary",
+            "expense": "Expense",
+            "withdraw": "Withdraw",
+            "transfer_in": "From other funds",
+            "transfer_out": "To other funds"
+        },
+        "cash_book": {
+            "received": "Received",
+            "paid": "Paid",
+            "opening": "Opening balance",
+            "closing": "Closing balance",
+            "total": "Total",
+            "nothing_received": "Nothing received in this period.",
+            "nothing_paid": "Nothing paid in this period.",
+            "balance_note": "Both sides end on the same total: opening + received = paid + closing.",
+            "unbalanced": "The two sides differ by {{amount}}. Reload the page; if it stays, check the fund books (Funds → Statement shows which fund does not match)."
+        },
+        "transfers": {
+            "title": "Transfers between funds",
+            "hint": "Not money in or out: the money only moved.",
+            "empty": "No transfers in this period.",
+            "to": "to",
+            "by": "by {{name}}",
+            "collection_of": "bKash collection of {{name}}"
+        },
+        "cards": {
+            "where_money": "Where the money is",
+            "from_fund": "From {{fund}}",
+            "to_fund": "To {{fund}}",
+            "to_closing": "to closing",
+            "no_movement": "No money moved in this period."
         }
     }
 }
