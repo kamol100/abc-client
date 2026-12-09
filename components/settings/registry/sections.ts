@@ -123,7 +123,10 @@ const TELEGRAM_SECTION: SettingsSection = {
  */
 const LIST_PAGE_GROUPS: Partial<Record<ListPageId, SettingsGroup[]>> = {
   clients: [{ keys: CLIENT_KEYS, permission: SETTINGS_PERMISSIONS.generalClients }],
-  invoices: [{ keys: ["invoice_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
+  invoices: [
+    { keys: ["invoice_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes },
+    { title: "settings.groups.pay_page", keys: ["pay_page_choose_bills"], permission: SETTINGS_PERMISSIONS.general },
+  ],
   payments: [{ keys: ["pid_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   expenses: [{ keys: ["expense_id_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],
   fund_transactions: [{ keys: ["tns_id_prefix"], permission: SETTINGS_PERMISSIONS.generalIdPrefixes }],

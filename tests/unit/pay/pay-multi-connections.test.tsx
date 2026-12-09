@@ -51,10 +51,15 @@ const connection = (id: string, name: string, invoice: InvoiceDueItem[], extra: 
   ...extra,
 });
 
-/** Home: two bills of 500. Office: one bill of 1200 with 300 paid (900 due). Shop: nothing due. */
-const customer = (): ClientPaymentData =>
+/**
+ * Home: two bills of 500. Office: one bill of 1200 with 300 paid (900 due). Shop: nothing due.
+ * Opened from a pay link; the owner lets customers tick bills unless told otherwise.
+ */
+const customer = (canChoose = true): ClientPaymentData =>
   connection("home", "Home", [bill("h1", 500), bill("h2", "500.00")], {
     address: "House 12",
+    opened_by: "link",
+    can_choose_bills: canChoose,
     connections: [
       connection("office", "Office", [bill("o1", 1200, { amount_paid: 300, remaining: 900 })]),
       connection("shop", "Shop", []),
@@ -99,8 +104,31 @@ describe("Pay page with several connections", () => {
     await user.click(payButton());
 
     expect(startPayment).toHaveBeenCalledWith(
-      expect.objectContaining({ clientId: "home", amount: 1900, invoiceIds: ["h1", "h2", "o1"], invoiceTrack: "H1,H2,O1" }),
+      expect.objectContaining({ clientId: "home", amount: 1900, invoiceIds: ["h1", "h2", "o1"], invoiceTrack: "H1,H2,O1", openedBy: "link" }),
     );
+  });
+
+  // মালিক বিল বাছাইয়ের অনুমতি না দিলে (ডিফল্ট) সব টিক বক্স টিক দেওয়া ও বন্ধ থাকে, আর সব বিল একসাথে পরিশোধে যায় কি না যাচাই করি।
+  it("Pay page - choosing not allowed (the default): every box is ticked and locked, and every bill is paid", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<PayInvoice data={customer(false)} />);
+
+    for (const id of ["pay-connection-home", "pay-connection-office", "pay-bill-h1", "pay-bill-h2"]) {
+      expect(box(id)).toBeChecked();
+      expect(box(id)).toBeDisabled();
+    }
+    expect(screen.getByTestId("pay-select-all")).toBeDisabled();
+    expect(screen.getByText(/pay\.multi\.all_bills_note/)).toBeInTheDocument();
+
+    await user.click(box("pay-bill-h1"));
+    await user.click(payButton());
+    expect(startPayment).toHaveBeenCalledWith(expect.objectContaining({ amount: 1900, invoiceIds: ["h1", "h2", "o1"] }));
+    unmount();
+
+    // A page that does not say (an older answer) is treated the same.
+    const { can_choose_bills: _ignored, ...unknown } = customer();
+    render(<PayInvoice data={unknown} />);
+    expect(box("pay-bill-h1")).toBeDisabled();
   });
 
   // একটি সংযোগের টিক তুললে তার সব বিল বাদ যায়; একটি বিলের টিক তুললে শুধু সেটি বাদ যায়, মোট অঙ্ক সেই অনুযায়ী বদলায় কি না যাচাই করি।
@@ -144,7 +172,7 @@ describe("Pay page with several connections", () => {
   // একটি সংযোগে একাধিক বকেয়া বিল থাকলে প্রতিটি বিলের আলাদা টিক বক্স থাকে কি না যাচাই করি।
   it("Pay page - one connection with two unpaid bills: each bill has its own tick box", async () => {
     const user = userEvent.setup();
-    render(<PayInvoice data={connection("solo", "Solo", [bill("s1", 840), bill("s2", 160)])} />);
+    render(<PayInvoice data={connection("solo", "Solo", [bill("s1", 840), bill("s2", 160)], { can_choose_bills: true })} />);
 
     await user.click(box("pay-bill-s1"));
     await user.click(payButton());

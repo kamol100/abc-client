@@ -115,6 +115,8 @@ export const SETTINGS = {
   // On: staff are logged out once every tab of the app has been closed
   // (components/login/browser-close-logout.tsx). The client portal is not affected.
   logout_on_browser_close: toggle({ description: "settings.fields.logout_on_browser_close.description" }),
+  // Off by default: customers pay every unpaid bill the pay page lists (the API enforces it).
+  pay_page_choose_bills: toggle({ description: "settings.fields.pay_page_choose_bills.description" }),
 
   // ── General: clients ───────────────────────────────────────────────
   payment_deadline: select({ options: PAYMENT_DEADLINE_OPTIONS, default: PAYMENT_DEADLINE_RANGE.fallback, strict: true }),

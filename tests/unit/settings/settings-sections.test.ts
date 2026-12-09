@@ -27,7 +27,7 @@ const CLIENT = [
 // Each list page's ⚙ dialog: its own settings, then how rows show their actions, then where its filter opens.
 const LIST_EXTRA: Record<string, string[]> = {
   clients: CLIENT,
-  invoices: ["invoice_prefix"],
+  invoices: ["invoice_prefix", "pay_page_choose_bills"],
   payments: ["pid_prefix"],
   expenses: ["expense_id_prefix"],
   fund_transactions: ["tns_id_prefix"],

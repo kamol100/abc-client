@@ -62,6 +62,9 @@ function PayInvoiceBills({ data, onSearchAgain, returnTarget }: PayInvoiceProps)
   const several = connections.length > 1;
   // A pay link names one connection: the first one listed is the one the link was sent for.
   const openedFromLink = several && data.opened_by === "link";
+  // The owner decides whether customers may untick bills. When not, every bill is paid and
+  // the tick boxes stay ticked and locked.
+  const canChoose = data.can_choose_bills === true;
   const allBillIds = useMemo(
     () => connections.flatMap((connection) => payableBills(connection).map((bill) => bill.id)),
     [connections],
@@ -100,6 +103,7 @@ function PayInvoiceBills({ data, onSearchAgain, returnTarget }: PayInvoiceProps)
       amount: total,
       invoiceTrack: invoiceReference(selection.bills),
       invoiceIds: selection.bills.map((bill) => bill.id),
+      openedBy: data.opened_by,
       returnTarget: returnTarget ?? bkashReturnTargetFromPath(window.location.pathname),
     });
   };
@@ -146,9 +150,10 @@ function PayInvoiceBills({ data, onSearchAgain, returnTarget }: PayInvoiceProps)
             <SectionLabel>{t(several ? "pay.multi.connections" : "pay.result.account")}</SectionLabel>
           </h2>
           {allBillIds.length > 1 ? (
-            <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm font-medium">
+            <label className={cn("ml-auto flex items-center gap-2 text-sm font-medium", canChoose && "cursor-pointer")}>
               <Checkbox
                 checked={allTicked ? true : selection.bills.length > 0 ? "indeterminate" : false}
+                disabled={!canChoose}
                 onCheckedChange={(checked) => setSelected(checked === true ? allBillIds : [])}
                 data-testid="pay-select-all"
               />
@@ -176,14 +181,14 @@ function PayInvoiceBills({ data, onSearchAgain, returnTarget }: PayInvoiceProps)
                       id={boxId}
                       className="mt-1"
                       checked={!hasDue ? false : tickedCount === billIds.length ? true : tickedCount > 0 ? "indeterminate" : false}
-                      disabled={!hasDue}
+                      disabled={!hasDue || !canChoose}
                       onCheckedChange={(checked) => toggleConnection(connection, checked === true)}
                     />
                   ) : null}
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <label
                       htmlFor={several ? boxId : undefined}
-                      className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", several && hasDue && "cursor-pointer")}
+                      className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", several && hasDue && canChoose && "cursor-pointer")}
                     >
                       <span className="text-sm font-semibold">{connection.name}</span>
                       {openedFromLink && index === 0 ? (
@@ -227,12 +232,13 @@ function PayInvoiceBills({ data, onSearchAgain, returnTarget }: PayInvoiceProps)
                             <Checkbox
                               id={billBoxId}
                               checked={selected.includes(bill.id)}
+                              disabled={!canChoose}
                               onCheckedChange={(checked) => toggleBill(bill.id, checked === true)}
                             />
                           ) : null}
                           <label
                             htmlFor={billBoxes ? billBoxId : undefined}
-                            className={cn("min-w-0 flex-1 space-y-0.5", billBoxes && "cursor-pointer")}
+                            className={cn("min-w-0 flex-1 space-y-0.5", billBoxes && canChoose && "cursor-pointer")}
                           >
                             <div className="text-sm font-medium">{t(`common.${bill.month.toLowerCase()}`)}</div>
                             <div className="truncate text-xs text-muted-foreground">
@@ -342,9 +348,14 @@ function PayInvoiceBills({ data, onSearchAgain, returnTarget }: PayInvoiceProps)
             ? allBillIds.length > 0
               ? t("pay.multi.select_one")
               : null
-            : selection.connections.length > 1
-              ? t("pay.multi.one_payment_note", { count: selection.connections.length })
-              : t("pay.result.bkash_redirect_note")}
+            : [
+                !canChoose && allBillIds.length > 1 ? t("pay.multi.all_bills_note") : null,
+                selection.connections.length > 1
+                  ? t("pay.multi.one_payment_note", { count: selection.connections.length })
+                  : t("pay.result.bkash_redirect_note"),
+              ]
+                .filter(Boolean)
+                .join(" ")}
         </p>
       </div>
     </div>

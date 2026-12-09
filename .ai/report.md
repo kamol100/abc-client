@@ -1,3 +1,30 @@
+## Pay page: setting "Customers may choose which bills to pay" — 2026-12-09
+
+User's request 2026-12-09: the pay link (`/pay/{uuid}`) and `/pay` by phone show tick boxes; add a setting on the invoice list ⚙ "allow user check/uncheck invoice before pay". Allowed → customer ticks and unticks; not allowed → tick boxes disabled. Default: not allowed.
+
+Branch `feat/pay-page-choose-bills` in isp-backend, shadcn-client and isptik-mobile. Not committed.
+
+Backend:
+- New `app/Services/Invoices/PayBillChoice.php`: reads setting `pay_page_choose_bills` for the client's owner (reseller, or company); off unless saved on.
+- `ClientPaymentResource`: pay page answer carries `can_choose_bills`.
+- `BkashController::create`: while the setting is off, the ticked bills must include every bill the page lists (`ClientBillSelection::listed`; `opened_by` link/account includes linked connections, phone = same-number connections). Otherwise 422 "All the listed invoices must be paid together…". Amount-only (advance) payments unchanged.
+- `SettingPermissions`: key saved with the general settings permission.
+- Tests in `tests/Feature/WalletMoneyFlowsTest.php` (refused partial payment while off, owner's setting read, resource flag).
+
+Web:
+- Invoice list ⚙ → new group "Customer pay page" with the toggle (`registry/fields.ts`, `registry/sections.ts`).
+- `components/pay/pay-invoice.tsx`: tick boxes disabled unless `can_choose_bills`; note "All bills are paid together" under the pay button when locked; sends `opened_by`.
+- `use-bkash-payment.ts` sends `opened_by`; `types/pay-types.ts`.
+- Lang en/bn: `settings.fields.pay_page_choose_bills.*`, `settings.groups.pay_page`, `pay.multi.all_bills_note`.
+- Tests: `pay-multi-connections.test.tsx` (locked case), settings fixture/sections/fields tests.
+
+Mobile:
+- Subscriber pay screen: tick boxes locked unless `can_choose_bills`, note shown; sends `opened_by: account`.
+- Settings screen: On/Off row for the new setting. arb + gen-l10n.
+- Tests: `linked_connections_test.dart` (locked case).
+
+Checks run: web `scripts/ai/typecheck` passed; `scripts/ai/test` 2120 passed, 1 failed (`payment-column.test.tsx`, fails on master too). Mobile `flutter test` 564 passed; `flutter analyze` no errors/warnings. Backend targeted tests pass; full suite: see below. Not checked in a browser or on a device.
+
 ## Linked collection: one combined receipt (web + mobile) — 2026-12-09
 
 User's decision 2026-12-09: bills of linked connections paid together print on one receipt with the full total (was: one receipt per connection). Unticked bills are not on it. Seen on vp: INV38 + INV40 (link-client) + INV39 printed 546.67 then 500; now one receipt of 1046.67.
