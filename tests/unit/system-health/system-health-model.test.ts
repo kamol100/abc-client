@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   checkTextKey,
-  fixHref,
   healthTone,
   missingSteps,
   openCount,
@@ -21,16 +20,6 @@ describe("System health model", () => {
   it("Badge count: adds critical problems, warnings and notices", () => {
     expect(openCount({ critical: 1, warning: 2, notice: 4 })).toBe(7);
     expect(openCount(undefined)).toBe(0);
-  });
-
-  // "ঠিক করতে যান" লিংক পাঠকের ধরন অনুযায়ী ঠিক পাতায় যায়, আর রিসেলার যা নিজে ঠিক করতে পারে না সেখানে লিংক থাকে না কি না যাচাই করি।
-  it("Go to fix: links by reader, and gives a reseller no link for what only the company fixes", () => {
-    expect(fixHref("reseller_cannot_collect", "company")).toBe("/funds");
-    expect(fixHref("reseller_cannot_collect", "reseller")).toBeNull();
-    expect(fixHref("sms_setup", "reseller")).toBeNull();
-    expect(fixHref("automatic_sms_off", "reseller")).toBe("/settings/sms");
-    expect(fixHref("platform_permissions", "platform")).toBe("/roles");
-    expect(fixHref("unknown_check", "company")).toBeNull();
   });
 
   // রিসেলারের জন্য আলাদা লেখা থাকলে সেটি, না থাকলে সাধারণ লেখার কী ব্যবহার হয় কি না যাচাই করি।

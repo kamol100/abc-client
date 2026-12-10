@@ -1,3 +1,20 @@
+## System health: Set date for reseller clients, "How to fix" instead of "Go to fix" — 2026-12-10
+
+Same branches (`feat/system-health`).
+
+**What changed**
+- **Set date** (check "active reseller clients with no termination date"): a company manager inside a reseller's panel by impersonation sees a **Set date** button on each client row of the reseller's System health page. The dialog asks for the termination date (required) and Active / Inactive (starts on **Inactive**; Inactive switches the client off on its router now, through the same status service as the client status button). After saving, the reseller's and the company's reports are made again and the client leaves the list.
+  - API `PUT /system-health/clients/{client}/termination` (`termination_date` Y-m-d, `status` 0/1). Allowed only when the session is an impersonation whose original user is company staff of the same company holding `clients.update-termination-date` and `clients.status` (`ImpersonatingTenantManager`). The reseller's own staff are refused (403), and a client that already has a date is refused (422). Date and status save together: if the router step fails, the date is rolled back.
+  - The report has `actions.set_client_termination` so only that manager sees the button.
+- **"Go to fix" removed** from every card. The third part is now **How to fix**: a short description of the steps that solve the problem (menu path, what to change). The manager inside a reseller panel gets their own wording for the termination date problem.
+
+**Checks run**
+- Backend: `SystemHealthTest` 23 passed (5 new: manager sets the date and keeps the client active; failed router step keeps the date unsaved; manager without the client permissions refused; the reseller itself refused; client with a date refused). With permission, subscription, route binding and impersonation suites: 90 passed. PHPStan on the changed files: clean.
+- Frontend: typecheck passes; system health and menu unit tests 48 passed (new: Set date only for the manager, dialog requires a date, sends Inactive by default and Active when switched).
+- Browser (mk.isp.test, Fardus switched to reseller faruq): 3 Set date buttons; Active + 2026-12-28 saved, client 8272 left the list; Inactive on the next client showed "Mikrotik connection failed!" (local routers point to 127.0.0.1) and its date stayed empty. The browser run found the date being sent as a Date instead of Y-m-d; fixed. Client 8272 was set back to no date afterwards.
+
+---
+
 ## System health: daily diagnosis for platform, company and reseller admins — 2026-12-10
 
 Branches `feat/system-health` in isp-backend (from main 6acfbc1c) and shadcn-client (from master 5661b86). Design: the approved prototype (claude.ai artifact "System diagnosis").

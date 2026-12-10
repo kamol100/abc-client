@@ -153,6 +153,7 @@ const SystemHealthView: FC = () => {
                   finding={finding}
                   audience={audience}
                   canDismiss={ownReport && hasPermission("system-health.dismiss")}
+                  canSetTermination={ownReport && Boolean(report.actions?.set_client_termination)}
                   onReport={showReport}
                 />
               ))}

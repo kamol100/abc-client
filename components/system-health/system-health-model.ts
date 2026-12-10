@@ -42,6 +42,8 @@ export type HealthReport = {
   hidden: HealthFinding[];
   passed: string[];
   tenants?: HealthTenant[];
+  /** What this login may do on the report. */
+  actions?: { set_client_termination: boolean };
 };
 
 export type HealthSummary = {
@@ -102,34 +104,13 @@ export function openCount(counts: HealthCounts | undefined): number {
 }
 
 /**
- * Where "Go to fix" leads, by check and by who reads the report. null: nothing this login can open
- * fixes it (a reseller asks its provider), so the card says what to ask instead.
- */
-const FIX_LINKS: Record<string, Partial<Record<HealthAudience, string>>> = {
-  platform_permissions: { platform: "/roles", company: "/roles" },
-  company_features_on_resellers: { platform: "/roles" },
-  reseller_cannot_collect: { company: "/funds" },
-  reseller_owner_locked: { company: "/resellers", reseller: "/staffs" },
-  clients_without_termination_date: { company: "/clients", reseller: "/clients" },
-  sms_setup: { company: "/roles" },
-  auto_inactive_off: { company: "/settings/general" },
-  overdue_clients_active: { company: "/clients", reseller: "/clients" },
-  past_termination_date: { company: "/clients", reseller: "/clients" },
-  automatic_sms_off: { reseller: "/settings/sms" },
-};
-
-export function fixHref(check: string, audience: HealthAudience): string | null {
-  return FIX_LINKS[check]?.[audience] ?? null;
-}
-
-/**
  * Translation key of one part of a check's text. A part may be worded for one audience
  * (`title_reseller`); otherwise the shared wording (`title`) is used.
  */
 export function checkTextKey(
   exists: (key: string) => boolean,
   check: string,
-  part: "title" | "what" | "why" | "todo" | "passed" | "fix",
+  part: "title" | "what" | "why" | "todo" | "passed",
   audience: HealthAudience,
 ): string {
   const specific = `system_health.checks.${check}.${part}_${audience}`;

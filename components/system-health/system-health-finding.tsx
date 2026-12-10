@@ -1,15 +1,14 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, EyeOff, Eye } from "lucide-react";
+import { CalendarClock, EyeOff, Eye } from "lucide-react";
 import MyButton from "@/components/my-button";
 import ClientViewLink from "@/components/clients/view-mode/client-view-link";
 import useApiMutation from "@/hooks/use-api-mutation";
 import {
   checkTextKey,
-  fixHref,
   missingSteps,
   TONE_STYLE,
   type HealthAudience,
@@ -18,6 +17,7 @@ import {
   type HealthReport,
 } from "@/components/system-health/system-health-model";
 import { ToneIcon, TonePill } from "@/components/system-health/system-health-tone";
+import SystemHealthTerminationDialog from "@/components/system-health/system-health-termination-dialog";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -26,20 +26,27 @@ type Props = {
   /** Hide / show again is offered only on the caller's own report. */
   canDismiss: boolean;
   hidden?: boolean;
+  /** A company manager inside this reseller's panel: each client row gets "Set date". */
+  canSetTermination?: boolean;
   onReport: (report: HealthReport) => void;
 };
 
+/** The check whose client rows the company manager can repair from the reseller's panel. */
+const TERMINATION_CHECK = "clients_without_termination_date";
+
 /**
- * One problem: what it is, why it matters, what to do, the records it is about, and a
- * "Go to fix" link to the page where it is fixed.
+ * One problem: what it is, why it matters, how it gets fixed, and the records it is about.
  */
-const SystemHealthFinding: FC<Props> = ({ finding, audience, canDismiss, hidden = false, onReport }) => {
+const SystemHealthFinding: FC<Props> = ({ finding, audience, canDismiss, hidden = false, canSetTermination = false, onReport }) => {
   const { t, i18n } = useTranslation();
   const style = TONE_STYLE[finding.severity];
+  const managing = canSetTermination && finding.check === TERMINATION_CHECK && !hidden;
   const textKey = (part: "title" | "what" | "why" | "todo") =>
-    checkTextKey((key) => i18n.exists(key), finding.check, part, audience);
+    // The company manager inside the reseller panel fixes it here, so the steps speak to them.
+    managing && part === "todo"
+      ? `system_health.checks.${TERMINATION_CHECK}.todo_manager`
+      : checkTextKey((key) => i18n.exists(key), finding.check, part, audience);
   const params = finding.params;
-  const href = fixHref(finding.check, audience);
 
   const dismiss = useApiMutation<HealthReport, { check: string }>({
     url: "system-health/dismissals",
@@ -76,18 +83,15 @@ const SystemHealthFinding: FC<Props> = ({ finding, audience, canDismiss, hidden 
       </dl>
 
       {finding.rows.length > 0 && (
-        <FindingRows finding={finding} />
+        <FindingRows
+          finding={finding}
+          canSetTermination={managing}
+          onReport={onReport}
+        />
       )}
 
+      {canDismiss && (finding.dismissable || hidden) && (
       <footer className="mt-3 flex flex-wrap items-center gap-2">
-        {href && !hidden && (
-          <MyButton asChild size="sm" variant="default">
-            <Link href={href} data-testid={`health-fix-${finding.check}`}>
-              {t("system_health.go_to_fix")}
-              <ArrowRight aria-hidden />
-            </Link>
-          </MyButton>
-        )}
         {canDismiss && finding.dismissable && !hidden && (
           <MyButton
             icon={false}
@@ -115,13 +119,19 @@ const SystemHealthFinding: FC<Props> = ({ finding, audience, canDismiss, hidden 
           </MyButton>
         )}
       </footer>
+      )}
     </article>
   );
 };
 
 /** The affected records. Wide tables scroll inside the card, never the page. */
-const FindingRows: FC<{ finding: HealthFinding }> = ({ finding }) => {
+const FindingRows: FC<{ finding: HealthFinding; canSetTermination: boolean; onReport: (report: HealthReport) => void }> = ({
+  finding,
+  canSetTermination,
+  onReport,
+}) => {
   const { t } = useTranslation();
+  const [editing, setEditing] = useState<{ uuid: string; name: string } | null>(null);
 
   return (
     <div className="mt-3">
@@ -134,6 +144,7 @@ const FindingRows: FC<{ finding: HealthFinding }> = ({ finding }) => {
                   {t(`system_health.columns.${column}`)}
                 </th>
               ))}
+              {canSetTermination && <th className="px-3 py-2 text-right font-medium">{t("system_health.columns.action")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -144,6 +155,21 @@ const FindingRows: FC<{ finding: HealthFinding }> = ({ finding }) => {
                     <FindingCell column={column} row={row} />
                   </td>
                 ))}
+                {canSetTermination && (
+                  <td className="px-3 py-1.5 text-right">
+                    {typeof row.uuid === "string" && (
+                      <MyButton
+                        icon={false}
+                        size="sm"
+                        onClick={() => setEditing({ uuid: String(row.uuid), name: String(row.name ?? "") })}
+                        data-testid={`health-set-termination-${row.uuid}`}
+                      >
+                        <CalendarClock aria-hidden />
+                        {t("system_health.termination.button")}
+                      </MyButton>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -153,6 +179,14 @@ const FindingRows: FC<{ finding: HealthFinding }> = ({ finding }) => {
         <p className="mt-1 text-xs text-muted-foreground">
           {t("system_health.more_rows", { shown: finding.rows.length, total: finding.total })}
         </p>
+      )}
+      {editing && (
+        <SystemHealthTerminationDialog
+          key={editing.uuid}
+          client={editing}
+          onClose={() => setEditing(null)}
+          onReport={onReport}
+        />
       )}
     </div>
   );

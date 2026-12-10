@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SystemHealthFinding from "@/components/system-health/system-health-finding";
 import type { HealthFinding } from "@/components/system-health/system-health-model";
@@ -13,6 +13,9 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/hooks/use-api-mutation", () => ({
   default: () => ({ mutate, isPending: false }),
+}));
+vi.mock("@/components/system-health/system-health-termination-dialog", () => ({
+  default: ({ client }: { client: { name: string } }) => <div data-testid="termination-dialog">{client.name}</div>,
 }));
 vi.mock("@/components/clients/view-mode/client-view-link", () => ({
   default: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
@@ -30,15 +33,18 @@ const finding = (overrides: Partial<HealthFinding> = {}): HealthFinding => ({
 });
 
 describe("System health finding card", () => {
-  // কার্ডে সমস্যার শিরোনাম সংখ্যাসহ, ক্লায়েন্টের সারি, "আরও আছে" লেখা এবং "ঠিক করতে যান" লিংক দেখায় কি না যাচাই করি।
-  it("Finding card - warning: shows the title with its count, the client rows and Go to fix", () => {
+  // কার্ডে সমস্যার শিরোনাম সংখ্যাসহ, ক্লায়েন্টের সারি, "আরও আছে" লেখা এবং কীভাবে ঠিক করবেন তা দেখায়, আর কোনো "ঠিক করতে যান" বাটন থাকে না কি না যাচাই করি।
+  it("Finding card - warning: shows the title with its count, the client rows and how to fix, without a Go to fix button", () => {
     render(<SystemHealthFinding finding={finding()} audience="company" canDismiss onReport={vi.fn()} />);
 
     expect(screen.getByText("system_health.checks.clients_without_termination_date.title:3")).toBeInTheDocument();
     expect(screen.getByText("Rahim")).toBeInTheDocument();
     expect(screen.getByText("rahim@net")).toBeInTheDocument();
     expect(screen.getByText("system_health.more_rows")).toBeInTheDocument();
-    expect(screen.getByTestId("health-fix-clients_without_termination_date")).toHaveAttribute("href", "/clients");
+    expect(screen.getByText("system_health.checks.clients_without_termination_date.todo:3")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /go_to_fix/ })).not.toBeInTheDocument();
+    // Only the company manager inside the reseller panel gets Set date.
+    expect(screen.queryByTestId("health-set-termination-u-1")).not.toBeInTheDocument();
     // A warning cannot be hidden.
     expect(screen.queryByTestId("health-hide-clients_without_termination_date")).not.toBeInTheDocument();
   });
@@ -83,5 +89,14 @@ describe("System health finding card", () => {
     );
 
     expect(screen.getByText("system_health.network_deleted")).toBeInTheDocument();
+  });
+
+  // কোম্পানির ম্যানেজার রিসেলার প্যানেলে ঢুকলে প্রতিটি ক্লায়েন্টের পাশে "তারিখ দিন" বাটন দেখেন, ম্যানেজারের জন্য লেখা ধাপ দেখায় এবং বাটন চাপলে সেই ক্লায়েন্টের ডায়ালগ খোলে কি না যাচাই করি।
+  it("Finding card - company manager in the reseller panel: each client has Set date, which opens its dialog", () => {
+    render(<SystemHealthFinding finding={finding()} audience="reseller" canDismiss={false} canSetTermination onReport={vi.fn()} />);
+
+    expect(screen.getByText("system_health.checks.clients_without_termination_date.todo_manager:3")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("health-set-termination-u-1"));
+    expect(screen.getByTestId("termination-dialog")).toHaveTextContent("Rahim");
   });
 });
