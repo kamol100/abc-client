@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useMemo, useState } from "react";
+import { FC, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BookOpenText, LayoutGrid } from "lucide-react";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
@@ -11,6 +11,7 @@ import FundStatementFundCards from "@/components/fund-statement/fund-statement-f
 import { buildCashBook, buildFundCards, pickFunds, type StatementPayload } from "@/components/fund-statement/fund-statement-model";
 import MyButton from "@/components/my-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { printElement } from "@/lib/print-element";
 import { cn } from "@/lib/utils";
 
 export type FundStatementLayout = "cash_book" | "fund_cards";
@@ -62,6 +63,13 @@ const FundStatementView: FC = () => {
   const fundCards = useMemo(() => buildFundCards(funds, transfers), [funds, transfers]);
 
   const showCards = layout === "fund_cards";
+  const printRef = useRef<HTMLDivElement>(null);
+  const ready = valid && Boolean(data) && !isError && !isLoading && allFunds.length > 0;
+  const fundLabel = activeFundId === "all" ? t("fund_statement.all_funds") : (funds[0]?.name ?? "");
+  const handlePrint = () => {
+    if (!printRef.current || !ready) return;
+    printElement(printRef.current, `${t("fund_statement.title")} ${period.from} – ${period.to}`);
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
@@ -87,10 +95,23 @@ const FundStatementView: FC = () => {
           fundId={activeFundId}
           onFundChange={setFundId}
           funds={allFunds}
+          onPrint={handlePrint}
+          printDisabled={!ready}
         />
       </div>
 
-      <div className={cn("min-h-[30rem] transition-opacity", isFetching && !isLoading && "opacity-60")} aria-busy={isFetching}>
+      <div
+        ref={printRef}
+        className={cn("min-h-[30rem] transition-opacity print:min-h-0", isFetching && !isLoading && "opacity-60")}
+        aria-busy={isFetching}
+      >
+        {/* On paper only: what the page is, since the toolbar is not printed. */}
+        <header className="mb-4 hidden print:block">
+          <h1 className="text-xl font-semibold">{t("fund_statement.title")}</h1>
+          <p className="text-sm text-muted-foreground">
+            {t("fund_statement.printed_for", { from: period.from, to: period.to, fund: fundLabel })}
+          </p>
+        </header>
         {isError ? (
           <div role="alert" className="flex min-h-[30rem] flex-col items-center justify-center gap-2 rounded-lg border text-destructive">
             <span>{t("fund.statement.load_error")}</span>

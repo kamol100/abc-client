@@ -6,14 +6,11 @@ import { ArrowRight, CircleAlert } from "lucide-react";
 import Card from "@/components/card";
 import MyTooltip from "@/components/my-tooltip";
 import Money from "@/components/fund-statement/fund-statement-money";
+import { BkashHolders, BkashSplitBar, Swatch, fundBg } from "@/components/fund-statement/fund-statement-bkash";
 import { TransferList } from "@/components/fund-statement/fund-statement-cash-book";
 import type { FundCard, FundCardLine, FundCards, StatementTransfer } from "@/components/fund-statement/fund-statement-model";
 import { formatMoney } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
-
-/* One tone of the primary colour per fund (monochrome, follows the theme). */
-const SHADES = ["bg-primary", "bg-primary/75", "bg-primary/55", "bg-primary/40", "bg-primary/25", "bg-primary/15"];
-const shade = (index: number): string => SHADES[Math.min(index, SHADES.length - 1)];
 
 const LINE_SIGN: Record<FundCardLine["kind"], string> = { in: "+", out: "−", transfer_in: "←", transfer_out: "→" };
 
@@ -45,14 +42,14 @@ const CardLine: FC<{ line: FundCardLine }> = ({ line }) => {
   );
 };
 
-const FundCardView: FC<{ card: FundCard; index: number }> = ({ card, index }) => {
+const FundCardView: FC<{ card: FundCard }> = ({ card }) => {
   const { t } = useTranslation();
 
   return (
-    <Card className="flex flex-col gap-2.5 p-4">
+    <Card className="flex flex-col gap-2.5 p-4 print:break-inside-avoid">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2">
-          <span className={cn("mt-1.5 size-2.5 shrink-0 rounded-sm", shade(index))} aria-hidden="true" />
+          <Swatch tone={card.tone} className="mt-1.5" />
           <div className="min-w-0">
             <h3 className="truncate text-[15px] font-semibold capitalize">{card.name}</h3>
             <p className="truncate text-xs text-muted-foreground">{card.staff ?? t("fund.statement.no_staff")}</p>
@@ -82,6 +79,13 @@ const FundCardView: FC<{ card: FundCard; index: number }> = ({ card, index }) =>
           </MyTooltip>
         )}
       </div>
+
+      {card.bkash && (
+        <div className="space-y-2" aria-label={t("fund_statement.bkash.holds_title")}>
+          <BkashSplitBar split={card.bkash} closing={card.closing} tone={card.tone} />
+          <BkashHolders split={card.bkash} tone={card.tone} showCollected />
+        </div>
+      )}
 
       <ul className="flex flex-col gap-1.5 border-t pt-2.5">
         {card.lines.length === 0 ? (
@@ -117,30 +121,48 @@ const FundStatementFundCards: FC<{ view: FundCards; transfers: StatementTransfer
           </p>
         </div>
         <div className="mt-3 flex h-3.5 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          {view.cards.map((card, index) =>
-            card.share > 0 ? (
-              // Width is the fund's share of all money: data, so it cannot be a Tailwind class.
-              <div key={card.id} className={shade(index)} style={{ width: `${card.share}%` }} />
-            ) : null,
-          )}
+          {view.cards.flatMap((card) => {
+            if (card.share <= 0) return [];
+            // Widths are the fund's share of all money: data, so they cannot be Tailwind classes.
+            // bKash money staff still hold is striped inside the bKash segment.
+            const own = card.share - card.staffShare;
+            return [
+              own > 0 && <div key={card.id} className={fundBg(card.tone)} style={{ width: `${own}%` }} />,
+              card.staffShare > 0 && (
+                <div
+                  key={`${card.id}-staff`}
+                  className={cn(fundBg(card.tone), "fund-stripes")}
+                  style={{ width: `${card.staffShare}%` }}
+                />
+              ),
+            ].filter(Boolean);
+          })}
         </div>
         <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-          {view.cards.map((card, index) => (
+          {view.cards.map((card) => (
             <li key={card.id} className="flex items-center gap-1.5">
-              <span
-                className={cn("size-2.5 rounded-sm", card.closing < 0 ? "border border-destructive" : shade(index))}
-                aria-hidden="true"
-              />
+              {card.closing < 0 ? (
+                <span className="size-2.5 rounded-sm border border-destructive" aria-hidden="true" />
+              ) : (
+                <Swatch tone={card.tone} />
+              )}
               <span className="capitalize">{card.name}</span>
               <Money amount={card.closing} className={cn("font-medium", card.closing < 0 && "theme-tone-danger")} />
+              {card.bkash && card.bkash.staff_total > 0 && (
+                <span className="flex items-center gap-1 text-muted-foreground">
+                  ·
+                  <Swatch tone={card.tone} striped />
+                  {t("fund_statement.bkash.with_staff", { amount: formatMoney(card.bkash.staff_total, 2) })}
+                </span>
+              )}
             </li>
           ))}
         </ul>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {view.cards.map((card, index) => (
-          <FundCardView key={card.id} card={card} index={index} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2">
+        {view.cards.map((card) => (
+          <FundCardView key={card.id} card={card} />
         ))}
       </div>
 

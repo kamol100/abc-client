@@ -3,6 +3,7 @@ import {
   buildCashBook,
   buildFundCards,
   pickFunds,
+  type BkashSplit,
   type StatementFund,
   type StatementTransfer,
 } from "@/components/fund-statement/fund-statement-model";
@@ -155,5 +156,49 @@ describe("Fund statement fund cards", () => {
   it("Fund statement fund filter: keeps every fund for all and only the picked fund otherwise", () => {
     expect(pickFunds([rahim, office], "all")).toHaveLength(2);
     expect(pickFunds([rahim, office], "office")).toEqual([office]);
+  });
+});
+
+// The bKash example: 2,000 in the fund, staff 1 holds 500, staff 2 holds 600, 900 came in online.
+const split: BkashSplit = {
+  staff: [
+    { id: 2, name: "Staff 2", share: 600, collected: 600, collected_count: 2, handed_over: 0 },
+    { id: 1, name: "Staff 1", share: 500, collected: 500, collected_count: 1, handed_over: 0 },
+  ],
+  staff_total: 1100,
+  online: 900,
+  online_collected: 900,
+  online_count: 3,
+  balanced: true,
+};
+const bkash = fund("bkash", { opening: 0, closing: 2000, sources: { bill: { amount: 2000, count: 6 } }, bkash: split });
+
+describe("Fund statement bKash split", () => {
+  // বিকাশ ফান্ডের যে অংশ এখনো স্টাফদের কাছে, সেটি "টাকা কোথায় আছে" বারে বিকাশের অংশের ভেতরে আলাদা (ডোরাকাটা) দেখায় কিনা যাচাই করি।
+  it("Fund statement fund cards: marks the bKash money staff still hold inside the bKash part of the bar", () => {
+    const cash = fund("cash", { opening: 0, closing: 2000 });
+    const { cards } = buildFundCards([cash, bkash]);
+    const bkashCard = cards.find((card) => card.id === "bkash");
+
+    expect(bkashCard).toEqual(expect.objectContaining({ share: 50, staffShare: 27.5, bkash: split }));
+    expect(cards.find((card) => card.id === "cash")).toEqual(expect.objectContaining({ share: 50, staffShare: 0, bkash: null }));
+    expect(cards.map((card) => card.tone)).toEqual([0, 1]);
+  });
+
+  // স্টাফদের অংশ ব্যালেন্সের চেয়ে বেশি হলে বারে বিকাশের অংশের বাইরে যায় না কিনা যাচাই করি।
+  it("Fund statement fund cards: never draws the staff part wider than the bKash fund itself", () => {
+    const over = fund("bkash", { closing: 1000, bkash: { ...split, online: -100, balanced: false } });
+    const card = buildFundCards([over]).cards[0];
+
+    expect(card.share).toBe(100);
+    expect(card.staffShare).toBe(100);
+  });
+
+  // ক্যাশ বইয়ে দেখানো প্রতিটি বিকাশ ফান্ড তার শেষ জের ও কার কাছে কত আছে সহ আসে কিনা যাচাই করি।
+  it("Fund statement cash book: lists each shown bKash fund with its closing and who holds it", () => {
+    const book = buildCashBook([rahim, bkash]);
+
+    expect(book.bkash).toEqual([{ id: "bkash", name: "bkash", closing: 2000, split }]);
+    expect(buildCashBook([rahim]).bkash).toEqual([]);
   });
 });

@@ -117,4 +117,65 @@ describe("Fund statement page", () => {
     render(<FundStatementView />);
     expect(screen.getByRole("alert")).toHaveTextContent("fund_statement.cash_book.unbalanced");
   });
+
+  // প্রিন্ট বোতামে শুধু স্টেটমেন্টের অংশ প্রিন্ট হয়, প্রিন্টের পরে কপিটি সরে যায় কিনা যাচাই করি।
+  it("Fund statement page: prints only the statement, with its period, and removes the copy afterwards", () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {
+      const root = document.getElementById("print-element-root");
+      expect(document.body.classList.contains("print-element-active")).toBe(true);
+      expect(root?.textContent).toContain("fund_statement.printed_for");
+      expect(root?.textContent).toContain("fund_statement.cash_book.received");
+      expect(root?.textContent).not.toContain("fund_statement.presets.today");
+    });
+    render(<FundStatementView />);
+
+    fireEvent.click(screen.getByRole("button", { name: "fund_statement.print" }));
+    expect(print).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event("afterprint"));
+    expect(document.getElementById("print-element-root")).toBeNull();
+    expect(document.body.classList.contains("print-element-active")).toBe(false);
+    print.mockRestore();
+  });
+
+  // কিছু লোড না হলে প্রিন্ট বোতাম বন্ধ থাকে কিনা যাচাই করি।
+  it("Fund statement page: keeps Print disabled until a statement is loaded", () => {
+    statementQuery.data = undefined;
+    statementQuery.isLoading = true;
+    render(<FundStatementView />);
+
+    expect(screen.getByRole("button", { name: "fund_statement.print" })).toBeDisabled();
+  });
+
+  // বিকাশ ফান্ডে কার কাছে কত আছে ও অনলাইনের অংশ ক্যাশ বই ও ফান্ড কার্ড দুই জায়গায় দেখায় কিনা যাচাই করি।
+  it("Fund statement page: shows who holds the bKash money in the cash book and on the bKash card", () => {
+    statementQuery.data = {
+      data: {
+        ...statement,
+        funds: [
+          ...statement.funds,
+          {
+            id: "f-bkash", name: "bkash", staff: null, opening: 0, collected: 2000, received: 0, in: 2000,
+            handed_over: 0, withdrawn: 0, expense: 0, salary: 0, out: 0, closing: 2000, balance: 2000, proven: true,
+            sources: { bill: { amount: 2000, count: 6 } },
+            bkash: {
+              staff: [
+                { id: 2, name: "Staff 2", share: 600, collected: 600, collected_count: 2, handed_over: 0 },
+                { id: 1, name: "Staff 1", share: 500, collected: 500, collected_count: 1, handed_over: 0 },
+              ],
+              staff_total: 1100, online: 900, online_collected: 900, online_count: 3, balanced: true,
+            },
+          },
+        ],
+      },
+    };
+    render(<FundStatementView />);
+
+    expect(screen.getByText("fund_statement.bkash.collected_title")).toBeInTheDocument();
+    expect(screen.getByText("fund_statement.bkash.holds_title")).toBeInTheDocument();
+    expect(screen.getAllByText("Staff 1", { exact: false }).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "fund_statement.switch.to_fund_cards" }));
+    expect(screen.getByLabelText("fund_statement.bkash.holds_title")).toHaveTextContent("fund_statement.bkash.online");
+    expect(screen.getByLabelText("fund_statement.bkash.holds_title")).toHaveTextContent("Staff 2");
+  });
 });

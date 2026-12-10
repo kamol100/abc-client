@@ -5,11 +5,22 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, CircleAlert } from "lucide-react";
 import Card from "@/components/card";
 import Money from "@/components/fund-statement/fund-statement-money";
-import type { CashBook, CashBookGroup, StatementTransfer } from "@/components/fund-statement/fund-statement-model";
+import { BkashHolders, BkashSplitBar, Swatch } from "@/components/fund-statement/fund-statement-bkash";
+import type { BkashFund, CashBook, CashBookGroup, StatementTransfer } from "@/components/fund-statement/fund-statement-model";
 import { formatMoney } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 
 type Side = "received" | "paid";
+
+/* The prototype's tones: green for money received, orange for money paid. */
+const SIDE_BAR: Record<Side, string> = {
+  received: "bg-[hsl(var(--statement-received))]",
+  paid: "bg-[hsl(var(--statement-paid))]",
+};
+const SIDE_HEADER: Record<Side, string> = {
+  received: "bg-[hsl(var(--statement-received)/0.1)]",
+  paid: "bg-[hsl(var(--statement-paid)/0.1)]",
+};
 
 const GroupRow: FC<{ group: CashBookGroup; side: Side }> = ({ group, side }) => {
   const { t } = useTranslation();
@@ -28,10 +39,7 @@ const GroupRow: FC<{ group: CashBookGroup; side: Side }> = ({ group, side }) => 
       </div>
       <div className="mt-2 h-1.5 rounded-full bg-muted" aria-hidden="true">
         {/* Width is the group's share of its side: data, so it cannot be a Tailwind class. */}
-        <div
-          className={cn("h-1.5 rounded-full", side === "received" ? "bg-primary" : "bg-primary/50")}
-          style={{ width: `${group.share}%` }}
-        />
+        <div className={cn("h-1.5 rounded-full", SIDE_BAR[side])} style={{ width: `${group.share}%` }} />
       </div>
       <ul className="mt-1.5 space-y-1">
         {group.parts.map((part) => (
@@ -41,6 +49,44 @@ const GroupRow: FC<{ group: CashBookGroup; side: Side }> = ({ group, side }) => 
               {part.staff && <span> · {part.staff}</span>}
             </span>
             <Money amount={part.amount} />
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+};
+
+/** The fund's colour slot: its place among the closing balances (biggest first), as on the fund cards. */
+const toneOf = (book: CashBook, fundId: string): number =>
+  Math.max(0, book.closingByFund.findIndex((fund) => fund.id === fundId));
+
+/** What came in through bKash in the period: per collector, and online. */
+const BkashCollectedRow: FC<{ fund: BkashFund; named: boolean }> = ({ fund, named }) => {
+  const { t } = useTranslation();
+  const staff = fund.split.staff.filter((collector) => collector.collected > 0);
+  if (staff.length === 0 && fund.split.online_collected <= 0) return null;
+
+  return (
+    <li className="border-b px-4 py-3 sm:px-5">
+      <p className="text-sm font-medium">
+        {t("fund_statement.bkash.collected_title")}
+        {named && <span className="font-normal capitalize text-muted-foreground"> · {fund.name}</span>}
+      </p>
+      <ul className="mt-1.5 space-y-1">
+        {fund.split.online_collected > 0 && (
+          <li className="flex justify-between gap-3 pl-3 text-xs text-muted-foreground sm:text-[13px]">
+            <span className="min-w-0 break-words">
+              {t("fund_statement.bkash.online")} · {t("fund_statement.count", { count: fund.split.online_count })}
+            </span>
+            <Money amount={fund.split.online_collected} />
+          </li>
+        )}
+        {staff.map((collector) => (
+          <li key={collector.id} className="flex justify-between gap-3 pl-3 text-xs text-muted-foreground sm:text-[13px]">
+            <span className="min-w-0 break-words">
+              {collector.name} · {t("fund_statement.count", { count: collector.collected_count })}
+            </span>
+            <Money amount={collector.collected} />
           </li>
         ))}
       </ul>
@@ -64,8 +110,8 @@ const SideCard: FC<{ side: Side; book: CashBook }> = ({ side, book }) => {
   const periodTotal = side === "received" ? book.receivedTotal : book.paidTotal;
 
   return (
-    <Card className="flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b bg-muted/60 px-4 py-3 sm:px-5">
+    <Card className="flex flex-col overflow-hidden print:break-inside-avoid">
+      <div className={cn("flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5", SIDE_HEADER[side])}>
         <h2 className="text-base font-semibold">{t(`fund_statement.cash_book.${side}`)}</h2>
         <span className={cn("text-sm font-medium", side === "received" ? "theme-tone-success" : "theme-tone-danger")}>
           {side === "received" ? "+ " : "− "}
@@ -81,17 +127,30 @@ const SideCard: FC<{ side: Side; book: CashBook }> = ({ side, book }) => {
         ) : (
           groups.map((group) => <GroupRow key={group.key} group={group} side={side} />)
         )}
+        {side === "received" &&
+          book.bkash.map((fund) => <BkashCollectedRow key={fund.id} fund={fund} named={book.bkash.length > 1} />)}
         {side === "paid" && (
           <BalanceRow label={t("fund_statement.cash_book.closing")} amount={book.closing}>
             {book.closingByFund.length > 1 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {book.closingByFund.map((fund) => (
-                  <span key={fund.id} className="rounded-full border bg-background px-2 py-0.5 text-xs">
+                {book.closingByFund.map((fund, index) => (
+                  <span key={fund.id} className="inline-flex items-center gap-1.5 rounded-full border bg-background px-2 py-0.5 text-xs">
+                    <Swatch tone={index} />
                     <span className="capitalize">{fund.name}</span> <Money amount={fund.amount} className="font-semibold" />
                   </span>
                 ))}
               </div>
             )}
+            {book.bkash.map((fund) => (
+              <div key={fund.id} className="mt-3 space-y-2 rounded-md border bg-background p-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("fund_statement.bkash.holds_title")}
+                  {book.bkash.length > 1 && <span className="capitalize"> · {fund.name}</span>}
+                </p>
+                <BkashSplitBar split={fund.split} closing={fund.closing} tone={toneOf(book, fund.id)} />
+                <BkashHolders split={fund.split} tone={toneOf(book, fund.id)} />
+              </div>
+            ))}
           </BalanceRow>
         )}
       </ul>
@@ -157,7 +216,7 @@ const FundStatementCashBook: FC<{ book: CashBook }> = ({ book }) => {
           </span>
         </div>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2 print:grid-cols-2">
         <SideCard side="received" book={book} />
         <SideCard side="paid" book={book} />
       </div>

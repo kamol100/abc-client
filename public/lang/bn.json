@@ -11200,6 +11200,17 @@
             "to_fund": "{{fund}}-এ",
             "to_closing": "শেষ জের",
             "no_movement": "এই সময়ে কোনো লেনদেন নেই।"
+        },
+        "print": "প্রিন্ট",
+        "printed_for": "সময়কাল {{from}} থেকে {{to}} · {{fund}}",
+        "bkash": {
+            "holds_title": "বিকাশের টাকা কার কাছে",
+            "online": "অনলাইন / কোম্পানির নিজের",
+            "to_hand_over": "জমা দিতে হবে",
+            "with_staff": "{{amount}} এখনো স্টাফের কাছে",
+            "collected_title": "বিকাশে কালেকশন",
+            "collected_in_period": "এই সময়ে +{{amount}}",
+            "unbalanced": "স্টাফদের অংশ বিকাশ ব্যালেন্সের চেয়ে {{amount}} বেশি। বিকাশ কালেকশন ও ট্রান্সফার যাচাই করুন।"
         }
     }
 }

@@ -29,6 +29,33 @@ export type StatementFund = {
   /** False when the balance is not what the fund's transactions add up to. */
   proven: boolean;
   sources?: Partial<Record<StatementSource, SourceLine>> | null;
+  /** Only on a bKash fund: whose money it holds at the end of the period. */
+  bkash?: BkashSplit | null;
+};
+
+export type BkashCollector = {
+  id: number;
+  name: string;
+  /** What they still have to hand over at the end of the period. */
+  share: number;
+  /** What they collected through bKash in the period. */
+  collected: number;
+  collected_count: number;
+  handed_over: number;
+};
+
+/**
+ * The bKash fund at the end of the period: each collector's share plus
+ * `online` (paid online, reseller recharges: money nobody hands over).
+ */
+export type BkashSplit = {
+  staff: BkashCollector[];
+  staff_total: number;
+  /** Below zero only when the shares add up to more than the balance (`balanced` false). */
+  online: number;
+  online_collected: number;
+  online_count: number;
+  balanced: boolean;
 };
 
 export type StatementFundRef = { id: string; name: string };
@@ -90,7 +117,16 @@ export type CashBook = {
   closingByFund: { id: string; name: string; amount: number }[];
   /** Transfers between two of the shown funds: they only moved money. */
   transfers: StatementTransfer[];
+  /** The shown bKash funds, each with whose money it holds. */
+  bkash: BkashFund[];
 };
+
+export type BkashFund = { id: string; name: string; closing: number; split: BkashSplit };
+
+const bkashFunds = (funds: StatementFund[]): BkashFund[] =>
+  funds.flatMap((fund) =>
+    fund.bkash ? [{ id: fund.id, name: fund.name, closing: taka(paisa(fund.closing)), split: fund.bkash }] : [],
+  );
 
 type PartInput = { id: string; name: string; staff: string | null; paisa: number; count: number };
 
@@ -188,6 +224,7 @@ export function buildCashBook(funds: StatementFund[], transfers: StatementTransf
     transfers: transfers.filter(
       (transfer) => transfer.from && transfer.to && ids.has(transfer.from.id) && ids.has(transfer.to.id),
     ),
+    bkash: bkashFunds(funds),
   };
 }
 
@@ -210,6 +247,15 @@ export type FundCard = {
   proven: boolean;
   balance: number;
   lines: FundCardLine[];
+  /** Colour slot in the fund palette (0–5), by position; the same in the bar, legend and card. */
+  tone: number;
+  /** Only on a bKash fund. */
+  bkash: BkashSplit | null;
+  /**
+   * Of `share`, the part staff still hold (bKash): striped in the bar.
+   * 0 for every other fund.
+   */
+  staffShare: number;
 };
 
 /** `closing` is the signed total, as in the cash book; a fund below zero lowers it. */
@@ -238,6 +284,17 @@ const transferLines = (
   }));
 };
 
+/**
+ * The part of the bar that is bKash money staff still hold: their shares, as
+ * a share of all money held, never more than the fund's own part of the bar.
+ */
+const staffShareOf = (fund: StatementFund, held: number): number => {
+  const closing = Math.max(0, paisa(fund.closing));
+  if (!fund.bkash || held <= 0 || closing <= 0) return 0;
+  const staff = Math.min(paisa(fund.bkash.staff_total), closing);
+  return Math.round((staff / held) * 1000) / 10;
+};
+
 /** Each fund from its opening to its closing, with what moved it. */
 export function buildFundCards(funds: StatementFund[], transfers: StatementTransfer[] = []): FundCards {
   const closing = funds.reduce((sum, fund) => sum + paisa(fund.closing), 0);
@@ -245,7 +302,7 @@ export function buildFundCards(funds: StatementFund[], transfers: StatementTrans
   // The bar shows where the money is held, so only funds above zero take room in it.
   const held = funds.reduce((sum, fund) => sum + Math.max(0, paisa(fund.closing)), 0);
 
-  const cards = funds.map((fund): FundCard => {
+  const cards = funds.map((fund): Omit<FundCard, "tone"> & { tone?: number } => {
     const sourceLine = (kind: "in" | "out", source: StatementSource): FundCardLine[] => {
       const amount = paisa(fund.sources?.[source]?.amount);
       return amount > 0 ? [{ kind, source, amount: taka(amount), count: toNumber(fund.sources?.[source]?.count) }] : [];
@@ -260,6 +317,8 @@ export function buildFundCards(funds: StatementFund[], transfers: StatementTrans
       share: held > 0 ? Math.round((Math.max(0, paisa(fund.closing)) / held) * 1000) / 10 : 0,
       proven: fund.proven,
       balance: toNumber(fund.balance),
+      bkash: fund.bkash ?? null,
+      staffShare: staffShareOf(fund, held),
       lines: [
         ...IN_SOURCES.flatMap((source) => sourceLine("in", source)),
         ...transferLines(fund, transfers, "transfer_in"),
@@ -270,11 +329,15 @@ export function buildFundCards(funds: StatementFund[], transfers: StatementTrans
   });
 
   return {
-    cards: [...cards].sort((a, b) => b.closing - a.closing),
+    cards: [...cards].sort((a, b) => b.closing - a.closing).map((card, index) => ({ ...card, tone: index })),
     closing: taka(closing),
     net: taka(closing - opening),
   };
 }
+
+/** The fund palette has six colours; later funds share the last one. */
+export const FUND_TONES = 6;
+export const fundTone = (index: number): number => Math.min(index, FUND_TONES - 1);
 
 /** The funds to show: every fund, or the one picked in the fund filter. */
 export const pickFunds = (funds: StatementFund[], fundId: string): StatementFund[] =>

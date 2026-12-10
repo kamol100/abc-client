@@ -2,7 +2,7 @@
 
 import { FC, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import {
   matchingPreset,
   shiftPeriod,
@@ -26,10 +26,21 @@ type FundStatementToolbarProps = {
   fundId: string;
   onFundChange: (fundId: string) => void;
   funds: FundOption[];
+  onPrint: () => void;
+  /** Nothing to print yet (loading, error, no funds). */
+  printDisabled: boolean;
 };
 
-/** Period presets, previous/next period, from–to days and the fund filter. */
-const FundStatementToolbar: FC<FundStatementToolbarProps> = ({ period, onPeriodChange, fundId, onFundChange, funds }) => {
+/** Period presets, previous/next period, from–to days, the fund filter and Print. */
+const FundStatementToolbar: FC<FundStatementToolbarProps> = ({
+  period,
+  onPeriodChange,
+  fundId,
+  onFundChange,
+  funds,
+  onPrint,
+  printDisabled,
+}) => {
   const { t } = useTranslation();
   const today = toDay(new Date());
   const activePreset = useMemo(() => matchingPreset(period, new Date()), [period]);
@@ -98,6 +109,11 @@ const FundStatementToolbar: FC<FundStatementToolbarProps> = ({ period, onPeriodC
           ))}
         </SelectContent>
       </Select>
+
+      <MyButton type="button" variant="outline" className="h-9" disabled={printDisabled} onClick={onPrint}>
+        <Printer />
+        {t("fund_statement.print")}
+      </MyButton>
     </div>
   );
 };
