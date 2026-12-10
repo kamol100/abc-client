@@ -6,11 +6,20 @@ import { useTranslation } from "react-i18next";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import MyButton from "@/components/my-button";
+import AgentTransactionReports, {
+  type AgentTransactionReportsData,
+} from "@/components/agent-transactions/agent-transaction-reports";
 import AgentTransactionFilterSchema from "@/components/agent-transactions/agent-transaction-filter-schema";
 import { getAgentTransactionColumns } from "@/components/agent-transactions/agent-transaction-column";
 import { AgentTransactionRow } from "@/components/agent-transactions/agent-transaction-type";
 import { usePermissions } from "@/context/app-provider";
-import useApiQuery, { PaginatedApiResponse } from "@/hooks/use-api-query";
+import useApiQuery, { ApiResponse, PaginatedData } from "@/hooks/use-api-query";
+import { useStatChipsToolbar } from "@/components/stat-chips";
+import { useSidebar } from "@/components/ui/sidebar";
+
+type AgentTransactionListResponse = ApiResponse<
+  PaginatedData<AgentTransactionRow> & { reports?: AgentTransactionReportsData }
+>;
 
 type AgentTransactionTableProps = {
   apiUrl?: string;
@@ -40,7 +49,7 @@ const AgentTransactionTable: FC<AgentTransactionTableProps> = ({
   );
 
   const { data, isLoading, isFetching, setCurrentPage } =
-    useApiQuery<PaginatedApiResponse<AgentTransactionRow>>({
+    useApiQuery<AgentTransactionListResponse>({
       queryKey: [queryKey],
       url: apiUrl,
       params,
@@ -48,10 +57,16 @@ const AgentTransactionTable: FC<AgentTransactionTableProps> = ({
 
   const transactions = data?.data?.data ?? [];
   const pagination = data?.data?.pagination;
+  const reports = data?.data?.reports;
 
-  const toolbarTitle = pagination?.total
-    ? `${t("agent_transaction.title_plural")} (${pagination.total})`
-    : t("agent_transaction.title_plural");
+  const { isMobile } = useSidebar();
+  // One toolbar row, as on the expense list.
+  const { title: toolbarTitle, density } = useStatChipsToolbar({
+    title: t("agent_transaction.title_plural"),
+    total: pagination?.total,
+    isMobile,
+    fitKey: `${isLoading}|${reports?.total_amount}`,
+  });
 
   const toolbarOptions = useMemo(
     () => ({
@@ -83,6 +98,18 @@ const AgentTransactionTable: FC<AgentTransactionTableProps> = ({
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    center: [
+      {
+        key: "totals",
+        node: (
+          <AgentTransactionReports
+            reports={reports}
+            isLoading={isLoading}
+            density={density}
+          />
+        ),
+      },
+    ],
     page: "agent_transactions",
     features: {
       columns: true,
