@@ -1,3 +1,82 @@
+## System health: tracked staff whose phone has not allowed location — 2026-12-10
+
+Same branch (`feat/system-health`). Mobile: branch `feat/location-access-report` in isptik-mobile.
+
+**What changed**
+- New warning check `staff_location_access` (company and reseller): active staff with location tracking on whose phone has not allowed the ISPTIK app to read the location. Columns: staff, phone, location access (Refused / Refused for good / Not reported / No app login), reported at, last location.
+- The server had no record of the phone permission, so the app now reports it: `POST /staff-duty/location-access` (`access`: granted / denied / denied_forever), the caller's own staff only, no activity log. Saved in new columns `staffs.location_access` and `staffs.location_access_at` (migration `2026_12_21_100000`).
+- Staff who never reported (older app) are skipped when a location arrived within the last 7 days, so working phones are not flagged.
+- Mobile reports the permission without prompting, at sign-in, app start, resume, and right after Location access is allowed. Errors are ignored, so older servers still work.
+
+**Checks run**
+- Backend: `SystemHealthTest` + `StaffLiveLocationTest` 53 passed (new: saves the permission and refuses a bad value; warns about refused / never reported / no login, skips allowed and recently located staff, reseller scope).
+- Frontend: typecheck passes; system health unit tests 16 passed (new: location access cell).
+- Mobile: staff tests 30 passed, full suite 566 passed; `flutter analyze` 4 issues, same as main.
+- Browser (mk.isp.test, Fardus): the card lists 8 company staff as "Not reported"; no overflow at 390 px. Reseller jabed has 3.
+
+**Production:** migrate, then `system-health:run`. Staff stay "Not reported" until they install the new app and open it once.
+
+---
+
+## System health: Set date for reseller clients, "How to fix" instead of "Go to fix" — 2026-12-10
+
+Same branches (`feat/system-health`).
+
+**What changed**
+- **Set date** (check "active reseller clients with no termination date"): a company manager inside a reseller's panel by impersonation sees a **Set date** button on each client row of the reseller's System health page. The dialog asks for the termination date (required) and Active / Inactive (starts on **Inactive**; Inactive switches the client off on its router now, through the same status service as the client status button). After saving, the reseller's and the company's reports are made again and the client leaves the list.
+  - API `PUT /system-health/clients/{client}/termination` (`termination_date` Y-m-d, `status` 0/1). Allowed only when the session is an impersonation whose original user is company staff of the same company holding `clients.update-termination-date` and `clients.status` (`ImpersonatingTenantManager`). The reseller's own staff are refused (403), and a client that already has a date is refused (422). Date and status save together: if the router step fails, the date is rolled back.
+  - The report has `actions.set_client_termination` so only that manager sees the button.
+- **"Go to fix" removed** from every card. The third part is now **How to fix**: a short description of the steps that solve the problem (menu path, what to change). The manager inside a reseller panel gets their own wording for the termination date problem.
+
+**Checks run**
+- Backend: `SystemHealthTest` 23 passed (5 new: manager sets the date and keeps the client active; failed router step keeps the date unsaved; manager without the client permissions refused; the reseller itself refused; client with a date refused). With permission, subscription, route binding and impersonation suites: 90 passed. PHPStan on the changed files: clean.
+- Frontend: typecheck passes; system health and menu unit tests 48 passed (new: Set date only for the manager, dialog requires a date, sends Inactive by default and Active when switched).
+- Browser (mk.isp.test, Fardus switched to reseller faruq): 3 Set date buttons; Active + 2026-12-28 saved, client 8272 left the list; Inactive on the next client showed "Mikrotik connection failed!" (local routers point to 127.0.0.1) and its date stayed empty. The browser run found the date being sent as a Date instead of Y-m-d; fixed. Client 8272 was set back to no date afterwards.
+
+---
+
+## System health: daily diagnosis for platform, company and reseller admins — 2026-12-10
+
+Branches `feat/system-health` in isp-backend (from main 6acfbc1c) and shadcn-client (from master 5661b86). Design: the approved prototype (claude.ai artifact "System diagnosis").
+
+**What it does**
+- A **System health** page (sidebar, before Settings) and a **top-bar badge**: solid red when a critical problem is open, yellow for a warning, blue for a notice, green when healthy. The badge menu lists the three most urgent problems and links to the page. Phones (< 640 px) have no badge (no room in the top bar); the page is in the menu.
+- Each problem says what is wrong, why it matters and what to do, lists the affected records (clients open the client view), and has **Go to fix** to the page that fixes it. A reseller gets no link for what only the company can fix; its text says what to ask the provider.
+- Notices that may be on purpose (company auto inactive off, reseller automatic SMS off) can be hidden (**Hide: on purpose**) and shown again; warnings and critical problems cannot be hidden.
+- Checks run **daily at 02:30** (`system-health:run`) and on **Run now**. Only the latest report per owner is kept. Checks only read.
+- Who sees what: the platform administrator (Super Admin of company 1) sees platform checks, a tenant table and any tenant's report (`?company_id=`); a company sees itself and its resellers; a reseller sees only itself.
+
+**Checks** (`app/Services/SystemHealth/Checks`)
+| Check | Severity | Seen by |
+|---|---|---|
+| Platform-only permissions on a tenant role (`PlatformOnlyPermissions`) | critical | platform, company |
+| Company features on reseller roles (OLT, devices, payment gateways, Telegram, monitoring + existing company-only list) | warning | platform |
+| Reseller owner may pay bills but has no fund | warning | company, reseller |
+| Reseller owner login locked | warning | company, reseller |
+| Active reseller clients with no termination date | warning | company, reseller |
+| SMS setup incomplete (screen, send right, gateway account, settings) | notice (company) / warning (reseller) | company, reseller |
+| Company auto inactive on invoice due off, with overdue own clients | notice, can hide | company |
+| Overdue clients still active while the switch is on | notice | company, reseller |
+| Clients active after their termination date while the switch is on (with a deleted network flagged) | notice | company, reseller |
+| Reseller automatic SMS all off | notice, can hide | reseller |
+| Tenants whose own report has critical problems or warnings | notice | platform |
+
+"Overdue" and "past termination" count only what the hourly jobs should already have handled (today once the owner's auto-inactive hour has passed, else yesterday).
+
+**API**: `GET /system-health`, `GET /system-health/summary`, `POST /system-health/run`, `POST /system-health/dismissals`, `DELETE /system-health/dismissals/{check}`. Permissions `system-health.access`, `.run`, `.dismiss`: `update:permission` gives them to every company Admin (feature `core`) and every reseller Admin; `ResellerConfigJob` gives them to new resellers. Tables `system_health_reports`, `system_health_dismissals` (migration `2026_12_20_100000`).
+
+**Checks run**
+- Backend: `SystemHealthTest` 18 passed (each check, scopes, hide/show, permission 403, platform tenant table). Related suites (permissions, subscription gate, reseller boundary, update:permission, route binding) 169 passed. PHPStan on the new files: clean (one unmatched ignore pattern from the config).
+- Frontend: typecheck passes. New unit tests 13 passed (model, finding card, badge). Full suite: 2175 passed, 1 file failed (invoice print settings: times out at 5 s under full-suite load; fails the same way on master, passes alone). Menu test updated for the new item.
+- Genfive copy (`isp_mk`, migrated + `update:permission` locally): at the dump time (2026-12-09 22:00, rolled-back run) the report matches the reseller audit exactly: 2 roles with platform permissions; resellers 24/39/40/42 cannot collect; jabed locked; 3 clients without termination date; SMS gaps for 20/23/43 and the company; 518 overdue own clients with the switch off; 7528 overdue but active; 7643 past its date on a deleted network. Run today it also lists ~700 clients due today, because the local scheduler is stopped (production's hourly jobs handle them).
+- Browser (Playwright, mk.isp.test, company admin Fardus): page at 1440 px and 390 px (no horizontal overflow), light and dark theme, badge menu, Run now (tiles did not move: 148 px before / during / after), Hide and Show again (notice count 4 → 3 → 4), breadcrumb.
+
+**Not checked**: the reseller and platform pages in a browser (no reseller password locally; `isp_mk` has no platform company). Both are covered by the API tests.
+
+**Production rollout**: migrate, `update:permission`, then `system-health:run` once (or wait for 02:30).
+
+---
+
 ## Agent transactions: Total Amount chip — 2026-12-10
 
 Branches `feat/agent-transaction-total` in isp-backend (from main 279e233a) and shadcn-client (from master 0d232da).

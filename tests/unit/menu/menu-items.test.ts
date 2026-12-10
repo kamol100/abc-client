@@ -59,6 +59,7 @@ describe("admin menu order", () => {
       "#",
       "/platform-support",
       "/referrals",
+      "/system-health",
       "#",
     ]);
     expect(urls(items)).toEqual([
@@ -143,6 +144,7 @@ describe("admin menu order", () => {
       "/platform-support?kind=chat",
       "/help",
       "/referrals",
+      "/system-health",
       "/settings/general",
       "/settings/dashboard",
       "/settings/sms",

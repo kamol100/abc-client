@@ -11,6 +11,7 @@ import {
   FileText,
   Handshake,
   Headset,
+  HeartPulse,
   History,
   Inbox,
   Landmark,
@@ -458,6 +459,13 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       url: "/referrals",
       icon: Handshake,
       permissions: ["referrals.access"],
+    },
+    {
+      id: 45,
+      title: t("menu.system_health.title"),
+      url: "/system-health",
+      icon: HeartPulse,
+      permissions: ["system-health.access"],
     },
     {
       id: 31,
