@@ -125,7 +125,7 @@ describe("payment client column", () => {
         const view = renderClientCell(null, { type: "reseller", id: "reseller-uuid", name: "North Net" });
 
         expect(view?.getByText("North Net")).toBeInTheDocument();
-        expect(view?.getByText("payment.reseller.label")).toBeInTheDocument();
+        expect(view?.getByText("(payment.reseller.label)")).toBeInTheDocument();
         expect(view?.queryByRole("link")).not.toBeInTheDocument();
     });
 
@@ -136,7 +136,7 @@ describe("payment client column", () => {
         const view = renderClientCell({ id: 12, uuid: "client-uuid", name: "Kamal" }, null);
 
         expect(view?.getByRole("link", { name: "Kamal" })).toBeInTheDocument();
-        expect(view?.queryByText("payment.reseller.label")).not.toBeInTheDocument();
+        expect(view?.queryByText("(payment.reseller.label)")).not.toBeInTheDocument();
     });
 
     // পেমেন্টের তালিকা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows a dash when the payment has no client»।
