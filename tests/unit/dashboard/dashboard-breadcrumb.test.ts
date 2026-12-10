@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { getPageTitleKey } from "@/app/(dashboard)/dashboard-breadcrumb";
+
+describe("dashboard breadcrumb title", () => {
+  // টিকিট দেখার পেজে ব্রেডক্রাম্বে "Dashboard" না দেখিয়ে "Ticket Details" দেখায় কিনা যাচাই করা
+  it("names the ticket view page Ticket Details", () => {
+    expect(getPageTitleKey("/tickets/view/a31d4c06-39d9-4e63-ae9b-a64506adfad1")).toBe("ticket.view_title");
+  });
+
+  // নিজস্ব নাম নেই এমন পেজে সবচেয়ে কাছের প্যারেন্ট পেজের নাম দেখায় কিনা যাচাই করা
+  it("names a page without its own entry after its nearest known parent page", () => {
+    expect(getPageTitleKey("/clients/create")).toBe("menu.clients.title");
+    expect(getPageTitleKey("/products/in/12")).toBe("menu.products.title");
+    expect(getPageTitleKey("/client/tickets/7")).toBe("menu.tickets.title");
+  });
+
+  // কোনো পরিচিত প্যারেন্ট না থাকলে তবেই "Dashboard" দেখায় কিনা যাচাই করা
+  it("falls back to Dashboard only when no parent page is known", () => {
+    expect(getPageTitleKey("/dashboard")).toBe("menu.dashboard.title");
+    expect(getPageTitleKey("/unknown/page")).toBe("menu.dashboard.title");
+  });
+});
