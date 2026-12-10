@@ -64,6 +64,8 @@ export interface Profile {
   staff?: Staff | null;
   company?: Company | null;
   reseller?: ProfileReseller | null;
+  /** The reseller's owner login: it may collect into any fund of its reseller. */
+  reseller_owner?: boolean;
 }
 
 export type AppPermission = string;

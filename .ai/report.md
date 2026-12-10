@@ -1,3 +1,17 @@
+## Reseller audit fixes: web part — 2026-12-10
+
+Branch `fix/reseller-audit` (from master). Backend: same branch in isp-backend; its `.ai/report.md` has the full change list.
+
+**What changed**
+- Payment forms (invoice, bulk pay, client wallet recharge) use one hook, `usePaymentFundAccess`: the reseller owner (`profile.reseller_owner`) chooses from the reseller's funds like `invoices.change-fund`; other staff keep their rule.
+- Lang (en/bn): `permission.errors.platform_only_permission`; System health texts for the payment, SMS, platform-permission and company-feature checks follow the new rules.
+- Send SMS already used `sms-send.access`, which is now the only send permission. OLT, device and Telegram screens disappear for resellers because the API withholds those permissions.
+
+**Checks run**
+- `scripts/ai/check`: typecheck passes; unit 2168 passed, 1 failed: `invoice-print-settings.test.tsx` (fails in the full suite on master too). New tests in `payment-fund-access.test.ts` (owner chooses; non-owner stays on own fund).
+
+---
+
 ## System health: tracked staff whose phone has not allowed location — 2026-12-10
 
 Same branch (`feat/system-health`). Mobile: branch `feat/location-access-report` in isptik-mobile.

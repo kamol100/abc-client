@@ -9,8 +9,9 @@ import { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 import InvoiceTotals from "@/components/invoices/invoice-totals";
 import { cn } from "@/lib/utils";
 import InvoiceFormFieldSchema, { defaultInvoiceLine } from "@/components/invoices/invoice-form-schema";
-import { paymentFundAccess, type PaymentFundAccess } from "@/components/invoices/payment-fund-access";
-import { usePermissions, useProfile } from "@/context/app-provider";
+import { type PaymentFundAccess } from "@/components/invoices/payment-fund-access";
+import { usePaymentFundAccess } from "@/components/invoices/use-payment-fund-access";
+import { useProfile } from "@/context/app-provider";
 import { InvoiceFormSchema, InvoiceFormState } from "@/components/invoices/invoice-type";
 import CheckboxField from "@/components/form/checkbox-field";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
@@ -230,13 +231,8 @@ const InvoiceForm: FC<InvoiceFormProps> = ({
     onSuccess,
 }) => {
     const router = useRouter();
-    const { hasPermission } = usePermissions();
     const { profile } = useProfile();
-    const fundAccess = paymentFundAccess({
-        staff: profile.staff,
-        canChangeFund: hasPermission("invoices.change-fund"),
-        canUseBkashFund: hasPermission("invoices.bkash-fund-access"),
-    });
+    const fundAccess = usePaymentFundAccess();
     const formSchema = InvoiceFormFieldSchema({
         fundLocked: fundAccess.lockFund,
         resellerLocked: mode === "edit",

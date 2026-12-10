@@ -4096,6 +4096,7 @@
             "role_permissions_fetch": "Unable to load role permissions.",
             "reseller_company_only_settings": "A reseller cannot manage monitoring or OLT polling settings. These settings belong to the company, so this permission cannot be given to a reseller.",
             "reseller_company_only_feature": "This feature belongs to the company. A reseller cannot use it, so this permission cannot be given to a reseller.",
+            "platform_only_permission": "This permission belongs to the platform. It cannot be given to a role of a tenant or a reseller.",
             "reseller_permission_ceiling": "A reseller can only give its roles the permissions the company has given to the reseller.",
             "reseller_sms_settings": "This reseller has no access to the SMS feature, so it cannot be given SMS settings. Give the reseller access to SMS first, then the SMS settings.",
             "reseller_client_settings": "This reseller has no access to clients, so it cannot be given client settings. Give the reseller access to clients first, then the client settings.",
@@ -11331,24 +11332,24 @@
             "platform_permissions": {
                 "title": "Platform-only permissions on {{roles}} tenant role(s)",
                 "what": "These roles hold permissions that only the platform may have. They read or change the data of every tenant (companies, plans, demo requests).",
-                "why": "Today only the subscription plan stops them. If the plan changes, these roles can open every company's data.",
-                "todo": "Open Role & Permission, edit each role in the table and untick these permissions. Run now to confirm.",
+                "why": "These grants are refused on every route and hidden from the role already. They are left over from before the rule.",
+                "todo": "Run update:permission on the server: it removes these grants. Then Run now to confirm.",
                 "passed": "No tenant role holds a platform-only permission"
             },
             "company_features_on_resellers": {
                 "title": "Company features on {{resellers}} reseller role(s)",
-                "what": "These resellers hold permissions for equipment and accounts the company owns: OLTs, devices, payment gateways, Telegram or monitoring.",
-                "why": "A reseller can see or change the company's equipment. Whether these features stay with the company is not decided yet.",
-                "todo": "Decide which of these features resellers may keep. Then open Role & Permission and untick the rest on each reseller role.",
+                "what": "These reseller roles still hold permissions the company keeps for itself: routers, MikroTik, agents, OLTs, devices or Telegram.",
+                "why": "The reseller's staff are refused these features already. The grants are left over from before the rule.",
+                "todo": "Run update:permission on the server: it removes these grants. Then Run now to confirm.",
                 "passed": "No reseller role holds a company feature"
             },
             "reseller_cannot_collect": {
                 "title": "{{resellers}} reseller(s) cannot record payments",
                 "title_reseller": "You cannot record client payments",
-                "what": "The owner may pay bills, but has no fund to record the payment in, so every payment is refused.",
+                "what": "The owner may pay bills, but the reseller has no fund, so every payment is refused.",
                 "why": "Bills stay due, and clients can go inactive even after they paid in cash.",
-                "todo": "Open Funds and create a fund for the reseller owner, or give the reseller \"Change fund\" (invoices.change-fund). Payments work as soon as the fund exists.",
-                "todo_reseller": "Ask your provider to create a fund for you. Payments work as soon as it exists.",
+                "todo": "Open Funds and create a fund for the reseller (cash or bKash). The owner can record payments in any fund of the reseller as soon as one exists.",
+                "todo_reseller": "Ask your provider to create a fund for your reseller. Payments work as soon as it exists.",
                 "passed": "Every reseller that may pay bills has a fund for the payment",
                 "passed_reseller": "You have a fund to record payments in"
             },
@@ -11385,11 +11386,11 @@
             "sms_setup": {
                 "title": "SMS is not fully set up for {{owners}} account(s)",
                 "title_reseller": "Your SMS setup is {{done}} of {{total}} steps complete",
-                "what": "Sending SMS needs four things: the Send SMS screen, the right to send, an active SMS gateway account and the SMS settings.",
+                "what": "Send SMS is one permission. It also needs an active SMS gateway account and, for a reseller, its SMS settings: both come with the permission.",
                 "why": "An account missing a step sees Send SMS and is refused, or its clients never get automatic SMS.",
                 "why_reseller": "Until every step is done, your SMS are refused and your clients get no automatic SMS.",
-                "todo": "Open Role & Permission and give the reseller role the missing SMS permissions, then set up its SMS gateway account.",
-                "todo_reseller": "Ask your provider to give you the missing steps listed below.",
+                "todo": "If the gateway is off, the account owner turns it on under SMS gateway. If the SMS settings are missing, untick and tick Send SMS on the reseller's permission page: the settings come with it.",
+                "todo_reseller": "Turn your SMS gateway on under SMS gateway. If the SMS settings are missing, ask your provider to give you Send SMS again.",
                 "passed": "SMS is fully set up for every account that may send SMS",
                 "passed_reseller": "Your SMS setup is complete"
             },

@@ -26,8 +26,8 @@ import {
 import { BkashIcon } from "@/components/bkash-payment/bkash-icon";
 import RadioField from "@/components/form/radio-field";
 import { Skeleton } from "@/components/ui/skeleton";
-import { INVOICE_PAYMENT_FUNDS_API, paymentFundAccess } from "@/components/invoices/payment-fund-access";
-import { usePermissions, useProfile } from "@/context/app-provider";
+import { INVOICE_PAYMENT_FUNDS_API } from "@/components/invoices/payment-fund-access";
+import { usePaymentFundAccess } from "@/components/invoices/use-payment-fund-access";
 
 // `loading` gives the dropdown its own Suspense boundary and holds its space, so the
 // dialog does not jump (or hide what opened it) while the dropdown code loads.
@@ -190,14 +190,8 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const submitRef = useRef<HTMLInputElement>(null);
-  const { hasPermission } = usePermissions();
-  const { profile } = useProfile();
   // The same fund rules as collecting an invoice payment (the API checks them too).
-  const { assignedFundId, lockFund, blockSubmit, showUnassignedWarning } = paymentFundAccess({
-    staff: profile.staff,
-    canChangeFund: hasPermission("invoices.change-fund"),
-    canUseBkashFund: hasPermission("invoices.bkash-fund-access"),
-  });
+  const { assignedFundId, lockFund, blockSubmit, showUnassignedWarning } = usePaymentFundAccess();
 
   const defaultValues = useMemo<ClientWalletRechargeFormInput>(
     () => ({
