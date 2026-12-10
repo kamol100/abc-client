@@ -1,3 +1,45 @@
+## System health: daily diagnosis for platform, company and reseller admins — 2026-12-10
+
+Branches `feat/system-health` in isp-backend (from main 6acfbc1c) and shadcn-client (from master 5661b86). Design: the approved prototype (claude.ai artifact "System diagnosis").
+
+**What it does**
+- A **System health** page (sidebar, before Settings) and a **top-bar badge**: solid red when a critical problem is open, yellow for a warning, blue for a notice, green when healthy. The badge menu lists the three most urgent problems and links to the page. Phones (< 640 px) have no badge (no room in the top bar); the page is in the menu.
+- Each problem says what is wrong, why it matters and what to do, lists the affected records (clients open the client view), and has **Go to fix** to the page that fixes it. A reseller gets no link for what only the company can fix; its text says what to ask the provider.
+- Notices that may be on purpose (company auto inactive off, reseller automatic SMS off) can be hidden (**Hide: on purpose**) and shown again; warnings and critical problems cannot be hidden.
+- Checks run **daily at 02:30** (`system-health:run`) and on **Run now**. Only the latest report per owner is kept. Checks only read.
+- Who sees what: the platform administrator (Super Admin of company 1) sees platform checks, a tenant table and any tenant's report (`?company_id=`); a company sees itself and its resellers; a reseller sees only itself.
+
+**Checks** (`app/Services/SystemHealth/Checks`)
+| Check | Severity | Seen by |
+|---|---|---|
+| Platform-only permissions on a tenant role (`PlatformOnlyPermissions`) | critical | platform, company |
+| Company features on reseller roles (OLT, devices, payment gateways, Telegram, monitoring + existing company-only list) | warning | platform |
+| Reseller owner may pay bills but has no fund | warning | company, reseller |
+| Reseller owner login locked | warning | company, reseller |
+| Active reseller clients with no termination date | warning | company, reseller |
+| SMS setup incomplete (screen, send right, gateway account, settings) | notice (company) / warning (reseller) | company, reseller |
+| Company auto inactive on invoice due off, with overdue own clients | notice, can hide | company |
+| Overdue clients still active while the switch is on | notice | company, reseller |
+| Clients active after their termination date while the switch is on (with a deleted network flagged) | notice | company, reseller |
+| Reseller automatic SMS all off | notice, can hide | reseller |
+| Tenants whose own report has critical problems or warnings | notice | platform |
+
+"Overdue" and "past termination" count only what the hourly jobs should already have handled (today once the owner's auto-inactive hour has passed, else yesterday).
+
+**API**: `GET /system-health`, `GET /system-health/summary`, `POST /system-health/run`, `POST /system-health/dismissals`, `DELETE /system-health/dismissals/{check}`. Permissions `system-health.access`, `.run`, `.dismiss`: `update:permission` gives them to every company Admin (feature `core`) and every reseller Admin; `ResellerConfigJob` gives them to new resellers. Tables `system_health_reports`, `system_health_dismissals` (migration `2026_12_20_100000`).
+
+**Checks run**
+- Backend: `SystemHealthTest` 18 passed (each check, scopes, hide/show, permission 403, platform tenant table). Related suites (permissions, subscription gate, reseller boundary, update:permission, route binding) 169 passed. PHPStan on the new files: clean (one unmatched ignore pattern from the config).
+- Frontend: typecheck passes. New unit tests 13 passed (model, finding card, badge). Full suite: 2175 passed, 1 file failed (invoice print settings: times out at 5 s under full-suite load; fails the same way on master, passes alone). Menu test updated for the new item.
+- Genfive copy (`isp_mk`, migrated + `update:permission` locally): at the dump time (2026-12-09 22:00, rolled-back run) the report matches the reseller audit exactly: 2 roles with platform permissions; resellers 24/39/40/42 cannot collect; jabed locked; 3 clients without termination date; SMS gaps for 20/23/43 and the company; 518 overdue own clients with the switch off; 7528 overdue but active; 7643 past its date on a deleted network. Run today it also lists ~700 clients due today, because the local scheduler is stopped (production's hourly jobs handle them).
+- Browser (Playwright, mk.isp.test, company admin Fardus): page at 1440 px and 390 px (no horizontal overflow), light and dark theme, badge menu, Run now (tiles did not move: 148 px before / during / after), Hide and Show again (notice count 4 → 3 → 4), breadcrumb.
+
+**Not checked**: the reseller and platform pages in a browser (no reseller password locally; `isp_mk` has no platform company). Both are covered by the API tests.
+
+**Production rollout**: migrate, `update:permission`, then `system-health:run` once (or wait for 02:30).
+
+---
+
 ## Agent transactions: Total Amount chip — 2026-12-10
 
 Branches `feat/agent-transaction-total` in isp-backend (from main 279e233a) and shadcn-client (from master 0d232da).

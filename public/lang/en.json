@@ -5720,6 +5720,9 @@
         "delete_success": "Expired bKash payment deleted."
     },
     "menu": {
+        "system_health": {
+            "title": "System health"
+        },
         "dashboard": {
             "title": "Dashboard"
         },
@@ -11214,6 +11217,194 @@
             "collected_title": "Collected through bKash",
             "collected_in_period": "+{{amount}} in this period",
             "unbalanced": "Staff shares are {{amount}} more than the bKash balance. Check the bKash collections and transfers."
+        }
+    },
+    "system_health": {
+        "title": "System health",
+        "subtitle": "Checks your setup every day and lists what needs attention.",
+        "last_run": "Last checked {{time}} · checked again every day at 02:30",
+        "run_now": "Run now",
+        "run_done": "System health checked again.",
+        "retry": "Retry",
+        "load_failed": "The system health report could not be loaded.",
+        "back_to_platform": "Platform report",
+        "viewing_tenant": "Report of tenant #{{id}}",
+        "all_clear": "Everything checked is working.",
+        "all_clear_hint": "No problems were found in the last check.",
+        "go_to_fix": "Go to fix",
+        "hide": "Hide: on purpose",
+        "show_again": "Show again",
+        "hidden_title": "Hidden on purpose ({{count}})",
+        "passed_title": "{{count}} checks passed",
+        "tenants_title": "Tenants",
+        "more_rows": "Showing {{shown}} of {{total}}.",
+        "client_sid": "ID {{sid}}",
+        "own_clients": "Company (own clients)",
+        "network_deleted": "Deleted",
+        "open_page": "Open System health ({{count}} open)",
+        "severity": {
+            "critical": "Critical",
+            "warning": "Warning",
+            "notice": "Notice"
+        },
+        "tone": {
+            "critical": "Critical problems",
+            "warning": "Warnings",
+            "notice": "Notices",
+            "healthy": "Healthy"
+        },
+        "tiles": {
+            "critical": "Critical",
+            "warning": "Warnings",
+            "notice": "Notices",
+            "healthy": "Passed"
+        },
+        "badge": {
+            "critical": "{{count}} critical problem(s)",
+            "warning": "{{count}} warning(s)",
+            "notice": "{{count}} notice(s)",
+            "healthy": "Healthy"
+        },
+        "parts": {
+            "what": "What is wrong",
+            "why": "Why it matters",
+            "todo": "What to do"
+        },
+        "columns": {
+            "company": "Company",
+            "role": "Role",
+            "reseller": "Reseller",
+            "permissions": "Permissions",
+            "features": "Features",
+            "funds": "Funds",
+            "due_bills": "Due bills",
+            "payments_30_days": "Payments (30 days)",
+            "login": "Login",
+            "locked_by": "Locked by",
+            "locked_at": "Locked at",
+            "client": "Client",
+            "username": "Username",
+            "missing": "Missing",
+            "gateway": "Gateway",
+            "step": "Step",
+            "state": "State",
+            "termination_date": "Termination date",
+            "network": "Network",
+            "critical": "Critical",
+            "warning": "Warnings",
+            "reseller_warnings": "Reseller warnings"
+        },
+        "sms_steps": {
+            "screen": "Send SMS screen",
+            "send": "Right to send SMS",
+            "gateway": "SMS gateway account",
+            "settings": "SMS settings"
+        },
+        "step_state": {
+            "done": "Done",
+            "missing": "Missing"
+        },
+        "gateway": {
+            "sms_gateway_unconfigured": "Not set up",
+            "sms_gateway_inactive": "Inactive"
+        },
+        "checks": {
+            "platform_permissions": {
+                "title": "Platform-only permissions on {{roles}} tenant role(s)",
+                "what": "These roles hold permissions that only the platform may have. They read or change the data of every tenant (companies, plans, demo requests).",
+                "why": "Today only the subscription plan stops them. If the plan changes, these roles can open every company's data.",
+                "todo": "Remove these permissions from the roles.",
+                "passed": "No tenant role holds a platform-only permission"
+            },
+            "company_features_on_resellers": {
+                "title": "Company features on {{resellers}} reseller role(s)",
+                "what": "These resellers hold permissions for equipment and accounts the company owns: OLTs, devices, payment gateways, Telegram or monitoring.",
+                "why": "A reseller can see or change the company's equipment. Whether these features stay with the company is not decided yet.",
+                "todo": "Decide which of these features resellers may have, then remove the rest from their roles.",
+                "passed": "No reseller role holds a company feature"
+            },
+            "reseller_cannot_collect": {
+                "title": "{{resellers}} reseller(s) cannot record payments",
+                "title_reseller": "You cannot record client payments",
+                "what": "The owner may pay bills, but has no fund to record the payment in, so every payment is refused.",
+                "why": "Bills stay due, and clients can go inactive even after they paid in cash.",
+                "todo": "Create a fund for the reseller owner, or give the reseller \"Change fund\" (invoices.change-fund).",
+                "todo_reseller": "Ask your provider to create a fund for you, or to let you choose a fund.",
+                "passed": "Every reseller that may pay bills has a fund for the payment",
+                "passed_reseller": "You have a fund to record payments in"
+            },
+            "reseller_owner_locked": {
+                "title": "{{resellers}} reseller owner login(s) locked",
+                "title_reseller": "Your owner login is locked",
+                "what": "The owner's staff record is inactive, so nobody can sign in with this login or open it by impersonation.",
+                "why": "The reseller cannot work until the login is active again.",
+                "todo": "Check who locked it and why, then set the staff record active again.",
+                "todo_reseller": "Set the owner's staff record active again, or ask your provider.",
+                "passed": "No reseller owner login is locked",
+                "passed_reseller": "Your owner login is active"
+            },
+            "clients_without_termination_date": {
+                "title": "{{clients}} active reseller client(s) have no termination date",
+                "title_reseller": "{{clients}} active client(s) have no termination date",
+                "what": "A reseller's client runs until its termination date. These clients have none.",
+                "why": "They never go inactive, so they keep the internet without a recharge.",
+                "todo": "Open each client and set a termination date.",
+                "passed": "Every active reseller client has a termination date",
+                "passed_reseller": "Every active client has a termination date"
+            },
+            "sms_setup": {
+                "title": "SMS is not fully set up for {{owners}} account(s)",
+                "title_reseller": "Your SMS setup is {{done}} of {{total}} steps complete",
+                "what": "Sending SMS needs four things: the Send SMS screen, the right to send, an active SMS gateway account and the SMS settings.",
+                "why": "An account missing a step sees Send SMS and is refused, or its clients never get automatic SMS.",
+                "why_reseller": "Until every step is done, your SMS are refused and your clients get no automatic SMS.",
+                "todo": "Give the missing permissions to the reseller role and set up the SMS gateway account.",
+                "todo_reseller": "Ask your provider to complete the missing steps.",
+                "passed": "SMS is fully set up for every account that may send SMS",
+                "passed_reseller": "Your SMS setup is complete"
+            },
+            "auto_inactive_off": {
+                "title": "Auto inactive on invoice due is off: {{clients}} overdue client(s) still active",
+                "what": "Your own clients with an overdue internet bill stay active because the switch is off.",
+                "why": "They keep the internet without paying. If you keep the switch off on purpose, hide this notice.",
+                "todo": "Turn on \"Auto inactive client on invoice due\" in General settings.",
+                "passed": "Auto inactive on invoice due is on, or no client is overdue"
+            },
+            "overdue_clients_active": {
+                "title": "{{clients}} overdue client(s) still active",
+                "what": "Auto inactive on invoice due is on, but these clients were overdue at the last run and are still active.",
+                "why": "The job could not turn them off. Often the router could not be reached or the job failed.",
+                "todo": "Open each client, check its router, and turn it off by hand if needed.",
+                "passed": "Every overdue client was turned off on time"
+            },
+            "past_termination_date": {
+                "title": "{{clients}} client(s) still active after their termination date",
+                "what": "Auto inactive on termination date is on, but these clients are still active after their date.",
+                "why": "When Network says Deleted, the client's router is gone, so the router step cannot run.",
+                "todo": "Move the client to a working network, or turn it off by hand.",
+                "passed": "Every client past its termination date was turned off"
+            },
+            "automatic_sms_off": {
+                "title": "All automatic SMS are off",
+                "what": "You may send SMS, but none of the {{switches}} automatic SMS (payment, activation, new bill and others) is on.",
+                "why": "Your clients get no SMS when they pay, are activated or get a new bill.",
+                "todo": "Turn on the automatic SMS you want in SMS settings. If you keep them off on purpose, hide this notice.",
+                "passed": "At least one automatic SMS is on"
+            },
+            "tenants_with_problems": {
+                "title": "{{tenants}} tenant(s) have problems in their own report",
+                "what": "These companies' own reports have critical problems or warnings.",
+                "why": "Their admins see them too, but they may need your help.",
+                "todo": "Open a tenant's report from the table below.",
+                "passed": "No tenant has a critical problem or a warning"
+            },
+            "check_failed": {
+                "title": "A check could not run",
+                "what": "The check \"{{check}}\" failed. The server log has the error.",
+                "why": "Its result is unknown until it runs again.",
+                "todo": "Run the checks again. If it keeps failing, tell the developers.",
+                "passed": "Every check ran"
+            }
         }
     }
 }

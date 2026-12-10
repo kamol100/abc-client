@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import ThemeCustomize from "@/components/theme-customizer";
 import { Profile } from "@/components/profiles/profile";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { SystemHealthBadge } from "@/components/system-health/system-health-badge";
 import { SupportLauncher } from "@/components/platform-support/support-launcher";
 import { WalletBalanceButton } from "@/components/wallets/my-wallet";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -21,6 +22,10 @@ export const TopNavbar: FC = () => {
         <DashboardBreadcrumb />
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        {/* Phones have no room for it next to the wallet and language buttons; the menu has the page. */}
+        <div className="hidden sm:block">
+          <SystemHealthBadge />
+        </div>
         {hasPermission("notifications.access") && (
           <NotificationBell />
         )}

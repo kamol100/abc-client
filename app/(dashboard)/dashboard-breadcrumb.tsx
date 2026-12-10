@@ -100,6 +100,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/settings/notifications": "menu.settings.notifications.title",
   "/settings/invoice-print": "menu.settings.invoice_print.title",
   "/notifications": "menu.notifications.title",
+  "/system-health": "menu.system_health.title",
 };
 
 /**
