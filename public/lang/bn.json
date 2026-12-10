@@ -3814,6 +3814,9 @@
     },
     "agent_transaction": {
         "title_plural": "এজেন্ট ট্রানজেকশন",
+        "reports": {
+            "total": "মোট পরিমাণ"
+        },
         "create_title": "কমিশন ট্রানজেকশন",
         "current_balance": "কমিশন ব্যালেন্স",
         "sl": "ক্রম",

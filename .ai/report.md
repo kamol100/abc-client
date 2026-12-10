@@ -1,3 +1,18 @@
+## Agent transactions: Total Amount chip — 2026-12-10
+
+Branches `feat/agent-transaction-total` in isp-backend (from main 279e233a) and shadcn-client (from master 0d232da).
+
+**What changed**
+- API: `GET /agent-transactions` and `GET /agent-transactions/{agent}` return `data.reports.total_amount`. It is the sum of the whole filtered list (type, agent, date), not just the current page, in taka.
+- Frontend: a **Total Amount** chip in the toolbar centre (`AgentTransactionReports`, `StatChips`), built the same way as on the expense list. The title becomes a count chip when space is short; on phones the chip goes on its own row. It shows on the Agent Transactions page and in the agent's transactions dialog. Labels: `agent_transaction.reports.total` (en and bn).
+
+**Checks**
+- Backend: `AgentTransactionControllerTest` 32 passed (totals for the agent ledger, the full list and the type filter); PHPStan on the 2 changed files: no errors.
+- Frontend: typecheck passes. New `agent-transaction-reports` test passes. Full suite: 2150 passed, 1 file failed (invoice print settings, which fails only under full-suite load and passes alone).
+- Genfive copy (mk.isp.test): API total 24,952.25 equals the database sum for the 37 rows; with the withdrawal filter, 0. In the browser at 1440 px and 390 px the chip shows 24,952.25/-, no horizontal overflow and no page errors.
+
+---
+
 ## Fund statement: Print, fund colours, bKash split, date clear — 2026-12-10
 
 Branches `feat/fund-statement-print-bkash` (shadcn-client, from master 57f958d) and `feat/fund-statement-bkash-split` (isp-backend, from main 306d1a1f).

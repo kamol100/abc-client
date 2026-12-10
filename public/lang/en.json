@@ -3814,6 +3814,9 @@
     },
     "agent_transaction": {
         "title_plural": "Agent Transactions",
+        "reports": {
+            "total": "Total Amount"
+        },
         "create_title": "Commission Transaction",
         "current_balance": "Commission Balance",
         "sl": "SL",
