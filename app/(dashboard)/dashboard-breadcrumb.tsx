@@ -118,17 +118,29 @@ const DYNAMIC_ROUTE_PATTERNS: { pattern: RegExp; key: string }[] = [
   { pattern: /^\/staffs\/edit\/[^/]+$/, key: "menu.staffs.title" },
   { pattern: /^\/salaries\/edit\/[^/]+$/, key: "menu.staffs.salaries.title" },
   { pattern: /^\/olts\/view\/[^/]+$/, key: "olt.view_title" },
+  { pattern: /^\/tickets\/view\/[^/]+$/, key: "ticket.view_title" },
   { pattern: /^\/mikrotik-sync\/import\/[^/]+$/, key: "mikrotik_sync.import_title" },
 ];
 
-function getPageTitleKey(pathname: string): string {
+/**
+ * The page's title key: its own entry, then a dynamic pattern, then the nearest parent page
+ * that has an entry (/clients/create → Clients). Dashboard only when no parent is known.
+ */
+export function getPageTitleKey(pathname: string): string {
   const normalized = pathname.replace(/\/$/, "") || "/";
   const exact = ROUTE_TO_MENU_KEY[normalized];
   if (exact) return exact;
   const dynamic = DYNAMIC_ROUTE_PATTERNS.find(({ pattern }) =>
     pattern.test(normalized)
   );
-  return dynamic?.key ?? "menu.dashboard.title";
+  if (dynamic) return dynamic.key;
+
+  const segments = normalized.split("/");
+  for (let end = segments.length - 1; end > 1; end--) {
+    const parent = ROUTE_TO_MENU_KEY[segments.slice(0, end).join("/")];
+    if (parent) return parent;
+  }
+  return "menu.dashboard.title";
 }
 
 function isDashboardRoute(pathname: string): boolean {
