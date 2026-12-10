@@ -107,4 +107,28 @@ describe("paymentFundAccess", () => {
             showUnassignedWarning: false,
         });
     });
+
+    // রিসেলারের মালিক কোনো ফান্ড পারমিশন ছাড়াই নিজের রিসেলারের যেকোনো ফান্ড বেছে নিতে পারে কি না যাচাই করি।
+    it("Payment fund access: lets the reseller owner choose a fund without a fund permission or an own fund", () => {
+        expect(paymentFundAccess({ staff: { fund: null }, isResellerOwner: true })).toEqual({
+            canChooseFund: true,
+            assignedFundId: null,
+            lockFund: false,
+            blockSubmit: false,
+            showUnassignedWarning: false,
+        });
+        expect(paymentFundAccess({ staff: {}, isResellerOwner: true })).toMatchObject({
+            canChooseFund: true,
+            blockSubmit: false,
+        });
+    });
+
+    // মালিক নয় এমন রিসেলার স্টাফ আগের মতোই নিজের ফান্ডে আটকে থাকে কি না যাচাই করি।
+    it("Payment fund access: keeps a reseller staff member who is not the owner on their own fund", () => {
+        expect(paymentFundAccess({ staff: own, isResellerOwner: false })).toMatchObject({
+            canChooseFund: false,
+            assignedFundId: 4,
+            lockFund: true,
+        });
+    });
 });

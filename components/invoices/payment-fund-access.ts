@@ -27,23 +27,27 @@ export function resolveAssignedFundId(fund: PaymentFundStaff["fund"]): number | 
 }
 
 /**
- * Invoice payments, permission based only (roles do not widen it):
+ * Invoice payments, as the API (InvoicePaymentFunds); roles do not widen it:
  * - invoices.change-fund: any fund;
+ * - the reseller owner (profile.reseller_owner): any fund of its own reseller;
  * - invoices.bkash-fund-access: own fund or the bKash fund;
- * - neither: locked to the fund on their staff record.
+ * - none of these: locked to the fund on their staff record.
+ * The list of funds to choose from comes from INVOICE_PAYMENT_FUNDS_API.
  */
 export function paymentFundAccess(input: {
     staff: PaymentFundStaff | null | undefined;
     canChangeFund?: boolean;
     canUseBkashFund?: boolean;
+    isResellerOwner?: boolean;
 }): PaymentFundAccess {
-    const canChooseFund = input.canChangeFund === true || input.canUseBkashFund === true;
+    const anyFund = input.canChangeFund === true || input.isResellerOwner === true;
+    const canChooseFund = anyFund || input.canUseBkashFund === true;
     const fundFieldKnown = input.staff == null || Object.hasOwn(input.staff, "fund");
     const assignedFundId = fundFieldKnown
         ? resolveAssignedFundId(input.staff?.fund)
         : null;
 
-    if (input.canChangeFund !== true && !fundFieldKnown) {
+    if (!anyFund && !fundFieldKnown) {
         return {
             canChooseFund: false,
             assignedFundId: null,

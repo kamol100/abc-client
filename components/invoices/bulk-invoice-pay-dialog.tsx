@@ -38,7 +38,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissions, useProfile } from "@/context/app-provider";
 import InvoiceDiscountDialog from "@/components/invoices/invoice-discount-dialog";
 import InvoicePrintDialog from "@/components/invoices/invoice-print-dialog";
-import { INVOICE_PAYMENT_FUNDS_API, paymentFundAccess } from "@/components/invoices/payment-fund-access";
+import { INVOICE_PAYMENT_FUNDS_API } from "@/components/invoices/payment-fund-access";
+import { usePaymentFundAccess } from "@/components/invoices/use-payment-fund-access";
 
 // `loading` gives the dropdown its own Suspense boundary. Without one, its code loading suspends the
 // nearest boundary above the dialog and hides whatever the dialog was opened from.
@@ -121,12 +122,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     const { profile } = useProfile();
     // Whole taka only, as the API takes it. A reseller's staff do not use a client wallet.
     const walletAvailable = profile?.reseller ? 0 : Math.floor(Math.max(toNumber(walletBalance), 0));
-    const { assignedFundId, lockFund, blockSubmit, showUnassignedWarning } =
-        paymentFundAccess({
-            staff: profile.staff,
-            canChangeFund: hasPermission("invoices.change-fund"),
-            canUseBkashFund: hasPermission("invoices.bkash-fund-access"),
-        });
+    const { assignedFundId, lockFund, blockSubmit, showUnassignedWarning } = usePaymentFundAccess();
     const canDiscount = hasPermission("invoices.apply-discount");
     const canChangePaymentDate = hasPermission("invoices.change-payment-date");
     // A reseller's staff do not use a client wallet.
