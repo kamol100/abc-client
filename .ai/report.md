@@ -1,3 +1,59 @@
+## Reseller architecture tests + reseller's own Telegram — 2026-12-10
+
+Branch `test/reseller-architecture` (from main) in isp-backend; web: `fix/reseller-own-telegram` (from master). File: `tests/Feature/ResellerArchitectureTest.php`, 18 tests. Each checks a reseller rule across the whole application, so a new model, route or permission that breaks it fails CI.
+
+**What the tests check**
+- **Data:**
+  - Every model whose table has `reseller_id` uses the reseller scope, or is listed in `RESELLER_SCOPE_EXCEPTIONS` with the reason. The list may not hold stale entries.
+  - Every reseller-scoped model also has the company scope.
+  - Read as a reseller's staff, every scoped model's query is limited to that reseller; read as company staff, to company rows.
+  - A new row of every scoped model gets the acting reseller.
+- **Routes:**
+  - Every company-only route has the permission check and refuses a reseller holding the permission, while staying open to company staff.
+  - Every platform-only route has the permission check (or the platform-support guard) and refuses a tenant Super Admin.
+- **Grants:**
+  - A new reseller's three roles hold only real permissions a reseller may hold.
+  - The grant endpoint refuses every company-only and every platform-only permission for a reseller role.
+  - A reseller whose role holds every permission is shown none of them in `/user-permissions` or `/user-settings`.
+  - `update:permission` removes them and changes nothing on a second run.
+- **New reseller:**
+  - Owner on the Admin role, a wallet, cash and bKash funds the owner can collect into, invoice types, and an active ISPTIK SMS account.
+  - Running the setup again makes nothing twice.
+- **What a reseller keeps** (`ResellerPermissionRules::RESELLER_FEATURES`: Telegram, payment gateways, monitoring summary, ONUs):
+  - None of them is company-only or platform-only, and each matches a real permission.
+  - The company can grant all of them to a reseller's Admin role; the reseller sees them and `update:permission` keeps them.
+  - Every route of them passes the permission check for a reseller holding it.
+  - A reseller's Telegram is its own: its channels send with its own bot only, a reseller with no bot sends nothing (never the company's bot), the company does not see its channels, the reseller does not see the company's, and the bot token is a reseller-own setting.
+
+**Telegram back to resellers, fully separate (user decision 2026-12-10)**
+- `telegram.*` is no longer company-only: a reseller creates its own notification channels.
+- Bot token: each owner's own. `TelegramBot::token()` reads the channel owner's token (reseller meta for a reseller channel, company meta for a company channel) with no fallback. Both send jobs take the reseller id from `TelegramNotifier`, which already picked channels by owner.
+- Settings: `telegram_bot_token` left `companyOnlyKeys` and joined `ResellerSettingRules::OWN_KEYS` (with client next ID and SID prefix): a reseller saves its own; the company or a parent reseller saving it for a reseller gets 403 `settings.errors.reseller_own`.
+- Web: the bot token field is no longer company-only, so a reseller sets its bot from the ⚙ on its Telegram page; section text explains "add the bot to each channel as an admin". New key `settings.errors.reseller_own`; System Health text no longer lists Telegram.
+- Tests: restored the two reseller tests in `TelegramControllerTest`; reseller-bot tests in `TelegramNotificationJobTest`, `TelegramNotificationTest`, `SettingPermissionsTest`; audit test datasets moved Telegram to "kept". Mutation check: putting Telegram back as company-only, or falling back to the company bot, fails 6 tests.
+
+**Problems the tests found, fixed**
+- `olts.access-detect-community` had no permission middleware. The controller checked `olts.access-settings` on the raw role grants, so a reseller role still holding it (before `update:permission`) could call it. The route now has the `permissions` middleware, with an alias to `olts.access-settings`; the controller check is removed.
+- `ResellerConfigJob` looked up invoice types by mixed-case name while they are stored in lower case. On a case-sensitive database a second run made 3 more types. It now looks them up in lower case (MySQL's case-insensitive collation hid it in production).
+- Permission grants: the platform-only rule now answers before the platform-support check, so a tenant role always gets the platform-only message.
+
+**Found, not changed**
+- `networks.reseller_id` exists in the migrations but not in production (Genfive copy). Networks are company-only, so it is listed as an exception; nothing should rely on that column.
+
+**Checks run**
+- `ResellerArchitectureTest` 18 passed; Telegram, settings and audit tests 133 passed. Full backend suite: 4266 passed, 2 skipped, 1 failed: `PlatformSupportAuthorizationTest` expected the old platform-support message, which changed with the grant-order fix. Test updated to the platform-only message key; that file now passes 12/12.
+- Web: `scripts/ai/check` typecheck passed; unit 2 failed, both in `invoice-print-settings` (fails on master too); `company-only-fields` updated and passing.
+
+**Needs after deploy**
+- `update:permission` already removed `telegram.*` from reseller roles where it ran after the audit merge (locally yes; production if it was run). Re-grant Telegram to those resellers.
+- Each reseller adds its own bot token and adds that bot to its channels. Until then its channels send nothing. Genfive copy: 0 reseller channels (2 company channels), so nothing stops there; check other tenants before deploy.
+
+**Not changed**
+- Mobile app: has no Telegram screens.
+- Uncommitted elsewhere: none.
+
+---
+
 ## Reseller audit fixes: web part — 2026-12-10
 
 Branch `fix/reseller-audit` (from master). Backend: same branch in isp-backend; its `.ai/report.md` has the full change list.

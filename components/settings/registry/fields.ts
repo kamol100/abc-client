@@ -227,8 +227,9 @@ export const SETTINGS = {
   onu_rx_power_low_dbm: number({ ...ONU_RX_LOW_DBM_RANGE, companyOnly: true }),
 
   // ── Telegram ───────────────────────────────────────────────────────
-  // The company's bot sends every Telegram message, a reseller's too.
-  telegram_bot_token: text({ companyOnly: true }),
+  // Each owner's own bot: the company's sends the company's channels, a reseller's its own channels.
+  // A reseller never uses the company's bot, and the company never sets a reseller's (API: OWN_KEYS).
+  telegram_bot_token: text(),
 
   // ── Notifications page ⚙: how many notifications the header bell lists ──
   notification_bell_limit: select({
