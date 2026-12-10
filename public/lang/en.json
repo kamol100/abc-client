@@ -11200,6 +11200,17 @@
             "to_fund": "To {{fund}}",
             "to_closing": "to closing",
             "no_movement": "No money moved in this period."
+        },
+        "print": "Print",
+        "printed_for": "Period {{from}} to {{to}} · {{fund}}",
+        "bkash": {
+            "holds_title": "Who holds the bKash money",
+            "online": "Online / company's own",
+            "to_hand_over": "to hand over",
+            "with_staff": "{{amount}} still with staff",
+            "collected_title": "Collected through bKash",
+            "collected_in_period": "+{{amount}} in this period",
+            "unbalanced": "Staff shares are {{amount}} more than the bKash balance. Check the bKash collections and transfers."
         }
     }
 }

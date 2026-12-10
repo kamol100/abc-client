@@ -1,3 +1,23 @@
+## Fund statement: Print, fund colours, bKash split, date clear — 2026-12-10
+
+Branches `feat/fund-statement-print-bkash` (shadcn-client, from master 57f958d) and `feat/fund-statement-bkash-split` (isp-backend, from main 306d1a1f).
+
+**What changed**
+- **Print** (both layouts): toolbar button, as in the prototype. `lib/print-element.ts` copies the statement into `#print-element-root`; `globals.css` prints only that root, in the light palette, A4, cash book sides side by side. A paper-only heading names the period and the fund filter.
+- **"Where the money is"**: one colour per fund (`--fund-1…6`, the prototype's navy / blue / pink / amber / teal / violet, light and dark values); swatches match on cards, legend and closing-balance chips. Cash book bars and headers use the prototype's green (received) and orange (paid).
+- **bKash split** (user chose option a): the statement API gives each bKash fund `bkash` = each collector's share at the end of the period, `online` (company's own: link payments, reseller recharges), and the period's collections per collector / online. Fund cards: split bar (online solid, staff striped) and holders list on the bKash card; the bKash segment of "Where the money is" stripes the staff part, legend "X still with staff". Cash book: "Collected through bKash" on Received; "Who holds the bKash money" under Closing balance. Shares above the balance show a warning instead of a negative online amount.
+- **Date filter clear**: shows when the period is not today; clears back to today (a statement always has a period). Also in the Funds → Statement dialog.
+
+**Checks**
+- Frontend: typecheck passes; fund statement, funds and menu unit tests 57 passed. Full suite: 2143 passed, 1 failed (invoice print settings test; passes alone with and without this change: timing under full-suite load).
+- Backend: `FundLedgerArchitectureTest` 34 passed (new split test; the one-transaction test now covers the split); PHPStan: 13 errors, all present on main, none in new lines.
+- Browser (cp tenant, Playwright): both layouts, dark mode, 390 px (no horizontal overflow), Print to A4 PDF for both layouts, Clear returns to Today.
+- Demo tenant data: bKash staff shares (236,450) exceed the bKash balance (27,700) because demo transfers out of bKash do not name collectors; the page shows the warning. Production copy (tenant 7): shares 8,900 of 96,958.
+
+**Not changed**: the invoice print keeps its own print root.
+
+---
+
 ## Ticket view and edit refused with 403 — 2026-12-09
 
 **Result: fixed in the backend (`isp-backend`, branch `fix/ticket-show-permission-order`). No frontend change.**
