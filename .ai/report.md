@@ -1,3 +1,23 @@
+## System health: tracked staff whose phone has not allowed location — 2026-12-10
+
+Same branch (`feat/system-health`). Mobile: branch `feat/location-access-report` in isptik-mobile.
+
+**What changed**
+- New warning check `staff_location_access` (company and reseller): active staff with location tracking on whose phone has not allowed the ISPTIK app to read the location. Columns: staff, phone, location access (Refused / Refused for good / Not reported / No app login), reported at, last location.
+- The server had no record of the phone permission, so the app now reports it: `POST /staff-duty/location-access` (`access`: granted / denied / denied_forever), the caller's own staff only, no activity log. Saved in new columns `staffs.location_access` and `staffs.location_access_at` (migration `2026_12_21_100000`).
+- Staff who never reported (older app) are skipped when a location arrived within the last 7 days, so working phones are not flagged.
+- Mobile reports the permission without prompting, at sign-in, app start, resume, and right after Location access is allowed. Errors are ignored, so older servers still work.
+
+**Checks run**
+- Backend: `SystemHealthTest` + `StaffLiveLocationTest` 53 passed (new: saves the permission and refuses a bad value; warns about refused / never reported / no login, skips allowed and recently located staff, reseller scope).
+- Frontend: typecheck passes; system health unit tests 16 passed (new: location access cell).
+- Mobile: staff tests 30 passed, full suite 566 passed; `flutter analyze` 4 issues, same as main.
+- Browser (mk.isp.test, Fardus): the card lists 8 company staff as "Not reported"; no overflow at 390 px. Reseller jabed has 3.
+
+**Production:** migrate, then `system-health:run`. Staff stay "Not reported" until they install the new app and open it once.
+
+---
+
 ## System health: Set date for reseller clients, "How to fix" instead of "Go to fix" — 2026-12-10
 
 Same branches (`feat/system-health`).

@@ -99,4 +99,29 @@ describe("System health finding card", () => {
     fireEvent.click(screen.getByTestId("health-set-termination-u-1"));
     expect(screen.getByTestId("termination-dialog")).toHaveTextContent("Rahim");
   });
+
+  // ট্র্যাক করা স্টাফের ফোনে লোকেশন অনুমতির অবস্থা (বাতিল / রিপোর্ট হয়নি) লেবেল হিসেবে দেখায় কি না যাচাই করি।
+  it("Finding card - staff location access: shows each staff member's phone answer as a label", () => {
+    render(
+      <SystemHealthFinding
+        finding={finding({
+          check: "staff_location_access",
+          params: { staff: 2 },
+          columns: ["staff", "location_access"],
+          rows: [
+            { staff: "Antor", location_access: "denied_forever" },
+            { staff: "Choton", location_access: "not_reported" },
+          ],
+          total: 2,
+        })}
+        audience="company"
+        canDismiss={false}
+        onReport={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Antor")).toBeInTheDocument();
+    expect(screen.getByText("system_health.location_access.denied_forever")).toBeInTheDocument();
+    expect(screen.getByText("system_health.location_access.not_reported")).toBeInTheDocument();
+  });
 });

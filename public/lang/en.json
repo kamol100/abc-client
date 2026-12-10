@@ -11255,6 +11255,12 @@
             "save": "Save",
             "saved": "Termination date saved."
         },
+        "location_access": {
+            "denied": "Refused",
+            "denied_forever": "Refused for good",
+            "not_reported": "Not reported",
+            "no_login": "No app login"
+        },
         "severity": {
             "critical": "Critical",
             "warning": "Warning",
@@ -11305,7 +11311,7 @@
             "network": "Network",
             "critical": "Critical",
             "warning": "Warnings",
-            "action": "Action", "reseller_warnings": "Reseller warnings"
+            "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location"
         },
         "sms_steps": {
             "screen": "Send SMS screen",
@@ -11366,6 +11372,15 @@
                 "todo_reseller": "Your provider sets the date: from your panel they see a Set date button on each client.",
                 "passed": "Every active reseller client has a termination date",
                 "passed_reseller": "Every active client has a termination date"
+            },
+            "staff_location_access": {
+                "title": "{{staff}} tracked staff member(s): the phone has not allowed location",
+                "title_reseller": "{{staff}} of your tracked staff: the phone has not allowed location",
+                "what": "Location tracking is on for these staff, but their phone has not let the ISPTIK app read the location.",
+                "why": "They never appear on the staff map, and no route is recorded while they are on duty.",
+                "todo": "Ask each staff member to open the ISPTIK app → More → Location access and allow it. If it says refused for good, allow location for ISPTIK in the phone's settings. \"Not reported\" staff should update the app and sign in once.",
+                "passed": "Every tracked staff member's phone allows location",
+                "passed_reseller": "Every tracked staff member's phone allows location"
             },
             "sms_setup": {
                 "title": "SMS is not fully set up for {{owners}} account(s)",

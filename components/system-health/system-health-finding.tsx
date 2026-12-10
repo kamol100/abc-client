@@ -222,6 +222,13 @@ const FindingCell: FC<{ column: string; row: Record<string, HealthCell> }> = ({ 
       return <>{t(`system_health.sms_steps.${value}`)}</>;
     case "state":
       return <TonePill tone={value === "done" ? "healthy" : "critical"}>{t(`system_health.step_state.${value}`)}</TonePill>;
+    case "location_access":
+      // Refused on the phone (red); never reported or no app login (yellow).
+      return (
+        <TonePill tone={value === "denied" || value === "denied_forever" ? "critical" : "warning"}>
+          {t(`system_health.location_access.${value}`)}
+        </TonePill>
+      );
     case "gateway":
       return <>{value ? t(`system_health.gateway.${value}`) : "—"}</>;
     case "network":
