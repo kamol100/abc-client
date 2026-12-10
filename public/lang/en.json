@@ -6188,7 +6188,8 @@
         },
         "errors": {
             "number": "Enter a number.",
-            "company_only": "These settings belong to the company. A reseller cannot change them."
+            "company_only": "These settings belong to the company. A reseller cannot change them.",
+            "reseller_own": "A reseller sets these settings itself: its client next ID, SID prefix and Telegram bot."
         },
         "sections": {
             "list_page": {
@@ -6220,7 +6221,7 @@
             },
             "telegram": {
                 "title": "Telegram Settings",
-                "description": "Configure the Telegram bot token."
+                "description": "Your own Telegram bot. Your channels send with this bot only: add it to each channel as an admin."
             },
             "my_settings": {
                 "title": "My settings",
@@ -11338,7 +11339,7 @@
             },
             "company_features_on_resellers": {
                 "title": "Company features on {{resellers}} reseller role(s)",
-                "what": "These reseller roles still hold permissions the company keeps for itself: routers, MikroTik, agents, OLTs, devices or Telegram.",
+                "what": "These reseller roles still hold permissions the company keeps for itself: routers, MikroTik, agents, OLTs or devices.",
                 "why": "The reseller's staff are refused these features already. The grants are left over from before the rule.",
                 "todo": "Run update:permission on the server: it removes these grants. Then Run now to confirm.",
                 "passed": "No reseller role holds a company feature"
