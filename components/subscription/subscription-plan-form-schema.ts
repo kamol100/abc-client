@@ -9,6 +9,17 @@ export const SubscriptionPlanFormFieldSchema = (): FieldConfig[] => {
       placeholder: "subscription.plan.name",
     },
     {
+      type: "dropdown",
+      name: "audience",
+      label: { labelText: "subscription.plan.audience", mandatory: true },
+      placeholder: "subscription.plan.audience",
+      defaultValue: "company",
+      options: [
+        { label: "subscription.plan.audience_value.company", value: "company" },
+        { label: "subscription.plan.audience_value.reseller", value: "reseller" },
+      ],
+    },
+    {
       type: "textarea",
       name: "description",
       label: { labelText: "subscription.plan.description" },
@@ -41,6 +52,17 @@ export const SubscriptionPlanFormFieldSchema = (): FieldConfig[] => {
       name: "max_clients",
       label: { labelText: "subscription.plan.max_clients" },
       placeholder: "subscription.plan.max_clients",
+    },
+    {
+      type: "number",
+      name: "grace_days",
+      label: { labelText: "subscription.plan.grace_days" },
+      placeholder: "subscription.plan.grace_days",
+    },
+    {
+      type: "switch",
+      name: "is_default",
+      label: { labelText: "subscription.plan.is_default" },
     },
     {
       type: "switch",

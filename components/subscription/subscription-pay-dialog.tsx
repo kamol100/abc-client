@@ -121,7 +121,8 @@ const SubscriptionPayDialog: FC<SubscriptionPayDialogProps> = ({
     const ids = invoices.map((invoice) => invoice.id);
     const next = ids.length > 1 && invoiceId && ids.includes(invoiceId) ? [invoiceId] : ids;
     setValue("invoice_ids", next);
-    setValue("method", "wallet");
+    // A reseller has no wallet with the platform: it pays by bKash.
+    setValue("method", readWallet(data?.data?.wallet) == null ? "bkash" : "wallet");
     initialized.current = true;
   }, [open, isLoading, data, invoices, invoiceId, setValue]);
 
@@ -277,18 +278,13 @@ const SubscriptionPayDialog: FC<SubscriptionPayDialogProps> = ({
               name="method"
               label={{ labelText: "subscription.payment.method" }}
               options={[
-                { label: "subscription.payment.wallet", value: "wallet" },
+                ...(wallet != null ? [{ label: "subscription.payment.wallet", value: "wallet" }] : []),
                 { label: "subscription.payment.bkash", value: "bkash" },
               ]}
-              defaultValue="wallet"
+              defaultValue={wallet != null ? "wallet" : "bkash"}
               direction="col"
             />
 
-            {method === "wallet" && wallet == null && (
-              <p className="text-sm text-destructive" role="alert">
-                {t("subscription.payment.errors.no_wallet")}
-              </p>
-            )}
             {method === "wallet" && wallet != null && (
               <p className="text-sm text-muted-foreground">
                 {t("subscription.payment.balance", { available: formatMoney(wallet.available) })}

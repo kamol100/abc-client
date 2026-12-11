@@ -1,3 +1,108 @@
+## Subscription page: two tabs (Subscription, Invoices) — 2026-12-11
+
+Branch `feat/reseller-subscription`, uncommitted. Web only.
+
+**What changed**
+- `/subscription` (tenant and reseller) has two tabs. **Subscription** is the default: the plan card and the add-ons. **Invoices** holds the subscription invoice list with its Pay action.
+- The open tab is in the address (`?tab=invoices`), so a reload or a shared link opens the same tab.
+- The invoice list is asked for only when its tab is first opened, then stays loaded.
+- The payment notice (after a bKash payment) stays above the tabs.
+- The tab bar is the existing `SupportTabs` (keyboard arrows, Home and End work). Lang (en/bn): `subscription.tabs.*`.
+
+**Checks run**
+- `scripts/ai/check`: typecheck passes; unit 2172 passed, 0 failed.
+- Browser (mk.isp.test, reseller `testreseller`, 1366 px and 390 px): Subscription is selected first and the invoice list is not on it; Invoices shows the 2 invoices and sets `?tab=invoices`; the tab bar does not move (0 px) when switching; a reload stays on Invoices; switching back shows the add-ons again. No horizontal overflow, no page errors. The temporary password used for this was restored.
+
+**Not checked**: the same page as a tenant login (it is the same component; no Genfive tenant password is known locally).
+
+---
+
+## Platform: confirm a manual subscription invoice (period, amounts, discount) — 2026-12-11
+
+Branch `feat/reseller-subscription`, uncommitted.
+
+**What changed**
+- "Generate invoice" on Company subscriptions and Reseller subscriptions now opens a confirmation dialog (`subscription-invoice-dialog.tsx`) instead of making the invoice at once.
+- The dialog shows what will be billed (the plan, then each paid add-on) and lets the platform:
+  - choose **Full month** or **Rest of the month** (today to the end of the month, by the day);
+  - change the amount of each line;
+  - give a discount in taka. The invoice total updates as you type.
+- It refuses a discount above the total, says when the month is already invoiced, and says when nothing is left to pay (no invoice is made; the period is renewed).
+- Lang (en/bn): `subscription.invoice.*`.
+
+**API** (backend): `GET /company-subscriptions/{id}/invoice/preview?period=full|rest`, and `POST /company-subscriptions/{id}/invoice` with `period`, `amounts` (one per previewed line, in order) and `discount`.
+
+**Checks run**
+- `scripts/ai/check`: typecheck passes; unit 2172 passed, 0 failed.
+- Backend: invoice and subscription suites 96 passed (2 new tests).
+- Browser (app.isp.test, platform login, Genfive resellers, 1440 px): a reseller already invoiced for December shows the message with Generate disabled; for another reseller, switching Full month ↔ Rest of the month did not move the buttons (0 px); the line was changed to 500 and the discount to 50 (total ৳450); a discount of 900 showed the error and disabled Generate; Generate made invoice INV84: total 500, discount 50, payable 450, note "rest of December (21 of 31 days)", billed to the reseller for the platform. That test invoice was deleted afterwards.
+
+**Not checked**: the dialog at 390 px (my script could not open the row action on the mobile layout; the page itself has no overflow there).
+
+---
+
+## Platform: separate Reseller subscriptions page — 2026-12-11
+
+Branch `feat/reseller-subscription`, uncommitted. Backend: same branch.
+
+**What changed**
+- New page `/reseller-subscriptions` (menu: Subscription → Reseller subscriptions, permission `company-subscriptions.access`). A company dropdown (every company except the platform's) sits in the toolbar; after choosing one, each of its resellers is listed with plan, add-on count, status, grace days, start and end. The chosen company stays in the address (`?company=…`).
+- A reseller with a plan has the same actions as a company row: Plan features, Edit (plan, status, grace days, dates), Add-ons (with "Prices for this customer"), Generate invoice, Cancel, Delete. A reseller without one has **Assign plan**. The plan dropdown lists reseller plans only.
+- Company subscriptions now lists companies only; its form no longer has a reseller field and lists company plans only.
+- `SubscriptionActions` and the status, date and plan cells are shared by both lists; each list brings its own edit form (`reseller-subscription-form.tsx`).
+- `DataTable` has a new optional `emptyMessage` (a translation key shown in place of "No results"): here "Choose a company to see its resellers."
+- Lang (en/bn): `subscription.reseller.*`, `menu.subscription.resellers`. Removed `subscription.company.reseller_placeholder`.
+
+**API** (backend): `GET /company-subscriptions/resellers?company_id=<uuid>` now returns that company's resellers, each with its subscription or null (it used to return every reseller of every tenant for a dropdown). `GET /company-subscriptions?subscriber=company` keeps the company list to companies.
+
+**Checks run**
+- `scripts/ai/check`: typecheck passes; unit 2172 passed, 0 failed (322 files). Menu and form tests updated; one form test added; the settings fixture got the new list's row-actions setting.
+- Backend: subscription suites 89 passed (1 new test for the list and assigning a plan to a reseller).
+- Browser (app.isp.test, platform login, real Genfive data): 1440 px: choosing Genfive lists its 7 resellers, the picker does not move, the edit dialog saved grace days 3 and back to 0 with the row updating each time; Company subscriptions shows 4 companies and no reseller rows. 390 px: no horizontal overflow, no page errors, layout shift 0.016 while the rows load.
+
+**Not checked in a browser**: Assign plan (every Genfive reseller already has a plan), Generate invoice, Cancel and Delete from this page (same actions as the company list, covered by API tests).
+
+---
+
+## Add-ons for tenants too, with discount, trial and per-customer price: web part — 2026-12-11
+
+Branch `feat/reseller-subscription`, uncommitted. Backend report has the decisions, the access proof on the Genfive copy and the rollout steps.
+
+**What changed**
+- Add-on card (`subscription-addons.tsx`, shown to a company and a reseller): price with the discount struck through and "50% off for 3 months"; "Try free for N days"; a trial row with its last day, Buy and End trial; a trial that ended is offered again without the trial.
+- Plan feature matrix: an add-on has Monthly price, Discount %, Discount months and Free trial days.
+- Platform, Add-ons dialog of a subscription: new "Prices for this customer" table (`subscription-addon-terms.tsx`). An empty box uses the plan's value, shown as the placeholder.
+- Confirmation texts for removing a feature from a plan and moving a permission now say that current users keep it as a free add-on.
+- Lang (en/bn): `subscription.addon_terms.*`, trial and discount keys under `subscription.addons.*`, System health legacy notice reworded for companies and resellers.
+
+**Checks run**
+- `scripts/ai/check`: typecheck passes; unit 2169 passed, 1 failed (`invoice-print-settings`, known full-suite timeout).
+- Browser (mk.isp.test, reseller, 1366 px and 390 px): discount and trial on the card, starting a trial; layout shift 0, no overflow, no page errors.
+
+**Not checked in a browser**: the two platform screens above, and the tenant's own add-on card (see the backend report).
+
+---
+
+## Reseller subscriptions: web part — 2026-12-11
+
+Branch `feat/reseller-subscription` (from master), uncommitted. Backend: same branch in isp-backend; its `.ai/report.md` has the full change list, decisions, checks and rollout steps.
+
+**What changed**
+- Subscription page (`/subscription`) is now in a reseller's menu. New "Add-ons" card (`subscription-addons.tsx`): the reseller's add-ons (status, price, Pay / Remove / Withdraw) and the ones its plan offers (Add, or Add and pay, which opens the pay dialog on the new invoice). Only the Admin role sees the buttons.
+- Pay dialog: no wallet option when the API returns no wallet (a reseller pays by bKash).
+- Platform: plan form has For (company / reseller), Default plan, Grace days; the feature matrix has "Sold as add-on" with a monthly price; the subscriptions list shows reseller rows, the add-on count, **Generate invoice** and an **Add-ons** dialog (give a feature free, remove one); the assign form takes a reseller instead of a company.
+- Reseller permission page: lists only what the reseller's plan and add-ons allow (plus what it already holds) and says how many are outside the plan.
+- System health: texts and cells for `subscription_setup` and `reseller_legacy_addons`.
+- Lang (en/bn): `subscription.addons.*`, `subscription.plan.*`, `subscription.company.*`, `permission.errors.reseller_plan_ceiling`, `permission.reseller.plan_limit`, `system_health.*`.
+
+**Checks run**
+- `scripts/ai/check`: typecheck passes; unit 2168 passed, 2 failed, both in `invoice-print-settings` (known full-suite timeout, passes alone).
+- Browser (mk.isp.test, reseller `testreseller`): 1366 px and 390 px, layout shift 0, no page errors; add, remove dialog, pay dialog checked.
+
+**Not checked in a browser**: the platform screens and the company's reseller permission page (see the backend report).
+
+---
+
 ## Reseller architecture tests + reseller's own Telegram — 2026-12-10
 
 Branch `test/reseller-architecture` (from main) in isp-backend; web: `fix/reseller-own-telegram` (from master). File: `tests/Feature/ResellerArchitectureTest.php`, 18 tests. Each checks a reseller rule across the whole application, so a new model, route or permission that breaks it fails CI.

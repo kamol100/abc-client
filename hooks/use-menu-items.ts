@@ -405,7 +405,6 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       icon: CreditCard,
       permissions: [],
       always: true,
-      hideForReseller: true,
     },
     {
       id: 28,
@@ -437,6 +436,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       permissions: ["subscription-plans.access", "features.access", "company-subscriptions.access"],
       items: [
         { title: t("menu.subscription.companies"), url: "/company-subscriptions", permission: "company-subscriptions.access" },
+        { title: t("menu.subscription.resellers"), url: "/reseller-subscriptions", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.plans"), url: "/subscription-plans", permission: "subscription-plans.access" },
         { title: t("menu.subscription.features"), url: "/subscription-features", permission: "features.access" },
       ],

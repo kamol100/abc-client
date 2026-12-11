@@ -25,7 +25,7 @@ const fields = (mode: "create" | "edit"): FieldConfig[] => [
     valueKey: "plan",
     label: { labelText: "subscription.plan.name", mandatory: true },
     placeholder: "subscription.plan.name",
-    api: "/dropdown-subscription-plans",
+    api: "/dropdown-subscription-plans?audience=company",
     valueMapping: { idKey: "id", labelKey: "name" },
   },
   {

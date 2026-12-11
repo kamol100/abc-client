@@ -3,6 +3,9 @@ import { z } from "zod";
 export const SubscriptionPlanRowSchema = z.object({
   id: z.string(),
   name: z.string(),
+  audience: z.string().optional(),
+  is_default: z.boolean().optional(),
+  grace_days: z.coerce.number().optional(),
   description: z.string().nullable().optional(),
   price: z.coerce.number(),
   billing_interval: z.string(),
@@ -14,6 +17,11 @@ export const SubscriptionPlanRowSchema = z.object({
     key: z.string(),
     name: z.string(),
     expired_mode: z.string(),
+    is_addon: z.boolean().optional(),
+    price: z.coerce.number().optional(),
+    discount_percent: z.coerce.number().optional(),
+    discount_months: z.coerce.number().optional(),
+    trial_days: z.coerce.number().optional(),
   })).optional(),
 }).passthrough();
 
@@ -27,6 +35,9 @@ export const SubscriptionPlanFormSchema = z.object({
   min_clients: z.coerce.number().min(0).optional().default(0),
   max_clients: z.coerce.number().min(0).optional().default(0),
   is_active: z.boolean().optional().default(true),
+  audience: z.enum(["company", "reseller"]).optional().default("company"),
+  grace_days: z.coerce.number().min(0).optional().default(0),
+  is_default: z.boolean().optional().default(false),
 });
 
 export type SubscriptionPlanFormInput = z.input<typeof SubscriptionPlanFormSchema>;

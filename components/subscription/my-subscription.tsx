@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
-import { Check, CreditCard } from "lucide-react";
+import { Check, CreditCard, ReceiptText } from "lucide-react";
 import { useFetch } from "@/app/actions";
 import Card from "@/components/card";
 import { DataTable } from "@/components/data-table/data-table";
@@ -16,6 +16,11 @@ import DisplayCount from "@/components/display-count";
 import { InvoiceListApiResponse, InvoiceRow } from "@/components/invoices/invoice-type";
 import MyBadge from "@/components/my-badge";
 import MyTooltip from "@/components/my-tooltip";
+import { SupportTabs } from "@/components/platform-support/support-ui";
+import SubscriptionAddons, {
+  type AvailableAddon,
+  type SubscriptionAddon,
+} from "@/components/subscription/subscription-addons";
 import SubscriptionPayDialog from "@/components/subscription/subscription-pay-dialog";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { apiErrorKey, parseApiError, toNumber } from "@/lib/helper/helper";
@@ -37,7 +42,12 @@ interface MySubscriptionPayload {
     ends_at: string | null;
   } | null;
   features: PlanFeature[];
+  addons?: SubscriptionAddon[];
+  available_addons?: AvailableAddon[];
+  can_manage?: boolean;
 }
+
+const GOOD_STANDING = ["active", "trialing", "grace"];
 
 const STATUS_BADGE_TYPE: Record<string, "success" | "decline" | "warning"> = {
   paid: "success",
@@ -269,7 +279,7 @@ function useSubscriptionPaymentNotice() {
       return response?.data;
     },
     onSuccess: () => {
-      ["my-subscription-invoices", "my-subscription", "my-subscription-payable", "my-wallet"].forEach((key) => {
+      ["my-subscription-invoices", "my-subscription", "my-subscription-payable", "my-wallet", "settings"].forEach((key) => {
         queryClient.invalidateQueries({ queryKey: [key] });
       });
       toast.success(t("subscription.payment.success"));
@@ -339,8 +349,14 @@ function useSubscriptionPaymentNotice() {
   return null;
 }
 
+type SubscriptionTab = "plan" | "invoices";
+
+const TAB_PARAM = "tab";
+
 export default function MySubscription() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const params = useSearchParams();
   const paymentNotice = useSubscriptionPaymentNotice();
   const { data, isLoading } = useApiQuery<ApiResponse<MySubscriptionPayload>>({
     queryKey: ["my-subscription"],
@@ -348,42 +364,70 @@ export default function MySubscription() {
     pagination: false,
   });
 
+  // The open tab is in the address, so a reload or a shared link opens the same one.
+  const tab: SubscriptionTab = params.get(TAB_PARAM) === "invoices" ? "invoices" : "plan";
+  // The invoice list is asked for only once its tab has been opened; after that it stays loaded.
+  const [invoicesOpened, setInvoicesOpened] = useState(tab === "invoices");
+  const selectTab = (next: SubscriptionTab) => {
+    if (next === "invoices") setInvoicesOpened(true);
+    router.replace(next === "invoices" ? `/subscription?${TAB_PARAM}=invoices` : "/subscription", { scroll: false });
+  };
+
   const payload = data?.data;
   const summary = payload?.summary;
 
   return (
     <div className="space-y-4">
       {paymentNotice}
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-      ) : !summary ? (
-        <p className="text-sm text-muted-foreground">{t("subscription.empty")}</p>
-      ) : (
-        <>
-          <Card className="space-y-2 p-4">
-            <h1 className="text-lg font-medium">{summary.plan_name}</h1>
-            <p className="text-sm text-muted-foreground">
-              {t("subscription.status")}: {t(`subscription.state.${summary.state}`, { defaultValue: summary.state })}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {t("subscription.ends_at")}: {summary.ends_at ?? "-"}
-            </p>
-            <div className="space-y-2">
-              <h2 className="mb-3 text-sm font-medium">{t("subscription.features")}:</h2>
-              <ul className="flex flex-wrap gap-2">
-                {(payload?.features ?? []).map((feature) => (
-                  <li key={feature.id}>
-                    <MyBadge type="success" variant="soft" size="sm">
-                      {feature.name}
-                    </MyBadge>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Card>
-          <SubscriptionInvoiceTable />
-        </>
-      )}
+      <SupportTabs
+        label={t("subscription.tabs.label")}
+        value={tab}
+        onChange={selectTab}
+        items={[
+          { value: "plan", label: t("subscription.tabs.plan"), icon: CreditCard },
+          { value: "invoices", label: t("subscription.tabs.invoices"), icon: ReceiptText },
+        ]}
+      />
+      <div role="tabpanel" hidden={tab !== "plan"} className="space-y-4">
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        ) : !summary ? (
+          <p className="text-sm text-muted-foreground">{t("subscription.empty")}</p>
+        ) : (
+          <>
+            <Card className="space-y-2 p-4">
+              <h1 className="text-lg font-medium">{summary.plan_name}</h1>
+              <p className="text-sm text-muted-foreground">
+                {t("subscription.status")}: {t(`subscription.state.${summary.state}`, { defaultValue: summary.state })}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t("subscription.ends_at")}: {summary.ends_at ?? "-"}
+              </p>
+              <div className="space-y-2">
+                <h2 className="mb-3 text-sm font-medium">{t("subscription.features")}:</h2>
+                <ul className="flex flex-wrap gap-2">
+                  {(payload?.features ?? []).map((feature) => (
+                    <li key={feature.id}>
+                      <MyBadge type="success" variant="soft" size="sm">
+                        {feature.name}
+                      </MyBadge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Card>
+            <SubscriptionAddons
+              addons={payload?.addons ?? []}
+              available={payload?.available_addons ?? []}
+              canManage={payload?.can_manage === true}
+              inGoodStanding={GOOD_STANDING.includes(summary.state)}
+            />
+          </>
+        )}
+      </div>
+      <div role="tabpanel" hidden={tab !== "invoices"}>
+        {(invoicesOpened || tab === "invoices") && <SubscriptionInvoiceTable />}
+      </div>
     </div>
   );
 }

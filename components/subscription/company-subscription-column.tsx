@@ -5,14 +5,17 @@ import { format, isValid, parse } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
 import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
-import { Edit, ListChecks, X } from "lucide-react";
+import { Edit, FilePlus2, ListChecks, Puzzle, X } from "lucide-react";
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
 import CompanySubscriptionForm from "@/components/subscription/company-subscription-form";
 import { CompanySubscriptionRow } from "@/components/subscription/company-subscription-type";
 import PlanFeatureMatrix from "@/components/subscription/plan-feature-matrix";
+import SubscriptionAddonsAdmin from "@/components/subscription/subscription-addons-admin";
+import SubscriptionInvoiceDialog from "@/components/subscription/subscription-invoice-dialog";
 import { usePermissions } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { ApiResponse } from "@/hooks/use-api-query";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 const STATUS_BADGE: Record<string, MyBadgeType> = {
@@ -23,7 +26,7 @@ const STATUS_BADGE: Record<string, MyBadgeType> = {
   expired: "error",
 };
 
-function SubscriptionDate({ value }: { value?: string | null }) {
+export function SubscriptionDate({ value }: { value?: string | null }) {
   if (!value) {
     return <span className="text-muted-foreground">-</span>;
   }
@@ -36,7 +39,7 @@ function SubscriptionDate({ value }: { value?: string | null }) {
   return <span>{format(parsed, "dd MMM yyyy")}</span>;
 }
 
-function SubscriptionStatus({ status }: { status: string }) {
+export function SubscriptionStatus({ status }: { status: string }) {
   const { t } = useTranslation();
 
   return (
@@ -46,8 +49,29 @@ function SubscriptionStatus({ status }: { status: string }) {
   );
 }
 
-/** A company subscription row's actions (⚙ → Row actions on the company subscriptions list). */
-function SubscriptionActions({ row }: { row: CompanySubscriptionRow }) {
+export function PlanWithAddons({ row }: { row: CompanySubscriptionRow }) {
+  const { t } = useTranslation();
+  const addons = (row.addons ?? []).filter((addon) => addon.status === "active");
+
+  return (
+    <span className="flex flex-col">
+      <span>{row.plan?.name ?? "-"}</span>
+      {addons.length > 0 ? (
+        <span className="text-xs text-muted-foreground">
+          {t("subscription.company.addon_count", { count: addons.length })}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+type EditDialog = (state: { open: boolean; onOpenChange: (open: boolean) => void }) => ReactNode;
+
+/**
+ * The actions of one subscription, a company's or a reseller's (⚙ → Row actions on both lists):
+ * plan features, edit, add-ons, generate invoice, cancel, delete. Each list brings its own edit form.
+ */
+export function SubscriptionActions({ row, editForm }: { row: CompanySubscriptionRow; editForm: EditDialog }) {
   const { hasPermission } = usePermissions();
   const cancel = useApiMutation<ApiResponse<unknown>>({
     url: `/company-subscriptions/${row.id}/cancel`,
@@ -71,7 +95,7 @@ function SubscriptionActions({ row }: { row: CompanySubscriptionRow }) {
           readOnly
           initial={(row.plan?.features ?? []).flatMap((feature) =>
             feature.expired_mode === "full" || feature.expired_mode === "read_only" || feature.expired_mode === "disabled"
-              ? [{ id: feature.id, expired_mode: feature.expired_mode }]
+              ? [{ ...feature, id: feature.id, expired_mode: feature.expired_mode, is_addon: feature.is_addon === true }]
               : []
           )}
           {...state}
@@ -83,7 +107,23 @@ function SubscriptionActions({ row }: { row: CompanySubscriptionRow }) {
       label: "subscription.company.edit",
       icon: Edit,
       permitted: hasPermission("company-subscriptions.edit"),
-      dialog: (state) => <CompanySubscriptionForm mode="edit" data={row} api="/company-subscriptions" method="PUT" {...state} />,
+      dialog: editForm,
+    },
+    {
+      key: "addons",
+      label: "subscription.company.addons",
+      icon: Puzzle,
+      permitted: hasPermission("company-subscriptions.edit"),
+      dialog: (state) => <SubscriptionAddonsAdmin row={row} {...state} />,
+    },
+    {
+      // Bills this month now, after the platform confirms period, amounts and discount.
+      // The monthly run skips a month that is already invoiced.
+      key: "invoice",
+      label: "subscription.company.generate_invoice",
+      icon: FilePlus2,
+      permitted: hasPermission("company-subscriptions.edit"),
+      dialog: (state) => <SubscriptionInvoiceDialog row={row} {...state} />,
     },
     {
       key: "cancel",
@@ -115,7 +155,7 @@ export const CompanySubscriptionColumns: ColumnDef<CompanySubscriptionRow>[] = [
   {
     id: "plan",
     header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.name" />,
-    cell: ({ row }) => row.original.plan?.name ?? "-",
+    cell: ({ row }) => <PlanWithAddons row={row.original} />,
   },
   {
     accessorKey: "status",
@@ -152,6 +192,13 @@ export const CompanySubscriptionColumns: ColumnDef<CompanySubscriptionRow>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} className="flex justify-end mr-3" title="common.actions" />
     ),
-    cell: ({ row }) => <SubscriptionActions row={row.original} />,
+    cell: ({ row }) => (
+      <SubscriptionActions
+        row={row.original}
+        editForm={(state) => (
+          <CompanySubscriptionForm mode="edit" data={row.original} api="/company-subscriptions" method="PUT" {...state} />
+        )}
+      />
+    ),
   },
 ];

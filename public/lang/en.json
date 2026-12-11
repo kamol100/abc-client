@@ -4051,6 +4051,8 @@
     },
     "permission": {
         "reseller": {
+            "plan_limit_one": "{{count}} permission is outside this reseller's subscription plan and is not listed.",
+            "plan_limit_other": "{{count}} permissions are outside this reseller's subscription plan and are not listed.",
             "placeholder": "Select reseller"
         },
         "whole_group": "Whole group",
@@ -4091,6 +4093,8 @@
             "select_role_first": "Select a role first."
         },
         "errors": {
+            "reseller_plan_ceiling": "This permission is not included in the reseller's subscription plan.",
+            "plan_ceiling": "This permission is not included in the subscription plan.",
             "permissions_fetch": "Unable to load permissions.",
             "roles_fetch": "Unable to load roles.",
             "role_permissions_fetch": "Unable to load role permissions.",
@@ -5963,7 +5967,8 @@
             "title": "Subscription",
             "plans": "Subscription plans",
             "features": "Features",
-            "companies": "Company subscriptions"
+            "companies": "Company subscriptions",
+            "resellers": "Reseller subscriptions"
         },
         "company_profile": {
             "title": "Company Profile"
@@ -8946,8 +8951,101 @@
         "open_ticket": "Open ticket {{number}}"
     },
     "subscription": {
+        "reseller": {
+            "title": "Reseller subscriptions",
+            "choose_company": "Choose a company",
+            "choose_company_hint": "Choose a company to see its resellers.",
+            "no_plan": "No plan",
+            "plan": "Plan",
+            "no_resellers": "This company has no resellers.",
+            "assign_plan": "Assign plan",
+            "assign": "Assign a plan to {{name}}",
+            "edit": "Subscription of {{name}}"
+        },
+        "addon_terms": {
+            "title": "Prices for this customer",
+            "description": "Leave a box empty to use the plan's value (shown in grey). Filling a feature the plan does not offer makes it an add-on for this customer only.",
+            "price": "Monthly price",
+            "discount_percent": "Discount %",
+            "discount_months": "Discount months",
+            "trial_days": "Free trial days",
+            "not_offered": "Not offered by the plan",
+            "saved": "Prices saved."
+        },
+        "addons": {
+            "buy": "Buy",
+            "try_free_one": "Try free for {{count}} day",
+            "try_free_other": "Try free for {{count}} days",
+            "trial_started": "Free trial started.",
+            "trial_until": "Free trial until {{date}}",
+            "trial_hint": "The feature turns off when the trial ends, unless you buy it.",
+            "end_trial": "End trial",
+            "confirm_end_trial": "The feature will stop working now. The free trial cannot be started again.",
+            "discount": "{{percent}}% off",
+            "discount_months_one": "{{percent}}% off for {{count}} month",
+            "discount_months_other": "{{percent}}% off for {{count}} months",
+            "discount_until": "{{percent}}% off until {{date}}",
+            "title": "Add-ons",
+            "description": "Features you can add to your plan. You can remove one at any time and keep your plan.",
+            "yours": "Your add-ons",
+            "available": "Available to add",
+            "price_month": "৳{{amount}} / month",
+            "free": "Free",
+            "add": "Add",
+            "add_and_pay": "Add and pay",
+            "remove": "Remove",
+            "withdraw": "Withdraw",
+            "removed": "Add-on removed.",
+            "legacy": "Kept from before",
+            "pending_hint": "Waiting for payment. It starts when its invoice is paid.",
+            "confirm_remove": "This feature will stop working for you and your staff now. Money already paid for this month is not returned.",
+            "confirm_withdraw": "The request and its unpaid invoice will be removed.",
+            "admin_only": "Only an administrator can add or remove a feature.",
+            "status": {
+                "trial": "Free trial",
+                "trial_ended": "Trial ended",
+                "pending": "Waiting for payment",
+                "active": "Active"
+            },
+            "source": {
+                "purchase": "Paid",
+                "platform": "Given free",
+                "legacy": "Kept from before"
+            },
+            "errors": {
+                "no_trial": "A free trial is not available for this feature.",
+                "failed": "The feature could not be added.",
+                "no_plan": "No subscription plan is set.",
+                "expired": "Pay the subscription invoice before adding a feature.",
+                "not_offered": "This feature is not offered with your plan.",
+                "exists": "This feature is already added.",
+                "invoice": "The invoice could not be created.",
+                "not_found": "Add-on not found.",
+                "forbidden": "Only an administrator can change the subscription."
+            }
+        },
+        "invoice": {
+            "confirm_title": "Generate invoice for {{name}}",
+            "period": "Bill for",
+            "period_full": "Full month",
+            "period_rest": "Rest of the month",
+            "full_hint": "The whole of {{month}}.",
+            "rest_hint": "From today to the end of {{month}}: {{days}} of {{total}} days.",
+            "discount": "Discount (৳)",
+            "payable": "Invoice total",
+            "nothing_to_pay": "Nothing to pay: no invoice is made and the period is renewed.",
+            "errors": {
+                "exists": "This month is already invoiced.",
+                "discount": "The discount is more than the invoice total."
+            }
+        },
         "title": "Subscription",
         "empty": "No subscription is assigned to this company.",
+        "tabs": {
+            "label": "Subscription sections",
+            "plan": "Subscription",
+            "invoices": "Invoices"
+        },
         "status": "Status",
         "starts_at": "Starts",
         "ends_at": "Ends",
@@ -9029,6 +9127,14 @@
             "year": "Yearly"
         },
         "plan": {
+            "audience": "For",
+            "audience_value": {
+                "company": "Company",
+                "reseller": "Reseller"
+            },
+            "default": "Default",
+            "is_default": "Default plan for new resellers or companies of this kind",
+            "grace_days": "Grace days",
             "title": "Subscription plans",
             "name": "Name",
             "description": "Description",
@@ -9042,17 +9148,20 @@
             "features": "Plan features",
             "features_saved": "Plan features saved",
             "inspector": {
+                "addon": "Sold as add-on",
+                "addon_price": "add-on ৳{{amount}}",
+                "addon_price_label": "Monthly price",
                 "summary": "{{included}} of {{total}} features · {{active}} routes while active · {{kept}} kept after expiry",
                 "remove_title": "Remove features from this plan?",
-                "remove_feature": "{{name}}: {{companies}} companies will lose this feature. {{staff}} staff and {{resellers}} resellers who have it now will lose it.",
-                "remove_restore": "Adding a removed feature back later gives it only to each company's Admin role. Staff and resellers do not get it back. Assign it again on each company.",
+                "remove_feature": "{{name}}: {{companies}} companies are on this plan. Those that use it now ({{staff}} staff, {{resellers}} resellers) keep it as a free add-on, listed in System health for your review.",
+                "remove_restore": "Nobody loses access by this change. New customers on this plan will not get the feature. To take it from a current customer, remove it from that customer's add-ons.",
                 "remove_confirm": "Remove and save",
                 "impact_failed": "The impact of this change could not be loaded. Nothing was saved.",
                 "actions": "Actions",
                 "move_permission": "Move to another feature",
                 "remove_permission": "Remove from this feature",
                 "move_title": "Move permission",
-                "move_detail": "This route leaves the selected feature and joins the feature you choose. Its access stays the same.",
+                "move_detail": "This route leaves the selected feature and joins the feature you choose. Customers that use it now keep it: the feature you choose stays with them as a free add-on.",
                 "move_target": "Feature",
                 "move_choose": "Choose a feature",
                 "move_confirm": "Move",
@@ -9126,6 +9235,18 @@
             "saved": "Feature permissions saved"
         },
         "company": {
+            "reseller": "Reseller",
+            "addons": "Add-ons",
+            "addons_description": "Features this customer holds on top of its plan, and its own add-on prices.",
+            "addon_count_one": "{{count}} add-on",
+            "addon_count_other": "{{count}} add-ons",
+            "no_addons": "No add-ons.",
+            "give_free": "Give a feature free of charge",
+            "no_more_features": "No other feature to give.",
+            "addon_given": "Feature given.",
+            "generate_invoice": "Generate invoice",
+            "invoice_generated": "Invoice generated.",
+            "invoice_failed": "The invoice could not be generated.",
             "title": "Company subscriptions",
             "assign": "Assign plan",
             "edit": "Edit subscription",
@@ -11222,6 +11343,10 @@
         }
     },
     "system_health": {
+        "setup_state": {
+            "ok": "Set",
+            "missing": "Missing"
+        },
         "title": "System health",
         "subtitle": "Checks your setup every day and lists what needs attention.",
         "last_run": "Last checked {{time}} · checked again every day at 02:30",
@@ -11292,6 +11417,8 @@
             "todo": "How to fix"
         },
         "columns": {
+            "plan": "Subscription plan",
+            "invoice_type": "Subscription invoice type",
             "company": "Company",
             "role": "Role",
             "reseller": "Reseller",
@@ -11330,6 +11457,20 @@
             "sms_gateway_inactive": "Inactive"
         },
         "checks": {
+            "subscription_setup": {
+                "title": "{{subscribers}} tenant(s) or reseller(s) cannot be billed for their subscription",
+                "what": "They have no subscription plan, or no invoice type named \"subscription\".",
+                "why": "Without a plan nothing limits them and no invoice is made. Without the invoice type their subscription invoice is created with no type.",
+                "todo": "Assign a plan under Company subscriptions. For a missing invoice type, add an invoice type named \"subscription\" in that tenant's or reseller's Invoice types.",
+                "passed": "Every tenant and reseller has a plan and a subscription invoice type"
+            },
+            "reseller_legacy_addons": {
+                "title": "{{resellers}} customer(s) use features outside their plan for free",
+                "what": "These companies or resellers used the features before their plan or the feature list changed, so the features were kept as free add-ons.",
+                "why": "They pay nothing for these features until you decide.",
+                "todo": "Open Company subscriptions, then Add-ons on the customer's row. Remove a feature so the customer has to add and pay for it, or leave it free.",
+                "passed": "No customer holds a free feature kept from before"
+            },
             "platform_permissions": {
                 "title": "Platform-only permissions on {{roles}} tenant role(s)",
                 "what": "These roles hold permissions that only the platform may have. They read or change the data of every tenant (companies, plans, demo requests).",

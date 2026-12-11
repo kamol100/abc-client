@@ -19,6 +19,11 @@ export const SubscriptionPlanColumns: ColumnDef<SubscriptionPlanRow>[] = [
     cell: ({ row }) => row.original.name,
   },
   {
+    accessorKey: "audience",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.audience" />,
+    cell: ({ row }) => <PlanAudience audience={row.original.audience} isDefault={row.original.is_default} />,
+  },
+  {
     accessorKey: "price",
     header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.price" />,
     cell: ({ row }) => row.original.price,
@@ -52,6 +57,21 @@ export const SubscriptionPlanColumns: ColumnDef<SubscriptionPlanRow>[] = [
   },
 ];
 
+function PlanAudience({ audience, isDefault }: { audience?: string; isDefault?: boolean }) {
+  const { t } = useTranslation();
+
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      {t(`subscription.plan.audience_value.${audience === "reseller" ? "reseller" : "company"}`)}
+      {isDefault ? (
+        <MyBadge type="info" variant="soft" size="sm">
+          {t("subscription.plan.default")}
+        </MyBadge>
+      ) : null}
+    </span>
+  );
+}
+
 function PlanStatus({ active }: { active?: boolean }) {
   const { t } = useTranslation();
   const isActive = active !== false;
@@ -80,6 +100,11 @@ function PlanActions({ plan }: { plan: SubscriptionPlanRow }) {
           initial={(plan.features ?? []).map((feature) => ({
             id: feature.id,
             expired_mode: feature.expired_mode as "full" | "read_only" | "disabled",
+            is_addon: feature.is_addon === true,
+            price: feature.price ?? 0,
+            discount_percent: feature.discount_percent ?? 0,
+            discount_months: feature.discount_months ?? 0,
+            trial_days: feature.trial_days ?? 0,
           }))}
           {...state}
         />

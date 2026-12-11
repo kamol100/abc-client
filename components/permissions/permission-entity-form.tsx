@@ -39,6 +39,8 @@ type EntityPermissionData = {
   permissions?: string[];
   /** The user's or reseller's name, for the badge. */
   name?: string | null;
+  /** What the reseller's subscription plan and add-ons allow; null or absent when no plan limits it. */
+  plan_permissions?: string[] | null;
 };
 
 type EntityPermissionResponse = ApiResponse<EntityPermissionData>;
@@ -85,13 +87,23 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
     enabled: !!permissionUrl,
   });
 
-  const permissions = useMemo(() => {
+  const allPermissions = useMemo(() => {
     const payload = permissionsResponse?.data ?? [];
     return payload
       .map((item) => PermissionRowSchema.safeParse(item))
       .filter((item) => item.success)
       .map((item) => item.data);
   }, [permissionsResponse]);
+
+  // A reseller cannot be given more than its own subscription plan holds: only those permissions
+  // are listed, plus any it already has (so they can still be taken away).
+  const planPermissions = entityPermissionsResponse?.data?.plan_permissions;
+  const permissions = useMemo(() => {
+    if (!Array.isArray(planPermissions)) return allPermissions;
+    const allowed = new Set([...planPermissions, ...(entityPermissionsResponse?.data?.permissions ?? [])]);
+    return allPermissions.filter((permission) => allowed.has(permission.name));
+  }, [allPermissions, planPermissions, entityPermissionsResponse]);
+  const hiddenByPlan = allPermissions.length - permissions.length;
 
   const roleId = useMemo(() => {
     const parsed = z.coerce.number().safeParse(entityPermissionsResponse?.data?.role_id);
@@ -243,6 +255,11 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
                 )}
               </div>
               <p className="text-sm text-muted-foreground">{t("permission.description")}</p>
+              {Array.isArray(planPermissions) && hiddenByPlan > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {t("permission.reseller.plan_limit", { count: hiddenByPlan })}
+                </p>
+              )}
             </div>
           </div>
 
