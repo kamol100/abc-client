@@ -3,6 +3,7 @@ import { hasFilledValue, hiddenFieldValue, isFieldVisible } from "@/components/f
 import {
     flattenFieldConfigs,
     flattenFormSchema,
+    hiddenFieldErrors,
     shownFields,
 } from "@/components/form-builder/core/form-schema";
 import { buildPayload, toFormData } from "@/components/form-builder/core/payload";
@@ -117,5 +118,24 @@ describe("values", () => {
         expect(isDataComplete({ name: "x", zone_id: 3 }, schema)).toBe(false);
         expect(isDataComplete(undefined, schema)).toBe(false);
         expect(isDataComplete({}, undefined)).toBe(true);
+    });
+});
+
+describe("hiddenFieldErrors", () => {
+    // যে মানের কোনো দৃশ্যমান ঘর নেই, তার ভুল আলাদা করে পাওয়া যায় কিনা যাচাই করি।
+    it("Form builder helpers: hiddenFieldErrors returns only errors on values with no shown field", () => {
+        const errors = {
+            name: { message: "name.required" },
+            secret: { message: "secret.weak" },
+            password: { message: "password.weak" },
+            images: { type: "custom" },
+        };
+
+        expect(hiddenFieldErrors(errors, sections)).toEqual([
+            { name: "secret", message: "secret.weak" },
+            { name: "password", message: "password.weak" },
+            { name: "images", message: "" },
+        ]);
+        expect(hiddenFieldErrors({ name: { message: "name.required" } }, fields)).toEqual([]);
     });
 });

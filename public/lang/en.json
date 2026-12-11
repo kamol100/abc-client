@@ -1,5 +1,6 @@
 {
     "common": {
+        "form_hidden_field_error": "\"{{field}}\" cannot be saved: {{message}}",
         "phone_bd_mobile_invalid": "Enter a valid mobile number, for example 01712345678",
         "phone_required": "Phone number is required",
         "optional": "Optional",

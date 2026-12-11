@@ -1,5 +1,6 @@
 {
     "common": {
+        "form_hidden_field_error": "\"{{field}}\" সেভ করা যাচ্ছে না: {{message}}",
         "phone_bd_mobile_invalid": "সঠিক মোবাইল নম্বর দিন, যেমন 01712345678",
         "phone_required": "ফোন নম্বর আবশ্যক",
         "optional": "ঐচ্ছিক",

@@ -45,3 +45,24 @@ const isShownField = (field: FormFieldConfig): boolean =>
 /** The fields the user can see and fill. */
 export const shownFields = (formSchema?: FormSchema): FormFieldConfig[] =>
     flattenFormSchema(formSchema).filter(isShownField);
+
+/** A validation error on a value the form does not show, so no field can display it. */
+export type HiddenFieldError = { name: string; message: string };
+
+/**
+ * The validation errors that no shown field can display: errors on values that are in
+ * the form state (loaded from the API, or set by default) but have no shown field.
+ * Without this, such an error blocks the save and the user sees nothing.
+ */
+export const hiddenFieldErrors = (
+    errors: Record<string, unknown>,
+    formSchema?: FormSchema,
+): HiddenFieldError[] => {
+    const shown = new Set(shownFields(formSchema).map((field) => field.name));
+    return Object.entries(errors)
+        .filter(([name, error]) => error != null && !shown.has(name))
+        .map(([name, error]) => {
+            const message = (error as { message?: unknown }).message;
+            return { name, message: typeof message === "string" ? message : "" };
+        });
+};
