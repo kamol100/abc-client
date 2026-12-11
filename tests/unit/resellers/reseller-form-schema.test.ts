@@ -121,4 +121,21 @@ describe("getResellerFormSchema", () => {
             expect(negative.error.issues.map((issue) => issue.path[0])).toContain("commission");
         }
     });
+
+    // পুরনো দুর্বল পাসওয়ার্ড লোড হলেও রিসেলার এডিট সেভ আটকাবে না, কারণ এডিট ফর্মে পাসওয়ার্ড ঘর নেই।
+    it("Reseller form schema: edit accepts a reseller whose stored password is weak", () => {
+        const result = getResellerFormSchema("edit").safeParse({ ...validReseller, password: "123456" });
+
+        expect(result.success).toBe(true);
+    });
+
+    // নতুন রিসেলার তৈরির সময় দুর্বল পাসওয়ার্ড এখনও বাতিল হয় কিনা যাচাই করি।
+    it("Reseller form schema: create rejects a weak password", () => {
+        const result = getResellerFormSchema("create").safeParse({ ...validReseller, password: "123456" });
+
+        expect(result.success).toBe(false);
+        if (!result.success) {
+            expect(result.error.issues.map((issue) => issue.path[0])).toContain("password");
+        }
+    });
 });

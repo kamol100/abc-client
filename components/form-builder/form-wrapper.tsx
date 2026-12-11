@@ -1,10 +1,12 @@
 "use client";
 
 import { ReactNode, useMemo, useRef } from "react";
-import { FieldValues } from "react-hook-form";
+import { FieldErrors, FieldValues } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import { z } from "zod";
 import { FormActionsProvider } from "@/components/form-builder/core/form-actions";
-import { shownFields } from "@/components/form-builder/core/form-schema";
+import { hiddenFieldErrors, shownFields } from "@/components/form-builder/core/form-schema";
 import { useEntityForm } from "@/components/form-builder/core/use-entity-form";
 import { useEntityLoad } from "@/components/form-builder/core/use-entity-load";
 import {
@@ -115,6 +117,7 @@ export default function FormWrapper({
     const dialogClose = useMyDialogClose();
     const handleClose = onClose ?? dialogClose ?? (() => { });
 
+    const { t } = useTranslation();
     const form = useEntityForm(schema, data);
 
     const load = useEntityLoad({
@@ -154,7 +157,21 @@ export default function FormWrapper({
 
     // Runs validation, then saves. The form's own submit and a field that asks for a
     // save (a switch with `saveOnChange`) both go through this.
-    const submitForm = form.handleSubmit(submit.onSubmit);
+    // An error on a value with no shown field would block the save with nothing on
+    // screen, so it is toasted instead.
+    const onInvalid = (errors: FieldErrors<FieldValues>) => {
+        const hidden = hiddenFieldErrors(errors, formSchema);
+        if (!hidden.length) return;
+        toast.error(
+            hidden
+                .map(({ name, message }) => t("common.form_hidden_field_error", {
+                    field: name,
+                    message: message ? t(message) : "",
+                }))
+                .join("\n"),
+        );
+    };
+    const submitForm = form.handleSubmit(submit.onSubmit, onInvalid);
     // Kept in a ref so the actions object below stays the same between renders.
     const submitFormRef = useRef(submitForm);
     submitFormRef.current = submitForm;

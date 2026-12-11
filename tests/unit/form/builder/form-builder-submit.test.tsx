@@ -703,4 +703,31 @@ describe("FormBuilder submit", () => {
             expect(Date.now() - started).toBeGreaterThanOrEqual(250);
         });
     });
+
+    describe("hidden field errors", () => {
+        // দেখা যায় না এমন মানের ভুলে সেভ আটকালে ব্যবহারকারী টোস্টে কারণ দেখতে পান কিনা যাচাই করি।
+        it("Form submission: an error on a value with no field shows a toast and sends nothing", async () => {
+            const strict = z
+                .object({
+                    name: z.string().min(1, "zone.name.required"),
+                    secret: z.string().min(8, "secret.too_short"),
+                })
+                .passthrough();
+            renderForm({ mode: "edit", schema: strict, data: { id: 5, name: "Old", secret: "123" } });
+            await userEvent.setup().click(screen.getByRole("button", { name: "common.save" }));
+
+            await waitFor(() => expect(toast.error).toHaveBeenCalledWith("common.form_hidden_field_error"));
+            expect(writeRequests()).toHaveLength(0);
+        });
+
+        // দৃশ্যমান ঘরের ভুল ঘরের নিচেই দেখায়, আলাদা টোস্ট আসে না কিনা যাচাই করি।
+        it("Form submission: an error on a shown field shows no toast", async () => {
+            renderForm();
+            await userEvent.setup().click(screen.getByRole("button", { name: "common.save" }));
+
+            await screen.findByText("zone.name.required");
+            expect(toast.error).not.toHaveBeenCalled();
+            expect(writeRequests()).toHaveLength(0);
+        });
+    });
 });
