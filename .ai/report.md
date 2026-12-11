@@ -1,3 +1,26 @@
+## Reseller edit would not save — 2026-12-11
+
+Branch `fix/reseller-edit-password`, commit `fad5641`, merged locally into master (`e494e79`). Not pushed. Backend unchanged.
+
+**Cause**
+- The reseller API sends the stored `reseller.password` (plaintext). The edit form loaded it into its values.
+- Since the strong-password rule (`1648563`), the form checked that value. All 12 local resellers have a weak stored password, so the check failed.
+- The edit form has no password field, so the error had nowhere to show. The save stopped with no request and no message.
+
+**What changed**
+- Reseller edit no longer checks or sends a password (`reseller-form-payload.ts`). Before, every edit also sent the stored copy back, and the API wrote it to the login password. Create still requires a strong password.
+- Form builder (all forms): if a value with no shown field fails validation, a toast names it (`common.form_hidden_field_error`, en + bn) instead of blocking silently.
+
+**Checks run**
+- `scripts/ai/typecheck`: passes.
+- Unit: reseller + form builder suites, 316 passed. Full `scripts/ai/check`: 2175 passed, 1 failed (`invoice-print-settings`, a different test on each run, one a 5 s timeout). That file passes alone on this branch and on the untouched checkout, so it is flaky under load.
+
+**Not checked**: browser save of a real reseller.
+
+**Decision**: keep the plaintext `reseller.password` (shown on the reseller view page). No backend change.
+
+---
+
 ## Subscription page: two tabs (Subscription, Invoices) — 2026-12-11
 
 Branch `feat/reseller-subscription`, uncommitted. Web only.
