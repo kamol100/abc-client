@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { format, isValid, parseISO } from "date-fns";
 import { useTranslation } from "react-i18next";
+import { SelectBox } from "@/components/controls/select-box";
 import { SupportAttachmentGallery, SupportComposer, SupportText } from "@/components/platform-support/support-composer";
 import { renderSupportRichMessage, supportRichTextClass } from "@/components/platform-support/support-rich-message";
 import {
@@ -474,18 +475,17 @@ export default function SupportThreadView({
                             {actions.manage && thread && (
                                 <>
                                     <label className="sr-only" htmlFor="support-status">{t("platform_support.filters.status")}</label>
-                                    <select
-                                        id="support-status"
-                                        className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                        value={statusChoice}
-                                        onChange={(event) => setStatusChoice(event.target.value)}
-                                    >
-                                        {supportManageStatuses(thread.kind).map((status) => (
-                                            <option key={status} value={status}>
-                                                {t(`platform_support.statuses.${status}`)}
-                                            </option>
-                                        ))}
-                                    </select>
+                                    <div className="min-w-40">
+                                        <SelectBox
+                                            id="support-status"
+                                            value={statusChoice}
+                                            onChange={(next) => setStatusChoice(next === null || Array.isArray(next) ? "" : String(next))}
+                                            options={supportManageStatuses(thread.kind).map((status) => ({ label: `platform_support.statuses.${status}`, value: status }))}
+                                            isClearable={false}
+                                            isSearchable={false}
+                                            placeholder="platform_support.filters.status"
+                                        />
+                                    </div>
                                     <MyButton type="button" variant="outline" onClick={() => runLifecycle("status", statusChoice)}>
                                         {t("platform_support.update_status")}
                                     </MyButton>

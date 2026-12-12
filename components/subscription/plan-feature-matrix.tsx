@@ -9,14 +9,14 @@ import { SelectBox } from "@/components/controls/select-box";
 import SelectDropdown from "@/components/select-dropdown";
 import { accessTypeFor, catalogPermissionNames } from "@/components/subscription/feature-permission-editor";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+import InputField from "@/components/form/input-field";
 import { usePermissions } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { PaginatedApiResponse } from "@/hooks/use-api-query";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 type ExpiredMode = "full" | "read_only" | "disabled";
@@ -338,7 +338,9 @@ export default function PlanFeatureMatrix({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [standing, setStanding] = useState<Standing>("expired");
   const [filter, setFilter] = useState<RouteFilter>("all");
-  const [query, setQuery] = useState("");
+  // The route filter box, a form field like every other text box.
+  const filterForm = useForm<{ route_query: string }>({ defaultValues: { route_query: "" } });
+  const query = useWatch({ control: filterForm.control, name: "route_query" }) ?? "";
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [removed, setRemoved] = useState<RemovedFeatureImpact[]>([]);
   const [impactError, setImpactError] = useState(false);
@@ -476,7 +478,7 @@ export default function PlanFeatureMatrix({
     setSelectedId(null);
     setStanding("expired");
     setFilter("all");
-    setQuery("");
+    filterForm.reset({ route_query: "" });
     setConfirmOpen(false);
     setImpactError(false);
     setMove(null);
@@ -629,13 +631,17 @@ export default function PlanFeatureMatrix({
                     title="subscription.plan.inspector.after_expiry"
                     onClick={() => setStanding("expired")}
                   />
-                  <Input
-                    type="search"
-                    value={query}
-                    placeholder={t("subscription.plan.inspector.filter_routes")}
-                    onChange={(event) => setQuery(event.target.value)}
-                    className="sm:max-w-xs"
-                  />
+                  <FormProvider {...filterForm}>
+                    <label className="sr-only" htmlFor="route_query">
+                      {t("subscription.plan.inspector.filter_routes")}
+                    </label>
+                    <InputField
+                      name="route_query"
+                      type="search"
+                      placeholder="subscription.plan.inspector.filter_routes"
+                      className="sm:max-w-xs"
+                    />
+                  </FormProvider>
                 </div>
 
                 <div className="flex flex-wrap gap-2">

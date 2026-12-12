@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { SelectBox } from "@/components/controls/select-box";
 import { parseAssignees, platformQueryKey } from "@/components/platform-support/admin/inbox-model";
 import { supportQueryRetry } from "@/components/platform-support/support-model";
 import { useProfile } from "@/context/app-provider";
@@ -33,25 +34,27 @@ export function InboxAssigneeSelect({
     });
     if (!enabled) return null;
     const agents = parseAssignees(query.data?.data);
+    // "Any" and "unassigned" in the filter; in the assign box an empty value unassigns.
+    const options = [
+        ...(mode === "filter"
+            ? [
+                  { label: "platform_support.inbox.filters.any_assignee", value: "" },
+                  { label: "platform_support.inbox.unassigned_agent", value: "unassigned" },
+              ]
+            : [{ label: "platform_support.inbox.unassigned_agent", value: "" }]),
+        ...agents.map((agent) => ({ label: agent.name, value: agent.uuid })),
+    ];
     return (
-        <select
-            id={id}
-            aria-label={t("platform_support.inbox.filters.assignee")}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-        >
-            {mode === "filter" ? (
-                <option value="">{t("platform_support.inbox.filters.any_assignee")}</option>
-            ) : null}
-            {mode === "filter" ? (
-                <option value="unassigned">{t("platform_support.inbox.unassigned_agent")}</option>
-            ) : (
-                <option value="">{t("platform_support.inbox.unassigned_agent")}</option>
-            )}
-            {agents.map((agent) => (
-                <option key={agent.uuid} value={agent.uuid}>{agent.name}</option>
-            ))}
-        </select>
+        <div className="min-w-44">
+            <label className="sr-only" htmlFor={id}>{t("platform_support.inbox.filters.assignee")}</label>
+            <SelectBox
+                id={id}
+                value={value}
+                onChange={(next) => onChange(next === null || Array.isArray(next) ? "" : String(next))}
+                options={options}
+                isClearable={false}
+                placeholder="platform_support.inbox.filters.assignee"
+            />
+        </div>
     );
 }

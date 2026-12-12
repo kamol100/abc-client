@@ -17,35 +17,15 @@ import { InvoiceListApiResponse, InvoiceRow } from "@/components/invoices/invoic
 import MyBadge from "@/components/my-badge";
 import MyTooltip from "@/components/my-tooltip";
 import { SupportTabs } from "@/components/platform-support/support-ui";
-import SubscriptionAddons, {
-  type AvailableAddon,
-  type SubscriptionAddon,
-} from "@/components/subscription/subscription-addons";
+import CurrentPlanCard from "@/components/subscription/current-plan-card";
+import type { BillingPeriod, MySubscriptionPayload } from "@/components/subscription/my-subscription-type";
+import PlanOptions from "@/components/subscription/plan-options";
+import SubscriptionAddons from "@/components/subscription/subscription-addons";
 import SubscriptionPayDialog from "@/components/subscription/subscription-pay-dialog";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { apiErrorKey, parseApiError, toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import { toast } from "react-toastify";
-
-interface PlanFeature {
-  id: string;
-  key: string;
-  name: string;
-  expired_mode: string;
-}
-
-interface MySubscriptionPayload {
-  summary: {
-    status: string;
-    state: string;
-    plan_name: string;
-    ends_at: string | null;
-  } | null;
-  features: PlanFeature[];
-  addons?: SubscriptionAddon[];
-  available_addons?: AvailableAddon[];
-  can_manage?: boolean;
-}
 
 const GOOD_STANDING = ["active", "trialing", "grace"];
 
@@ -375,6 +355,7 @@ export default function MySubscription() {
 
   const payload = data?.data;
   const summary = payload?.summary;
+  const [payInvoiceId, setPayInvoiceId] = useState<string | null>(null);
 
   return (
     <div className="space-y-4">
@@ -390,40 +371,36 @@ export default function MySubscription() {
       />
       <div role="tabpanel" hidden={tab !== "plan"} className="space-y-4">
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-        ) : !summary ? (
+          // The plan card's height while it loads, so the page does not jump.
+          <div className="h-64 animate-pulse rounded-lg border bg-muted/40" aria-hidden />
+        ) : !summary || !payload ? (
           <p className="text-sm text-muted-foreground">{t("subscription.empty")}</p>
         ) : (
           <>
-            <Card className="space-y-2 p-4">
-              <h1 className="text-lg font-medium">{summary.plan_name}</h1>
-              <p className="text-sm text-muted-foreground">
-                {t("subscription.status")}: {t(`subscription.state.${summary.state}`, { defaultValue: summary.state })}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {t("subscription.ends_at")}: {summary.ends_at ?? "-"}
-              </p>
-              <div className="space-y-2">
-                <h2 className="mb-3 text-sm font-medium">{t("subscription.features")}:</h2>
-                <ul className="flex flex-wrap gap-2">
-                  {(payload?.features ?? []).map((feature) => (
-                    <li key={feature.id}>
-                      <MyBadge type="success" variant="soft" size="sm">
-                        {feature.name}
-                      </MyBadge>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Card>
+            <CurrentPlanCard payload={payload} onPay={setPayInvoiceId} />
+            <PlanOptions
+              currentPeriod={(summary.billing_period ?? "month") as BillingPeriod}
+              paidUntil={summary.ends_at}
+              canManage={payload.can_manage === true}
+              inGoodStanding={GOOD_STANDING.includes(summary.state)}
+              onInvoice={setPayInvoiceId}
+            />
             <SubscriptionAddons
-              addons={payload?.addons ?? []}
-              available={payload?.available_addons ?? []}
-              canManage={payload?.can_manage === true}
+              addons={payload.addons ?? []}
+              available={payload.available_addons ?? []}
+              canManage={payload.can_manage === true}
               inGoodStanding={GOOD_STANDING.includes(summary.state)}
             />
           </>
         )}
+        {/* An upgrade's invoice, paid here as soon as it is made. */}
+        <SubscriptionPayDialog
+          open={payInvoiceId !== null}
+          invoiceId={payInvoiceId}
+          onOpenChange={(open) => {
+            if (!open) setPayInvoiceId(null);
+          }}
+        />
       </div>
       <div role="tabpanel" hidden={tab !== "invoices"}>
         {(invoicesOpened || tab === "invoices") && <SubscriptionInvoiceTable />}

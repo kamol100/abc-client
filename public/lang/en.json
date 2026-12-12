@@ -1,4 +1,8 @@
 {
+    "usage_meter": {
+        "of_limit": "{{used}} of {{limit}} · {{percent}}%",
+        "no_limit": "{{used}} · no limit"
+    },
     "common": {
         "form_hidden_field_error": "\"{{field}}\" cannot be saved: {{message}}",
         "phone_bd_mobile_invalid": "Enter a valid mobile number, for example 01712345678",
@@ -9059,7 +9063,89 @@
         "open_ticket": "Open ticket {{number}}"
     },
     "subscription": {
+        "change": {
+            "upgrade_title": "Upgrade to {{plan}}",
+            "change_title": "Change to {{plan}} at renewal",
+            "period_title": "Change billing period of {{plan}}",
+            "upgrade_confirm": "Upgrade and pay",
+            "change_confirm": "Schedule the change",
+            "current_price": "You pay now",
+            "new_price": "New price",
+            "charge": "To pay today",
+            "charge_hint": "The difference for the rest of your paid period, which ends on",
+            "preview_failed": "The price could not be loaded. Try again.",
+            "at_renewal": "The change starts after your paid period ends on",
+            "loses_title": "You will lose {{count}} feature(s)",
+            "understand": "I understand these features will be removed",
+            "upgraded": "Your plan is upgraded",
+            "scheduled": "The change is scheduled for your renewal",
+            "pending_upgrade": "Upgrade to {{plan}} is waiting for payment.",
+            "pending_change": "Changing to {{plan}} ({{period}}) on",
+            "pay_upgrade": "Pay",
+            "withdraw": "Withdraw",
+            "upgrade_withdrawn": "Upgrade withdrawn",
+            "change_withdrawn": "Change withdrawn",
+            "errors": {
+                "invoice": "The invoice could not be created. Try again.",
+                "period": "This plan is not sold for your billing period.",
+                "same": "You are already on this plan and period.",
+                "not_available": "This plan is not available to you.",
+                "contact": "This plan has no slab for your number of clients. Contact us.",
+                "no_plan": "No subscription plan is set.",
+                "unpaid": "Pay your subscription invoice first.",
+                "not_upgrade": "This plan does not cost more, so it can only start at renewal."
+            }
+        },
+        "trial": {
+            "title": "Try {{plan}} free",
+            "confirm": "Start the free trial",
+            "detail": "You get the features of {{plan}} free for {{days}} days. Your plan and your bill do not change.",
+            "once": "You can try a plan only once.",
+            "started": "Free trial started",
+            "running": "Trying {{plan}} free until",
+            "errors": {
+                "none": "This plan has no free trial.",
+                "used": "You have already used your free trial."
+            }
+        },
+        "plans": {
+            "title": "Plans",
+            "subtitle": "Prices are for your number of clients.",
+            "admin_only": "Only an administrator can change the plan.",
+            "pay_first": "Pay your subscription invoice to change the plan.",
+            "period": "Billing period",
+            "period_month": "Monthly",
+            "period_year": "Yearly",
+            "yours": "Your plan",
+            "slab_up_to": "For up to {{count}} clients",
+            "slab_open": "No client limit",
+            "slab_none": "Not sold for your number of clients",
+            "upgrade": "Upgrade now",
+            "change": "Change at renewal",
+            "switch_month": "Switch to monthly at renewal",
+            "switch_year": "Switch to yearly at renewal",
+            "contact": "Contact us for this plan",
+            "try": "Try free for {{days}} days",
+            "loses": "You would lose {{count}} feature(s)"
+        },
+        "price_tag": {
+            "not_sold": "Not sold for this period",
+            "discount": "৳{{amount}} discount",
+            "tax": "৳{{amount}} tax ({{percent}}%)"
+        },
+        "usage": {
+            "clients": "Clients",
+            "auto": "Move to the next slab automatically",
+            "auto_hint": "When on, adding a client past your limit moves you to the next slab and bills the difference. When off, new clients are refused at the limit.",
+            "auto_on_hint": "At the limit you move to the next slab automatically.",
+            "auto_off_hint": "At the limit new clients will be refused.",
+            "auto_saved": "Saved"
+        },
         "limit": {
+            "dialog_title": "Client limit reached",
+            "dialog_hint": "On the Subscription page you can upgrade, or turn on \"Move to the next slab automatically\".",
+            "see_plans": "See plans",
+            "close": "Close",
             "reached": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. To add more, move to the next slab: up to {{next_limit}} clients for ৳{{next_price}} a month.",
             "reached_contact": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. Contact us to add more."
         },
@@ -9265,6 +9351,7 @@
         "expired_action": "Your subscription has expired. This action is not available.",
         "feature_not_in_plan": "This feature is not included in your subscription plan.",
         "banner": {
+            "limit": "You have used over {{percent}}% of your client limit ({{limit}}). New clients will be refused at the limit. Upgrade, or turn on the automatic move to the next slab.",
             "grace": "Your {{plan}} subscription plan will end in {{days}} days. Please pay ৳{{amount}} to continue your subscription.",
             "grace_one": "Your {{plan}} subscription plan will end in {{days}} day. Please pay ৳{{amount}} to continue your subscription.",
             "grace_today": "Your {{plan}} subscription plan ends today. Please pay ৳{{amount}} to continue your subscription.",

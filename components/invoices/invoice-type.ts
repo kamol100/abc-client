@@ -377,15 +377,25 @@ export const InvoiceDetailSchema = InvoiceRowSchema.extend({
     lines: z.array(InvoiceLineSchema).default([]),
 }).passthrough();
 
+/** A payment date from the DatePicker (a Date) or the API (a string), as Y-m-d in local time. */
+const paymentDateSchema = z.preprocess(
+    (val) => {
+        if (val instanceof Date) return toApiDateString(val) ?? "";
+        if (typeof val === "string") return val;
+        return val;
+    },
+    z.string({
+        required_error: "invoice.pay.payment_date.errors.required",
+        invalid_type_error: "invoice.pay.payment_date.errors.required",
+    }).min(1, { message: "invoice.pay.payment_date.errors.required" }),
+);
+
 export const InvoicePaySchema = z.object({
     fund_id: z.coerce.number({
         required_error: "invoice.pay.fund.errors.required",
         invalid_type_error: "invoice.pay.fund.errors.required",
     }).min(1, { message: "invoice.pay.fund.errors.required" }),
-    payment_date: z.string({
-        required_error: "invoice.pay.payment_date.errors.required",
-        invalid_type_error: "invoice.pay.payment_date.errors.required",
-    }).min(1, { message: "invoice.pay.payment_date.errors.required" }),
+    payment_date: paymentDateSchema,
     status: InvoicePayStatusSchema.default("paid"),
     partial_amount: z.coerce.number().optional(),
     transaction_id: z.string().trim().nullable().optional(),
@@ -446,14 +456,6 @@ export type InvoiceListPayload = {
 
 export type InvoiceListApiResponse = ApiResponse<InvoiceListPayload>;
 
-const bulkPayPaymentDateSchema = z.preprocess(
-    (val) => {
-        if (val instanceof Date) return toApiDateString(val) ?? "";
-        if (typeof val === "string") return val;
-        return val;
-    },
-    z.string().min(1, { message: "invoice.pay.payment_date.errors.required" }),
-);
 
 export const BulkInvoicePaySchema = z.object({
     invoice_ids: z.array(z.string()).min(1),
@@ -468,7 +470,7 @@ export const BulkInvoicePaySchema = z.object({
     ),
     // Take what the client's advance (wallet) can cover first; the payment is for the rest.
     use_wallet: z.boolean().optional(),
-    payment_date: bulkPayPaymentDateSchema,
+    payment_date: paymentDateSchema,
     status: z.enum(["paid", "partial"]),
     partial_amount: z.coerce.number().min(0),
     note: z.string().nullable().optional(),

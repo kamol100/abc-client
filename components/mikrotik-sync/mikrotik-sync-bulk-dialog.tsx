@@ -15,6 +15,7 @@ import {
 import { MyDialog, useMyDialogClose } from "@/components/my-dialog";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { apiErrorText, toApiDateString } from "@/lib/helper/helper";
+import { reportClientLimit } from "@/lib/subscription/client-limit";
 
 /** The dialog lists at most this many skipped clients; the summary still carries the full count. */
 const SKIPPED_LIST_LIMIT = 100;
@@ -151,7 +152,7 @@ function MikrotikSyncBulkForm({
       // Nothing done yet: the form shows the error and stays open.
       if (total.synced + total.skipped_count === 0) throw error;
       // Otherwise what was imported before the failure is still reported.
-      toast.error(apiErrorText(error, t));
+      if (!reportClientLimit(error)) toast.error(apiErrorText(error, t));
       failed = true;
     } finally {
       setImportedSoFar(null);

@@ -1,6 +1,6 @@
-## Subscription refactor, phases 3–5 — 2026-12-13
+## Subscription refactor, phases 3–6 — 2026-12-13
 
-The full reports, frontend included, are at the top of `../isp-backend/.ai/report.md` (phase 3: client limit text and events; phase 4: backend only; phase 5: plan editor with slabs, plan list columns, discount and accept-price dialogs). Frontend branch for phase 5: `feat/subscription-platform-ui`.
+The full reports, frontend included, are at the top of `../isp-backend/.ai/report.md` (phase 3: client limit text and events; phase 4: backend only; phase 5: plan editor with slabs, plan list columns, discount and accept-price dialogs). Frontend branch for phase 5: `feat/subscription-platform-ui`; phase 6 (customer Subscription page, limit banner and dialog, raw controls): `feat/subscription-customer-ui`.
 
 ---
 

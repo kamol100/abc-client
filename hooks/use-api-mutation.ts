@@ -2,6 +2,7 @@
 
 import { useFetch } from "@/app/actions";
 import { apiErrorText, subscriptionDenialCode } from "@/lib/helper/helper";
+import { reportClientLimit } from "@/lib/subscription/client-limit";
 import { sanitizeServerActionPayload } from "@/lib/helper/server-action-payload";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -68,7 +69,8 @@ export default function useApiMutation<
       onSuccess?.(data);
     },
     onError: (error) => {
-      if (!ignoreError?.(error)) {
+      // A client refused at the client limit opens the limit dialog instead of a toast.
+      if (!ignoreError?.(error) && !reportClientLimit(error)) {
         toast.error(apiErrorText(error, t, defaultErrorMessage));
       }
       onError?.(error);

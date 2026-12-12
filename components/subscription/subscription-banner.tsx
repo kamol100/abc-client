@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 
 const DISMISS_STORAGE_KEY = "subscription-banner-dismissed";
 
-type AlertKind = "grace" | "expired";
+type AlertKind = "grace" | "expired" | "limit";
 
 interface BannerCopy {
   kind: AlertKind;
@@ -63,6 +63,22 @@ function writeDismissal(companyId: string, kind: AlertKind, day: string): void {
   window.localStorage.setItem(DISMISS_STORAGE_KEY, JSON.stringify(next));
 }
 
+/**
+ * Near the client limit with the automatic move off: new clients will be refused at the limit.
+ * With the move on, the subscriber moves up by itself and the bell has told it.
+ */
+function limitCopy(subscription: SubscriptionSummary): BannerCopy | null {
+  const percent = subscription.warned_percent ?? 0;
+  const limit = subscription.slab?.max_clients ?? null;
+  if (percent < 80 || limit === null || subscription.auto_next_slab !== false) return null;
+
+  return {
+    kind: "limit",
+    key: "subscription.banner.limit",
+    values: { percent, limit: limit.toLocaleString() },
+  };
+}
+
 function bannerCopy(subscription: SubscriptionSummary): BannerCopy | null {
   const amount = formatMoney(Math.max(0, subscription.due_amount ?? 0));
 
@@ -74,7 +90,7 @@ function bannerCopy(subscription: SubscriptionSummary): BannerCopy | null {
     };
   }
 
-  if (subscription.state !== "grace") return null;
+  if (subscription.state !== "grace") return limitCopy(subscription);
 
   const days = Math.max(0, Math.trunc(subscription.days_remaining ?? 0));
   const key =

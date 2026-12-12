@@ -2,11 +2,12 @@
 
 import { format, isValid, parse } from "date-fns";
 import { useEffect, useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import InputField from "@/components/form/input-field";
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import { CompanySubscriptionRow } from "@/components/subscription/company-subscription-type";
-import { Input } from "@/components/ui/input";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 
@@ -28,7 +29,10 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
-const wholeTaka = (raw: string) => Math.max(0, Math.floor(Number(raw)) || 0);
+const wholeTaka = (raw: unknown) => Math.max(0, Math.floor(Number(raw)) || 0);
+
+/** The amounts as typed: each line, then the discount. */
+type AmountsForm = { amounts: Array<number | string>; discount: number | string };
 
 /** "2026-12" → "December 2026". */
 const monthName = (month: string) => {
@@ -43,8 +47,11 @@ const monthName = (month: string) => {
 export default function SubscriptionInvoiceDialog({ row, open, onOpenChange }: Props) {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<Period>("full");
-  const [amounts, setAmounts] = useState<number[]>([]);
-  const [discount, setDiscount] = useState(0);
+  const form = useForm<AmountsForm>({ defaultValues: { amounts: [], discount: 0 } });
+  const typedAmounts = useWatch({ control: form.control, name: "amounts" });
+  const typedDiscount = useWatch({ control: form.control, name: "discount" });
+  const amounts = (typedAmounts ?? []).map(wholeTaka);
+  const discount = wholeTaka(typedDiscount);
 
   const { data, isLoading } = useApiQuery<ApiResponse<InvoiceDraft>>({
     queryKey: ["company-subscriptions", "invoice-preview", row.id],
@@ -58,9 +65,8 @@ export default function SubscriptionInvoiceDialog({ row, open, onOpenChange }: P
   // A new draft (dialog opened, or the period changed) starts from the amounts it proposes.
   useEffect(() => {
     if (!draft) return;
-    setAmounts(draft.lines.map((line) => line.amount));
-    setDiscount(0);
-  }, [draft]);
+    form.reset({ amounts: draft.lines.map((line) => line.amount), discount: 0 });
+  }, [draft, form]);
 
   const generate = useApiMutation<unknown, { period: Period; amounts: number[]; discount: number }>({
     url: `/company-subscriptions/${row.id}/invoice`,
@@ -99,93 +105,75 @@ export default function SubscriptionInvoiceDialog({ row, open, onOpenChange }: P
         </>
       )}
     >
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <p className="text-sm font-medium">{t("subscription.invoice.period")}</p>
-          <div className="flex flex-wrap gap-2">
-            {(["full", "rest"] as const).map((value) => (
-              <MyButton
-                key={value}
-                type="button"
-                icon={false}
-                size="sm"
-                variant={period === value ? "default" : "outline"}
-                title={`subscription.invoice.period_${value}`}
-                disabled={generate.isPending}
-                onClick={() => setPeriod(value)}
-              />
-            ))}
-          </div>
-          {/* One line in both states, so the lines below do not move when the period changes. */}
-          <p className="min-h-5 text-xs text-muted-foreground">
-            {draft
-              ? draft.period === "rest"
-                ? t("subscription.invoice.rest_hint", { days: draft.days_charged, total: draft.days_in_month, month: monthName(draft.month) })
-                : t("subscription.invoice.full_hint", { month: monthName(draft.month) })
-              : ""}
-          </p>
-        </div>
-
-        {/* Height of a typical draft while it loads, so the dialog does not jump. */}
-        <div className="min-h-32 space-y-2">
-          {!ready ? (
-            <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-          ) : draft.already_invoiced ? (
-            <p className="text-sm text-destructive" role="alert">
-              {t("subscription.invoice.errors.exists")}
-            </p>
-          ) : (
-            <>
-              {draft.lines.map((line, index) => (
-                <div key={line.description} className="flex items-center justify-between gap-3">
-                  <label htmlFor={`invoice-line-${row.id}-${index}`} className="min-w-0 text-sm">
-                    {line.description}
-                  </label>
-                  <Input
-                    id={`invoice-line-${row.id}-${index}`}
-                    type="number"
-                    min={0}
-                    inputMode="numeric"
-                    className="h-9 w-32 shrink-0 text-right"
-                    value={String(amounts[index] ?? 0)}
-                    disabled={generate.isPending}
-                    onChange={(event) =>
-                      setAmounts((current) => current.map((amount, i) => (i === index ? wholeTaka(event.target.value) : amount)))
-                    }
-                  />
-                </div>
-              ))}
-              <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
-                <label htmlFor={`invoice-discount-${row.id}`} className="text-sm">
-                  {t("subscription.invoice.discount")}
-                </label>
-                <Input
-                  id={`invoice-discount-${row.id}`}
-                  type="number"
-                  min={0}
-                  inputMode="numeric"
-                  className="h-9 w-32 shrink-0 text-right"
-                  value={String(discount)}
+      <FormProvider {...form}>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <p className="text-sm font-medium">{t("subscription.invoice.period")}</p>
+            <div className="flex flex-wrap gap-2">
+              {(["full", "rest"] as const).map((value) => (
+                <MyButton
+                  key={value}
+                  type="button"
+                  icon={false}
+                  size="sm"
+                  variant={period === value ? "default" : "outline"}
+                  title={`subscription.invoice.period_${value}`}
                   disabled={generate.isPending}
-                  onChange={(event) => setDiscount(wholeTaka(event.target.value))}
+                  onClick={() => setPeriod(value)}
                 />
-              </div>
-              <div className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2">
-                <span className="text-sm font-medium">{t("subscription.invoice.payable")}</span>
-                <span className="text-base font-semibold tabular-nums">৳{Math.max(0, payable)}</span>
-              </div>
-              {/* Reserved line: a message here must not push the buttons. */}
-              <p className="min-h-5 text-xs text-destructive" role="alert">
-                {discount > total
-                  ? t("subscription.invoice.errors.discount")
-                  : payable === 0
-                    ? t("subscription.invoice.nothing_to_pay")
-                    : ""}
+              ))}
+            </div>
+            {/* One line in both states, so the lines below do not move when the period changes. */}
+            <p className="min-h-5 text-xs text-muted-foreground">
+              {draft
+                ? draft.period === "rest"
+                  ? t("subscription.invoice.rest_hint", { days: draft.days_charged, total: draft.days_in_month, month: monthName(draft.month) })
+                  : t("subscription.invoice.full_hint", { month: monthName(draft.month) })
+                : ""}
+            </p>
+          </div>
+
+          {/* Height of a typical draft while it loads, so the dialog does not jump. */}
+          <div className="min-h-32 space-y-2">
+            {!ready ? (
+              <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+            ) : draft.already_invoiced ? (
+              <p className="text-sm text-destructive" role="alert">
+                {t("subscription.invoice.errors.exists")}
               </p>
-            </>
-          )}
+            ) : (
+              <>
+                {draft.lines.map((line, index) => (
+                  <div key={line.description} className="flex items-center justify-between gap-3">
+                    <label htmlFor={`amounts.${index}`} className="min-w-0 text-sm">
+                      {line.description}
+                    </label>
+                    <InputField name={`amounts.${index}`} type="number" className="w-32 shrink-0" disabled={generate.isPending} />
+                  </div>
+                ))}
+                <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
+                  <label htmlFor="discount" className="text-sm">
+                    {t("subscription.invoice.discount")}
+                  </label>
+                  <InputField name="discount" type="number" className="w-32 shrink-0" disabled={generate.isPending} />
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2">
+                  <span className="text-sm font-medium">{t("subscription.invoice.payable")}</span>
+                  <span className="text-base font-semibold tabular-nums">৳{Math.max(0, payable)}</span>
+                </div>
+                {/* Reserved line: a message here must not push the buttons. */}
+                <p className="min-h-5 text-xs text-destructive" role="alert">
+                  {discount > total
+                    ? t("subscription.invoice.errors.discount")
+                    : payable === 0
+                      ? t("subscription.invoice.nothing_to_pay")
+                      : ""}
+                </p>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      </FormProvider>
     </MyDialog>
   );
 }

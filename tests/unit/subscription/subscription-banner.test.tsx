@@ -217,4 +217,35 @@ describe("SubscriptionBanner", () => {
     rerender(<SubscriptionBanner />);
     expect(await screen.findByRole("status")).toHaveTextContent("subscription.banner.expired");
   });
+  // স্বয়ংক্রিয় পরের ধাপ বন্ধ আর ক্লায়েন্ট সীমার ৮০% পার হলে সীমার সতর্কতা দেখায় কিনা যাচাই করি।
+  it("Subscription banner: warns near the client limit when the automatic move is off", async () => {
+    subscriptionState.current = summary({
+      warned_percent: 80,
+      auto_next_slab: false,
+      slab: { position: 1, max_clients: 500 },
+    });
+
+    render(<SubscriptionBanner />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent("subscription.banner.limit|percent=80,limit=500");
+  });
+
+  // স্বয়ংক্রিয় পরের ধাপ চালু থাকলে বা সীমা না থাকলে সীমার সতর্কতা দেখায় না কিনা যাচাই করি।
+  it("Subscription banner: stays hidden near the limit when the automatic move is on or there is no limit", () => {
+    subscriptionState.current = summary({
+      warned_percent: 95,
+      auto_next_slab: true,
+      slab: { position: 1, max_clients: 500 },
+    });
+    const { container, rerender } = render(<SubscriptionBanner />);
+    expect(container).toBeEmptyDOMElement();
+
+    subscriptionState.current = summary({
+      warned_percent: 95,
+      auto_next_slab: false,
+      slab: { position: 1, max_clients: null },
+    });
+    rerender(<SubscriptionBanner />);
+    expect(container).toBeEmptyDOMElement();
+  });
 });

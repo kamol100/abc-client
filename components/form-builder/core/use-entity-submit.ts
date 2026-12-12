@@ -8,6 +8,7 @@ import { buildPayload, toFormData } from "@/components/form-builder/core/payload
 import { entityIdOf, saveRequestOf } from "@/components/form-builder/core/request";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { apiErrorText, serverFieldErrors } from "@/lib/helper/helper";
+import { reportClientLimit } from "@/lib/subscription/client-limit";
 
 type EntitySubmitOptions = {
     form: UseFormReturn<FieldValues>;
@@ -242,7 +243,7 @@ export function useEntitySubmit({
             if (successMessage) toast.success(t(successMessage));
             handleSaved(response as Record<string, unknown> | undefined);
         } catch (error) {
-            if (!ignoreSubmitError?.(error)) toast.error(apiErrorText(error, t));
+            if (!ignoreSubmitError?.(error) && !reportClientLimit(error)) toast.error(apiErrorText(error, t));
             handleSaveFailed(error);
         } finally {
             setCustomSaving(false);

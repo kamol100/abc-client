@@ -15,6 +15,7 @@ import { ThemeAccountSync } from "@/components/themes/theme-account-sync";
 import ClientViewOverlayHost from "@/components/clients/view-mode/client-view-overlay-host";
 import { BrowserCloseLogout } from "@/components/login/browser-close-logout";
 import { DemoBanner } from "@/components/demo/demo-banner";
+import ClientLimitDialog from "@/components/subscription/client-limit-dialog";
 
 export default async function DashboardLayout({ children }: PropsWithChildren) {
   const res = await useFetch({ url: "/user-settings" });
@@ -39,6 +40,8 @@ export default async function DashboardLayout({ children }: PropsWithChildren) {
                   <Suspense fallback={null}>
                     <ClientViewOverlayHost />
                   </Suspense>
+                  {/* Opened by any request refused at the subscription's client limit. */}
+                  <ClientLimitDialog />
                 </TooltipProvider>
               </PageContainer>
             </SupportRuntime>

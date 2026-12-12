@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
+import DatePicker from "@/components/form/DatePicker";
 import InputField from "@/components/form/input-field";
 import RadioField from "@/components/form/radio-field";
 import TextareaField from "@/components/form/textarea-field";
@@ -14,7 +15,7 @@ import { Form } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
-import { formatMoney, parseApiError, toNumber } from "@/lib/helper/helper";
+import { formatMoney, parseApiError, toApiDateString, toNumber } from "@/lib/helper/helper";
 import {
     InvoiceDetail,
     InvoiceDetailSchema,
@@ -40,12 +41,9 @@ type InvoicePayDialogProps = {
     onOpenChange: (open: boolean) => void;
 };
 
-const toIsoDate = (value: string | Date | null | undefined): string => {
-    if (!value) return new Date().toISOString().slice(0, 10);
-    if (value instanceof Date) return value.toISOString().slice(0, 10);
-    if (typeof value === "string" && value.includes("T")) return value.slice(0, 10);
-    return value;
-};
+/** Y-m-d in local time (a Date's ISO string is UTC, a day early before 06:00 in Dhaka). Today when empty. */
+const toIsoDate = (value: string | Date | null | undefined): string =>
+    toApiDateString(value ?? new Date()) ?? toApiDateString(new Date()) ?? "";
 
 const InvoicePayDialog: FC<InvoicePayDialogProps> = ({
     invoiceId,
@@ -57,7 +55,7 @@ const InvoicePayDialog: FC<InvoicePayDialogProps> = ({
         resolver: zodResolver(InvoicePaySchema),
         defaultValues: {
             fund_id: 0,
-            payment_date: new Date().toISOString().slice(0, 10),
+            payment_date: toIsoDate(null),
             status: "paid",
             partial_amount: 0,
             transaction_id: "",
@@ -230,9 +228,9 @@ const InvoicePayDialog: FC<InvoicePayDialogProps> = ({
                                 placeholder="invoice.pay.fund.placeholder"
                                 api="/dropdown-funds"
                             />
-                            <InputField
+                            <DatePicker
                                 name="payment_date"
-                                type="date"
+                                mode="single"
                                 label={{
                                     labelText: "invoice.pay.payment_date.label",
                                     mandatory: true,

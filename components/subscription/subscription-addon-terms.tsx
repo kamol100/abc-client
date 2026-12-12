@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import InputField from "@/components/form/input-field";
 import MyButton from "@/components/my-button";
-import { Input } from "@/components/ui/input";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 
@@ -28,6 +29,13 @@ const EMPTY: Terms = { price: null, discount_percent: null, discount_months: nul
 const LIMITS: Record<TermKey, number> = { price: 10_000_000, discount_percent: 100, discount_months: 120, trial_days: 365 };
 
 const sameTerms = (a: Terms, b: Terms) => TERM_KEYS.every((key) => a[key] === b[key]);
+
+/** A box as typed: empty is "as the add-on offers it", otherwise a whole number within the term's limit. */
+const termValue = (key: TermKey, raw: unknown): number | null =>
+  raw === "" || raw === null || raw === undefined ? null : Math.min(LIMITS[key], Math.max(0, Math.floor(Number(raw)) || 0));
+
+/** The typed boxes, by feature id then term. */
+type TermsForm = { terms: Record<string, Partial<Record<TermKey, number | string | null>>> };
 
 type Props = {
   subscriptionId: string;
@@ -63,8 +71,16 @@ export default function SubscriptionAddonTerms({ subscriptionId, enabled, featur
     }
     return byFeature;
   }, [data]);
-  const [draft, setDraft] = useState<Record<string, Terms>>({});
-  useEffect(() => setDraft(saved), [saved]);
+  const form = useForm<TermsForm>({ defaultValues: { terms: {} } });
+  useEffect(() => form.reset({ terms: saved }), [form, saved]);
+  const typed = useWatch({ control: form.control, name: "terms" });
+  const draft = useMemo(() => {
+    const byFeature: Record<string, Terms> = {};
+    for (const [featureId, boxes] of Object.entries(typed ?? {})) {
+      byFeature[featureId] = Object.fromEntries(TERM_KEYS.map((key) => [key, termValue(key, boxes?.[key])])) as Terms;
+    }
+    return byFeature;
+  }, [typed]);
 
   const offers = useMemo(
     () => Object.fromEntries((data?.data?.offers ?? []).map((offer) => [offer.id, offer])),
@@ -80,77 +96,72 @@ export default function SubscriptionAddonTerms({ subscriptionId, enabled, featur
 
   const changed = features.filter((feature) => !sameTerms(draft[feature.id] ?? EMPTY, saved[feature.id] ?? EMPTY));
 
-  const setTerm = (featureId: string, key: TermKey, raw: string) => {
-    const value = raw === "" ? null : Math.min(LIMITS[key], Math.max(0, Math.floor(Number(raw)) || 0));
-    setDraft((current) => ({ ...current, [featureId]: { ...(current[featureId] ?? EMPTY), [key]: value } }));
-  };
-
   return (
-    <section className="space-y-2">
-      <h3 className="text-sm font-medium text-muted-foreground">{t("subscription.addon_terms.title")}</h3>
-      <p className="text-xs text-muted-foreground">{t("subscription.addon_terms.description")}</p>
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-      ) : (
-        <div className="overflow-x-auto rounded-md border border-border">
-          <table className="w-full min-w-[36rem] text-sm">
-            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 font-medium">{t("subscription.features")}</th>
-                {TERM_KEYS.map((key) => (
-                  <th key={key} className="px-2 py-2 font-medium">
-                    {t(`subscription.addon_terms.${key}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {features.map((feature) => (
-                <tr key={feature.id} className="border-t border-border">
-                  <td className="px-3 py-2">
-                    {feature.name}
-                    {!offers[feature.id] && (
-                      <span className="block text-xs text-muted-foreground">{t("subscription.addon_terms.not_offered")}</span>
-                    )}
-                  </td>
+    <FormProvider {...form}>
+      <section className="space-y-2">
+        <h3 className="text-sm font-medium text-muted-foreground">{t("subscription.addon_terms.title")}</h3>
+        <p className="text-xs text-muted-foreground">{t("subscription.addon_terms.description")}</p>
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        ) : (
+          <div className="overflow-x-auto rounded-md border border-border">
+            <table className="w-full min-w-[36rem] text-sm">
+              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2 font-medium">{t("subscription.features")}</th>
                   {TERM_KEYS.map((key) => (
-                    <td key={key} className="px-2 py-1.5">
-                      <Input
-                        type="number"
-                        min={0}
-                        max={LIMITS[key]}
-                        inputMode="numeric"
-                        className="h-9 w-24"
-                        aria-label={`${feature.name}: ${t(`subscription.addon_terms.${key}`)}`}
-                        // What applies when the box is empty: the add-on's own value.
-                        placeholder={String(offers[feature.id]?.[key] ?? 0)}
-                        value={draft[feature.id]?.[key] ?? ""}
-                        disabled={save.isPending}
-                        onChange={(event) => setTerm(feature.id, key, event.target.value)}
-                      />
-                    </td>
+                    <th key={key} className="px-2 py-2 font-medium">
+                      {t(`subscription.addon_terms.${key}`)}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {features.map((feature) => (
+                  <tr key={feature.id} className="border-t border-border">
+                    <td className="px-3 py-2">
+                      {feature.name}
+                      {!offers[feature.id] && (
+                        <span className="block text-xs text-muted-foreground">{t("subscription.addon_terms.not_offered")}</span>
+                      )}
+                    </td>
+                    {TERM_KEYS.map((key) => (
+                      <td key={key} className="px-2 py-1.5">
+                        <label className="sr-only" htmlFor={`terms.${feature.id}.${key}`}>
+                          {`${feature.name}: ${t(`subscription.addon_terms.${key}`)}`}
+                        </label>
+                        <InputField
+                          name={`terms.${feature.id}.${key}`}
+                          type="number"
+                          className="w-24"
+                          // What applies when the box is empty: the add-on's own value.
+                          placeholder={String(offers[feature.id]?.[key] ?? 0)}
+                          disabled={save.isPending}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="flex justify-end">
+          <MyButton
+            action="save"
+            variant="default"
+            size="sm"
+            title="common.save"
+            disabled={changed.length === 0 || save.isPending}
+            loading={save.isPending}
+            onClick={() =>
+              save.mutate({
+                terms: changed.map((feature) => ({ feature_id: feature.id, ...(draft[feature.id] ?? EMPTY) })),
+              })
+            }
+          />
         </div>
-      )}
-      <div className="flex justify-end">
-        <MyButton
-          action="save"
-          variant="default"
-          size="sm"
-          title="common.save"
-          disabled={changed.length === 0 || save.isPending}
-          loading={save.isPending}
-          onClick={() =>
-            save.mutate({
-              terms: changed.map((feature) => ({ feature_id: feature.id, ...(draft[feature.id] ?? EMPTY) })),
-            })
-          }
-        />
-      </div>
-    </section>
+      </section>
+    </FormProvider>
   );
 }

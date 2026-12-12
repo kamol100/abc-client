@@ -84,6 +84,11 @@ export interface SubscriptionSummary {
   today: string;
   read_only_features: string[];
   disabled_features: string[];
+  billing_period?: "month" | "year";
+  slab?: { position: number; max_clients: number | null } | null;
+  auto_next_slab?: boolean;
+  /** The highest client-limit warning reached on this slab: 0, 80 or 95. */
+  warned_percent?: number;
 }
 
 /** A client pinned in the client view search, with what the search list shows. */

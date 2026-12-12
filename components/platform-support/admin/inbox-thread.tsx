@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { format, isValid, parseISO } from "date-fns";
 import { useTranslation } from "react-i18next";
+import { SelectBox } from "@/components/controls/select-box";
 import { InboxAssigneeSelect } from "@/components/platform-support/admin/inbox-assignees";
 import {
     parsePlatformThread,
@@ -455,16 +456,17 @@ export default function InboxThread({ threadId }: { threadId: string }) {
                             {controls.transition && (
                                 <>
                                     <label className="sr-only" htmlFor="platform-inbox-status">{t("platform_support.filters.status")}</label>
-                                    <select
-                                        id="platform-inbox-status"
-                                        className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                                        value={statusChoice}
-                                        onChange={(event) => setStatusChoice(event.target.value)}
-                                    >
-                                        {supportManageStatuses(thread.kind).map((status) => (
-                                            <option key={status} value={status}>{t(`platform_support.statuses.${status}`)}</option>
-                                        ))}
-                                    </select>
+                                    <div className="min-w-40">
+                                        <SelectBox
+                                            id="platform-inbox-status"
+                                            value={statusChoice}
+                                            onChange={(next) => setStatusChoice(next === null || Array.isArray(next) ? "" : String(next))}
+                                            options={supportManageStatuses(thread.kind).map((status) => ({ label: `platform_support.statuses.${status}`, value: status }))}
+                                            isClearable={false}
+                                            isSearchable={false}
+                                            placeholder="platform_support.filters.status"
+                                        />
+                                    </div>
                                     <MyButton
                                         type="button"
                                         variant="outline"
