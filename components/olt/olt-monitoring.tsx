@@ -236,7 +236,7 @@ export default function OltMonitoring({ deviceId }: Props) {
                     <div className="flex flex-wrap items-center gap-2.5">
                         <h1 className="text-lg font-semibold">{t("olt.monitoring.heading", { name: device.name })}</h1>
                         <MonitorStateBadge state={device.monitor_state} />
-                        <NotAnsweringBadge state={device.monitor_state} failures={device.consecutive_failures} threshold={device.fail_threshold} />
+                        <NotAnsweringBadge state={device.monitor_state} failures={device.consecutive_failures} threshold={device.fail_threshold} via={device.monitor_via} />
                     </div>
                     <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                         {live && (

@@ -1,3 +1,65 @@
+## OLT health check page + "OLT on but shown down" fixes — 2026-12-12
+
+Branch `feat/olt-health` in three worktrees: `isp-backend.worktrees/olt-health` (from main), `shadcn-client.worktrees/olt-health` (from master), `isptik-mobile.worktrees/olt-health` (from main). Committed and merged locally into backend main, frontend master and mobile main on 2026-12-12; not pushed.
+
+**Decisions (user)**: new page, old OLT view kept as is; history table for trends and high-value alerts; PON capacity GPON 128 / EPON 64 with a per-OLT override; mobile in the same round; simulator first, real hardware later.
+
+**Backend**
+- `systemHealth()` on the OLT driver contract: sysUpTime for every vendor, plus CPU / memory / chassis temperature columns from `config('monitoring.olt.health.oids')`. Huawei (hwMusaBoardTable) and BDCOM (CPU, memory used/free) are filled in; VSOL has none yet. **None of these addresses has been checked on a real OLT.** A missing column reads as "not reported", and a failed read never fails the poll.
+- `olt_health_samples`: one row per successful poll (CPU, memory, chassis temperature, hottest optic, uptime, ONU counts by status). Pruned after 90 days (`model:prune`, 03:50). Also new: `device.pon_port_capacity`, editable in the device form.
+- `GET /olts/{device}/health?range=24h|7d|30d` (`olts.health`, an alias of `olts.show`, so production needs no `update:permission`). It returns the gauges with levels, ONU counts (power off = dying gasp, wire down = LOS), PON ports with capacity and source, and a trend averaged to at most 144 points. The SNMP endpoint is included only for users with `olts.access-settings`.
+- Alert `olt_health_high` (bell and push, category network): sent when CPU (≥ 80), memory (≥ 85) or chassis temperature (≥ 60 °C) enters high. It re-arms only after the value falls 5 below the limit.
+- Simulator and demo OLTs report health values that drift over time. State `health: false` turns them off.
+
+**Web**: `/olts/view/[id]/health`, built with hand-drawn SVG (no chart library):
+- 3 gauges and an info strip (hottest optic, uptime, SNMP endpoint)
+- ONU status donut and rows
+- PON capacity bars, with a summary strip
+- Trend chart: CPU, RAM, temperature or ONUs online, over 24 h, 7 d or 30 d, with the high limit dashed
+
+Entry points: a "Health check" button on the OLT view (that page's only change), a row action on the OLT list, and the breadcrumb title. New `pon_port_capacity` field in the device form.
+
+**Mobile**: `OltHealthPage`, opened from the OLT detail page (`olts.show`), with the same sections drawn with CustomPainter. Also: en + bn ARB strings, the notification sentence, and a mock API route.
+
+**Checks run**
+- Backend: `tests/Feature/Olt/OltHealthTest.php` 16 passed. OLT, device and monitoring suites 324 passed. Full suite (parallel) **4296 passed**. Pint passes on the changed files, except `app/Models/Device.php`, which already failed with the same rules before this change.
+- Web: `scripts/ai/typecheck` passes. Full unit run: 2188 passed, 2 failed (`invoice-print-settings` and `referral-enrollment-status`, both timeouts). Both pass when run alone. Two device-form payload snapshots were updated, to add `pon_port_capacity` and the shifted fixture counter.
+- Mobile: `flutter analyze`: no new issues. `test/olt_health_test.dart` 5 passed. Full suite: 602 passed, 26 skipped (after adding `olt_health_high` to the staff push list, which push_test requires).
+- Backend demo tests (`DemoTenantResetTest`, `DemoSeederTest`) after the DemoDevices wipe change: 36 passed.
+
+**Not checked**
+- **Browser and phone.** Both migrations have run on the local `isp` database (copied into the app container and run with `--path`, so the main checkout's two pending referral migrations were left alone). The Docker app still serves the main backend checkout, so the new code is not live locally until this branch is merged or the app points at the worktree.
+- The new reachability rules on real equipment: they will act on the next ping or poll after deploy.
+- Real OLT CPU, memory and temperature columns.
+- Demo trends start empty after a reset and fill as `demo:tick` polls.
+
+**Deploy**: `php artisan migrate` (2 migrations), then `php artisan queue:restart`. No `update:permission`. Stuck-down OLTs recover on their own: the next poll marks those that answer SNMP up, and the next failed ping marks those with online customers "Not reachable".
+
+### Investigation: OLT on, but the app shows it down
+
+Verified in code and on the Genfive copy (company 7, read-only SQL).
+1. **A working SNMP poll never counts as "alive".** The state comes from ICMP ping only (`DeviceMonitorService::applyCheck`).
+2. **Once down, the OLT is never polled again.** `PollOlts::dueOlts` skips `monitor_state = down`, so only a ping reply can bring it back. If ICMP is blocked or rate-limited, it stays down for good.
+3. **Down is kept after checks stop**: monitoring turned off, interval 0, or IP cleared. Nothing resets it.
+4. **An IP change does not reset the state.** `OltDeviceObserver` resets only the access fields.
+5. Likely, not proven: the ping is short. 3 probes, `-W 1`, about a 1.4 s window.
+
+Evidence on the copy:
+- **Notunbajar_BDcom** (1000026): ping OK at 23:30, SNMP poll OK at 23:34:51, then 3,434 failed pings in a row (0 of 3 replies each). It has shown down since 27 Nov. Its customer used data every day after that (17.2 GB on 28 Nov).
+- **Somrat_kobirhat_4port** (1000017): down since 20 Nov, and the manual SNMP poll on 3 Dec timed out. Its customer was online from 2 Dec. The server cannot reach the OLT's management address, but the OLT is passing traffic.
+
+**Fixes built (user decision: a, b, c, d and e)**
+- (a) **One reachability decision.** Once pings fail as often as the company's fail threshold, `DeviceReachability` checks other evidence before calling a device down. An OLT whose latest poll succeeded within max(10 min, 2 x poll interval + 1) stays **up (via snmp)**. A successful poll also marks a monitored OLT up at once (`DeviceMonitorService::snmpAnswered`), closes its outage and sends "OLT online". The web and app say "Ping gets no reply, but the OLT answers SNMP, so it counts as up".
+- (b) **Down OLTs are still polled.** `olts:poll` and the demo tick no longer skip them. A demo OLT in a simulated outage now fails its poll too (`OltDriverFactory`), so demo outages still happen.
+- (c) **New state "Not reachable"** (`monitor_state = unreachable`, via traffic). Ping and SNMP fail, but customers behind the device (attached to it or to a device below it, or bound to its ONUs) had a PPPoE session seen by `clients:collect-usage` in the last 15 minutes. No outage and no "OLT offline" alert, and an open outage is closed. Amber badge with "The server cannot reach it, but its customers are online"; the NOC line shows the count. Works for any device with customers, not only OLTs.
+- (d) **Reset.** When the Device IP changes or monitoring is turned off, the state goes back to unknown, the failure count to 0, and an open outage closes (`DeviceMonitorObserver`).
+- (e) **Longer ping.** 5 probes, each waiting up to 2 s (`monitoring.ping_count`, `ping_wait_seconds`). The manual Ping button sends 5 too.
+- New column `device.monitor_via` (ping / snmp / traffic). `monitor_state` widened to 16 characters. API: `monitor_via` on the OLT list and detail, the device monitoring page and the ping reply; `counts.unreachable` on `/monitoring/summary`.
+
+Local-copy caveat: TIMESTAMP columns (for example `last_poll_at`) read 6 h earlier than DATETIME columns (`last_poll_ok_at`, `device_checks.checked_at`). This comes from the dump's time zone conversion, not from the app.
+
+---
+
 ## Reseller edit would not save — 2026-12-11
 
 Branch `fix/reseller-edit-password`, commit `fad5641`, merged locally into master (`e494e79`). Not pushed. Backend unchanged.
@@ -125,6 +187,7 @@ Branch `feat/reseller-subscription` (from master), uncommitted. Backend: same br
 **Not checked in a browser**: the platform screens and the company's reseller permission page (see the backend report).
 
 ---
+
 ## Referral seller types: tenant staff + reseller staff — 2026-12-12
 
 Branch `feat/referral-staff-sellers` in worktrees `isp-backend.worktrees/referral-staff-sellers` (from main) and `shadcn-client.worktrees/referral-staff-sellers` (from master). Uncommitted.

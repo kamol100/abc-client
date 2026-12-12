@@ -19,18 +19,37 @@ export function notAnswering(
     return { count, threshold: Number.isFinite(limit) && limit > 0 ? limit : count + 1 };
 }
 
+/**
+ * Why a device whose ping fails is not down: "snmp" = still up, the OLT answers its polls (ICMP blocked or
+ * lost); "traffic" = unreachable from the server, but customers behind it are online. Null otherwise.
+ */
+export function monitorReason(
+    state: string | null | undefined,
+    via: string | null | undefined,
+    failures: number | null | undefined
+): "snmp" | "traffic" | null {
+    if (state === "unreachable") return "traffic";
+    return state === "up" && via === "snmp" && Number(failures ?? 0) > 0 ? "snmp" : null;
+}
+
 interface Props {
     state: string | null | undefined;
     failures: number | null | undefined;
     threshold: number | null | undefined;
+    /** monitor_via: the evidence that decided the state (ping, snmp, traffic). */
+    via?: string | null;
     className?: string;
 }
 
-/** Amber "Not answering — 1 of 2 failed checks; marked Down if it continues". */
-export default function NotAnsweringBadge({ state, failures, threshold, className }: Props) {
+/**
+ * Amber "Not answering — 1 of 2 failed checks; marked Down if it continues", or, once other evidence decided,
+ * why the device is not down (monitorReason).
+ */
+export default function NotAnsweringBadge({ state, failures, threshold, via, className }: Props) {
     const { t } = useTranslation();
-    const info = notAnswering(state, failures, threshold);
-    if (!info) return null;
+    const reason = monitorReason(state, via, failures);
+    const info = reason ? null : notAnswering(state, failures, threshold);
+    if (!reason && !info) return null;
 
     return (
         <span
@@ -41,7 +60,9 @@ export default function NotAnsweringBadge({ state, failures, threshold, classNam
             )}
         >
             <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
-            {t("monitoring.not_answering", { count: info.count, threshold: info.threshold })}
+            {reason
+                ? t(`monitoring.reason.${reason}`)
+                : t("monitoring.not_answering", { count: info?.count, threshold: info?.threshold })}
         </span>
     );
 }

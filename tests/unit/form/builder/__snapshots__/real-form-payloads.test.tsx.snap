@@ -120,6 +120,7 @@ exports[`real form payloads > 'device' > Form request data: Create mode: initial
   "cli_password": null,
   "cli_protocol": null,
   "cli_username": null,
+  "pon_port_capacity": null,
   "snmp_community": null,
 }
 `;
@@ -141,7 +142,8 @@ exports[`real form payloads > 'device' > Form request data: edit: loads the reco
     "monitor_enabled": true,
     "name": "name 3",
     "network_id": 101,
-    "note": "note 19",
+    "note": "note 20",
+    "pon_port_capacity": 18,
     "snmp_community": "public",
     "status": "active",
     "total_port": "total_port 12",
@@ -172,7 +174,8 @@ exports[`real form payloads > 'device' > Form request data: edit: loads the reco
       "id": 101,
       "name": "network_id option",
     },
-    "note": "note 19",
+    "note": "note 20",
+    "pon_port_capacity": 18,
     "snmp_community": "public",
     "status": "active",
     "total_port": "total_port 12",

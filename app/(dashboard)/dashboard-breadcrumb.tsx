@@ -119,6 +119,7 @@ const DYNAMIC_ROUTE_PATTERNS: { pattern: RegExp; key: string }[] = [
   { pattern: /^\/staffs\/edit\/[^/]+$/, key: "menu.staffs.title" },
   { pattern: /^\/salaries\/edit\/[^/]+$/, key: "menu.staffs.salaries.title" },
   { pattern: /^\/olts\/view\/[^/]+$/, key: "olt.view_title" },
+  { pattern: /^\/olts\/view\/[^/]+\/health$/, key: "olt.health_title" },
   { pattern: /^\/tickets\/view\/[^/]+$/, key: "ticket.view_title" },
   { pattern: /^\/mikrotik-sync\/import\/[^/]+$/, key: "mikrotik_sync.import_title" },
 ];

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Eye, Radio } from "lucide-react";
+import { Activity, AlertTriangle, Eye, Radio } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { staleNoteText } from "@/components/onu/onu-freshness";
@@ -158,6 +158,13 @@ export function useOltColumns(): ColumnDef<OltRow>[] {
                             icon: Eye,
                             permitted: canShow,
                             href: `/olts/view/${row.original.id}`,
+                        },
+                        {
+                            key: "health",
+                            label: "olt.actions.health",
+                            icon: Activity,
+                            permitted: canShow,
+                            href: `/olts/view/${row.original.id}/health`,
                         },
                         {
                             key: "ping",

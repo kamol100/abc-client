@@ -1,7 +1,11 @@
 // API payloads of the device monitoring endpoints (contract: POST /devices/{id}/ping,
 // GET /devices/{id}/monitoring, GET /devices/{id}/checks). Times are ISO-8601 strings.
 
-export type MonitorState = "up" | "down" | "unknown";
+/** unreachable: ping and SNMP fail, but customers behind the device are online (never an outage). */
+export type MonitorState = "up" | "down" | "unknown" | "unreachable";
+
+/** The evidence that decided monitor_state: an answered ping, an OLT poll, or customer traffic. */
+export type MonitorVia = "ping" | "snmp" | "traffic";
 
 export type MonitoringPeriod = "24h" | "7d" | "30d";
 
@@ -39,6 +43,7 @@ export interface DeviceMonitoring {
         category: string;
         monitor_enabled: boolean;
         monitor_state: MonitorState;
+        monitor_via?: MonitorVia | null;
         state_changed_at: string | null;
         /** Failed checks in a row; > 0 while still "up" = not answering yet. */
         consecutive_failures?: number | null;

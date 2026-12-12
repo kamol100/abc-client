@@ -4448,6 +4448,14 @@
             "device_type": "Filter by device type",
             "status": "Filter by status"
         },
+        "pon_port_capacity": {
+            "label": "ONUs per PON port",
+            "tooltip": "Used by the OLT health page to show how full each PON port is. Leave empty for the default: 128 for GPON, 64 for EPON.",
+            "placeholder": "Default (GPON 128, EPON 64)",
+            "errors": {
+                "range": "Enter a whole number from 1 to 1024"
+            }
+        },
         "monitor_enabled": {
             "label": "Monitor automatically",
             "tooltip": "Check this device on a schedule. Needs a Device IP, and automatic checks must be on under Settings → Monitoring."
@@ -8353,6 +8361,94 @@
         "title_plural": "OLTs",
         "view_title": "OLT Details",
         "monitoring_title": "OLT Monitoring",
+        "health_title": "OLT Health Check",
+        "health": {
+            "level": {
+                "optimal": "Optimal",
+                "normal": "Normal",
+                "high": "High"
+            },
+            "not_reported": "Not reported",
+            "back": "Back to the OLT",
+            "heading": "{{name}} health check",
+            "reading_at": "Last reading {{time}}",
+            "reading_stale": "Last reading {{time}}: no successful poll since",
+            "no_reading": "No reading yet. Readings are saved after each successful poll.",
+            "telemetry_live": "Live telemetry",
+            "telemetry_paused": "Telemetry paused",
+            "system": {
+                "title": "System health & hardware telemetry",
+                "cpu": "CPU",
+                "memory": "RAM",
+                "memory_caption": "System memory",
+                "chassis": "Chassis",
+                "chassis_caption": "Thermal sensor",
+                "optic": "Optical transceiver",
+                "optic_value": "{{value}} (hottest port)",
+                "optic_hint": "The hottest PON port transceiver the OLT reports.",
+                "uptime": "OLT uptime",
+                "uptime_hint": "Time since the OLT last restarted, as of the last reading.",
+                "snmp": "SNMP endpoint",
+                "snmp_hidden": "Shown to users who manage OLT access",
+                "snmp_none": "OLT access is not set up"
+            },
+            "onus": {
+                "title": "ONU status",
+                "unit": "ONUs online",
+                "of_total": "of {{total}} total",
+                "as_of": "Counts as of {{time}}",
+                "donut_aria": "{{pct}}% of ONUs online",
+                "online_word": "online",
+                "online": "Online",
+                "power_off": "Power off",
+                "wire_down": "Wire down",
+                "offline": "Offline",
+                "online_hint": "ONUs connected now.",
+                "power_off_hint": "Dying gasp: the ONU lost power, usually a power cut at the customer.",
+                "wire_down_hint": "LOS: the ONU lost the fibre signal, usually a cut or bent cable.",
+                "offline_hint": "Offline, or the status is unknown.",
+                "count_one": "{{count}} ONU",
+                "count_other": "{{count}} ONUs"
+            },
+            "pon": {
+                "title": "PON port capacity & ONU distribution",
+                "subtitle_one": "Registered and online ONUs against the capacity of {{count}} PON port",
+                "subtitle_other": "Registered and online ONUs against the capacity of {{count}} PON ports",
+                "empty": "No PON ports read yet. Poll the OLT to load them.",
+                "bar_title": "{{name}}: {{registered}} registered, {{online}} online, capacity {{capacity}} ({{pct}}%)",
+                "legend_capacity": "Capacity",
+                "legend_registered": "Registered",
+                "legend_online": "Online",
+                "legend_down": "Port down",
+                "capacity_override_one": "Capacity set for this OLT: {{count}} ONU per port",
+                "capacity_override_other": "Capacity set for this OLT: {{count}} ONUs per port",
+                "capacity_default": "Capacity: GPON {{gpon}}, EPON {{epon}} ONUs per port. Change it in the device form.",
+                "max_capacity_per": "Max capacity ({{count}}/port)",
+                "max_capacity": "Max capacity",
+                "cap_value_one": "{{count}} ONU",
+                "cap_value_other": "{{count}} ONUs",
+                "registered": "Registered ONUs",
+                "registered_value": "{{count}} total",
+                "active": "Active online",
+                "issues": "Alarms / offline",
+                "issues_value_one": "{{count}} issue",
+                "issues_value_other": "{{count}} issues"
+            },
+            "trend": {
+                "title": "Trends",
+                "latest": "Latest: {{value}}",
+                "aria": "{{metric}} over {{range}}",
+                "metric_label": "Metric",
+                "metric": {
+                    "cpu_pct": "CPU",
+                    "memory_pct": "RAM",
+                    "chassis_temp_c": "Temperature",
+                    "onus_online": "ONUs online"
+                },
+                "empty": "No readings in this period yet. A reading is saved after each successful poll.",
+                "high_line": "High limit: {{value}}"
+            }
+        },
         "filters": {
             "search": "Search name or IP"
         },
@@ -8376,6 +8472,7 @@
             "generic": "Generic (ping only)"
         },
         "actions": {
+        "health": "Health check",
             "view": "View OLT"
         },
         "view": {
@@ -8730,9 +8827,14 @@
     },
     "monitoring": {
         "not_answering": "Not answering — {{count}} of {{threshold}} failed checks; marked Down if it continues",
+        "reason": {
+            "snmp": "Ping gets no reply, but the OLT answers SNMP, so it counts as up",
+            "traffic": "The server cannot reach it, but its customers are online"
+        },
         "state": {
             "up": "Up",
             "down": "Down",
+            "unreachable": "Not reachable",
             "unknown": "Unknown"
         },
         "live": "Live",
@@ -8905,6 +9007,7 @@
         },
         "summary_down": "{{count}} down · {{clients}} clients offline",
         "summary_states": "{{up}} up · {{unknown}} unknown",
+        "summary_unreachable": "{{count}} not reachable from the server",
         "all_up": "Everything monitored is up.",
         "filter_label": "Filter by type",
         "filter": {
@@ -9388,6 +9491,13 @@
             "olt_offline": {
                 "title": "OLT offline",
                 "message": "{{olt_name}} is offline"
+            },
+            "olt_health_high": {
+                "title": "OLT health alert",
+                "message": "{{olt_name}} needs attention",
+                "cpu_pct": "{{olt_name}} CPU is high: {{value}}%",
+                "memory_pct": "{{olt_name}} memory is high: {{value}}%",
+                "chassis_temp_c": "{{olt_name}} chassis temperature is high: {{value}} °C"
             },
             "olt_online": {
                 "title": "OLT online",
