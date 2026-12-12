@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { strongPassword, refineStrongPassword } from "@/lib/auth/password-policy";
+import { sellerTypes } from "@/components/referrals/referral-type";
 
 export const UserStatusSchema = z.coerce.number().pipe(z.union([z.literal(0), z.literal(1)]));
 
@@ -43,7 +44,7 @@ export const UserRowSchema = UserCoreSchema.extend({
     company: CompanySchema.optional(),
     domain: z.string().nullable().optional(),
     is_referral_seller: z.boolean().optional(),
-    referral_seller_type: z.enum(["tenant_manager", "independent", "reseller"]).nullable().optional(),
+    referral_seller_type: z.enum(sellerTypes).nullable().optional(),
     joined_at: z.union([z.string(), z.date()]).optional(),
 }).passthrough();
 

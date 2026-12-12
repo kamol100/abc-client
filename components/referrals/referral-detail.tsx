@@ -73,6 +73,7 @@ export function ReferralDetail({ row, endpoint, ...dialog }: { row: ReferralRow;
           <div><dt className="text-muted-foreground">{t("referral.fields.prospect_name")}</dt><dd className="break-words font-medium">{detail.prospect_name}</dd></div>
           <div><dt className="text-muted-foreground">{t("referral.fields.status")}</dt><dd>{t(`referral.status.${detail.status}`)}</dd></div>
           <div><dt className="text-muted-foreground">{t("referral.fields.commission_type")}</dt><dd><ReferralTermValue terms={detail} /></dd></div>
+          {detail.note && <div><dt className="text-muted-foreground">{t("referral.fields.note")}</dt><dd className="whitespace-pre-wrap break-words">{detail.note}</dd></div>}
           {detail.decision_note && <div><dt className="text-muted-foreground">{t("referral.fields.decision_note")}</dt><dd className="whitespace-pre-wrap break-words">{detail.decision_note}</dd></div>}
           {detail.payout && <>
             <div><dt className="text-muted-foreground">{t("referral.fields.transfer_reference")}</dt><dd className="break-words">{detail.payout.transfer_reference}</dd></div>

@@ -21,6 +21,7 @@ const demoId = z.string().trim().regex(/^\d+$/, "referral.validation.demo_id").r
 export const referralCaptureSchema = z.object({
   prospect_name: requiredText(200),
   estimated_sale_minor: optionalAmount,
+  note: optionalText(2000),
 });
 
 export const assistedReferralSchema = z.object({
@@ -28,6 +29,7 @@ export const assistedReferralSchema = z.object({
   demo_request_id: demoId,
   referral_code: code,
   estimated_sale_minor: optionalAmount,
+  note: optionalText(2000),
 }).refine((value) => Boolean(value.prospect_name || value.demo_request_id), { path: ["prospect_name"], message: required });
 
 export const sellerEnrollmentSchema = z.object({
@@ -60,12 +62,19 @@ const text = (name: string, mandatory = false): FieldConfig => ({
   placeholder: `referral.placeholders.${name}`, className: "min-h-20",
 });
 
+/** The seller's own description of the referral, saved with it. */
+const sellerNoteField: FieldConfig = {
+  type: "textarea", name: "note", rows: 3, className: "min-h-32", label: { labelText: "referral.fields.note" },
+  placeholder: "referral.placeholders.note",
+};
+
 export function captureFields(assisted: boolean, fromDemo: boolean): FieldConfig[] {
-  if (!assisted) return [text("prospect_name", true), text("estimated_sale_minor")];
+  if (!assisted) return [text("prospect_name", true), text("estimated_sale_minor"), sellerNoteField];
   return [
     text("referral_code", true),
     ...(fromDemo ? [] : [text("demo_request_id"), text("prospect_name")]),
     text("estimated_sale_minor"),
+    sellerNoteField,
   ];
 }
 

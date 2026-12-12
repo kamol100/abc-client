@@ -1,5 +1,6 @@
 {
     "common": {
+        "form_hidden_field_error": "\"{{field}}\" cannot be saved: {{message}}",
         "phone_bd_mobile_invalid": "Enter a valid mobile number, for example 01712345678",
         "phone_required": "Phone number is required",
         "optional": "Optional",
@@ -11082,7 +11083,9 @@
     "enrolled_as": {
       "tenant_manager": "Enrolled as tenant",
       "independent": "Enrolled as independent",
-      "reseller": "Enrolled as reseller"
+      "reseller": "Enrolled as reseller",
+      "tenant_staff": "Enrolled as tenant staff",
+      "reseller_staff": "Enrolled as reseller staff"
     },
     "title": "My referrals",
     "platform_title": "Referral sales",
@@ -11114,6 +11117,7 @@
     "placeholders": {
       "prospect_name": "Enter the prospect ISP name",
       "estimated_sale_minor": "Enter estimated BDT amount, e.g. 25000.00",
+      "note": "Add details about the prospect, e.g. contact person or best time to call (optional)",
       "referral_code": "Enter the seller's referral code",
       "demo_request_id": "Enter an existing demo request ID",
       "user_uuid": "Enter the seller's admin account UUID",
@@ -11138,7 +11142,9 @@
     "seller_type": {
       "tenant_manager": "Tenant manager",
       "reseller": "Reseller representative",
-      "independent": "Independent seller"
+      "independent": "Independent seller",
+      "tenant_staff": "Tenant staff",
+      "reseller_staff": "Reseller staff"
     },
     "terms": {
       "fixed": "Fixed",
@@ -11175,6 +11181,7 @@
       "rate_bps": "Commission rate (%)",
       "effective_at": "Effective date",
       "decision_note": "Decision note",
+      "note": "Description or note",
       "approved_sale_minor": "Agreed sale value (৳)",
       "method": "Transfer method",
       "transfer_reference": "Transfer reference",

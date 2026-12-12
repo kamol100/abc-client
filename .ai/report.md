@@ -125,6 +125,27 @@ Branch `feat/reseller-subscription` (from master), uncommitted. Backend: same br
 **Not checked in a browser**: the platform screens and the company's reseller permission page (see the backend report).
 
 ---
+## Referral seller types: tenant staff + reseller staff — 2026-12-12
+
+Branch `feat/referral-staff-sellers` in worktrees `isp-backend.worktrees/referral-staff-sellers` (from main) and `shadcn-client.worktrees/referral-staff-sellers` (from master). Uncommitted.
+
+**What changed**
+- Two new seller types for platform enrollment: `tenant_staff` (any account of a tenant, outside every reseller; platform company excluded) and `reseller_staff` (any account of a reseller that belongs to the user's own tenant). Origin company/reseller are recorded as for the existing types.
+- Backend: migration `2026_12_23_100000_add_staff_seller_types_to_referral_sellers` widens the `seller_type` enum (rollback refuses while staff sellers exist); request validation and `ReferralSellerService::validateEnrollment` accept the new types.
+- Web: `sellerTypes` gains both types (enroll dropdown, list column, badge); user and profile types now reuse that one list; en/bn keys `referral.seller_type.*` and `referral.enrolled_as.*`; feature README and schema.sql updated.
+
+**Checks**
+- Backend referral tests (5 files): 28 passed, including the new staff-type test. MySQL ALTER tried on a throwaway database: existing rows kept, new values accepted.
+- `tsc --noEmit` clean. Vitest full run: 2177 passed, 1 timeout under load (`invoice-print-settings`), which passes 7/7 alone.
+
+**Add referral: description or note (same branch)**
+- New nullable `referrals.note` (migration `2026_12_23_100100_add_note_to_referrals`), max 2000, trimmed, blank saved as null. Accepted on the seller's own Add referral and on the platform's assisted attribution; returned to both and shown in Referral details.
+- Web: textarea "Description or note" (en/bn) at the end of both dialogs.
+- Checks: 129 referral-related backend tests pass (new note test); referral/user unit tests 22 passed; tsc clean.
+
+**Open**
+- "Reseller representative" accepts any reseller account, the same check as "reseller staff" (resellers have no owner column). Tightening it to reseller Admin/Manager is a separate decision.
+- Needs `migrate` (2 migrations) locally and on production; browser check of the enroll dialog and the Add referral note.
 
 ## Reseller architecture tests + reseller's own Telegram — 2026-12-10
 

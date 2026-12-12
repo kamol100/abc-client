@@ -2,7 +2,7 @@ import { z } from "zod";
 import { WalletResourceRowSchema } from "@/components/wallets/wallet-type";
 import { toApiDateString } from "@/lib/helper/helper";
 import { optionalBdMobile, requiredBdMobile } from "@/lib/phone";
-import { optionalStrongPassword } from "@/lib/auth/password-policy";
+import { refineStrongPassword } from "@/lib/auth/password-policy";
 
 const UserRefSchema = z.object({
     id: z.coerce.number().optional(),
@@ -108,7 +108,8 @@ const ResellerFormBaseSchema = z
             invalid_type_error: "reseller.name.errors.required",
         }).min(2, { message: "reseller.name.errors.min" }),
         username: z.string().nullable().optional(),
-        password: optionalStrongPassword(),
+        // Set only when creating. The edit form has no password field and does not send one.
+        password: z.string().nullable().optional(),
         phone: requiredBdMobile("reseller.phone.errors.required"),
         network_id: z.coerce.number({
             invalid_type_error: "reseller.network.errors.required",
@@ -171,6 +172,8 @@ export const getResellerFormSchema = (mode: "create" | "edit" = "create") =>
                     path: ["password"],
                     message: "reseller.password.errors.required",
                 });
+            } else {
+                refineStrongPassword(data.password, ctx, ["password"]);
             }
         }
         if (data.agent_id != null && data.commission == null) {
