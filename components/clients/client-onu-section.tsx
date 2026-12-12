@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { formatDateTime, formatDbm, useMonitoringFormat } from "@/components/monitoring/monitoring-format";
 import { OnuActionsMenu } from "@/components/onu/onu-actions-cell";
-import { formatDistance, rxClass, rxLowThreshold } from "@/components/onu/onu-power";
+import { formatDistance, rxLowThreshold } from "@/components/onu/onu-power";
+import OnuRxReading from "@/components/onu/onu-rx-reading";
 import OnuStatusBadge from "@/components/onu/onu-status-badge";
 import { onuIdentity, onuLabel, type OnuSummary } from "@/components/onu/onu-type";
 import { usePermissions, useSetting } from "@/context/app-provider";
@@ -63,14 +64,13 @@ export default function ClientOnuSection({ onus, client }: Props) {
                                 {/* Readings from an old poll (status unknown) stay visible, muted. */}
                                 <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-4", onu.status_known === false && "opacity-60")}>
                                     <Fact label={t("onu.columns.rx")}>
-                                        <span
-                                            className={cn(
-                                                "tabular-nums",
-                                                onu.status_known === false ? "text-muted-foreground" : rxClass(onu.rx_power_dbm, threshold)
-                                            )}
-                                        >
-                                            {formatDbm(onu.rx_power_dbm)}
-                                        </span>
+                                        <OnuRxReading
+                                            rx={onu.rx_power_dbm}
+                                            status={onu.status}
+                                            threshold={threshold}
+                                            statusKnown={onu.status_known}
+                                            lastOnlineAt={onu.last_online_at}
+                                        />
                                     </Fact>
                                     {onu.olt_rx_power_dbm != null && (
                                         <Fact label={t("onu.columns.olt_rx")}>
