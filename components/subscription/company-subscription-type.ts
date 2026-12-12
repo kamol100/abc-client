@@ -12,6 +12,34 @@ export const CompanySubscriptionRowSchema = z.object({
   ends_at: z.string().nullable().optional(),
   canceled_at: z.string().nullable().optional(),
   subscriber: z.enum(["company", "reseller"]).optional(),
+  billing_period: z.enum(["month", "year"]).optional(),
+  /** The price it was sold at; null follows the plan's list price. */
+  locked_price: z.coerce.number().nullable().optional(),
+  /** Today's list price for its slab and period. */
+  list_price: z.coerce.number().nullable().optional(),
+  auto_next_slab: z.boolean().optional(),
+  slab: z.object({
+    position: z.coerce.number(),
+    min_clients: z.coerce.number().nullable().optional(),
+    max_clients: z.coerce.number().nullable().optional(),
+  }).nullable().optional(),
+  price: z.object({
+    period: z.enum(["month", "year"]),
+    full: z.coerce.number(),
+    discount: z.coerce.number(),
+    discount_label: z.string().nullable().optional(),
+    tax: z.coerce.number(),
+    tax_percent: z.coerce.number(),
+    total: z.coerce.number(),
+    locked: z.boolean(),
+  }).optional(),
+  discount: z.object({
+    type: z.enum(["percent", "fixed"]),
+    value: z.coerce.number(),
+    duration: z.string(),
+    starts_at: z.string(),
+    ends_at: z.string().nullable().optional(),
+  }).nullable().optional(),
   company: z.object({ id: z.string(), name: z.string() }).optional(),
   reseller: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
   addons: z.array(z.object({

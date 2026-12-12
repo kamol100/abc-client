@@ -24,24 +24,19 @@ export const SubscriptionPlanColumns: ColumnDef<SubscriptionPlanRow>[] = [
     cell: ({ row }) => <PlanAudience audience={row.original.audience} isDefault={row.original.is_default} />,
   },
   {
-    accessorKey: "price",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.price" />,
-    cell: ({ row }) => row.original.price,
+    accessorKey: "visibility",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.visibility.label" />,
+    cell: ({ row }) => <PlanVisibility plan={row.original} />,
   },
   {
-    accessorKey: "billing_interval",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.interval" />,
-    cell: ({ row }) => row.original.billing_interval,
+    accessorKey: "slabs",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.slab.title" />,
+    cell: ({ row }) => <PlanSlabSummary plan={row.original} />,
   },
   {
-    accessorKey: "min_clients",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.min_clients" />,
-    cell: ({ row }) => row.original.min_clients ?? 0,
-  },
-  {
-    accessorKey: "max_clients",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.max_clients" />,
-    cell: ({ row }) => row.original.max_clients ?? 0,
+    accessorKey: "trial_days",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.plan.trial_days" />,
+    cell: ({ row }) => row.original.trial_days ?? 0,
   },
   {
     accessorKey: "is_active",
@@ -68,6 +63,49 @@ function PlanAudience({ audience, isDefault }: { audience?: string; isDefault?: 
           {t("subscription.plan.default")}
         </MyBadge>
       ) : null}
+    </span>
+  );
+}
+
+function PlanVisibility({ plan }: { plan: SubscriptionPlanRow }) {
+  const { t } = useTranslation();
+  const isPrivate = plan.visibility === "private";
+  const count = plan.audience_subscribers?.length ?? 0;
+
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <MyBadge type={isPrivate ? "warning" : "info"} variant="soft" size="sm">
+        {t(`subscription.plan.visibility.${isPrivate ? "private" : "public"}`)}
+      </MyBadge>
+      {isPrivate ? (
+        <span className="text-xs text-muted-foreground">
+          {t("subscription.plan.visibility.audience_count", { count })}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** "3 slabs · from ৳500/mo · up to 1,000 clients" — the plan's price ladder at a glance. */
+export function PlanSlabSummary({ plan }: { plan: SubscriptionPlanRow }) {
+  const { t } = useTranslation();
+  const slabs = plan.slabs ?? [];
+
+  if (slabs.length === 0) {
+    return <span className="text-muted-foreground">—</span>;
+  }
+
+  const from = Math.min(...slabs.map((slab) => Number(slab.monthly_price) || 0));
+  const top = slabs[slabs.length - 1]?.max_clients ?? null;
+
+  return (
+    <span className="flex flex-col">
+      <span>{t("subscription.plan.slab.summary", { count: slabs.length, price: from.toLocaleString() })}</span>
+      <span className="text-xs text-muted-foreground">
+        {top === null
+          ? t("subscription.plan.slab.no_limit")
+          : t("subscription.plan.slab.up_to", { count: top.toLocaleString() })}
+      </span>
     </span>
   );
 }

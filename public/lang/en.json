@@ -9159,6 +9159,58 @@
             "invoices": "Invoices"
         },
         "status": "Status",
+        "period": {
+            "month": "month",
+            "year": "year"
+        },
+        "price": {
+            "column": "Price",
+            "discounted": "৳{{amount}} discount",
+            "older": "Today's price ৳{{amount}}",
+            "accept": "Use today's price",
+            "accept_title": "Move to today's price?",
+            "accept_detail": "{{name}} pays the price it was sold at. Its next bill will use today's list price for its plan and slab.",
+            "locked": "Price now",
+            "list": "Today's list price",
+            "accepted": "Moved to today's price"
+        },
+        "discount": {
+            "action": "Discount",
+            "title": "Discount for {{name}}",
+            "type": "Discount type",
+            "type_percent": "Percent (%)",
+            "type_fixed": "Taka off",
+            "value": "Amount",
+            "value_hint": "A percent from 1 to 100, or taka off each bill.",
+            "duration": "For how long",
+            "duration_forever": "For ever",
+            "duration_months": "For some bills",
+            "duration_until": "Until a date",
+            "months": "Number of bills",
+            "until": "Last day",
+            "reason": "Reason",
+            "price_now": "Price now",
+            "full": "Plan price",
+            "less": "Discount",
+            "tax": "Tax",
+            "total": "Pays",
+            "active": "Running",
+            "inactive": "Not running",
+            "summary_percent": "{{value}}% off",
+            "summary_fixed": "৳{{value}} off",
+            "no_end": "no end",
+            "remove": "Remove discount",
+            "removed": "Discount removed",
+            "saved": "Discount saved",
+            "give": "Give discount",
+            "update": "Save discount",
+            "errors": {
+                "value": "Enter an amount of 1 or more",
+                "percent": "A percent cannot be over 100",
+                "months": "Enter how many bills",
+                "until": "Pick the last day"
+            }
+        },
         "starts_at": "Starts",
         "ends_at": "Ends",
         "canceled_at": "Canceled",
@@ -9321,7 +9373,58 @@
             },
             "delete_confirm": "Delete this subscription plan?",
             "name_required": "Name is required",
-            "price_required": "Price is required"
+            "price_required": "Price is required",
+            "visibility": {
+                "label": "Visibility",
+                "hint": "Public plans are offered to everyone of this kind. Private plans only to the companies or resellers you pick.",
+                "public": "Public",
+                "private": "Private",
+                "audience_count": "{{count}} picked"
+            },
+            "audience_companies": "Companies that can see this plan",
+            "audience_resellers": "Resellers that can see this plan",
+            "highlights": {
+                "label": "Highlights",
+                "hint": "Up to 5 short lines shown on the plan card.",
+                "add": "Add highlight",
+                "placeholder": "e.g. Free SMS reminders"
+            },
+            "slab": {
+                "title": "Price slabs",
+                "row": "Slab {{index}}",
+                "remove": "Remove slab",
+                "add": "Add slab",
+                "max_clients": "Up to clients",
+                "max_clients_hint": "Leave the last slab empty for no limit.",
+                "no_limit": "No client limit",
+                "monthly_price": "Monthly price",
+                "yearly_price": "Yearly price",
+                "yearly_price_hint": "Leave empty to use the yearly rule.",
+                "yearly_auto": "Auto",
+                "limit_required": "Only the last slab can be without a limit",
+                "limit_rising": "Each slab must allow more clients than the one before",
+                "summary": "{{count}} slabs · from ৳{{price}}/mo",
+                "up_to": "Up to {{count}} clients"
+            },
+            "yearly_mode": {
+                "label": "Yearly price",
+                "ten_months": "10 months' price (2 months free)",
+                "manual": "Type it per slab",
+                "none": "No yearly billing"
+            },
+            "default_period": "Default billing period",
+            "default_period_hint": "New subscriptions start on this period.",
+            "trial_days": "Trial days",
+            "trial_days_hint": "Days a current customer can try this plan for free. 0 means no trial.",
+            "tax_percent": "Tax (%)",
+            "sort_order": "Sort order",
+            "limits": {
+                "staff": "Staff limit",
+                "routers": "Router limit",
+                "olts": "OLT limit",
+                "hint": "Leave empty for no limit.",
+                "unlimited": "No limit"
+            }
         },
         "feature": {
             "title": "Features",

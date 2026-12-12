@@ -29,9 +29,13 @@ const plan: SubscriptionPlanRow = {
   name: "Growth",
   price: 1200,
   billing_interval: "month",
-  min_clients: 10,
-  max_clients: 500,
   is_active: true,
+  visibility: "public",
+  trial_days: 7,
+  slabs: [
+    { position: 1, min_clients: 0, max_clients: 100, monthly_price: 500 },
+    { position: 2, min_clients: 101, max_clients: 500, monthly_price: 900 },
+  ],
 };
 
 function renderCell(accessorKey: string, row: Partial<SubscriptionPlanRow>) {
@@ -47,8 +51,8 @@ function renderCell(accessorKey: string, row: Partial<SubscriptionPlanRow>) {
 }
 
 describe("SubscriptionPlanColumns", () => {
-  // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «includes client limits and status»।
-  it("Subscription plan column: includes client limits and status", () => {
+  // প্ল্যান তালিকায় পুরোনো দাম/সীমার বদলে দৃশ্যমানতা, দামের ধাপ ও ট্রায়ালের কলাম আছে কিনা যাচাই করি।
+  it("Subscription plan column: includes visibility, slabs, trial and status", () => {
     const keys = SubscriptionPlanColumns.map((column) =>
       "accessorKey" in column ? column.accessorKey : column.id,
     );
@@ -56,22 +60,42 @@ describe("SubscriptionPlanColumns", () => {
     expect(keys).toEqual([
       "name",
       "audience",
-      "price",
-      "billing_interval",
-      "min_clients",
-      "max_clients",
+      "visibility",
+      "slabs",
+      "trial_days",
       "is_active",
       "actions",
     ]);
   });
 
-  // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows client limits»।
-  it("Subscription plan column: shows client limits", () => {
-    renderCell("min_clients", plan);
-    renderCell("max_clients", plan);
+  // দামের ধাপের সারাংশে ধাপের সংখ্যা ও শেষ ধাপের ক্লায়েন্ট সীমা দেখায় কিনা যাচাই করি।
+  it("Subscription plan column: summarises the price slabs and the top client limit", () => {
+    renderCell("slabs", plan);
 
-    expect(screen.getByText("10")).toBeInTheDocument();
-    expect(screen.getByText("500")).toBeInTheDocument();
+    expect(screen.getByText("subscription.plan.slab.summary")).toBeInTheDocument();
+    expect(screen.getByText("subscription.plan.slab.up_to")).toBeInTheDocument();
+  });
+
+  // শেষ ধাপে সীমা না থাকলে "সীমা নেই" দেখায় কিনা যাচাই করি।
+  it("Subscription plan column: shows no client limit when the last slab is open", () => {
+    renderCell("slabs", {
+      ...plan,
+      slabs: [{ position: 1, min_clients: 0, max_clients: null, monthly_price: 500 }],
+    });
+
+    expect(screen.getByText("subscription.plan.slab.no_limit")).toBeInTheDocument();
+  });
+
+  // প্রাইভেট প্ল্যানে "প্রাইভেট" ব্যাজ ও বাছাই করা গ্রাহকের সংখ্যা দেখায় কিনা যাচাই করি।
+  it("Subscription plan column: marks a private plan and counts its picked customers", () => {
+    renderCell("visibility", {
+      ...plan,
+      visibility: "private",
+      audience_subscribers: [{ type: "company", id: "c-1", name: "Acme" }],
+    });
+
+    expect(screen.getByText("subscription.plan.visibility.private")).toBeInTheDocument();
+    expect(screen.getByText("subscription.plan.visibility.audience_count")).toBeInTheDocument();
   });
 
   // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows active and inactive status»।

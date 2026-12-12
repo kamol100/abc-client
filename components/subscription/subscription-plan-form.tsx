@@ -1,8 +1,14 @@
-import FormBuilder from "@/components/form-wrapper/form-builder";
+import type { FieldValues } from "react-hook-form";
+import FormBuilder from "@/components/form-builder/form-builder";
 import FormTrigger from "@/components/form-trigger";
 import { MyDialog } from "@/components/my-dialog";
 import SubscriptionPlanFormFieldSchema from "@/components/subscription/subscription-plan-form-schema";
-import { SubscriptionPlanFormSchema, SubscriptionPlanRow } from "@/components/subscription/subscription-plan-type";
+import {
+  PLAN_LIMIT_METRICS,
+  SubscriptionPlanFormSchema,
+  type SubscriptionPlanFormValues,
+  type SubscriptionPlanRow,
+} from "@/components/subscription/subscription-plan-type";
 
 type Props = {
   mode?: "create" | "edit";
@@ -13,6 +19,85 @@ type Props = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
+
+/** A new plan starts as one open slab; the platform adds slabs and prices. */
+const NEW_PLAN = {
+  slabs: [{ max_clients: "", monthly_price: "", yearly_price: "" }],
+  highlights: [],
+  visibility: "public",
+  yearly_mode: "ten_months",
+  billing_interval: "month",
+  is_active: true,
+};
+
+const blank = (value: number | null | undefined): number | string => (value === null || value === undefined ? "" : value);
+
+/** A plan from the API, as the editor's values. */
+export function planToFormValues(plan: Partial<SubscriptionPlanRow> & { id: string }): Record<string, unknown> {
+  const audience = plan.audience_subscribers ?? [];
+  const limits = plan.limits ?? {};
+
+  return {
+    id: plan.id,
+    name: plan.name,
+    audience: plan.audience ?? "company",
+    visibility: plan.visibility ?? "public",
+    description: plan.description ?? "",
+    highlights: (plan.highlights ?? []).map((text) => ({ text })),
+    audience_companies: audience.filter((row) => row.type === "company").map((row) => row.id),
+    audience_resellers: audience.filter((row) => row.type === "reseller").map((row) => row.id),
+    billing_interval: plan.billing_interval ?? "month",
+    yearly_mode: plan.yearly_mode ?? "ten_months",
+    slabs: (plan.slabs ?? []).map((slab) => ({
+      max_clients: blank(slab.max_clients),
+      monthly_price: slab.monthly_price,
+      yearly_price: blank(slab.yearly_price_set),
+    })),
+    tax_percent: plan.tax_percent ?? 0,
+    trial_days: plan.trial_days ?? 0,
+    grace_days: plan.grace_days ?? 0,
+    sort_order: plan.sort_order ?? 0,
+    limit_staff: blank(limits.staff),
+    limit_routers: blank(limits.routers),
+    limit_olts: blank(limits.olts),
+    is_active: plan.is_active ?? true,
+    is_default: plan.is_default ?? false,
+  };
+}
+
+/** The editor's values as the plan API takes them. */
+export function planPayload(values: FieldValues): FieldValues {
+  const form = values as SubscriptionPlanFormValues;
+  const isPrivate = form.visibility === "private";
+  const companies = isPrivate && form.audience === "company" ? form.audience_companies ?? [] : [];
+  const resellers = isPrivate && form.audience === "reseller" ? form.audience_resellers ?? [] : [];
+
+  return {
+    name: form.name,
+    audience: form.audience,
+    visibility: form.visibility,
+    description: form.description ?? "",
+    highlights: (form.highlights ?? []).map((row) => row.text.trim()).filter((text) => text !== ""),
+    billing_interval: form.billing_interval,
+    yearly_mode: form.yearly_mode,
+    slabs: form.slabs.map((slab) => ({
+      max_clients: slab.max_clients,
+      monthly_price: slab.monthly_price,
+      yearly_price: form.yearly_mode === "none" ? null : slab.yearly_price,
+    })),
+    tax_percent: form.tax_percent,
+    trial_days: form.trial_days,
+    grace_days: form.grace_days,
+    sort_order: form.sort_order,
+    limits: Object.fromEntries(PLAN_LIMIT_METRICS.map((metric) => [metric, form[`limit_${metric}`]])),
+    audience_subscribers: [
+      ...companies.map((id) => ({ type: "company", id })),
+      ...resellers.map((id) => ({ type: "reseller", id })),
+    ],
+    is_active: form.is_active,
+    is_default: form.is_default,
+  };
+}
 
 export default function SubscriptionPlanForm({
   mode = "create",
@@ -32,13 +117,14 @@ export default function SubscriptionPlanForm({
     >
       <FormBuilder
         formSchema={SubscriptionPlanFormFieldSchema()}
-        grids={1}
-        data={data}
+        grids={2}
+        data={data ? planToFormValues(data) : NEW_PLAN}
         api={api}
         mode={mode}
         schema={SubscriptionPlanFormSchema}
         method={method}
         queryKey="subscription-plans"
+        transformPayload={planPayload}
       />
     </MyDialog>
   );

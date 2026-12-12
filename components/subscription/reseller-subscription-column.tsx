@@ -8,6 +8,7 @@ import {
   PlanWithAddons,
   SubscriptionActions,
   SubscriptionDate,
+  SubscriptionPriceCell,
   SubscriptionStatus,
 } from "@/components/subscription/company-subscription-column";
 import { ResellerSubscriptionRow } from "@/components/subscription/company-subscription-type";
@@ -69,6 +70,12 @@ export const ResellerSubscriptionColumns: ColumnDef<ResellerSubscriptionRow>[] =
     id: "status",
     header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.status" />,
     cell: ({ row }) => (row.original.subscription ? <SubscriptionStatus status={row.original.subscription.status} /> : "-"),
+    enableSorting: false,
+  },
+  {
+    id: "price",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.price.column" />,
+    cell: ({ row }) => (row.original.subscription ? <SubscriptionPriceCell row={row.original.subscription} /> : "-"),
     enableSorting: false,
   },
   {

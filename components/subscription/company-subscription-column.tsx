@@ -5,12 +5,14 @@ import { format, isValid, parse } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
 import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
-import { Edit, FilePlus2, ListChecks, Puzzle, X } from "lucide-react";
+import { BadgePercent, Edit, FilePlus2, ListChecks, Puzzle, Tag, X } from "lucide-react";
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
 import CompanySubscriptionForm from "@/components/subscription/company-subscription-form";
 import { CompanySubscriptionRow } from "@/components/subscription/company-subscription-type";
 import PlanFeatureMatrix from "@/components/subscription/plan-feature-matrix";
+import SubscriptionAcceptPriceDialog from "@/components/subscription/subscription-accept-price-dialog";
 import SubscriptionAddonsAdmin from "@/components/subscription/subscription-addons-admin";
+import SubscriptionDiscountDialog from "@/components/subscription/subscription-discount-dialog";
 import SubscriptionInvoiceDialog from "@/components/subscription/subscription-invoice-dialog";
 import { usePermissions } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
@@ -59,6 +61,41 @@ export function PlanWithAddons({ row }: { row: CompanySubscriptionRow }) {
       {addons.length > 0 ? (
         <span className="text-xs text-muted-foreground">
           {t("subscription.company.addon_count", { count: addons.length })}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Sold at an older price than today's list price: the platform may move it to today's. */
+export function hasOlderPrice(row: CompanySubscriptionRow): boolean {
+  return row.locked_price !== null && row.locked_price !== undefined
+    && row.list_price !== null && row.list_price !== undefined
+    && row.locked_price !== row.list_price;
+}
+
+/** What the subscription pays a period now, its discount, and an older locked price. */
+export function SubscriptionPriceCell({ row }: { row: CompanySubscriptionRow }) {
+  const { t } = useTranslation();
+  const price = row.price;
+
+  if (!price) {
+    return <span className="text-muted-foreground">-</span>;
+  }
+
+  return (
+    <span className="flex flex-col">
+      <span className="tabular-nums">
+        ৳{price.total.toLocaleString()} / {t(`subscription.period.${price.period}`)}
+      </span>
+      {price.discount > 0 ? (
+        <span className="text-xs text-muted-foreground">
+          {t("subscription.price.discounted", { amount: price.discount.toLocaleString() })}
+        </span>
+      ) : null}
+      {hasOlderPrice(row) ? (
+        <span className="text-xs text-warning">
+          {t("subscription.price.older", { amount: (row.list_price ?? 0).toLocaleString() })}
         </span>
       ) : null}
     </span>
@@ -117,6 +154,22 @@ export function SubscriptionActions({ row, editForm }: { row: CompanySubscriptio
       dialog: (state) => <SubscriptionAddonsAdmin row={row} {...state} />,
     },
     {
+      key: "discount",
+      label: "subscription.discount.action",
+      icon: BadgePercent,
+      permitted: hasPermission("company-subscriptions.discount"),
+      dialog: (state) => <SubscriptionDiscountDialog row={row} {...state} />,
+    },
+    {
+      // Only when it pays an older price than today's list price.
+      key: "accept-price",
+      label: "subscription.price.accept",
+      icon: Tag,
+      visible: hasOlderPrice(row),
+      permitted: hasPermission("company-subscriptions.edit"),
+      dialog: (state) => <SubscriptionAcceptPriceDialog row={row} {...state} />,
+    },
+    {
       // Bills this month now, after the platform confirms period, amounts and discount.
       // The monthly run skips a month that is already invoiced.
       key: "invoice",
@@ -161,6 +214,11 @@ export const CompanySubscriptionColumns: ColumnDef<CompanySubscriptionRow>[] = [
     accessorKey: "status",
     header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.status" />,
     cell: ({ row }) => <SubscriptionStatus status={row.original.status} />,
+  },
+  {
+    id: "price",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.price.column" />,
+    cell: ({ row }) => <SubscriptionPriceCell row={row.original} />,
   },
   {
     accessorKey: "trial_days",

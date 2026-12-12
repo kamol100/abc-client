@@ -1,0 +1,88 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/components/form-builder/form-builder", () => ({ default: () => null }));
+vi.mock("@/components/form-trigger", () => ({ default: () => null }));
+vi.mock("@/components/my-dialog", () => ({ MyDialog: () => null }));
+vi.mock("@/components/subscription/subscription-plan-form-schema", () => ({ default: () => [] }));
+
+import { planPayload, planToFormValues } from "@/components/subscription/subscription-plan-form";
+import { SubscriptionPlanFormSchema } from "@/components/subscription/subscription-plan-type";
+
+const plan = {
+  id: "plan-1",
+  name: "Professional",
+  audience: "reseller",
+  visibility: "private" as const,
+  description: "For growing resellers",
+  highlights: ["Free SMS reminders"],
+  price: 0,
+  billing_interval: "month",
+  yearly_mode: "manual" as const,
+  trial_days: 14,
+  tax_percent: 5,
+  grace_days: 3,
+  sort_order: 2,
+  is_active: true,
+  is_default: false,
+  slabs: [
+    { position: 1, min_clients: 0, max_clients: 100, monthly_price: 500, yearly_price: 5000, yearly_price_set: 4800 },
+    { position: 2, min_clients: 101, max_clients: null, monthly_price: 900, yearly_price: 9000, yearly_price_set: null },
+  ],
+  limits: { staff: 5, routers: null, olts: 2 },
+  audience_subscribers: [{ type: "reseller", id: "r-uuid-1", name: "Net Zone" }],
+};
+
+describe("subscription plan form", () => {
+  // API থেকে আসা প্ল্যান এডিটরের মানে বদলে আবার পাঠালে একই ধাপ, সীমা ও গ্রাহক যায় কিনা যাচাই করি।
+  it("Plan form: sends back the same slabs, limits and audience it was loaded with", () => {
+    const values = SubscriptionPlanFormSchema.parse(planToFormValues(plan));
+    const payload = planPayload(values);
+
+    expect(payload.slabs).toEqual([
+      { max_clients: 100, monthly_price: 500, yearly_price: 4800 },
+      { max_clients: null, monthly_price: 900, yearly_price: null },
+    ]);
+    expect(payload.limits).toEqual({ staff: 5, routers: null, olts: 2 });
+    expect(payload.audience_subscribers).toEqual([{ type: "reseller", id: "r-uuid-1" }]);
+    expect(payload.highlights).toEqual(["Free SMS reminders"]);
+    expect(payload.trial_days).toBe(14);
+  });
+
+  // পাবলিক প্ল্যানে বাছাই করা গ্রাহক থাকলেও তা পাঠানো হয় না কিনা যাচাই করি।
+  it("Plan form: drops the picked customers when the plan is public", () => {
+    const values = SubscriptionPlanFormSchema.parse({ ...planToFormValues(plan), visibility: "public" });
+
+    expect(planPayload(values).audience_subscribers).toEqual([]);
+  });
+
+  // বার্ষিক বিল বন্ধ থাকলে ধাপের বার্ষিক দাম খালি পাঠায় কিনা যাচাই করি।
+  it("Plan form: clears yearly prices when yearly billing is off", () => {
+    const values = SubscriptionPlanFormSchema.parse({ ...planToFormValues(plan), yearly_mode: "none" });
+
+    expect(planPayload(values).slabs.map((slab: { yearly_price: unknown }) => slab.yearly_price)).toEqual([null, null]);
+  });
+
+  // শেষ ধাপ ছাড়া অন্য কোনো ধাপ সীমাহীন হলে বা সীমা না বাড়লে ফর্ম আটকায় কিনা যাচাই করি।
+  it("Plan form: rejects an open slab before the last one and limits that do not rise", () => {
+    const base = planToFormValues(plan);
+    const open = SubscriptionPlanFormSchema.safeParse({
+      ...base,
+      slabs: [
+        { max_clients: "", monthly_price: 500, yearly_price: "" },
+        { max_clients: 200, monthly_price: 900, yearly_price: "" },
+      ],
+    });
+    const falling = SubscriptionPlanFormSchema.safeParse({
+      ...base,
+      slabs: [
+        { max_clients: 200, monthly_price: 500, yearly_price: "" },
+        { max_clients: 100, monthly_price: 900, yearly_price: "" },
+      ],
+    });
+
+    expect(open.success).toBe(false);
+    expect(open.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.slab.limit_required");
+    expect(falling.success).toBe(false);
+    expect(falling.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.slab.limit_rising");
+  });
+});
