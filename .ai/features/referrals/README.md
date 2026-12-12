@@ -25,7 +25,7 @@ RF-001 through RF-008 have implementation and verification evidence. See the acc
 
 ## Product and API contract
 
-- A seller can be a tenant manager, reseller representative, or independent salesperson. A seller profile belongs to one existing admin identity. A new standalone salesperson uses existing admin authentication with referral-only access. Existing platform sales staff can also enroll, retaining their existing roles and permissions. For the first version, the enrolled seller is the payout recipient.
+- A seller can be a tenant manager, reseller representative, independent salesperson, tenant staff (any staff of a tenant, outside its resellers), or reseller staff (any staff of a reseller in that tenant). A seller profile belongs to one existing admin identity. A new standalone salesperson uses existing admin authentication with referral-only access. Existing platform sales staff can also enroll, retaining their existing roles and permissions. For the first version, the enrolled seller is the payout recipient.
 - A referral retains the seller contract effective at submission. Contracts are either a positive fixed amount in poisha or a rate from 1 to 10,000 basis points. The confirmed sale value is the percentage base. All monetary values are positive BDT amounts stored as integer poisha, except an optional estimate may be omitted. Use integer arithmetic and round percentages half up to the nearest poisha.
 - A submitted referral is **Pending**. A fixed contract shows the agreed amount, a percentage contract with an estimate shows the estimated commission, and a percentage contract without an estimate shows **TBD**. A rejected referral remains visible as **Rejected** and contributes nothing to earnings totals.
 - **Approve Sale** is an explicit platform action. Demo approval can provision and link a new tenant. A subscription invoice, payment, wallet recharge or renewal leaves the referral's commission state as it was. For assisted sales, use a company created for the referred sale through the platform onboarding flow. Final approval creates one commission and makes it **Payable**. Finance records one full completed transfer, which makes it **Paid**.
@@ -58,7 +58,7 @@ RF-001 through RF-008 have implementation and verification evidence. See the acc
 - **RF-002-T04** · Deny anonymous users, subscribers, regular tenant users, sellers and platform users missing the enrollment permission. Verify an independent seller can authenticate with the referral role and receives no platform management capabilities.
 - **RF-002-T05** · Deactivate a seller and verify the code stops accepting new referrals. Verify existing contracts and history are retained.
 
-**Complete when** all three seller types can be enrolled, their terms are deterministic, and platform enrollment is permission-gated.
+**Complete when** all five seller types can be enrolled, their terms are deterministic, and platform enrollment is permission-gated.
 
 ## RF-003 — Referral capture and pending panel API
 

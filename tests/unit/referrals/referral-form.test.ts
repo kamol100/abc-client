@@ -58,6 +58,15 @@ describe("RF-007-T02/T03 · attribution and authority fields", () => {
     expect(assistedReferralSchema.safeParse({ prospect_name: "", referral_code: "RF-DEMO" }).success).toBe(false);
   });
 
+  // রেফারেল যোগ করার সময় বিবরণ/নোট ট্রিম হয়ে যায়, ফাঁকা নোট বাদ পড়ে এবং ২০০০ অক্ষরের বেশি হলে আটকে যায় কি না যাচাই করি।
+  it("Referral form: sends a trimmed note, drops a blank one and rejects one over 2000 characters", () => {
+    expect(referralCaptureSchema.parse({ prospect_name: "River ISP", note: "  Call after 5 pm\nAsk for Rahim  " }).note)
+      .toBe("Call after 5 pm\nAsk for Rahim");
+    expect(referralCaptureSchema.parse({ prospect_name: "River ISP", note: "   " }).note).toBeUndefined();
+    expect(referralCaptureSchema.safeParse({ prospect_name: "River ISP", note: "a".repeat(2001) }).success).toBe(false);
+    expect(assistedReferralSchema.parse({ prospect_name: "River ISP", referral_code: "RF-DEMO", note: " Expo lead " }).note).toBe("Expo lead");
+  });
+
   // রেফারেল ও সেলার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «accepts an omitted, empty, or valid public referral code and rejects a malformed one»।
   it("Referral form: accepts an omitted, empty, or valid public referral code and rejects a malformed one", () => {
     const demo = {

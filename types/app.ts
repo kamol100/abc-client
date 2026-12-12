@@ -1,4 +1,5 @@
 import type { ClientViewMode } from "@/components/clients/view-mode/client-view-mode";
+import type { ReferralSeller } from "@/components/referrals/referral-type";
 export interface Settings {
   auto_inactive_client_invoice_due?: number;
   auto_inactive_client_time?: number | string | null;
@@ -52,7 +53,7 @@ export interface ProfileReseller {
 
 export interface Profile {
   id: string;
-  referral_seller_type?: "tenant_manager" | "independent" | "reseller" | null;
+  referral_seller_type?: ReferralSeller["seller_type"] | null;
   username?: string;
   phone?: number | string;
   name: string;
