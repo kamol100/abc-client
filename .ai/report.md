@@ -1,6 +1,6 @@
 ## Activity log: record the visitor's IP on every entry — 2026-12-12
 
-Branch `fix/activity-log-ip` in worktrees `isp-backend.worktrees/activity-log-ip` (from main) and `shadcn-client.worktrees/activity-log-ip` (from master). Uncommitted.
+Branch `fix/activity-log-ip` in worktrees `isp-backend.worktrees/activity-log-ip` (from main) and `shadcn-client.worktrees/activity-log-ip` (from master). Committed, merged into backend main and frontend master and pushed on 2026-12-12. Local `isp` database migrated (1556 login entries backfilled).
 
 **Cause**
 - The web app calls the API from its own server (Server Actions, the read proxy), so Laravel saw the Next.js server's IP on every call. Only the login call forwarded the visitor's IP (with `LOGIN_FORWARD_SECRET`).
@@ -11,11 +11,11 @@ Branch `fix/activity-log-ip` in worktrees `isp-backend.worktrees/activity-log-ip
 - Web: `useFetch`, `getData` and the read proxy forward the visitor IP with the secret on every call (`lib/auth/request-forward-headers.ts`). `lib/auth/login-forwarding.ts` renamed to `visitor-ip-forwarding.ts` (header names unchanged). IP address column on the activity log page, en + bn.
 
 **Checks run**
-- Backend: `ActivityLogIpTest` (4 new), activity log and login throttle tests: 42 passed. Full suite: see below.
+- Backend: `ActivityLogIpTest` (4 new), activity log and login throttle tests: 42 passed. Full suite (parallel): 4339 passed.
 - Web: typecheck passes. Full unit run: 2198 passed, 4 failed (`invoice-print-settings`, `theme-builder`) while the backend suite ran at the same time; both files pass alone (11 passed).
 
 **Not checked**
-- Browser. The local migration has not been run.
+- Browser.
 - `LOGIN_FORWARD_SECRET` is not set in the local `.env` files, so locally the log shows the Next.js server's IP. Production login entries already show real visitor IPs, so the secret is set there.
 - Mobile app calls go straight to the API, so they record the phone's IP as the server sees it.
 
