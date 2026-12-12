@@ -146,6 +146,14 @@ export default function NocView() {
                                 </span>
                                 {" · "}
                                 {t("noc.summary_states", { up: summary.counts.up, unknown: summary.counts.unknown })}
+                                {summary.counts.unreachable ? (
+                                    <>
+                                        {" · "}
+                                        <span className="text-amber-600 dark:text-amber-400">
+                                            {t("noc.summary_unreachable", { count: summary.counts.unreachable })}
+                                        </span>
+                                    </>
+                                ) : null}
                                 {" · "}
                             </>
                         )}

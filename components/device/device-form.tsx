@@ -35,9 +35,10 @@ const DeviceForm: FC<Props> = ({
     queryKey: ["dropdown-device-types"],
     url: "dropdown-device-types",
     pagination: false,
-    enabled: withOltAccess,
   });
-  const oltTypeIds = withOltAccess ? (types?.data ?? []).filter((type) => type.category === "olt").map((type) => type.id) : [];
+  // OLT device types: the PON port capacity input (everyone) and the access inputs (olts.access-settings).
+  const allOltTypeIds = (types?.data ?? []).filter((type) => type.category === "olt").map((type) => type.id);
+  const oltTypeIds = withOltAccess ? allOltTypeIds : [];
   const { t } = useTranslation();
   // OLT saved with SNMP/CLI access: offer "Test connection" (it runs on the OLT page).
   const canTestOlt = withOltAccess && hasPermission("olts.access-test");
@@ -56,7 +57,7 @@ const DeviceForm: FC<Props> = ({
       onOpenChange={onOpenChange}
     >
       <FormBuilder
-        formSchema={DeviceFormFieldSchema(oltTypeIds, mode === "edit")}
+        formSchema={DeviceFormFieldSchema(oltTypeIds, mode === "edit", allOltTypeIds)}
         grids={2}
         data={mode === "create" ? CREATE_DEFAULTS : data}
         api={api}

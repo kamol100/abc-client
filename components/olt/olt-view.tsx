@@ -4,7 +4,7 @@ import { FC, ReactNode, useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { Activity, ArrowLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import DisplayCount from "@/components/display-count";
 import MyButton from "@/components/my-button";
@@ -182,6 +182,7 @@ const OltView: FC<Props> = ({ oltId, autoTest = false }) => {
                 state={olt.monitor_state}
                 failures={olt.consecutive_failures}
                 threshold={olt.fail_threshold}
+                via={olt.monitor_via}
                 className="self-start"
             />
             <StatusBars bars={bars} label={t("olt.monitoring_card.bars_label")} className="h-[30px]" />
@@ -221,7 +222,7 @@ const OltView: FC<Props> = ({ oltId, autoTest = false }) => {
                     <div className="flex flex-wrap items-center gap-2.5">
                         <h1 className="text-lg font-semibold">{olt.name}</h1>
                         <MonitorStateBadge state={olt.monitor_state} />
-                        <NotAnsweringBadge state={olt.monitor_state} failures={olt.consecutive_failures} threshold={olt.fail_threshold} />
+                        <NotAnsweringBadge state={olt.monitor_state} failures={olt.consecutive_failures} threshold={olt.fail_threshold} via={olt.monitor_via} />
                     </div>
                     <span className="text-sm text-muted-foreground">{facts.join(" · ")}</span>
                 </div>
@@ -236,6 +237,10 @@ const OltView: FC<Props> = ({ oltId, autoTest = false }) => {
                                 : t("olt.access.never_polled")}
                         </span>
                     )}
+                    <MyButton variant="outline" url={`/olts/view/${oltId}/health`}>
+                        <Activity className="h-4 w-4" />
+                        {t("olt.actions.health")}
+                    </MyButton>
                     <PingDialog deviceId={olt.id} deviceName={olt.name} />
                     {access.configured && hasPermission("olts.poll") && (
                         <OltPollButton

@@ -78,6 +78,16 @@ export const DeviceFormSchema = z.object({
   status: z.union([z.enum(["active", "inactive"]), z.coerce.number()]).optional(),
   // Ping the device automatically (the API turns it off when not sent); the add form starts with it on.
   monitor_enabled: z.boolean().nullable().optional(),
+  // ONUs per PON port for the OLT health page; empty = GPON 128 / EPON 64.
+  pon_port_capacity: z.preprocess(
+    (value) => (value === "" ? null : value),
+    z.coerce
+      .number({ invalid_type_error: "device.pon_port_capacity.errors.range" })
+      .int({ message: "device.pon_port_capacity.errors.range" })
+      .min(1, { message: "device.pon_port_capacity.errors.range" })
+      .max(1024, { message: "device.pon_port_capacity.errors.range" })
+      .nullable(),
+  ).optional(),
   // OLT access; the API stores the secrets encrypted in olt_accesses and never returns them.
   // Same rules as the OLT access form: community = printable ASCII without spaces (max 64), the rest printable ASCII.
   snmp_community: z

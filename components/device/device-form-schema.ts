@@ -47,8 +47,16 @@ const oltAccessFields = (oltTypeIds: (string | number)[], keepSecrets: boolean):
   ];
 };
 
-/** Pass `oltTypeIds` to add the OLT credential inputs (users with olts.access-settings only). */
-export const DeviceFormFieldSchema = (oltTypeIds: (string | number)[] = [], keepSecrets = false): FieldConfig[] => {
+/**
+ * Pass `oltTypeIds` to add the OLT credential inputs (users with olts.access-settings only), and `capacityTypeIds`
+ * (the OLT device types, for everyone) to add the PON port capacity used by the OLT health page.
+ */
+export const DeviceFormFieldSchema = (
+  oltTypeIds: (string | number)[] = [],
+  keepSecrets = false,
+  capacityTypeIds: (string | number)[] = [],
+): FieldConfig[] => {
+  const isOltType = (value: unknown) => capacityTypeIds.some((id) => String(id) === String(value));
   return [
     {
       type: "dropdown",
@@ -146,6 +154,14 @@ export const DeviceFormFieldSchema = (oltTypeIds: (string | number)[] = [], keep
         { value: "active", label: "device.status.active" },
         { value: "inactive", label: "device.status.inactive" },
       ],
+    },
+    // Empty = the PON type default (GPON 128, EPON 64 ONUs per port).
+    {
+      type: "number",
+      name: "pon_port_capacity",
+      label: { labelText: "device.pon_port_capacity.label", tooltip: "device.pon_port_capacity.tooltip" },
+      placeholder: "device.pon_port_capacity.placeholder",
+      visibleWhen: { field: "device_type_id", when: isOltType },
     },
     {
       type: "switch",

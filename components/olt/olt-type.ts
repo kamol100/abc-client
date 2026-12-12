@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { MonitorState } from "@/components/monitoring/monitoring-type";
+import type { MonitorState, MonitorVia } from "@/components/monitoring/monitoring-type";
 import type { OltTestResult } from "./olt-test-result";
 import type { OnuDataFreshness } from "@/components/onu/onu-freshness";
 
@@ -18,6 +18,7 @@ export interface OltRow {
     zone: NameRef;
     monitor_enabled: boolean;
     monitor_state: MonitorState;
+    monitor_via?: MonitorVia | null;
     state_changed_at: string | null;
     last_checked_at: string | null;
     last_rtt_ms: number | null;

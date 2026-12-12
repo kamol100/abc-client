@@ -9,6 +9,7 @@ export const NOTIFICATION_EVENTS = [
     { value: "olt_offline", category: "network" },
     { value: "olt_online", category: "network" },
     { value: "olt_status_changed", category: "network" },
+    { value: "olt_health_high", category: "network" },
     { value: "onu_offline", category: "network" },
     { value: "onu_online", category: "network" },
     { value: "onu_status_changed", category: "network" },

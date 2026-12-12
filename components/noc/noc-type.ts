@@ -27,7 +27,8 @@ export interface NocNotPolled {
 
 export interface NocSummary {
     generated_at: string;
-    counts: { down: number; unknown: number; up: number; open_outages: number; pon_ports_down?: number; uplinks_down?: number };
+    /** unreachable: works (customers online) but the server cannot reach it; never an outage. */
+    counts: { down: number; unknown: number; up: number; unreachable?: number; open_outages: number; pon_ports_down?: number; uplinks_down?: number };
     maintenance: { id: string; device: NameRef; network: NameRef; starts_at: string; ends_at: string; reason: string | null }[];
     down_devices: {
         id: string;

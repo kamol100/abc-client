@@ -22,6 +22,7 @@ const STATE_BG: Record<MonitorState, string> = {
     up: "bg-green-600",
     down: "bg-red-600",
     unknown: "bg-slate-400",
+    unreachable: "bg-amber-500",
 };
 
 /** A row of equal-width status bars (48 half hours, 90 days); each bar has a hover title. */

@@ -4444,6 +4444,14 @@
             "device_type": "ডিভাইস টাইপ দিয়ে ফিল্টার করুন",
             "status": "স্ট্যাটাস দিয়ে ফিল্টার করুন"
         },
+        "pon_port_capacity": {
+            "label": "প্রতি PON পোর্টে ONU",
+            "tooltip": "প্রতিটি PON পোর্ট কতটা ভরা তা ওএলটি হেলথ পেজে দেখাতে ব্যবহার হয়। ডিফল্টের জন্য খালি রাখুন: GPON-এ 128, EPON-এ 64।",
+            "placeholder": "ডিফল্ট (GPON 128, EPON 64)",
+            "errors": {
+                "range": "1 থেকে 1024 এর মধ্যে একটি পূর্ণ সংখ্যা দিন"
+            }
+        },
         "monitor_enabled": {
             "label": "স্বয়ংক্রিয়ভাবে মনিটর করুন",
             "tooltip": "নির্ধারিত বিরতিতে এই ডিভাইস চেক করা হবে। ডিভাইস আইপি লাগবে, এবং সেটিংস → মনিটরিং-এ স্বয়ংক্রিয় চেক চালু থাকতে হবে।"
@@ -8348,6 +8356,94 @@
         "title_plural": "ওএলটি",
         "view_title": "ওএলটি বিবরণ",
         "monitoring_title": "ওএলটি মনিটরিং",
+        "health_title": "ওএলটি হেলথ চেক",
+        "health": {
+            "level": {
+                "optimal": "সর্বোত্তম",
+                "normal": "স্বাভাবিক",
+                "high": "বেশি"
+            },
+            "not_reported": "জানানো হয়নি",
+            "back": "ওএলটিতে ফিরে যান",
+            "heading": "{{name}} হেলথ চেক",
+            "reading_at": "শেষ রিডিং {{time}}",
+            "reading_stale": "শেষ রিডিং {{time}}: এরপর কোনো সফল পোল হয়নি",
+            "no_reading": "এখনো কোনো রিডিং নেই। প্রতিটি সফল পোলের পর রিডিং সংরক্ষণ হয়।",
+            "telemetry_live": "লাইভ টেলিমেট্রি",
+            "telemetry_paused": "টেলিমেট্রি বন্ধ",
+            "system": {
+                "title": "সিস্টেম হেলথ ও হার্ডওয়্যার টেলিমেট্রি",
+                "cpu": "CPU",
+                "memory": "RAM",
+                "memory_caption": "সিস্টেম মেমরি",
+                "chassis": "চ্যাসিস",
+                "chassis_caption": "তাপমাত্রা সেন্সর",
+                "optic": "অপটিক্যাল ট্রান্সিভার",
+                "optic_value": "{{value}} (সবচেয়ে গরম পোর্ট)",
+                "optic_hint": "ওএলটি যে PON পোর্ট ট্রান্সিভারের তাপমাত্রা সবচেয়ে বেশি জানায়।",
+                "uptime": "ওএলটি আপটাইম",
+                "uptime_hint": "শেষ রিডিং অনুযায়ী ওএলটি শেষবার চালু হওয়ার পর থেকে কতক্ষণ চলছে।",
+                "snmp": "SNMP এন্ডপয়েন্ট",
+                "snmp_hidden": "ওএলটি অ্যাক্সেস পরিচালনাকারীরা দেখতে পান",
+                "snmp_none": "ওএলটি অ্যাক্সেস সেট করা নেই"
+            },
+            "onus": {
+                "title": "ONU স্ট্যাটাস",
+                "unit": "ONU অনলাইন",
+                "of_total": "মোট {{total}}টির মধ্যে",
+                "as_of": "{{time}} সময়ের হিসাব",
+                "donut_aria": "{{pct}}% ONU অনলাইন",
+                "online_word": "অনলাইন",
+                "online": "অনলাইন",
+                "power_off": "পাওয়ার বন্ধ",
+                "wire_down": "তার বিচ্ছিন্ন",
+                "offline": "অফলাইন",
+                "online_hint": "এখন সংযুক্ত ONU।",
+                "power_off_hint": "ডাইং গ্যাস্প: ONU-এর বিদ্যুৎ চলে গেছে, সাধারণত গ্রাহকের কাছে বিদ্যুৎ নেই।",
+                "wire_down_hint": "LOS: ONU ফাইবার সিগন্যাল পাচ্ছে না, সাধারণত তার কাটা বা বাঁকা।",
+                "offline_hint": "অফলাইন, অথবা স্ট্যাটাস জানা নেই।",
+                "count_one": "{{count}}টি ONU",
+                "count_other": "{{count}}টি ONU"
+            },
+            "pon": {
+                "title": "PON পোর্ট ধারণক্ষমতা ও ONU বণ্টন",
+                "subtitle_one": "{{count}}টি PON পোর্টের ধারণক্ষমতার তুলনায় নিবন্ধিত ও অনলাইন ONU",
+                "subtitle_other": "{{count}}টি PON পোর্টের ধারণক্ষমতার তুলনায় নিবন্ধিত ও অনলাইন ONU",
+                "empty": "এখনো কোনো PON পোর্ট পড়া হয়নি। লোড করতে ওএলটি পোল করুন।",
+                "bar_title": "{{name}}: {{registered}}টি নিবন্ধিত, {{online}}টি অনলাইন, ধারণক্ষমতা {{capacity}} ({{pct}}%)",
+                "legend_capacity": "ধারণক্ষমতা",
+                "legend_registered": "নিবন্ধিত",
+                "legend_online": "অনলাইন",
+                "legend_down": "পোর্ট ডাউন",
+                "capacity_override_one": "এই ওএলটির ধারণক্ষমতা: প্রতি পোর্টে {{count}}টি ONU",
+                "capacity_override_other": "এই ওএলটির ধারণক্ষমতা: প্রতি পোর্টে {{count}}টি ONU",
+                "capacity_default": "ধারণক্ষমতা: প্রতি পোর্টে GPON {{gpon}}, EPON {{epon}}টি ONU। ডিভাইস ফর্মে বদলানো যায়।",
+                "max_capacity_per": "সর্বোচ্চ ধারণক্ষমতা ({{count}}/পোর্ট)",
+                "max_capacity": "সর্বোচ্চ ধারণক্ষমতা",
+                "cap_value_one": "{{count}}টি ONU",
+                "cap_value_other": "{{count}}টি ONU",
+                "registered": "নিবন্ধিত ONU",
+                "registered_value": "মোট {{count}}টি",
+                "active": "সক্রিয় অনলাইন",
+                "issues": "অ্যালার্ম / অফলাইন",
+                "issues_value_one": "{{count}}টি সমস্যা",
+                "issues_value_other": "{{count}}টি সমস্যা"
+            },
+            "trend": {
+                "title": "ট্রেন্ড",
+                "latest": "সর্বশেষ: {{value}}",
+                "aria": "{{range}} সময়ে {{metric}}",
+                "metric_label": "মেট্রিক",
+                "metric": {
+                    "cpu_pct": "CPU",
+                    "memory_pct": "RAM",
+                    "chassis_temp_c": "তাপমাত্রা",
+                    "onus_online": "অনলাইন ONU"
+                },
+                "empty": "এই সময়ে এখনো কোনো রিডিং নেই। প্রতিটি সফল পোলের পর একটি রিডিং সংরক্ষণ হয়।",
+                "high_line": "উচ্চ সীমা: {{value}}"
+            }
+        },
         "filters": {
             "search": "নাম বা আইপি দিয়ে খুঁজুন"
         },
@@ -8371,6 +8467,7 @@
             "generic": "জেনেরিক (শুধু পিং)"
         },
         "actions": {
+        "health": "হেলথ চেক",
             "view": "ওএলটি দেখুন"
         },
         "view": {
@@ -8725,9 +8822,14 @@
     },
     "monitoring": {
         "not_answering": "সাড়া দিচ্ছে না — {{threshold}}টির মধ্যে {{count}}টি চেক ব্যর্থ; এভাবে চললে ডাউন দেখানো হবে",
+        "reason": {
+            "snmp": "পিং-এর উত্তর নেই, তবে ওএলটি এসএনএমপি-তে সাড়া দিচ্ছে, তাই চালু ধরা হয়েছে",
+            "traffic": "সার্ভার থেকে পৌঁছানো যাচ্ছে না, তবে এর গ্রাহকেরা অনলাইন"
+        },
         "state": {
             "up": "আপ",
             "down": "ডাউন",
+            "unreachable": "নাগালের বাইরে",
             "unknown": "অজানা"
         },
         "live": "লাইভ",
@@ -8900,6 +9002,7 @@
         },
         "summary_down": "{{count}}টি ডাউন · {{clients}} জন গ্রাহক অফলাইন",
         "summary_states": "{{up}}টি আপ · {{unknown}}টি অজানা",
+        "summary_unreachable": "{{count}}টি সার্ভার থেকে নাগালের বাইরে",
         "all_up": "মনিটর করা সবকিছু আপ আছে।",
         "filter_label": "ধরন অনুযায়ী ফিল্টার",
         "filter": {
@@ -9267,6 +9370,13 @@
             "olt_offline": {
                 "title": "OLT অফলাইন",
                 "message": "{{olt_name}} অফলাইন"
+            },
+            "olt_health_high": {
+                "title": "OLT হেলথ সতর্কতা",
+                "message": "{{olt_name}} দেখা দরকার",
+                "cpu_pct": "{{olt_name}} এর CPU বেশি: {{value}}%",
+                "memory_pct": "{{olt_name}} এর মেমরি বেশি: {{value}}%",
+                "chassis_temp_c": "{{olt_name}} এর চ্যাসিস তাপমাত্রা বেশি: {{value}} °C"
             },
             "olt_online": {
                 "title": "OLT অনলাইন",
