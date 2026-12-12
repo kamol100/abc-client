@@ -6,8 +6,8 @@ vi.mock("@/auth/auth", () => ({ auth: () => authMock() }));
 
 const { GET } = await import("@/app/api/proxy/[...path]/route");
 
-function call(path: string[], search = "") {
-    const req = new NextRequest(`http://app.test/api/proxy/${path.join("/")}${search}`);
+function call(path: string[], search = "", headers: Record<string, string> = {}) {
+    const req = new NextRequest(`http://app.test/api/proxy/${path.join("/")}${search}`, { headers });
     return GET(req, { params: Promise.resolve({ path }) });
 }
 
@@ -38,6 +38,19 @@ describe("read proxy route", () => {
         const [url, init] = fetchMock.mock.calls[0];
         expect(url).toBe("https://api.example.test/api/v1/clients/12?page=1");
         expect(init.headers.Authorization).toBe("Bearer test-token");
+    });
+
+    // গোপন কী থাকলে ভিজিটরের আইপি API-তে পাঠানো হয় কি না যাচাই করি, যাতে অ্যাক্টিভিটি লগে আসল আইপি জমা হয়।
+    test("Read proxy: forwards the visitor IP with the shared secret", async () => {
+        vi.stubEnv("LOGIN_FORWARD_SECRET", "shared");
+        const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+        vi.stubGlobal("fetch", fetchMock);
+
+        await call(["v1", "clients"], "", { "x-real-ip": "203.0.113.7" });
+
+        const [, init] = fetchMock.mock.calls[0];
+        expect(init.headers["X-Login-Client-Ip"]).toBe("203.0.113.7");
+        expect(init.headers["X-Login-Forward-Secret"]).toBe("shared");
     });
 
     // সেশন না থাকলে API-তে কিছু না পাঠিয়ে 401 ফেরত দেয় কি না যাচাই করি।

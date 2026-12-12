@@ -4130,6 +4130,9 @@
         "action_by": {
             "label": "Action by"
         },
+        "ip_address": {
+            "label": "IP address"
+        },
         "date": {
             "label": "Date"
         },

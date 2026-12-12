@@ -1,5 +1,6 @@
 "use server"
 import { auth } from "@/auth/auth";
+import { requestForwardHeaders } from "@/lib/auth/request-forward-headers";
 const BASE_URL = `${process.env.NEXTAPI_URL}/api/`;
 
 export async function getData(url: string) {
@@ -13,6 +14,7 @@ export async function getData(url: string) {
                 "Content-type": "application/json",
                 "X-Requested-With": "XMLHttpRequest",
                 Authorization: `Bearer ${token}`,
+                ...(await requestForwardHeaders()),
             },
         });
         const data = await result.json();
@@ -47,9 +49,11 @@ export async function useFetch({ url, data = null, method = "GET", version = "v1
         const api_url = `${BASE_URL}${normalizedVersion}${normalizedUrl}`;
         const isFormDataPayload = data instanceof FormData;
 
-        const headers: HeadersInit = {
+        // The visitor's IP, so the API's activity log records who made the change from where.
+        const headers: Record<string, string> = {
             "X-Requested-With": "XMLHttpRequest",
             Authorization: `Bearer ${token}`,
+            ...(await requestForwardHeaders()),
         };
         if (!isFormDataPayload) {
             headers["Content-type"] = "application/json";

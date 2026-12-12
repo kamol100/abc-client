@@ -3,7 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import { z } from 'zod';
 import { authConfig } from './auth.config';
 import { accountKindForLoginApi } from '@/lib/auth/account-kind';
-import { loginForwardHeaders } from '@/lib/auth/login-forwarding';
+import { visitorForwardHeaders } from '@/lib/auth/visitor-ip-forwarding';
 const BASE_URL = `${process.env.NEXTAPI_URL}/api/v1`;
 
 /** 1 year in seconds — keeps NextAuth JWT/cookie aligned with backend token lifetime */
@@ -86,7 +86,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
                     const data = await getLogin(
                         parsedCredentials.data,
                         userAgent,
-                        loginForwardHeaders(request.headers),
+                        visitorForwardHeaders(request.headers),
                     );
                     if (data?.code === "account_locked") {
                         throw new AccountLockedError();
