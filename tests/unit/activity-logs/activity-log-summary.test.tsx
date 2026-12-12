@@ -104,3 +104,20 @@ describe("activity log column widths", () => {
         expect(date?.meta?.className).toContain("min-w-[150px]");
     });
 });
+
+describe("activity log IP column", () => {
+    // প্রতিটি এন্ট্রির আইপি ঠিকানা দেখানো হয়, আইপি না থাকলে ড্যাশ দেখায় কিনা যাচাই
+    it("Activity log IP column: shows the entry's IP address, or a dash when it has none", () => {
+        const column = getActivityLogColumns(() => undefined).find(
+            (item) => "accessorKey" in item && item.accessorKey === "ip_address"
+        );
+        const cell = column?.cell as (context: { row: { original: Record<string, unknown> } }) => React.ReactNode;
+        const base = { id: 1, subject: "Vendor", description: "created by Kamol", updated_at: "12-Dec-26" };
+
+        const { rerender } = render(<>{cell({ row: { original: { ...base, ip_address: "203.0.113.7" } } })}</>);
+        expect(screen.getByText("203.0.113.7")).toBeInTheDocument();
+
+        rerender(<>{cell({ row: { original: { ...base, ip_address: null } } })}</>);
+        expect(screen.getByText("—")).toBeInTheDocument();
+    });
+});

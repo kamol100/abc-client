@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth/auth";
 import { buildApiProxyUrl } from "@/lib/api/api-proxy-url";
+import { visitorForwardHeaders } from "@/lib/auth/visitor-ip-forwarding";
 
 /*
  * Read-only pass-through to the Laravel API for useApiQuery.
@@ -30,6 +31,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
                 "Content-type": "application/json",
                 "X-Requested-With": "XMLHttpRequest",
                 Authorization: `Bearer ${token}`,
+                ...visitorForwardHeaders(req.headers),
             },
             cache: "no-store",
         });

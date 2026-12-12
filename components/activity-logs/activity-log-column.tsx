@@ -89,6 +89,22 @@ export function getActivityLogColumns(
             enableHiding: false,
         },
         {
+            accessorKey: "ip_address",
+            header: ({ column }) => (
+                <DataTableColumnHeader
+                    column={column}
+                    title="activity_log.ip_address.label"
+                />
+            ),
+            cell: ({ row }) => (
+                <div className="whitespace-nowrap font-mono text-xs">
+                    {row.original.ip_address || "—"}
+                </div>
+            ),
+            enableSorting: false,
+            enableHiding: true,
+        },
+        {
             id: "summary",
             header: ({ column }) => (
                 <DataTableColumnHeader

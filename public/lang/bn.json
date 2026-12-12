@@ -4130,6 +4130,9 @@
         "action_by": {
             "label": "অ্যাকশন বাই"
         },
+        "ip_address": {
+            "label": "আইপি ঠিকানা"
+        },
         "date": {
             "label": "তারিখ"
         },

@@ -13,6 +13,8 @@ export const ActivityLogRowSchema = z.object({
     reseller: z.string().optional(),
     subject: z.string(),
     description: z.string(),
+    /** The visitor's IP; null on entries written by jobs and the scheduler, and on older entries. */
+    ip_address: z.string().nullish(),
     updated_at: z.string(),
     changes: ActivityLogChangesSchema.optional(),
     deletable: z.boolean().optional(),
