@@ -9071,12 +9071,12 @@
         },
         "addon_terms": {
             "title": "Prices for this customer",
-            "description": "Leave a box empty to use the plan's value (shown in grey). Filling a feature the plan does not offer makes it an add-on for this customer only.",
+            "description": "Leave a box empty to use the add-on's own value (shown in grey). Filling an add-on that is not sold to this kind of customer offers it to this customer only.",
             "price": "Monthly price",
             "discount_percent": "Discount %",
             "discount_months": "Discount months",
             "trial_days": "Free trial days",
-            "not_offered": "Not offered by the plan",
+            "not_offered": "Not sold to this kind of customer",
             "saved": "Prices saved."
         },
         "addons": {
@@ -9255,9 +9255,8 @@
             "features": "Plan features",
             "features_saved": "Plan features saved",
             "inspector": {
-                "addon": "Sold as add-on",
-                "addon_price": "add-on ৳{{amount}}",
-                "addon_price_label": "Monthly price",
+                "addon_included": "Add-on: this plan includes it free.",
+                "addon_sold": "Add-on: sold on its own. Tick it to include it free on this plan.",
                 "summary": "{{included}} of {{total}} features · {{active}} routes while active · {{kept}} kept after expiry",
                 "remove_title": "Remove features from this plan?",
                 "remove_feature": "{{name}}: {{companies}} companies are on this plan. Those that use it now ({{staff}} staff, {{resellers}} resellers) keep it as a free add-on, listed in System health for your review.",
@@ -9339,7 +9338,31 @@
             "permissions_empty": "No permissions assigned",
             "remove": "Remove",
             "removed": "Permission removed",
-            "saved": "Feature permissions saved"
+            "saved": "Feature permissions saved",
+            "kind_column": "Type",
+            "kind": {
+                "label": "Type",
+                "core": "Feature (only in plans)",
+                "addon": "Add-on (also sold on its own)",
+                "core_badge": "Feature",
+                "addon_badge": "Add-on"
+            },
+            "addon": {
+                "offered_to": "Sold to",
+                "to_company": "Companies",
+                "to_reseller": "Resellers",
+                "to_both": "Both",
+                "company_price": "Monthly price for companies (৳)",
+                "reseller_price": "Monthly price for resellers (৳)",
+                "discount_percent": "New customer discount %",
+                "discount_months": "Discount for how many months",
+                "trial_days": "Free trial days",
+                "expired_mode": "After the subscription expires",
+                "price_invalid": "Enter a price of 0 or more",
+                "discount_percent_invalid": "Enter 0 to 100",
+                "discount_months_invalid": "Enter 0 to 120",
+                "trial_days_invalid": "Enter 0 to 365"
+            }
         },
         "company": {
             "reseller": "Reseller",

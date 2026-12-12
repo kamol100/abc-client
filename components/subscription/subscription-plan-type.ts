@@ -17,11 +17,7 @@ export const SubscriptionPlanRowSchema = z.object({
     key: z.string(),
     name: z.string(),
     expired_mode: z.string(),
-    is_addon: z.boolean().optional(),
-    price: z.coerce.number().optional(),
-    discount_percent: z.coerce.number().optional(),
-    discount_months: z.coerce.number().optional(),
-    trial_days: z.coerce.number().optional(),
+    kind: z.string().optional(),
   })).optional(),
 }).passthrough();
 

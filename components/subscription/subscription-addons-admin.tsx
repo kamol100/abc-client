@@ -17,6 +17,8 @@ import { toast } from "react-toastify";
 interface FeatureOption {
   id: string;
   name: string;
+  /** Only an add-on ("addon") has prices a subscriber may be given terms on. */
+  kind?: string | null;
 }
 
 type Props = {
@@ -62,7 +64,7 @@ export default function SubscriptionAddonsAdmin({ row, open, onOpenChange }: Pro
 
   const addons = row.addons ?? [];
   const held = new Set(addons.map((addon) => addon.feature?.id));
-  const included = new Set((row.plan?.features ?? []).filter((feature) => !feature.is_addon).map((feature) => feature.id));
+  const included = new Set((row.plan?.features ?? []).map((feature) => feature.id));
   const options = (data?.data?.data ?? []).filter((feature) => !held.has(feature.id) && !included.has(feature.id));
   const pending = give.isPending || remove.isPending;
 
@@ -147,7 +149,7 @@ export default function SubscriptionAddonsAdmin({ row, open, onOpenChange }: Pro
         <SubscriptionAddonTerms
           subscriptionId={row.id}
           enabled={open === true}
-          features={(data?.data?.data ?? []).filter((feature) => !included.has(feature.id))}
+          features={(data?.data?.data ?? []).filter((feature) => feature.kind === "addon" && !included.has(feature.id))}
         />
       </div>
     </MyDialog>

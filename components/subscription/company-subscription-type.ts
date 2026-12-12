@@ -30,11 +30,7 @@ export const CompanySubscriptionRowSchema = z.object({
       key: z.string().optional(),
       name: z.string().optional(),
       expired_mode: z.string(),
-      is_addon: z.boolean().optional(),
-      price: z.coerce.number().optional(),
-      discount_percent: z.coerce.number().optional(),
-      discount_months: z.coerce.number().optional(),
-      trial_days: z.coerce.number().optional(),
+      kind: z.string().optional(),
     })).optional(),
   }).optional(),
 }).passthrough();

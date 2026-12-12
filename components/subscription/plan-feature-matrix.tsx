@@ -5,6 +5,7 @@ import { FormLoader } from "@/components/loader/form-loader";
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
+import { SelectBox } from "@/components/controls/select-box";
 import SelectDropdown from "@/components/select-dropdown";
 import { accessTypeFor, catalogPermissionNames } from "@/components/subscription/feature-permission-editor";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,32 +35,17 @@ interface FeatureOption {
   key: string;
   name: string;
   description?: string | null;
+  /** "addon": also sold on its own; a plan that ticks it includes it free. */
+  kind?: string | null;
   permissions?: FeaturePermission[];
 }
 
 interface SelectedFeature {
   id: string;
   expired_mode: ExpiredMode;
-  /** Not part of the plan: the subscriber may add it by itself at this monthly price. */
-  is_addon?: boolean;
-  price?: number;
-  /** Percent off for the first months after a subscriber adds it (0 months: no end). */
-  discount_percent?: number;
-  discount_months?: number;
-  /** Free days a subscriber may try it before buying. */
-  trial_days?: number;
 }
 
-type AddonTerm = "price" | "discount_percent" | "discount_months" | "trial_days";
-
-const ADDON_TERMS: Array<{ key: AddonTerm; max: number; width: string }> = [
-  { key: "price", max: 10_000_000, width: "w-28" },
-  { key: "discount_percent", max: 100, width: "w-24" },
-  { key: "discount_months", max: 120, width: "w-24" },
-  { key: "trial_days", max: 365, width: "w-24" },
-];
-
-type SavedFeature = { id: string; expired_mode: string } & Partial<Record<AddonTerm, number>> & { is_addon?: boolean };
+type SavedFeature = { id: string; expired_mode: string };
 
 interface SavedPlan {
   features?: SavedFeature[];
@@ -112,31 +98,15 @@ const groupOf = (name: string): string => {
   return dot === -1 ? name : name.slice(0, dot);
 };
 
-const addonTermsOf = (feature: Partial<Record<AddonTerm, number>>, isAddon: boolean): Record<AddonTerm, number> => ({
-  price: isAddon ? Number(feature.price ?? 0) : 0,
-  discount_percent: isAddon ? Number(feature.discount_percent ?? 0) : 0,
-  discount_months: isAddon ? Number(feature.discount_months ?? 0) : 0,
-  trial_days: isAddon ? Number(feature.trial_days ?? 0) : 0,
-});
-
 const toSelected = (features: SavedFeature[] | undefined): SelectedFeature[] =>
   (features ?? []).flatMap((feature) =>
     isExpiredMode(feature.expired_mode)
-      ? [{
-          id: feature.id,
-          expired_mode: feature.expired_mode,
-          is_addon: feature.is_addon === true,
-          ...addonTermsOf(feature, feature.is_addon === true),
-        }]
+      ? [{ id: feature.id, expired_mode: feature.expired_mode }]
       : []
   );
 
 const selectionSignature = (features: SelectedFeature[]) =>
-  features
-    .map((feature) =>
-      [feature.id, feature.expired_mode, feature.is_addon ? ADDON_TERMS.map(({ key }) => feature[key] ?? 0).join("/") : "plan"].join(":")
-    )
-    .join("|");
+  features.map((feature) => `${feature.id}:${feature.expired_mode}`).join("|");
 
 const featureKeeps = (choice: SelectedFeature | undefined, access: AccessType, standing: Standing): boolean => {
   if (!choice) return false;
@@ -439,6 +409,10 @@ export default function PlanFeatureMatrix({
     onSuccess: () => setRemove(null),
   });
 
+  const moveTargets: SelectOption[] = features
+    .filter((feature) => feature.id !== move?.featureId)
+    .map((feature) => ({ value: feature.id, label: feature.name }));
+
   const choiceFor = (id: string) => selected.find((item) => item.id === id);
 
   const toggle = (id: string, checked: boolean) => {
@@ -454,19 +428,6 @@ export default function PlanFeatureMatrix({
   const setMode = (id: string, expired_mode: ExpiredMode) => {
     if (readOnly) return;
     setSelected((current) => current.map((item) => (item.id === id ? { ...item, expired_mode } : item)));
-  };
-
-  const setAddon = (id: string, is_addon: boolean) => {
-    if (readOnly) return;
-    setSelected((current) =>
-      current.map((item) => (item.id === id ? { ...item, is_addon, ...addonTermsOf(item, is_addon) } : item))
-    );
-  };
-
-  const setAddonTerm = (id: string, key: AddonTerm, value: number, max: number) => {
-    if (readOnly) return;
-    const next = Math.min(max, Math.max(0, Math.floor(value) || 0));
-    setSelected((current) => current.map((item) => (item.id === id ? { ...item, [key]: next } : item)));
   };
 
   const counts = useMemo(() => {
@@ -572,6 +533,11 @@ export default function PlanFeatureMatrix({
                       <label htmlFor={checkboxId} className={cn("text-sm font-medium", readOnly ? "cursor-default" : "cursor-pointer")}>
                         {feature.name}
                       </label>
+                      {feature.kind === "addon" ? (
+                        <MyBadge type="info" variant="soft" size="sm" icon={false}>
+                          {t("subscription.feature.kind.addon_badge")}
+                        </MyBadge>
+                      ) : null}
                     </div>
                     <p className="pl-6 text-xs text-muted-foreground">
                       {t(permissionCount === 1 ? "subscription.plan.inspector.route_one" : "subscription.plan.inspector.routes", {
@@ -582,7 +548,6 @@ export default function PlanFeatureMatrix({
                     </p>
                     <p className="pl-6 text-xs text-muted-foreground">
                       {choice ? t(`subscription.mode.${choice.expired_mode}`) : t("subscription.plan.inspector.off_plan")}
-                      {choice?.is_addon ? ` · ${t("subscription.plan.inspector.addon_price", { amount: choice.price ?? 0 })}` : ""}
                     </p>
                   </div>
                 );
@@ -594,6 +559,11 @@ export default function PlanFeatureMatrix({
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold">{current.name}</h3>
                   {current.description ? <p className="text-sm text-muted-foreground">{current.description}</p> : null}
+                  {current.kind === "addon" ? (
+                    <p className="text-xs text-muted-foreground">
+                      {t(currentChoice ? "subscription.plan.inspector.addon_included" : "subscription.plan.inspector.addon_sold")}
+                    </p>
+                  ) : null}
                   <p className="text-xs text-muted-foreground">
                     {t(routes.length === 1 ? "subscription.plan.inspector.route_one" : "subscription.plan.inspector.routes", {
                       count: routes.length,
@@ -627,20 +597,6 @@ export default function PlanFeatureMatrix({
                     disabled={readOnly || !currentChoice}
                     onModeChange={(mode) => setMode(current.id, mode)}
                   />
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`${planId}-${current.id}-addon`}
-                      checked={currentChoice?.is_addon === true}
-                      disabled={readOnly || !currentChoice}
-                      onCheckedChange={(checked) => setAddon(current.id, checked === true)}
-                    />
-                    <label
-                      htmlFor={`${planId}-${current.id}-addon`}
-                      className={cn("text-sm", readOnly ? "cursor-default" : "cursor-pointer")}
-                    >
-                      {t("subscription.plan.inspector.addon")}
-                    </label>
-                  </div>
                   {canManagePermissions ? (
                     <MyButton
                       type="button"
@@ -655,26 +611,6 @@ export default function PlanFeatureMatrix({
                     />
                   ) : null}
                 </div>
-
-                {currentChoice?.is_addon === true && (
-                  <div className="flex flex-wrap gap-3">
-                    {ADDON_TERMS.map(({ key, max, width }) => (
-                      <label key={key} className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        {t(`subscription.addon_terms.${key}`)}
-                        <Input
-                          type="number"
-                          min={0}
-                          max={max}
-                          inputMode="numeric"
-                          className={cn("h-9", width)}
-                          value={String(currentChoice[key] ?? 0)}
-                          disabled={readOnly}
-                          onChange={(event) => setAddonTerm(current.id, key, Number(event.target.value), max)}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                )}
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                   <MyButton
@@ -876,21 +812,14 @@ export default function PlanFeatureMatrix({
             <label className="text-sm" htmlFor={`${planId}-move-target`}>
               {t("subscription.plan.inspector.move_target")}
             </label>
-            <select
+            <SelectBox
               id={`${planId}-move-target`}
-              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
               value={moveTarget}
-              onChange={(event) => setMoveTarget(event.target.value)}
-            >
-              <option value="">{t("subscription.plan.inspector.move_choose")}</option>
-              {features
-                .filter((feature) => feature.id !== move?.featureId)
-                .map((feature) => (
-                  <option key={feature.id} value={feature.id}>
-                    {feature.name}
-                  </option>
-                ))}
-            </select>
+              onChange={(value) => setMoveTarget(typeof value === "string" || typeof value === "number" ? String(value) : "")}
+              options={moveTargets}
+              placeholder="subscription.plan.inspector.move_choose"
+              isSearchable
+            />
           </div>
         </div>
       </MyDialog>

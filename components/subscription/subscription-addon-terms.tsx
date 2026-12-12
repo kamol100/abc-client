@@ -32,14 +32,14 @@ const sameTerms = (a: Terms, b: Terms) => TERM_KEYS.every((key) => a[key] === b[
 type Props = {
   subscriptionId: string;
   enabled: boolean;
-  /** Every feature the subscriber's plan does not include. */
+  /** Every add-on the subscriber's plan does not include. */
   features: Array<{ id: string; name: string }>;
 };
 
 /**
  * The add-on terms of one company or reseller: its own monthly price, percent off for the first
- * months, and free trial days. An empty box means "as its plan offers it" (shown as the placeholder).
- * Terms on a feature the plan does not offer make it an add-on for this subscriber alone.
+ * months, and free trial days. An empty box means "as the add-on offers it" (shown as the placeholder).
+ * Terms on an add-on not sold to this kind of subscriber offer it to this subscriber alone.
  */
 export default function SubscriptionAddonTerms({ subscriptionId, enabled, features }: Props) {
   const { t } = useTranslation();
@@ -122,7 +122,7 @@ export default function SubscriptionAddonTerms({ subscriptionId, enabled, featur
                         inputMode="numeric"
                         className="h-9 w-24"
                         aria-label={`${feature.name}: ${t(`subscription.addon_terms.${key}`)}`}
-                        // What applies when the box is empty: the plan's value.
+                        // What applies when the box is empty: the add-on's own value.
                         placeholder={String(offers[feature.id]?.[key] ?? 0)}
                         value={draft[feature.id]?.[key] ?? ""}
                         disabled={save.isPending}

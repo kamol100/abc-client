@@ -64,6 +64,30 @@ vi.mock("@/components/select-dropdown", () => ({
   },
 }));
 
+// The built-in select is react-select; a plain select stands in for it so the test can pick an option.
+vi.mock("@/components/controls/select-box", () => ({
+  SelectBox: ({
+    id,
+    value,
+    options,
+    onChange,
+  }: {
+    id: string;
+    value: unknown;
+    options: SelectOption[];
+    onChange: (value: string) => void;
+  }) => (
+    <select id={id} value={typeof value === "string" ? value : ""} onChange={(event) => onChange(event.target.value)}>
+      <option value="" />
+      {options.map((option) => (
+        <option key={String(option.value)} value={String(option.value)}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
+
 vi.mock("@/hooks/use-api-query", () => ({
   default: (options: { url?: string }) => {
     if (options.url === "permissions") {
@@ -93,6 +117,7 @@ vi.mock("@/hooks/use-api-query", () => ({
             id: "feature-2",
             key: "billing",
             name: "Billing",
+            kind: "addon",
             permissions: [
               { name: "invoices.show", access_type: "read" },
               { name: "invoices.store", access_type: "write" },
@@ -290,6 +315,22 @@ describe("PlanFeatureMatrix", () => {
     expect(saveMutate).not.toHaveBeenCalled();
     expect(screen.getByRole("checkbox", { name: "Billing" })).not.toBeChecked();
     impactResult.removed = [];
+  });
+
+  // অ্যাড-অন ফিচারে ব্যাজ দেখায়, আর টিক দিলে বোঝায় যে প্ল্যানে এটি ফ্রি; আলাদা মূল্যের ঘর আর নেই।
+  it("Plan feature matrix: marks an add-on and says a ticked one is included free", async () => {
+    const user = userEvent.setup();
+    renderMatrix([{ id: "feature-1", expired_mode: "read_only" }]);
+
+    await user.click(screen.getByRole("button", { name: "subscription.plan.features" }));
+    expect(screen.getAllByText("subscription.feature.kind.addon_badge")).toHaveLength(1);
+
+    await user.click(screen.getByRole("checkbox", { name: "Billing" }));
+    expect(screen.getByText("subscription.plan.inspector.addon_included")).toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("checkbox", { name: "Billing" }));
+    expect(screen.getByText("subscription.plan.inspector.addon_sold")).toBeInTheDocument();
   });
 
   // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «moves and removes a permission when the catalog can be edited»।

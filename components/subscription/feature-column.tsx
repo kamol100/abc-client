@@ -8,7 +8,9 @@ import { Edit, Lock } from "lucide-react";
 import FeatureForm from "@/components/subscription/feature-form";
 import FeaturePermissionEditor from "@/components/subscription/feature-permission-editor";
 import { FeatureRow } from "@/components/subscription/feature-type";
+import MyBadge from "@/components/my-badge";
 import { usePermissions } from "@/context/app-provider";
+import { useTranslation } from "react-i18next";
 
 export const FeatureColumns: ColumnDef<FeatureRow>[] = [
   {
@@ -20,6 +22,11 @@ export const FeatureColumns: ColumnDef<FeatureRow>[] = [
     accessorKey: "key",
     header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.feature.key" />,
     cell: ({ row }) => row.original.key,
+  },
+  {
+    accessorKey: "kind",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="subscription.feature.kind_column" />,
+    cell: ({ row }) => <KindBadge kind={row.original.kind} />,
   },
   {
     accessorKey: "permissions_count",
@@ -34,6 +41,18 @@ export const FeatureColumns: ColumnDef<FeatureRow>[] = [
     cell: ({ row }) => <FeatureActions feature={row.original} />,
   },
 ];
+
+/** Core: part of plans only. Add-on: also sold on its own. */
+function KindBadge({ kind }: { kind?: string | null }) {
+  const { t } = useTranslation();
+  const addon = kind === "addon";
+
+  return (
+    <MyBadge type={addon ? "info" : "pending"} variant="soft" size="sm" icon={false}>
+      {t(addon ? "subscription.feature.kind.addon_badge" : "subscription.feature.kind.core_badge")}
+    </MyBadge>
+  );
+}
 
 /** A feature row's actions (⚙ → Row actions on the subscription features list). */
 function FeatureActions({ feature }: { feature: FeatureRow }) {

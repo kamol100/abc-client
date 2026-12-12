@@ -1,3 +1,24 @@
+## Subscription refactor, phase 1: core or add-on on the feature form — 2026-12-12
+
+Branch `feat/subscription-feature-kind` (from master), uncommitted. Backend report has the API and migration.
+
+**What changed**
+- Feature form: Type (Core / Add-on). For an add-on: sold to (company, reseller, both), company price and reseller price (each shown only for its buyers), discount %, discount months, trial days, expired mode. Built with FormBuilder radio, number and dropdown fields. Empty boxes save as 0.
+- Features list: Type column with a Core / Add-on badge.
+- Plan features dialog: the per-plan "Sold as add-on" checkbox and its price boxes are gone. An add-on shows an Add-on badge and a line saying the plan includes it free (ticked) or that it is sold on its own (not ticked). The raw `<select>` for moving a function to another feature is now the built-in `SelectBox`.
+- Platform add-ons dialog: the customer's own terms table lists only add-ons, and its text says an empty box uses the add-on's own value.
+- Plan and subscription row types drop `is_addon` and the plan add-on prices; they carry `kind`.
+- The customer add-on card needs no change: while add-on sales are off, the API sends no available add-ons, so only held ones show.
+- en + bn keys added; obsolete `subscription.plan.inspector.addon*` keys replaced.
+
+**Checks run**
+- Typecheck passes. Subscription unit tests 35 passed (new: add-on form values and limits, add-on field visibility, plan dialog add-on badge; feature columns include Type).
+- Full unit run: 2208 passed, 1 failed: `invoice-print-settings` timed out at 5 s under load; it passes alone (7 passed) and was not touched.
+
+**Not checked**: browser.
+
+---
+
 ## ONU list: a down ONU's RX power is its last reading — 2026-12-12
 
 Branch `fix/onu-last-reading` in worktrees `shadcn-client.worktrees/onu-last-reading` (from master) and `isptik-mobile.worktrees/onu-last-reading` (from main). Committed and merged locally into frontend master and mobile main on 2026-12-12; not pushed. No backend change.

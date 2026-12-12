@@ -46,11 +46,11 @@ function renderActions() {
 }
 
 describe("FeatureColumns", () => {
-  // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «lists name, key, permission count, and actions»।
-  it("Subscription feature columns: lists name, key, permission count, and actions", () => {
+  // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «lists name, key, type, permission count, and actions»।
+  it("Subscription feature columns: lists name, key, type, permission count, and actions", () => {
     const keys = FeatureColumns.map((column) => ("accessorKey" in column ? column.accessorKey : column.id));
 
-    expect(keys).toEqual(["name", "key", "permissions_count", "actions"]);
+    expect(keys).toEqual(["name", "key", "kind", "permissions_count", "actions"]);
   });
 
   // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides feature actions without permission»।

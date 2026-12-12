@@ -95,7 +95,7 @@ export function SubscriptionActions({ row, editForm }: { row: CompanySubscriptio
           readOnly
           initial={(row.plan?.features ?? []).flatMap((feature) =>
             feature.expired_mode === "full" || feature.expired_mode === "read_only" || feature.expired_mode === "disabled"
-              ? [{ ...feature, id: feature.id, expired_mode: feature.expired_mode, is_addon: feature.is_addon === true }]
+              ? [{ id: feature.id, expired_mode: feature.expired_mode }]
               : []
           )}
           {...state}
