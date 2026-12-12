@@ -11,6 +11,7 @@ const KNOWN_REASONS = new Set([
   "package_missing",
   "package_unpriced",
   "already_exists",
+  "client_limit_reached",
   "name_missing",
   "router_unreachable",
   "network_missing",

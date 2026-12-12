@@ -5480,6 +5480,7 @@
                     "package_missing": "No package in the app for profile {{profile}}",
                     "package_unpriced": "Package {{profile}} has no price. Set the price first.",
                     "already_exists": "Already a client in the app. Linked to that client.",
+                    "client_limit_reached": "The plan's client limit is reached",
                     "name_missing": "The MikroTik user has no name",
                     "router_unreachable": "Could not connect to the MikroTik router",
                     "network_missing": "Network not found",
@@ -9058,6 +9059,10 @@
         "open_ticket": "Open ticket {{number}}"
     },
     "subscription": {
+        "limit": {
+            "reached": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. To add more, move to the next slab: up to {{next_limit}} clients for ৳{{next_price}} a month.",
+            "reached_contact": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. Contact us to add more."
+        },
         "reseller": {
             "title": "Reseller subscriptions",
             "choose_company": "Choose a company",
@@ -9570,6 +9575,14 @@
             "sms_phone_missing": {
                 "title": "Client phone number missing",
                 "message": "SMS not sent: {{client_name}} has no phone number."
+            },
+            "client_limit_warning": {
+                "title": "Client limit almost reached",
+                "message": "{{clients}} of {{limit}} clients used ({{percent}}%)."
+            },
+            "client_slab_moved": {
+                "title": "Moved to a bigger slab",
+                "message": "You now have {{clients}} clients, so your plan moved from up to {{from_limit}} to up to {{to_limit}} clients. New price: ৳{{price}}."
             },
             "ticket_created": {
                 "title": "Ticket opened",
@@ -11585,7 +11598,7 @@
             "network": "Network",
             "critical": "Critical",
             "warning": "Warnings",
-            "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location"
+            "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location", "clients": "Clients", "limit": "Limit"
         },
         "sms_steps": {
             "screen": "Send SMS screen",
@@ -11608,6 +11621,13 @@
                 "why": "Without a plan nothing limits them and no invoice is made. Without the invoice type their subscription invoice is created with no type.",
                 "todo": "Assign a plan under Company subscriptions. For a missing invoice type, add an invoice type named \"subscription\" in that tenant's or reseller's Invoice types.",
                 "passed": "Every tenant and reseller has a plan and a subscription invoice type"
+            },
+            "client_limit": {
+                "title": "{{subscribers}} tenant(s) or reseller(s) have more clients than their slab allows",
+                "what": "Their client count is above the limit of their slab, and \"Move to the next slab automatically\" is off.",
+                "why": "They cannot add, restore or import a client until they are on a bigger slab or have fewer clients.",
+                "todo": "Open Company subscriptions for the customer. Move it to a bigger slab, or turn on \"Move to the next slab automatically\".",
+                "passed": "No tenant or reseller has more clients than its slab allows"
             },
             "reseller_legacy_addons": {
                 "title": "{{resellers}} customer(s) use features outside their plan for free",
