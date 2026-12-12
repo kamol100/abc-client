@@ -88,7 +88,7 @@ export default function OltHealthView({ oltId }: { oltId: string }) {
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <Card className="flex flex-col gap-4 lg:col-span-2">
+                <Card className="flex flex-col gap-4 p-4 sm:p-5 lg:col-span-2">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex min-w-0 flex-col gap-1">
                             <h2 className="text-base font-semibold">{t("olt.health.system.title")}</h2>
