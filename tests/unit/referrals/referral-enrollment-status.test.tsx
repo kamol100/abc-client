@@ -8,6 +8,8 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => (
   "referral.enrolled_as.tenant_manager": "Enrolled as tenant",
   "referral.enrolled_as.independent": "Enrolled as independent",
   "referral.enrolled_as.reseller": "Enrolled as reseller",
+  "referral.enrolled_as.tenant_staff": "Enrolled as tenant staff",
+  "referral.enrolled_as.reseller_staff": "Enrolled as reseller staff",
 }[key] ?? key) }) }));
 vi.mock("@/components/my-dialog", () => ({ MyDialog: ({ trigger }: { trigger: ReactNode }) => <>{trigger}</> }));
 vi.mock("@/components/form-wrapper/form-builder", () => ({ default: () => null }));
@@ -26,6 +28,8 @@ describe("user referral enrollment status", () => {
     ["tenant_manager", "Enrolled as tenant"],
     ["independent", "Enrolled as independent"],
     ["reseller", "Enrolled as reseller"],
+    ["tenant_staff", "Enrolled as tenant staff"],
+    ["reseller_staff", "Enrolled as reseller staff"],
   ] as const)("Referral enrollment status: shows the saved %s enrollment type with a check icon", (sellerType, label) => {
     render(<ReferralEnrollmentForm userUuid="existing" enrolled sellerType={sellerType} />);
     const button = screen.getByRole("button", { name: label });

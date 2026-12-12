@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ApiResponse, PaginatedData } from "@/hooks/use-api-query";
 
 export const referralStatuses = ["pending", "payable", "paid", "rejected"] as const;
-export const sellerTypes = ["tenant_manager", "reseller", "independent"] as const;
+export const sellerTypes = ["tenant_manager", "reseller", "independent", "tenant_staff", "reseller_staff"] as const;
 export const payoutMethods = ["bank", "bkash", "nagad", "rocket", "cash"] as const;
 
 const termsSchema = z.object({
@@ -32,6 +32,7 @@ export const ReferralRowSchema = termsSchema.extend({
   status: z.enum(referralStatuses),
   submitted_at: z.string(),
   estimated_sale_minor: z.number().nullable(),
+  note: z.string().nullable().optional(),
   pending_amount_minor: z.number().nullable(),
   is_estimate: z.boolean(),
   commission_amount_minor: z.number().nullable(),
