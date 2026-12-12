@@ -13,9 +13,9 @@ import DisplayCount from "@/components/display-count";
 import ClientNamePhoneCell from "@/components/clients/client-name-phone-cell";
 import { getClientTerminationDateDisplay } from "@/components/clients/client-termination-date";
 import MonitorStateBadge from "@/components/monitoring/monitor-state-badge";
-import { formatDateTime, formatDbm } from "@/components/monitoring/monitoring-format";
+import { formatDateTime } from "@/components/monitoring/monitoring-format";
 import { isStale, type OnuDataFreshness } from "@/components/onu/onu-freshness";
-import { rxClass } from "@/components/onu/onu-power";
+import OnuRxReading from "@/components/onu/onu-rx-reading";
 import { UnknownStatusBadge } from "@/components/onu/onu-status-badge";
 import { usePermissions } from "@/context/app-provider";
 import useApiQuery, { PaginatedApiResponse } from "@/hooks/use-api-query";
@@ -83,9 +83,12 @@ export default function OltClientsTable({ oltId, summary, ponPorts, thresholdDbm
                 return (
                     <div className={cn("flex flex-col gap-0.5 text-sm", muted && "opacity-60")}>
                         <span className="font-semibold">{onu.name}</span>
-                        <span className={cn("tabular-nums", muted ? "text-muted-foreground" : rxClass(onu.rx_power_dbm, thresholdDbm))}>
-                            {formatDbm(onu.rx_power_dbm)}
-                        </span>
+                        <OnuRxReading
+                            rx={onu.rx_power_dbm}
+                            status={onu.status}
+                            threshold={thresholdDbm}
+                            statusKnown={muted ? false : undefined}
+                        />
                     </div>
                 );
             },

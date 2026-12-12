@@ -46,8 +46,16 @@ export function formatDistance(meters: number | null | undefined): string {
     return value >= 1000 ? `${(value / 1000).toFixed(2)} km` : `${value} m`;
 }
 
+/**
+ * Down (offline, LOS, power cut): the ONU sends no optical readings, so the API keeps its last one, from before
+ * it went down. Show that as a last reading, never as a live level.
+ */
+export function onuIsDown(status: OnuStatus | string | null | undefined): boolean {
+    return status === "los" || status === "dying_gasp" || status === "offline";
+}
+
 export function onuStatusBadgeType(status: OnuStatus | string | null | undefined): MyBadgeType {
     if (status === "online") return "success";
-    if (status === "los" || status === "dying_gasp" || status === "offline") return "decline";
+    if (onuIsDown(status)) return "decline";
     return "pending";
 }

@@ -9391,6 +9391,8 @@
         },
         "not_reported": "No longer reported by the OLT",
         "low_for": "Low for {{duration}}",
+        "was_low": "Was low before it went down",
+        "rx_before_down": "Before it went down",
         "went_down": "Went down {{time}}",
         "unbound": "Not bound",
         "bound_hidden": "Bound (other reseller)",

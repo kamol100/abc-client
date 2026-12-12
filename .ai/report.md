@@ -1,3 +1,21 @@
+## ONU list: a down ONU's RX power is its last reading — 2026-12-12
+
+Branch `fix/onu-last-reading` in worktrees `shadcn-client.worktrees/onu-last-reading` (from master) and `isptik-mobile.worktrees/onu-last-reading` (from main). Committed and merged locally into frontend master and mobile main on 2026-12-12; not pushed. No backend change.
+
+**Question**: offline / LOS ONUs showed a normal RX power (for example −15.10 dBm). Not a data bug: a down ONU sends no optical readings, so the poll keeps the last one (`OnuSyncService`, on purpose, for diagnosis). The screens showed it in green or red as if it were live, and "Low for 23 d" kept counting while the ONU was down.
+
+**What changed**
+- Web: `OnuRxReading` (new) and `onuIsDown` in `onu-power.ts`. On the ONU list, the client page's ONU section and the OLT's client table, a down ONU's value is grey with "Before it went down" (hover: when it was last online). A low state from before the outage reads "Was low before it went down", with no running timer. en + bn.
+- Mobile: `onuStatusDown`; ONU card, client view ONU card and the bind-ONU screen show the value grey or with "Before it went down". en + bn.
+
+**Checks run**
+- Web: typecheck passes. `tests/unit/onu/onu-rx-reading.test.tsx` 4 new. Full unit run: 2201 passed, 5 failed (`invoice-print-settings`, `theme-builder`, `client-termination-date`); all three files pass alone (17 passed).
+- Mobile: `flutter analyze` no new issues; `test/onu_last_reading_test.dart` 3 new; full suite 607 passed.
+
+**Not checked**: browser and phone.
+
+---
+
 ## Activity log: record the visitor's IP on every entry — 2026-12-12
 
 Branch `fix/activity-log-ip` in worktrees `isp-backend.worktrees/activity-log-ip` (from main) and `shadcn-client.worktrees/activity-log-ip` (from master). Committed, merged into backend main and frontend master and pushed on 2026-12-12. Local `isp` database migrated (1556 login entries backfilled).

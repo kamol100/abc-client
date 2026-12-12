@@ -10,7 +10,8 @@ import { formatDateTime, formatDbm, useMonitoringFormat } from "@/components/mon
 import { usePermissions } from "@/context/app-provider";
 import { cn } from "@/lib/utils";
 import OnuActionsCell from "./onu-actions-cell";
-import { formatDistance, rxClass } from "./onu-power";
+import { formatDistance } from "./onu-power";
+import OnuRxReading from "./onu-rx-reading";
 import OnuStatusBadge from "./onu-status-badge";
 import { onuIdentity, onuLabel, type OnuRow } from "./onu-type";
 
@@ -27,7 +28,7 @@ interface Options {
 export function useOnuColumns({ showOlt = true, thresholdDbm, rebootBlocked = false }: Options): ColumnDef<OnuRow>[] {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
-    const { relative, duration, secondsSince } = useMonitoringFormat();
+    const { relative } = useMonitoringFormat();
     const canShowOlt = hasPermission("olts.show");
     const canShowClient = hasPermission("clients.show");
 
@@ -91,22 +92,22 @@ export function useOnuColumns({ showOlt = true, thresholdDbm, rebootBlocked = fa
                 accessorFn: (row) => row.rx_power_dbm,
                 header: ({ column }) => <DataTableColumnHeader column={column} title="onu.columns.rx" />,
                 cell: ({ row }) => {
-                    const { rx_power_dbm: rx, olt_rx_power_dbm: oltRx, rx_low_since: lowSince } = row.original;
+                    const { olt_rx_power_dbm: oltRx } = row.original;
                     // Readings from an old poll stay visible, muted.
                     const muted = row.original.status_known === false;
                     return (
                         <div className={cn("flex flex-col text-sm", muted && "opacity-60")}>
-                            <span className={cn("tabular-nums", muted ? "text-muted-foreground" : rxClass(rx, thresholdDbm))}>
-                                {formatDbm(rx)}
-                            </span>
+                            <OnuRxReading
+                                rx={row.original.rx_power_dbm}
+                                status={row.original.status}
+                                threshold={thresholdDbm}
+                                statusKnown={row.original.status_known}
+                                lowSince={row.original.rx_low_since}
+                                lastOnlineAt={row.original.last_online_at}
+                            />
                             {oltRx != null && (
                                 <span className="text-xs tabular-nums text-muted-foreground">
                                     {t("onu.columns.olt_rx")}: {formatDbm(oltRx)}
-                                </span>
-                            )}
-                            {lowSince && (
-                                <span className="text-xs text-muted-foreground" title={formatDateTime(lowSince)}>
-                                    {t("onu.low_for", { duration: duration(secondsSince(lowSince)) })}
                                 </span>
                             )}
                         </div>
@@ -186,5 +187,5 @@ export function useOnuColumns({ showOlt = true, thresholdDbm, rebootBlocked = fa
         ];
 
         return showOlt ? columns : columns.filter((column) => column.id !== "onu_olt");
-    }, [t, relative, duration, secondsSince, canShowOlt, canShowClient, showOlt, thresholdDbm, rebootBlocked]);
+    }, [t, relative, canShowOlt, canShowClient, showOlt, thresholdDbm, rebootBlocked]);
 }
