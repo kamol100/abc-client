@@ -29,7 +29,7 @@ export default function OnuStatusCard({ onus, asOf, className }: { onus: Onus; a
     }).filter((segment) => segment.share > 0);
 
     return (
-        <Card className={cn("flex flex-col gap-5", className)}>
+        <Card className={cn("flex flex-col gap-5 p-4 sm:p-5", className)}>
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 flex-col gap-1">
                     <h2 className="text-base font-semibold">{t("olt.health.onus.title")}</h2>
