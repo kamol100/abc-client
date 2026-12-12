@@ -15,6 +15,8 @@ export default function CompanySubscriptionTable() {
   const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<CompanySubscriptionRow>>({
     queryKey: ["company-subscriptions"],
     url: "company-subscriptions",
+    // Resellers have their own page.
+    params: { subscriber: "company" },
   });
 
   const toolbar: DataTableToolbarConfig = {

@@ -55,6 +55,7 @@ describe("SubscriptionPlanColumns", () => {
 
     expect(keys).toEqual([
       "name",
+      "audience",
       "price",
       "billing_interval",
       "min_clients",

@@ -68,6 +68,8 @@ interface DataTableProps<TData, TValue> {
    * rest scroll inside it. The sections below never move.
    */
   maxVisibleRows?: number;
+  /** Translation key shown when there are no rows, in place of "No results" (for example "Choose a company"). */
+  emptyMessage?: string;
   /**
    * The list page whose "Row actions" setting this table follows when it has no
    * toolbar page of its own, e.g. the invoices tab in the client view follows "invoices".
@@ -122,6 +124,7 @@ export function DataTable<TData, TValue>({
   queryKey,
   initialColumnVisibility,
   maxVisibleRows,
+  emptyMessage,
   rowActionsPage,
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({});
@@ -285,7 +288,7 @@ export function DataTable<TData, TValue>({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      {t("data_table.no_results")}
+                      {t(emptyMessage ?? "data_table.no_results")}
                     </TableCell>
                   </TableRow>
                 )}

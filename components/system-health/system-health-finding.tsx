@@ -229,6 +229,12 @@ const FindingCell: FC<{ column: string; row: Record<string, HealthCell> }> = ({ 
           {t(`system_health.location_access.${value}`)}
         </TonePill>
       );
+    case "plan":
+    case "invoice_type":
+      // Subscription setup of a tenant or reseller: there (green) or missing (red).
+      return (
+        <TonePill tone={value === "ok" ? "healthy" : "critical"}>{t(`system_health.setup_state.${value}`)}</TonePill>
+      );
     case "gateway":
       return <>{value ? t(`system_health.gateway.${value}`) : "—"}</>;
     case "network":

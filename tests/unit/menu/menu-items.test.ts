@@ -138,6 +138,7 @@ describe("admin menu order", () => {
       "/demo-requests",
       "/archived-clients",
       "/company-subscriptions",
+      "/reseller-subscriptions",
       "/subscription-plans",
       "/subscription-features",
       "/platform-support?kind=issue",
@@ -223,11 +224,12 @@ describe("admin menu permissions", () => {
     ]);
   });
 
-  // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «hides the tenant subscription from a reseller and still applies other permissions»।
-  it("Menu items: hides the tenant subscription from a reseller and still applies other permissions", () => {
+  // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows a reseller its own subscription and still applies other permissions»।
+  it("Menu items: shows a reseller its own subscription and still applies other permissions", () => {
     const items = selectMenuItems(menu, access(true, { isReseller: true }));
 
-    expect(urls(items)).not.toContain("/subscription");
+    // রিসেলারের নিজের সাবস্ক্রিপশন প্ল্যান আছে, তাই সে নিজের সাবস্ক্রিপশন পাতা দেখে।
+    expect(urls(items)).toContain("/subscription");
     expect(urls(items)).toContain("/company-subscriptions");
   });
 });
@@ -330,8 +332,7 @@ describe("independent referral sidebar", () => {
   it("Menu items: preserves subscription and support for other tenant and reseller sellers", () => {
     for (const isReseller of [false, true]) {
       const items = selectMenuItems(menu, access(["referrals.access", "platform-support.access"], { isReseller }));
-      if (isReseller) expect(urls(items)).not.toContain("/subscription");
-      else expect(urls(items)).toContain("/subscription");
+      expect(urls(items)).toContain("/subscription");
       expect(urls(items)).toContain("/platform-support?kind=issue");
       expect(urls(items)).toContain("/referrals");
     }

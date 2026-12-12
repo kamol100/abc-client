@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CompanySubscriptionFormSchema } from "@/components/subscription/company-subscription-type";
+import {
+  CompanySubscriptionFormSchema,
+  ResellerSubscriptionFormSchema,
+} from "@/components/subscription/company-subscription-type";
 
 describe("company subscription form", () => {
   // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «serializes date fields for the update payload and keeps empty dates null»।
@@ -39,5 +42,17 @@ describe("company subscription form", () => {
     expect(parsed.grace_days).toBe(7);
     expect(parsed.starts_at).toBe("2026-01-15");
     expect(parsed.ends_at).toBeNull();
+  });
+  // সাবস্ক্রিপশন, প্ল্যান ও ফিচার যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «requires a company, and the reseller form requires only a plan»।
+  it("Company subscription form: requires a company, and the reseller form requires only a plan", () => {
+    const company = CompanySubscriptionFormSchema.safeParse({ plan_id: "plan-uuid" });
+    const reseller = ResellerSubscriptionFormSchema.safeParse({ plan_id: "plan-uuid" });
+    const noPlan = ResellerSubscriptionFormSchema.safeParse({});
+
+    expect(company.success).toBe(false);
+    // রিসেলার সারি থেকেই আসে, তাই ফর্মে শুধু প্ল্যান লাগে।
+    expect(reseller.success).toBe(true);
+    expect(reseller.data).toMatchObject({ status: "active", grace_days: 0 });
+    expect(noPlan.success).toBe(false);
   });
 });
