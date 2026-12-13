@@ -22,6 +22,8 @@ import {
   nearestStaff,
   parseStaffLocations,
   parseStaffRoutes,
+  phoneProblem,
+  roughAccuracy,
   routeTimeRange,
   routeUntil,
   staffColor,
@@ -114,7 +116,7 @@ export default function StaffLocations() {
   );
   const formatTime = useCallback((ms: number) => timeFormat.format(new Date(ms)), [timeFormat]);
 
-  const statusText = useCallback(
+  const dutyText = useCallback(
     (row: StaffLocationRow, status: StaffLocationStatus): string => {
       const locatedMs = row.located_at ? Date.parse(row.located_at) : NaN;
       if (status === "on_duty") {
@@ -137,6 +139,22 @@ export default function StaffLocations() {
       return t("staff_location.status.not_today");
     },
     [formatTime, nowMs, t],
+  );
+
+  /** The duty status, then what the phone reported and a rough position, on one line. */
+  const statusText = useCallback(
+    (row: StaffLocationRow, status: StaffLocationStatus): string => {
+      const problem = phoneProblem(row);
+      const rough = status === "on_duty" || status === "no_signal" ? roughAccuracy(row) : null;
+      return [
+        dutyText(row, status),
+        problem ? t(`staff_location.phone.${problem}`) : null,
+        rough !== null ? t("staff_location.phone.rough", { distance: formatDistance(rough) }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    },
+    [dutyText, t],
   );
 
   const staffRows = useMemo(

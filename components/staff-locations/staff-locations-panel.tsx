@@ -134,7 +134,8 @@ export default function StaffLocationsPanel({
                   <StaffAvatar color={row.color} initials={row.initials} muted={row.status === "off_duty" || row.status === "not_today"} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-medium">{row.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">
+                    {/* One line, so a phone note never changes the row height; the full text on hover. */}
+                    <span className="truncate text-xs text-muted-foreground" title={row.statusText}>
                       {row.subtitle ? `${row.subtitle} · ` : ""}
                       <span className={STATUS_CLASS[row.status]}>{row.statusText}</span>
                     </span>

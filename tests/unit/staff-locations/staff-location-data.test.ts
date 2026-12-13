@@ -5,6 +5,8 @@ import {
   nearestStaff,
   parseStaffLocations,
   parseStaffRoutes,
+  phoneProblem,
+  roughAccuracy,
   routeTimeRange,
   routeUntil,
   staffColor,
@@ -195,5 +197,40 @@ describe("distance helpers", () => {
     );
     expect(nearest?.id).toBe("near");
     expect(nearestStaff([23.8103, 90.4125], [])).toBeNull();
+  });
+});
+
+describe("phoneProblem", () => {
+  const phone = (state: Record<string, unknown> | null, overrides: Record<string, unknown> = {}) =>
+    parseOne({ phone_state: state, ...overrides });
+
+  // ফোনের রিপোর্ট থেকে লোকেশনের সমস্যার নাম ঠিকভাবে আসে কি না যাচাই করি: আনুমানিক, বন্ধ, অনুমতি নেই, ব্যাটারি সীমা।
+  it("Phone problem: names approximate location, location off, refused access and the battery limit", () => {
+    expect(phoneProblem(phone({ location_access: "approximate" }))).toBe("approximate");
+    expect(phoneProblem(phone({ location_access: "service_off" }))).toBe("service_off");
+    expect(phoneProblem(phone({ location_access: "denied" }))).toBe("denied");
+    expect(phoneProblem(phone({ location_access: "denied_forever" }))).toBe("denied");
+    expect(phoneProblem(phone({ location_access: "granted", battery_restricted: true }))).toBe("battery_restricted");
+    expect(phoneProblem(phone({ location_access: "granted", battery_restricted: false }))).toBeNull();
+  });
+
+  // কোনো অ্যাপ রিপোর্ট না করলে আর কোনো অবস্থানও না এলে "অ্যাপ রিপোর্ট করছে না" দেখায়, অবস্থান এলে দেখায় না কি না যাচাই করি।
+  it("Phone problem: says the app is not reporting only when no position came either", () => {
+    expect(phoneProblem(phone({ location_access: null }, { located_at: null, location: null }))).toBe("no_app");
+    expect(phoneProblem(phone({ location_access: null }))).toBeNull();
+  });
+
+  // পুরনো সার্ভার ফোনের অবস্থা না পাঠালে কোনো সমস্যা দেখায় না কি না যাচাই করি।
+  it("Phone problem: shows nothing for an older API without the phone state", () => {
+    expect(phoneProblem(parseOne())).toBeNull();
+  });
+});
+
+describe("roughAccuracy", () => {
+  // ১৫০ মিটারের বেশি অনিশ্চিত অবস্থানকে আনুমানিক হিসেবে ধরা হয় কি না যাচাই করি।
+  it("Rough position: flags a last position less accurate than 150 m", () => {
+    expect(roughAccuracy(parseOne({ accuracy: 1500 }))).toBe(1500);
+    expect(roughAccuracy(parseOne({ accuracy: 12 }))).toBeNull();
+    expect(roughAccuracy(parseOne())).toBeNull();
   });
 });

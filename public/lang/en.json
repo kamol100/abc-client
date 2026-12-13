@@ -5158,7 +5158,15 @@
         "no_route": "No route this day",
         "office": "Office",
         "fullscreen": "Full screen",
-        "exit_fullscreen": "Exit full screen"
+        "exit_fullscreen": "Exit full screen",
+        "phone": {
+            "no_app": "App not reporting: install the latest ISPTIK app",
+            "approximate": "Phone allows only approximate location",
+            "service_off": "Location is off on the phone",
+            "denied": "Phone does not allow location",
+            "battery_restricted": "Phone may stop sharing to save battery",
+            "rough": "position ± {{distance}}"
+        }
     },
     "map_common": {
         "tile_attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
@@ -11508,7 +11516,10 @@
             "denied": "Refused",
             "denied_forever": "Refused for good",
             "not_reported": "Not reported",
-            "no_login": "No app login"
+            "no_login": "No app login",
+            "approximate": "Approximate only",
+            "service_off": "Location off",
+            "battery_restricted": "Battery limit"
         },
         "severity": {
             "critical": "Critical",
@@ -11639,11 +11650,11 @@
                 "passed_reseller": "Every active client has a termination date"
             },
             "staff_location_access": {
-                "title": "{{staff}} tracked staff member(s): the phone has not allowed location",
-                "title_reseller": "{{staff}} of your tracked staff: the phone has not allowed location",
-                "what": "Location tracking is on for these staff, but their phone has not let the ISPTIK app read the location.",
-                "why": "They never appear on the staff map, and no route is recorded while they are on duty.",
-                "todo": "Ask each staff member to open the ISPTIK app → More → Location access and allow it. If it says refused for good, allow location for ISPTIK in the phone's settings. \"Not reported\" staff should update the app and sign in once.",
+                "title": "{{staff}} tracked staff member(s): the phone is not ready to share location",
+                "title_reseller": "{{staff}} of your tracked staff: the phone is not ready to share location",
+                "what": "Location tracking is on for these staff, but their phone does not let the ISPTIK app share the location properly: location not allowed, only the approximate location, location switched off, or the battery saver may stop the app.",
+                "why": "They show on the staff map rarely or never, and their route is missing while they are on duty.",
+                "todo": "Ask each staff member to open the ISPTIK app → More → Location access and fix what it shows: allow location, turn on Precise location, switch location on, and let ISPTIK run in the background. \"Not reported\" staff should install the latest ISPTIK app and sign in once.",
                 "passed": "Every tracked staff member's phone allows location",
                 "passed_reseller": "Every tracked staff member's phone allows location"
             },
