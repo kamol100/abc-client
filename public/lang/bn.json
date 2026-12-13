@@ -9523,7 +9523,8 @@
                 "yearly_auto": "স্বয়ংক্রিয়",
                 "limit_required": "শুধু শেষ ধাপ সীমাহীন হতে পারে",
                 "limit_rising": "প্রতিটি ধাপে আগের ধাপের চেয়ে বেশি ক্লায়েন্ট থাকতে হবে",
-                "summary": "{{count}}টি ধাপ · ৳{{price}}/মাস থেকে",
+                "summary_one": "{{count}}টি ধাপ · ৳{{price}}/মাস থেকে",
+                "summary_other": "{{count}}টি ধাপ · ৳{{price}}/মাস থেকে",
                 "up_to": "সর্বোচ্চ {{count}} ক্লায়েন্ট"
             },
             "yearly_mode": {

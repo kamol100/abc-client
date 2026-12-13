@@ -9523,7 +9523,8 @@
                 "yearly_auto": "Auto",
                 "limit_required": "Only the last slab can be without a limit",
                 "limit_rising": "Each slab must allow more clients than the one before",
-                "summary": "{{count}} slabs · from ৳{{price}}/mo",
+                "summary_one": "1 slab · from ৳{{price}}/mo",
+                "summary_other": "{{count}} slabs · from ৳{{price}}/mo",
                 "up_to": "Up to {{count}} clients"
             },
             "yearly_mode": {
