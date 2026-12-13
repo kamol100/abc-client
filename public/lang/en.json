@@ -12293,7 +12293,7 @@
             "network": "Network",
             "critical": "Critical",
             "warning": "Warnings",
-            "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location", "clients": "Clients", "limit": "Limit"
+            "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location", "clients": "Clients", "limit": "Limit", "package": "Package"
         },
         "sms_steps": {
             "screen": "Send SMS screen",
@@ -12375,6 +12375,17 @@
                 "todo_reseller": "Your provider sets the date: from your panel they see a Set date button on each client.",
                 "passed": "Every active reseller client has a termination date",
                 "passed_reseller": "Every active client has a termination date"
+            },
+            "reseller_package_zero_price": {
+                "title": "{{packages}} reseller package(s) in use have a selling price of 0",
+                "title_reseller": "{{packages}} package(s) your clients use have a selling price of 0",
+                "what": "{{clients}} reseller client(s) use these packages, but the selling price (Price) was never set.",
+                "what_reseller": "{{clients}} of your clients use these packages, but you have not set your selling price (Price) yet.",
+                "why": "Bills and recharge invoices for these clients are made at the selling price, so they come out at 0 and the clients owe nothing.",
+                "todo": "Open Networks → Reseller Package, edit each package listed here, enter its Price and save. Or ask the reseller to set it. The warning clears at the next check, or press Run now.",
+                "todo_reseller": "Open Networks → Client Package, edit each package listed here, enter the price you charge your clients in Price and save. Then press Run now.",
+                "passed": "Every reseller package in use has a selling price",
+                "passed_reseller": "Every package your clients use has a selling price"
             },
             "staff_location_access": {
                 "title": "{{staff}} tracked staff member(s): the phone is not ready to share location",

@@ -1,3 +1,14 @@
+## System health: reseller package with selling price 0 (text) — 2026-12-13
+
+Branch `feat/health-zero-package-price`, uncommitted.
+
+- en and bn text for `reseller_package_zero_price`, with company and reseller wording. How to fix: the company opens Networks → Reseller Package; the reseller opens Networks → Client Package (its own price editor). New column label `package`.
+- No component change: the finding card already draws plain columns.
+- New `tests/unit/system-health/system-health-text.test.ts`: every check has the same parts and placeholders in en and bn.
+
+**Checks run**
+- Typecheck passes. `tests/unit/system-health`: 18 passed. Not browser-checked.
+
 ## Top bar icons: show or hide from General settings — 2026-12-13
 
 Branch `feat/top-bar-icons` (from master 89f402a0), uncommitted. Backend part on `feat/top-bar-icons` in `../isp-backend`.
