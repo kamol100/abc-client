@@ -49,6 +49,7 @@ import {
   type RowActionsSettingKey,
 } from "@/components/data-table/toolbar/list-pages";
 import { toRowActionsStyle } from "@/components/data-table/row-actions/row-actions-style";
+import { TOP_BAR_ICONS, type TopBarSettingKey } from "@/components/top-bar/top-bar-icons";
 
 /** One "show on dashboard" switch per dashboard card. On until turned off; hidden without the card's permission. */
 const dashboardSettings = Object.fromEntries(
@@ -57,6 +58,11 @@ const dashboardSettings = Object.fromEntries(
     toggle({ default: true, permission: item.permission, read: isDashboardItemVisible }),
   ]),
 ) as Record<DashboardVisibilitySettingKey, ToggleSetting>;
+
+/** One "show in the top bar" switch per header icon (General settings → Top bar). */
+const topBarSettings = Object.fromEntries(
+  Object.values(TOP_BAR_ICONS).map((icon) => [icon.settingKey, toggle({ default: icon.default })]),
+) as Record<TopBarSettingKey, ToggleSetting>;
 
 /** One "filter position" per list page with a filter (inline in the toolbar, or a panel below it). */
 const filterPositionSettings = Object.fromEntries(
@@ -238,6 +244,9 @@ export const SETTINGS = {
     strict: true,
     read: toNotificationBellLimit,
   }),
+
+  // ── General: top bar ───────────────────────────────────────────────
+  ...topBarSettings,
 
   // ── Dashboard cards ────────────────────────────────────────────────
   ...dashboardSettings,

@@ -6533,6 +6533,7 @@
             "row_actions": "Row actions",
             "filter": "Filter",
             "security": "Security",
+            "top_bar": "Top bar",
             "id_prefixes": "ID prefixes",
             "books": "Books",
             "clients": "Clients",
@@ -6724,6 +6725,18 @@
             "pay_page_choose_bills": {
                 "label": "Allow customers to tick and untick bills before paying",
                 "description": "Off: the pay link, the /pay page, the client portal and the app pay every unpaid bill they show, and the tick boxes are locked."
+            },
+            "top_bar_show_support": {
+                "label": "Show the support icon"
+            },
+            "top_bar_show_notifications": {
+                "label": "Show the notifications icon"
+            },
+            "top_bar_show_system_health": {
+                "label": "Show the system health icon"
+            },
+            "top_bar_show_notices": {
+                "label": "Show the notice board icon"
             },
             "logout_on_browser_close": {
                 "label": "Log out automatically when the browser is closed",

@@ -1,3 +1,19 @@
+## Top bar icons: show or hide from General settings — 2026-12-13
+
+Branch `feat/top-bar-icons` (from master 89f402a0), uncommitted. Backend part on `feat/top-bar-icons` in `../isp-backend`.
+
+- New **Top bar** block on General settings with four switches: support, notifications, system health, notice board. Support, notifications and system health start shown; only the notice board icon starts hidden.
+- Saved on the account's owner: a company's choice is its own, and a reseller admin's choice applies to that reseller's staff only. Same permission as the page (`company-settings.general`).
+- `components/top-bar/top-bar-icons.ts` (keys and defaults), `use-top-bar-icon.ts` (hook), used in `app/(dashboard)/top-navbar.tsx`. Settings come with the page, so no icon appears and then disappears.
+- Hiding the notice icon removes only the header link. Notice popups and banners still show, and the inbox is still reachable from the dashboard notice card. There is no sidebar link to it.
+- en and bn strings added.
+
+**Checks run**
+- Typecheck passes. `tests/unit/settings`: 309 passed (new `top-bar-icons.test.tsx`; four key lists and the values fixture extended, additions only).
+- Full vitest: 2302 passed, 2 failed in `invoice-print-settings.test.tsx`. That file passes alone with and without this change (timeout under full-suite load).
+- Not browser-checked. Mobile app not changed (it has no such header icons).
+- Unrelated changes in the working tree: none.
+
 ## NOC and System health: same left edge as other pages — 2026-12-13
 
 On `master`, uncommitted.

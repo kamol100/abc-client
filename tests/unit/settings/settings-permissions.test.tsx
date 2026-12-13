@@ -95,6 +95,8 @@ describe("settings permissions", () => {
             "company-settings.general.books",
             // "Security" (log out when the browser is closed) has no block of its own: the page permission covers it.
             "company-settings.general",
+            // "Top bar" (which header icons show) has no block of its own either.
+            "company-settings.general",
         ]);
         expect(SECTIONS.sms.groups.map((group) => group.permission)).toEqual([
             // "Message text" (client name length) has no block of its own: the page permission covers it.
