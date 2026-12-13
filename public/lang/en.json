@@ -1,5 +1,17 @@
 {
     "notice_authoring": {
+        "delivery": {
+            "sms_waiting": "The SMS has not gone out yet.",
+            "sms_sent_one": "SMS queued for {{count}} client.",
+            "sms_sent_other": "SMS queued for {{count}} clients.",
+            "sms_sending_one": "SMS is being queued: {{count}} client so far.",
+            "sms_sending_other": "SMS is being queued: {{count}} clients so far.",
+            "sms_failed": {
+                "insufficient_balance": "No SMS was sent: your SMS balance did not cover every client. Recharge, then write a new notice to send it.",
+                "gateway": "No SMS was sent: your SMS gateway was not accepting sends.",
+                "other": "No SMS was sent."
+            }
+        },
         "platform_title": "Notice board",
         "own_title": "My notices",
         "list_title": {

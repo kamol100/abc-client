@@ -37,12 +37,50 @@ interface ReceiptPerson {
   acknowledged?: boolean;
 }
 
+/** How one channel of the notice went: still sending, sent, or refused with the reason. */
+interface NoticeChannelDelivery {
+  status: "sending" | "sent" | "failed";
+  sent: number;
+  reason: string | null;
+}
+
 export interface NoticeReceiptsData {
+  /** An older API sends none. Null for a channel not sent (yet). */
+  delivery?: { push: NoticeChannelDelivery | null; sms: NoticeChannelDelivery | null };
   reach: NoticeReach;
   seen: number;
   acknowledged: number;
   accounts: ReceiptAccount[];
   people: ReceiptPerson[];
+}
+
+const DELIVERY_REASONS = ["insufficient_balance", "gateway"];
+
+/**
+ * What became of the notice's SMS: that it has not gone out yet, how many
+ * were queued, or why none went out. A refused SMS is a warning: the author expected it to go.
+ */
+function SmsDeliveryLine({ sms }: { sms: NoticeChannelDelivery | null | undefined }) {
+  const { t } = useTranslation();
+  const failed = sms?.status === "failed";
+  const reason = sms?.reason && DELIVERY_REASONS.includes(sms.reason) ? sms.reason : "other";
+
+  return (
+    <p
+      role={failed ? "alert" : undefined}
+      data-testid="notice-sms-delivery"
+      className={cn(
+        "rounded-md border px-3 py-2 text-sm",
+        failed ? "border-destructive/30 bg-destructive/10 text-destructive" : "bg-muted/40 text-muted-foreground"
+      )}
+    >
+      {!sms
+        ? t("notice_authoring.delivery.sms_waiting")
+        : failed
+          ? t(`notice_authoring.delivery.sms_failed.${reason}`)
+          : t(`notice_authoring.delivery.sms_${sms.status === "sending" ? "sending" : "sent"}`, { count: sms.sent })}
+    </p>
+  );
 }
 
 function when(value: string | null, language: string): string {
@@ -132,6 +170,9 @@ export function NoticeReceipts({ author, id }: { author: NoticeAuthorConfig; id:
       </div>
 
       <StatChips items={chips} isLoading={loading} />
+
+      {/* Only for a notice that sends SMS; a box of the line's height while it loads, so the table below does not move. */}
+      {row?.sms ? data ? <SmsDeliveryLine sms={data.delivery?.sms} /> : <Skeleton className="h-9 w-full" /> : null}
 
       {!clients ? (
         <div role="tablist" aria-label={t("notice_authoring.receipts.view")} className="flex gap-1">

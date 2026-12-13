@@ -1,3 +1,17 @@
+## Notice board: fixes from the review (web part) — 2026-12-13
+
+Branch `fix/notice-review` in worktree `shadcn-client.worktrees/notice-fixes` (from `feat/notice-authoring` dbe8190a). Committed, not merged, not pushed. The backend part is in `../isp-backend/.ai/report.md` (same branch name).
+
+- The receipts screen of a notice that sends SMS shows what became of the SMS: not gone out yet, queued for N clients, or a warning that none was sent (balance did not cover it, or the gateway refused). The line has a fixed place and a box of its height while loading, so the table below does not move.
+- New en and bn strings under `notice_authoring.delivery`.
+- The other fixes need no web change: an ended notice stops asking for "I understand" because the API no longer sets `needs_ack`; changing a published notice between clients and staff, and publishing without the permission, are refused by the API and the form shows the API's message.
+
+**Checks run**
+- Typecheck passes.
+- `tests/unit/notice-authoring` and `tests/unit/notices`: 5 files, 35 tests passed (3 new in `notice-receipts.test.tsx`).
+- Full vitest not run; not browser-checked.
+- Unrelated changes in the working tree: none.
+
 ## Notice board browser check fixes — 2026-12-13
 
 Local browser check (platform on app.isp.test, tenant on cp.isp.test, notice branch on :3001) found four problems, fixed here:
