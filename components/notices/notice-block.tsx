@@ -6,7 +6,7 @@ import { NoticeCta } from "@/components/notices/notice-cta";
 import { NoticeMark } from "@/components/notices/notice-mark";
 import { isExternalUrl, localized } from "@/components/notices/notice-text";
 import type { NoticeItem } from "@/components/notices/notice-types";
-import type { NoticeAction } from "@/components/notices/notice-feed-provider";
+import { useNoticeFeed, type NoticeAction } from "@/components/notices/notice-feed-provider";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -34,6 +34,18 @@ export function NoticeGate({ block, onAction, children }: NoticeGateProps) {
   if (!block || isOpenWhileBlocked(pathname, block)) return <>{children}</>;
 
   return <NoticeBlockPanel block={block} onAction={onAction} />;
+}
+
+/**
+ * Draws its children only while the page is not locked. For what sits beside the page and could
+ * still open over a locked one, such as a client view opened from the address.
+ */
+export function WhileUnlocked({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { block } = useNoticeFeed();
+  if (block && !isOpenWhileBlocked(pathname, block)) return null;
+
+  return <>{children}</>;
 }
 
 function NoticeBlockPanel({ block, onAction }: { block: NoticeItem; onAction: NoticeGateProps["onAction"] }) {

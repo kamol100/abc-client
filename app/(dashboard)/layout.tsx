@@ -17,6 +17,7 @@ import { BrowserCloseLogout } from "@/components/login/browser-close-logout";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import ClientLimitDialog from "@/components/subscription/client-limit-dialog";
 import { NoticeFeedProvider } from "@/components/notices/notice-feed-provider";
+import { WhileUnlocked } from "@/components/notices/notice-block";
 import { NoticeHost } from "@/components/notices/notice-host";
 import { isNoticeFeed } from "@/components/notices/notice-types";
 
@@ -46,11 +47,13 @@ export default async function DashboardLayout({ children }: PropsWithChildren) {
                   <TooltipProvider>
                     <NoticeHost>{children}</NoticeHost>
                     {/* Modal / drawer client view; Suspense because it reads the URL query (useSearchParams). */}
-                    <Suspense fallback={null}>
-                      <ClientViewOverlayHost />
-                    </Suspense>
-                    {/* Opened by any request refused at the subscription's client limit. */}
-                    <ClientLimitDialog />
+                    <WhileUnlocked>
+                      <Suspense fallback={null}>
+                        <ClientViewOverlayHost />
+                      </Suspense>
+                      {/* Opened by any request refused at the subscription's client limit. */}
+                      <ClientLimitDialog />
+                    </WhileUnlocked>
                   </TooltipProvider>
                 </PageContainer>
               </SupportRuntime>

@@ -9,12 +9,26 @@ export function localized(text: NoticeLocalized | null | undefined, language: La
   return (language === "bn" ? text.bn : text.en) || text.en || "";
 }
 
+/**
+ * The day and time an API date-time names in the API's own time zone, read from its text
+ * ("2026-12-13T00:00:00+06:00" → 13 Dec, 00:00), never converted to the zone of the machine that
+ * runs this. So the server and the browser print the same day (no hydration mismatch), and a
+ * notice edited from another country keeps its window.
+ */
+export function apiWallClock(value: string | null | undefined): { day: Date; time: string } | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(value ?? "");
+  if (!match) return null;
+  const day = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  if (Number.isNaN(day.getTime())) return null;
+
+  return { day, time: match[4] && match[5] ? `${match[4]}:${match[5]}` : "" };
+}
+
 /** "11 Dec" in the viewer's language, or "" for a missing or broken date. */
 export function noticeDate(value: string | null | undefined, language: Language): string {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return format(date, "d MMM", { locale: language === "bn" ? bn : enUS });
+  const clock = apiWallClock(value);
+  if (!clock) return "";
+  return format(clock.day, "d MMM", { locale: language === "bn" ? bn : enUS });
 }
 
 /** Translation key for who sent it ("Automatic" for subscription notices). */

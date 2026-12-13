@@ -5,6 +5,8 @@ import { TooltipProvider } from "@radix-ui/react-tooltip";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { applyNoticeAction, NoticeFeedProvider, type NoticeAction } from "@/components/notices/notice-feed-provider";
+import { NOTICES_QUERY_KEY } from "@/components/notices/notice-feed-provider";
+import { forgetNoticePopups } from "@/lib/notices/popup-memory";
 import { NoticeHost } from "@/components/notices/notice-host";
 import { NoticeBoardCard } from "@/components/notices/notice-board-card";
 import { NoticeHeaderButton } from "@/components/notices/notice-header-button";
@@ -75,6 +77,7 @@ describe("NoticeHost", () => {
     mocks.apiGet.mockImplementation(async () => ({ success: true, data: mocks.server }));
     mocks.pathname = "/dashboard";
     mocks.reducedMotion = false;
+    window.sessionStorage.clear();
   });
 
   // সার্ভার থেকে আসা ফিডে ব্যানার প্রথম রেন্ডারেই থাকে (পরে এসে পাতা ঠেলে দেয় না) কিনা যাচাই করি।
@@ -143,6 +146,59 @@ describe("NoticeHost", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "notices.actions.close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(postedTo("/notice-feed/popup-shown")).toHaveLength(1);
+  });
+
+  // একই ট্যাবে পাতা আবার লোড হলে একই পপআপ আবার খোলে না, আর সাইন-আউটের পর আবার খোলে কিনা যাচাই করি।
+  it("Notice popup: does not open again after a reload in the same tab, and does after sign-out", async () => {
+    const feed = noticeFeed([noticeItem({ key: "n:p", show_popup: true, popup_due: true, popup_frequency: "every_login" })]);
+    const first = renderHost(feed);
+    await screen.findByRole("dialog");
+    await waitFor(() => expect(postedTo("/notice-feed/popup-shown")).toHaveLength(1));
+    first.unmount();
+
+    // A reload: the server still says the popup is due.
+    const second = renderHost(feed);
+    await screen.findByTestId("page");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(postedTo("/notice-feed/popup-shown")).toHaveLength(1);
+    second.unmount();
+
+    forgetNoticePopups();
+    renderHost(feed);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  // পাতা খোলা থাকা অবস্থায় নতুন ব্যানার এলে তা পাতাকে নিচে ঠেলে দেয় না, পরের পাতায় গেলে দেখায় কিনা যাচাই করি।
+  it("Notice banners: a banner that arrives while a page is open waits for the next page", async () => {
+    const first = noticeFeed([noticeItem({ key: "n:a", show_banner: true })]);
+    const later = noticeFeed([noticeItem({ key: "n:a", show_banner: true }), noticeItem({ key: "n:b", show_banner: true })]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const tree = () => (
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <NoticeFeedProvider audience="staff" initialFeed={first}>
+            <NoticeHost>
+              <div data-testid="page">page</div>
+            </NoticeHost>
+          </NoticeFeedProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+    mocks.server = first;
+    const view = render(tree());
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+
+    // The feed is asked again while the page is open, and now has a second banner.
+    mocks.server = later;
+    await client.invalidateQueries({ queryKey: [NOTICES_QUERY_KEY] });
+    await waitFor(() => expect(mocks.apiGet).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+
+    mocks.pathname = "/clients";
+    view.rerender(tree());
+    await waitFor(() => expect(screen.getAllByRole("status")).toHaveLength(2));
   });
 
   // নিশ্চিত করতে হবে এমন পপআপে "আমি বুঝেছি" চাপলে acknowledge পাঠায় কিনা যাচাই করি।

@@ -55,6 +55,8 @@ describe("notice compose form", () => {
     expect(issues({ audience: "tenants" })).toContain("notice_authoring.errors.targets_required");
     expect(issues({ cta_url: "/subscription" })).toContain("notice_authoring.errors.cta_label_required");
     expect(issues({ cta_url: "http://example.com", cta_label_en: "Open" })).toContain("notice_authoring.errors.cta_url");
+    // A browser reads "/\\host" as "//host": not an in-app path.
+    expect(issues({ cta_url: "/\\evil.example/x", cta_label_en: "Open" })).toContain("notice_authoring.errors.cta_url");
     expect(issues({ body_en: "<b>Hi</b>" })).toContain("notice_authoring.errors.no_html");
   });
 

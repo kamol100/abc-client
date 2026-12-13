@@ -3,7 +3,7 @@ import { applyNoticeAction } from "@/components/notices/notice-feed-provider";
 import { boardItems } from "@/components/notices/notice-board-card";
 import { bannerItems } from "@/components/notices/notice-banners";
 import { isOpenWhileBlocked } from "@/components/notices/notice-block";
-import { isExternalUrl, localized, noticeDate, noticeSourceKey } from "@/components/notices/notice-text";
+import { apiWallClock, isExternalUrl, localized, noticeDate, noticeSourceKey } from "@/components/notices/notice-text";
 import { isNoticeFeed } from "@/components/notices/notice-types";
 import { noticeFeed, noticeItem } from "./notice-fixtures";
 
@@ -114,5 +114,15 @@ describe("notice feed logic", () => {
     expect(isNoticeFeed({ items: [], block: null, unread: 0 })).toBe(true);
     expect(isNoticeFeed({ items: "x", unread: 0 })).toBe(false);
     expect(isNoticeFeed(null)).toBe(false);
+  });
+
+  // API-র তারিখ-সময় API-র নিজের সময় অঞ্চলেই পড়া হয়, ব্রাউজার বা সার্ভারের অঞ্চলে বদলায় না কিনা যাচাই করি।
+  it("Notice dates: read the day and time the API wrote, whatever time zone this machine is in", () => {
+    // Midnight in Dhaka is still the day before in UTC; the notice starts on the 13th all the same.
+    expect(noticeDate("2026-12-13T00:00:00+06:00", "en")).toBe("13 Dec");
+    expect(apiWallClock("2026-12-13T00:30:00+06:00")?.time).toBe("00:30");
+    expect(apiWallClock("2026-12-13T23:59:00+06:00")?.day.getDate()).toBe(13);
+    expect(apiWallClock(null)).toBeNull();
+    expect(apiWallClock("soon")).toBeNull();
   });
 });

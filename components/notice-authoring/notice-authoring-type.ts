@@ -1,3 +1,4 @@
+import { apiWallClock } from "@/components/notices/notice-text";
 import { z } from "zod";
 import { normalizeDateOnlyInput } from "@/lib/helper/helper";
 import type { NoticeSeverity } from "@/components/notices/notice-types";
@@ -124,7 +125,8 @@ export interface NoticeReach {
 }
 
 const NO_HTML = /<\s*[a-z/!?]/i;
-const CTA_URL = /^(\/(?!\/)[^\s<>"]*|https:\/\/[^\s<>"]+)$/;
+// As the API: an in-app path or https. A backslash is refused, since a browser reads "/\\host" as "//host".
+const CTA_URL = /^(\/(?![/\\])[^\s<>"\\]*|https:\/\/[^\s<>"\\]+)$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const plainText = (max: number, required?: string) =>
@@ -259,12 +261,10 @@ export function toNoticePayload(values: NoticeFormValues, author: NoticeAuthorKi
   return payload;
 }
 
+/** The day and time the API saved, as the form sends them back: the API's own time, not the browser's. */
 function localParts(iso: string | null): { day: Date | null; time: string } {
-  if (!iso) return { day: null, time: "" };
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return { day: null, time: "" };
-  const time = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
-  return { day: new Date(date.getFullYear(), date.getMonth(), date.getDate()), time };
+  const clock = apiWallClock(iso);
+  return clock ? { day: clock.day, time: clock.time } : { day: null, time: "" };
 }
 
 /** A new notice: board card, can be dismissed, published when saved. */

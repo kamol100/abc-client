@@ -1,3 +1,22 @@
+## Notice board: low fixes from the review (web) — 2026-12-13
+
+Branch `fix/notice-review` (worktree `shadcn-client.worktrees/notice-fixes`), on top of the receipts change below. Committed, not merged, not pushed.
+
+- **Popup once per tab session.** A popup that stays due on the server ("every login", must acknowledge) no longer opens on every page load: the keys shown are kept in the tab's session storage (`lib/notices/popup-memory.ts`) and forgotten at sign-out (staff and client), so it shows again after the next sign-in. A new tab still shows it once.
+- **A banner that arrives while a page is open waits for the next page**, so the feed's refresh every few minutes never pushes the page down. A banner the viewer closes still leaves at once.
+- **Dates and times are read as the API wrote them** (`apiWallClock`): the server and the browser print the same day (no hydration mismatch on the board card), and editing a notice from another time zone no longer shifts its window.
+- **The lock also covers what sits beside the page:** the client view overlay and the client limit dialog are not drawn on a locked page (`WhileUnlocked`).
+- **Button link:** `/\host` is refused, as on the API.
+
+**Not changed, and why**
+- Raw `<button>` in five notice lists and tab rows: turning them into `MyButton` changes their box (height, no wrapping, centred content) and I cannot look at the result here. Left for a pass with a browser.
+- Navbar crowding at phone width: not checked.
+
+**Checks run**
+- Typecheck passes. `tests/unit/notices` and `tests/unit/notice-authoring`: 5 files, 38 tests passed (3 new, 2 extended).
+- Full vitest not run; not browser-checked.
+- Unrelated changes in the working tree: none.
+
 ## Notice board: fixes from the review (web part) — 2026-12-13
 
 Branch `fix/notice-review` in worktree `shadcn-client.worktrees/notice-fixes` (from `feat/notice-authoring` dbe8190a). Committed, not merged, not pushed. The backend part is in `../isp-backend/.ai/report.md` (same branch name).
