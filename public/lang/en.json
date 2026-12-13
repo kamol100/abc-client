@@ -9072,6 +9072,58 @@
         "open_ticket": "Open ticket {{number}}"
     },
     "subscription": {
+        "page": {
+            "subtitle": "Your plan, your client slab and every plan you can move to.",
+            "tab_plan": "Subscription and add-ons",
+            "current_plan": "Current plan",
+            "renews": "Renews",
+            "slab_up_to": "Slab {{slab}} · up to {{count}} clients",
+            "slab_open": "Slab {{slab}} · no client limit",
+            "change_plan": "Change plan",
+            "slab_setting": "Slab setting",
+            "auto_on": "On. When you add a client past your slab's limit you move to the next slab and keep working; the price difference for the rest of the period is invoiced.",
+            "auto_off": "Off. At your slab's limit new clients are refused until you turn this on.",
+            "auto_note": "Only an admin can change this. Warnings arrive at 80% and 95% of the slab either way.",
+            "details": {
+                "view": "View plan details",
+                "hide": "Hide plan details",
+                "title": "What {{plan}} gives you",
+                "count_one": "{{count}} feature",
+                "count_other": "{{count}} features",
+                "count_locked": "{{included}} of {{total}} features · locked ones show the plan that unlocks them",
+                "included": "Included",
+                "in_plan": "In {{plan}}"
+            },
+            "discount": {
+                "amount": "{{amount}} discount",
+                "until": "until",
+                "forever": "with no end date",
+                "months_left_one": "{{count}} month left",
+                "months_left_other": "{{count}} months left",
+                "stays": "It stays when you change slab or plan."
+            },
+            "usage": {
+                "left_one": "{{formatted}} client left in this slab.",
+                "left_other": "{{formatted}} clients left in this slab.",
+                "moves": "Client {{client}} moves you to slab {{slab}} at {{price}} / {{period}}; for the period already paid you pay only the difference for the days left.",
+                "moves_discount": "Client {{client}} moves you to slab {{slab}} at {{price}} / {{period}} ({{total}} after your discount); for the period already paid you pay only the difference for the days left.",
+                "refused": "Client {{client}} will be refused while the automatic move is off.",
+                "last_slab": "This is the last slab of your plan: past {{limit}} clients, contact us."
+            },
+            "ladder": {
+                "label": "Price by number of clients",
+                "range": "{{from}} – {{to}} clients",
+                "open": "{{from}}+ clients"
+            },
+            "prices_for_one": "Prices shown for your slab ({{formatted}} client)",
+            "prices_for_other": "Prices shown for your slab ({{formatted}} clients)",
+            "period_year_free": "Yearly · 2 months free",
+            "current_cta": "Current plan",
+            "upgrade_to": "Upgrade to {{plan}}",
+            "try_plan": "Try {{plan}} free for {{days}} days",
+            "invoice_for": "For",
+            "invoice_discount": "৳{{full}} − ৳{{discount}} discount"
+        },
         "rollout": {
             "title": "Subscription rollout",
             "intro": "After you edit the plans: subscribers without a subscription, and subscriptions whose slab or price no longer matches their plan. Nothing changes until you apply a row, and a change starts with the subscriber's next bill.",

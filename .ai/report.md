@@ -1,3 +1,29 @@
+## Subscription page rebuilt after the prototype — 2026-12-13
+
+Branch `feat/subscription-page-prototype` in worktree `shadcn-client.worktrees/subscription-page` (from `master`). Committed, not merged, not pushed. Needs the backend branch of the same name (`isp-backend.worktrees/subscription-page`); against the old API the page still works and only leaves out the new parts.
+
+`/subscription` follows the prototype's "Tenant / reseller — Subscription page" board:
+- **Header:** "Subscription" with its subtitle, and the two tabs as one rounded bar (new reusable `components/pill-tabs.tsx`).
+- **Current plan card:** label, state, "Renews date · monthly"; plan name with "Slab N · up to X clients" and the price; a green discount strip (amount, end date, months left, "stays when you change slab or plan"); the usage bar with a sentence (room left, which client moves it to which slab at what price, or that it will be refused, or that this is the last slab); "View plan details" and "Change plan" (scrolls to the plans).
+- **Slab setting card** beside it: the automatic-move switch with what on / off means, and the admin / 80% / 95% note.
+- **Plan details** (opens on the button): features as cards with their description; features of other offered plans as locked cards naming the plan that unlocks them.
+- **Plans:** "Prices shown for your slab (N clients)", the period toggle as a rounded bar ("Yearly · 2 months free" only when that is true of every plan), and on each card the full slab ladder with the subscriber's slab marked, full-width "Upgrade to X" / "Current plan" and "Try X free for N days".
+- **Invoices:** the note column is headed "For"; a discounted amount shows what was taken off.
+
+Kept from the built page although the prototype has none: pending upgrade / scheduled change / trial notices, the add-ons section, payment notices, the data table for invoices.
+
+Differences from the prototype on purpose: plan details start closed (opening them by default would push the plans down when the locked features arrive); the price shows the amount to pay with the list price struck through beside it (the existing price tag), not the list price large with the discounted one below.
+
+**Checks run**
+- Typecheck passes.
+- `tests/unit/subscription`: 16 files, 76 tests passed (new `subscription-page.test.tsx`, 6 tests).
+- Full vitest: 2,259 passed, 1 failed (`invoice-print-settings`, a 5 s timeout, untouched); a second full run while the backend suite was using the machine also timed out two `theme-builder` tests. None touch this change.
+
+**Not done**
+- Not browser-checked (desktop, phone, light, dark): no browser tool in this session. The layout-stability check of `UI-update.mdc` is open.
+- The mobile app reads the same API; it ignores the new fields and was not changed.
+- Unrelated changes in the working tree: none.
+
 ## Plan editor matches the prototype — 2026-12-13
 
 Branch `feat/plan-editor-prototype-design` (from `master`). Committed, not merged, not pushed. Web only; the plan API is unchanged.

@@ -13,6 +13,7 @@ import {
   type BillingPeriod,
   type MyPlansPayload,
   type PlanOption,
+  type PlanSlabStep,
 } from "@/components/subscription/my-subscription-type";
 import PriceTag from "@/components/subscription/price-tag";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
@@ -20,6 +21,8 @@ import { cn } from "@/lib/utils";
 import LoadFailed from "@/components/subscription/load-failed";
 
 type Props = {
+  /** The subscriber's client count now: the plan prices are for the slab it falls in. */
+  clients: number;
   currentPeriod: BillingPeriod;
   paidUntil: string | null;
   canManage: boolean;
@@ -30,7 +33,54 @@ type Props = {
 
 /** Cards of the same height while loading, so the page does not jump when plans arrive. */
 function PlanCardSkeleton() {
-  return <div className="h-72 animate-pulse rounded-lg border bg-muted/40" aria-hidden />;
+  return <div className="h-96 animate-pulse rounded-lg border bg-muted/40" aria-hidden />;
+}
+
+/** "0 – 500 clients", "501 – 1,000 clients", "1,001+ clients". */
+function SlabRange({ step }: { step: PlanSlabStep }) {
+  const { t } = useTranslation();
+  const from = step.min_clients.toLocaleString();
+
+  return (
+    <span>
+      {step.max_clients === null
+        ? t("subscription.page.ladder.open", { from })
+        : t("subscription.page.ladder.range", { from, to: step.max_clients.toLocaleString() })}
+    </span>
+  );
+}
+
+/** The plan's whole price ladder for the period shown, with the subscriber's own slab marked. */
+function SlabLadder({ option, period }: { option: PlanOption; period: BillingPeriod }) {
+  const { t } = useTranslation();
+  const steps = option.slabs ?? [];
+
+  if (steps.length === 0) return null;
+
+  return (
+    <ul className="overflow-hidden rounded-md border text-xs" aria-label={t("subscription.page.ladder.label")}>
+      {steps.map((step) => {
+        const own = option.slab?.position === step.position;
+        const price = step.prices[period];
+
+        return (
+          <li
+            key={step.position}
+            aria-current={own ? "true" : undefined}
+            className={cn(
+              "flex justify-between gap-3 border-b px-3 py-2 last:border-b-0",
+              own ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground",
+            )}
+          >
+            <SlabRange step={step} />
+            <span className="font-semibold tabular-nums">
+              {price === null || price === undefined ? "—" : `৳${price.toLocaleString()}`}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 function PlanCard({
@@ -52,27 +102,35 @@ function PlanCard({
   const action = planAction(option, period, currentPeriod);
   const maxClients = option.slab?.max_clients ?? null;
 
+  const wide = "w-full";
+
   return (
-    <Card className={cn("flex h-full flex-col gap-3 p-4", option.current && "border-primary ring-1 ring-primary")}>
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-base font-semibold">{option.name}</h3>
+    <Card className={cn("flex h-full flex-col gap-3.5 p-4 sm:p-6", option.current && "border-2 border-primary")}>
+      <div className="flex items-center gap-2">
+        <h3 className="min-w-0 truncate text-lg font-bold">{option.name}</h3>
         {option.current ? (
-          <MyBadge type="success" variant="soft" size="sm">
+          <MyBadge type="info" icon={false} variant="soft" size="sm">
             {t("subscription.plans.yours")}
           </MyBadge>
         ) : null}
       </div>
 
-      <PriceTag price={option.prices[period]} />
-      <p className="text-xs text-muted-foreground">
-        {option.slab
-          ? maxClients === null
-            ? t("subscription.plans.slab_open")
-            : t("subscription.plans.slab_up_to", { count: maxClients.toLocaleString() })
-          : t("subscription.plans.slab_none")}
-      </p>
+      {/* Two lines kept for the description, so the prices of the cards line up. */}
+      <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">{option.description ?? ""}</p>
 
-      {option.description ? <p className="text-sm text-muted-foreground">{option.description}</p> : null}
+      <PriceTag price={option.prices[period]} size="lg" />
+
+      {option.slabs && option.slabs.length > 0 ? (
+        <SlabLadder option={option} period={period} />
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {option.slab
+            ? maxClients === null
+              ? t("subscription.plans.slab_open")
+              : t("subscription.plans.slab_up_to", { count: maxClients.toLocaleString() })
+            : t("subscription.plans.slab_none")}
+        </p>
+      )}
 
       <ul className="flex-1 space-y-1.5 text-sm">
         {(option.highlights.length > 0 ? option.highlights : option.features.slice(0, 5).map((feature) => feature.name)).map((line) => (
@@ -87,15 +145,30 @@ function PlanCard({
         <p className="text-xs text-destructive">{t("subscription.plans.loses", { count: option.loses.length })}</p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2">
+        {action === "current" ? (
+          <MyButton type="button" variant="secondary" size="default" icon={false} className={wide} title="subscription.page.current_cta" disabled />
+        ) : null}
         {action === "upgrade" ? (
-          <MyButton type="button" icon={false} title="subscription.plans.upgrade" disabled={!canAct} onClick={() => onAction("upgrade")} />
+          <MyButton
+            type="button"
+            variant="default"
+            size="default"
+            icon={false}
+            className={wide}
+            disabled={!canAct}
+            onClick={() => onAction("upgrade")}
+          >
+            {t("subscription.page.upgrade_to", { plan: option.name })}
+          </MyButton>
         ) : null}
         {action === "change" ? (
           <MyButton
             type="button"
             variant="outline"
+            size="default"
             icon={false}
+            className={wide}
             title="subscription.plans.change"
             disabled={!canAct}
             onClick={() => onAction("change")}
@@ -105,24 +178,20 @@ function PlanCard({
           <MyButton
             type="button"
             variant="outline"
+            size="default"
             icon={false}
+            className={wide}
             title={`subscription.plans.switch_${period}`}
             disabled={!canAct}
             onClick={() => onAction("period")}
           />
         ) : null}
         {action === "contact" ? (
-          <span className="text-sm text-muted-foreground">{t("subscription.plans.contact")}</span>
+          <p className="flex h-9 items-center justify-center text-sm text-muted-foreground">{t("subscription.plans.contact")}</p>
         ) : null}
         {option.trial_days > 0 && !trialRunning ? (
-          <MyButton
-            type="button"
-            variant="ghost"
-            icon={false}
-            disabled={!canAct}
-            onClick={() => onAction("trial")}
-          >
-            {t("subscription.plans.try", { days: option.trial_days })}
+          <MyButton type="button" variant="ghost" size="default" icon={false} className={wide} disabled={!canAct} onClick={() => onAction("trial")}>
+            {t("subscription.page.try_plan", { plan: option.name, days: option.trial_days })}
           </MyButton>
         ) : null}
       </div>
@@ -134,7 +203,7 @@ function PlanCard({
  * Every plan the subscriber can move to, priced for its own client count, monthly or yearly.
  * Upgrade now, change at renewal, or try a plan once.
  */
-export default function PlanOptions({ currentPeriod, paidUntil, canManage, inGoodStanding, onInvoice }: Props) {
+export default function PlanOptions({ clients, currentPeriod, paidUntil, canManage, inGoodStanding, onInvoice }: Props) {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<BillingPeriod>(currentPeriod);
   const [chosen, setChosen] = useState<{ option: PlanOption; mode: PlanChangeMode } | null>(null);
@@ -148,37 +217,41 @@ export default function PlanOptions({ currentPeriod, paidUntil, canManage, inGoo
   const trialRunning = !!data?.data?.changes?.trial;
   const sellsYearly = plans.some((plan) => !!plan.prices.year);
   const canAct = canManage && inGoodStanding;
+  // "2 months free" is said only when it is true of every plan sold yearly: a year at 10 months' price.
+  const yearly = plans.flatMap((plan) => (plan.slabs ?? []).filter((step) => step.prices.year != null));
+  const tenMonthYear = yearly.length > 0 && yearly.every((step) => step.prices.month != null && step.prices.year === step.prices.month * 10);
 
   return (
-    <section className="space-y-3" aria-labelledby="plan-options-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="plan-options-title" className="text-base font-semibold">
-            {t("subscription.plans.title")}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {canManage
-              ? inGoodStanding
-                ? t("subscription.plans.subtitle")
-                : t("subscription.plans.pay_first")
-              : t("subscription.plans.admin_only")}
-          </p>
-        </div>
+    <section className="space-y-4" aria-labelledby="plan-options-title">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 id="plan-options-title" className="scroll-mt-20 text-lg font-semibold">
+          {t("subscription.plans.title")}
+        </h2>
+        <p className="min-w-0 flex-1 basis-60 text-sm text-muted-foreground">
+          {canManage
+            ? inGoodStanding
+              ? t("subscription.page.prices_for", { count: clients, formatted: clients.toLocaleString() })
+              : t("subscription.plans.pay_first")
+            : t("subscription.plans.admin_only")}
+        </p>
         {sellsYearly || currentPeriod === "year" ? (
           <ToggleGroup
             type="single"
             value={period}
             onValueChange={(value) => value && setPeriod(value as BillingPeriod)}
             aria-label={t("subscription.plans.period")}
-            className="gap-0 rounded-[var(--radius)] border border-input p-0.5"
+            className="gap-1 rounded-lg bg-muted p-1"
           >
             {(["month", "year"] as const).map((value) => (
               <ToggleGroupItem
                 key={value}
                 value={value}
-                className={cn("rounded-[var(--radius)] px-3 text-sm", period === value && "bg-primary text-primary-foreground")}
+                className={cn(
+                  "h-9 rounded-md px-3.5 text-sm text-muted-foreground hover:bg-transparent hover:text-foreground",
+                  "data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm",
+                )}
               >
-                {t(`subscription.plans.period_${value}`)}
+                {t(value === "year" && tenMonthYear ? "subscription.page.period_year_free" : `subscription.plans.period_${value}`)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -186,7 +259,7 @@ export default function PlanOptions({ currentPeriod, paidUntil, canManage, inGoo
       </div>
 
       {isError ? <LoadFailed message="subscription.plans.load_failed" onRetry={() => refetch()} /> : null}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {isLoading
           ? [0, 1, 2].map((index) => <PlanCardSkeleton key={index} />)
           : plans.map((option) => (

@@ -16,7 +16,7 @@ import DisplayCount from "@/components/display-count";
 import { InvoiceListApiResponse, InvoiceRow } from "@/components/invoices/invoice-type";
 import MyBadge from "@/components/my-badge";
 import MyTooltip from "@/components/my-tooltip";
-import { SupportTabs } from "@/components/platform-support/support-ui";
+import PillTabs from "@/components/pill-tabs";
 import CurrentPlanCard from "@/components/subscription/current-plan-card";
 import type { BillingPeriod, MySubscriptionPayload } from "@/components/subscription/my-subscription-type";
 import PlanOptions from "@/components/subscription/plan-options";
@@ -88,7 +88,7 @@ function useSubscriptionInvoiceColumns(onPay: (invoiceId: string) => void): Colu
       {
         accessorKey: "note",
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="subscription.invoices.note" />
+          <DataTableColumnHeader column={column} title="subscription.page.invoice_for" />
         ),
         cell: ({ row }) => (
           <MyTooltip
@@ -109,12 +109,23 @@ function useSubscriptionInvoiceColumns(onPay: (invoiceId: string) => void): Colu
           <DataTableColumnHeader column={column} title="subscription.invoices.amount" />
         ),
         cell: ({ row }) => {
-          const total = row.original.after_discount_amount ?? row.original.total_amount ?? 0;
+          const total = toNumber(row.original.after_discount_amount ?? row.original.total_amount ?? 0);
+          const before = toNumber(row.original.total_amount ?? total);
 
           return (
-            <p className="font-semibold text-primary">
-              <DisplayCount amount={toNumber(total)} formatCurrency />
-            </p>
+            <div>
+              <p className="font-semibold text-primary">
+                <DisplayCount amount={total} formatCurrency />
+              </p>
+              {before > total ? (
+                <p className="text-xs text-muted-foreground">
+                  {t("subscription.page.invoice_discount", {
+                    full: before.toLocaleString(),
+                    discount: (before - total).toLocaleString(),
+                  })}
+                </p>
+              ) : null}
+            </div>
           );
         },
         enableSorting: false,
@@ -362,21 +373,30 @@ export default function MySubscription() {
   const [payInvoiceId, setPayInvoiceId] = useState<string | null>(null);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {paymentNotice}
-      <SupportTabs
-        label={t("subscription.tabs.label")}
-        value={tab}
-        onChange={selectTab}
-        items={[
-          { value: "plan", label: t("subscription.tabs.plan"), icon: CreditCard },
-          { value: "invoices", label: t("subscription.tabs.invoices"), icon: ReceiptText },
-        ]}
-      />
-      <div role="tabpanel" hidden={tab !== "plan"} className="space-y-4">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-1 basis-72">
+          <h1 className="text-2xl font-bold tracking-tight">{t("subscription.title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subscription.page.subtitle")}</p>
+        </div>
+        <PillTabs
+          label={t("subscription.tabs.label")}
+          value={tab}
+          onChange={selectTab}
+          items={[
+            { value: "plan", label: t("subscription.page.tab_plan"), icon: CreditCard },
+            { value: "invoices", label: t("subscription.tabs.invoices"), icon: ReceiptText },
+          ]}
+        />
+      </div>
+      <div role="tabpanel" hidden={tab !== "plan"} className="space-y-6">
         {isLoading ? (
           // The plan card's height while it loads, so the page does not jump.
-          <div className="h-64 animate-pulse rounded-lg border bg-muted/40" aria-hidden />
+          <div className="grid gap-4 lg:grid-cols-3" aria-hidden>
+            <div className="h-80 animate-pulse rounded-lg border bg-muted/40 lg:col-span-2" />
+            <div className="h-52 animate-pulse rounded-lg border bg-muted/40 lg:h-80" />
+          </div>
         ) : isError ? (
           <LoadFailed message="subscription.load_failed" onRetry={() => refetch()} />
         ) : !summary || !payload ? (
@@ -385,6 +405,7 @@ export default function MySubscription() {
           <>
             <CurrentPlanCard payload={payload} onPay={setPayInvoiceId} />
             <PlanOptions
+              clients={payload.usage?.clients ?? 0}
               currentPeriod={(summary.billing_period ?? "month") as BillingPeriod}
               paidUntil={summary.ends_at}
               canManage={payload.can_manage === true}
