@@ -15,6 +15,16 @@ const DutySchema = z.object({
   end_reason: z.string().nullable().optional(),
 });
 
+/** What the staff app last reported about the phone (null access: no app with tracking reported yet). */
+const PhoneStateSchema = z
+  .object({
+    location_access: z.string().nullable().optional(),
+    reported_at: z.string().nullable().optional(),
+    battery_restricted: z.boolean().nullable().optional().catch(null),
+    app_build: z.number().nullable().optional().catch(null),
+  })
+  .passthrough();
+
 const StaffLocationRowSchema = z
   .object({
     id: z.string().min(1),
@@ -26,6 +36,9 @@ const StaffLocationRowSchema = z
     duty: DutySchema.nullable().optional(),
     location: CoordinateSchema.nullable().optional(),
     located_at: z.string().nullable().optional(),
+    /** How far off the last position may be, in metres. */
+    accuracy: z.number().nullable().optional().catch(null),
+    phone_state: PhoneStateSchema.nullable().optional().catch(null),
   })
   .passthrough();
 
@@ -84,6 +97,50 @@ export function staffStatus(row: StaffLocationRow, nowMs: number, staleAfterSeco
   const locatedMs = toMs(row.located_at);
   if (locatedMs === null || nowMs - locatedMs > staleAfterSeconds * 1000) return "no_signal";
   return "on_duty";
+}
+
+/**
+ * A position less accurate than this is only roughly where the staff member is
+ * (approximate location, indoors): the server keeps it off the route. The same
+ * value as the API's staff_location.max_accuracy_meters.
+ */
+export const ROUGH_ACCURACY_METERS = 150;
+
+/** The accuracy of a rough last position, or null when it is accurate (or unknown). */
+export function roughAccuracy(row: StaffLocationRow): number | null {
+  const accuracy = row.accuracy;
+  return typeof accuracy === "number" && accuracy > ROUGH_ACCURACY_METERS ? accuracy : null;
+}
+
+export type PhoneProblem = "no_app" | "approximate" | "service_off" | "denied" | "battery_restricted";
+
+/**
+ * Why the phone may not share its location as it should, from what the staff
+ * app reported:
+ * - no_app: no app with tracking ever reported and no position came either
+ *   (no app, an old app, or only the web).
+ * - approximate / service_off / denied: the phone's location setting.
+ * - battery_restricted: allowed, but the battery saver may stop the app.
+ * Null when all is set, and for an older API that sends no phone state.
+ */
+export function phoneProblem(row: StaffLocationRow): PhoneProblem | null {
+  const state = row.phone_state;
+  if (!state) return null;
+  switch (state.location_access) {
+    case null:
+    case undefined:
+    case "":
+      return row.located_at ? null : "no_app";
+    case "approximate":
+      return "approximate";
+    case "service_off":
+      return "service_off";
+    case "denied":
+    case "denied_forever":
+      return "denied";
+    default:
+      return state.battery_restricted === true ? "battery_restricted" : null;
+  }
 }
 
 export function staffPosition(row: StaffLocationRow): LatLngTuple | null {
