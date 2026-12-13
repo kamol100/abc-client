@@ -19,4 +19,11 @@ describe("dashboard breadcrumb title", () => {
     expect(getPageTitleKey("/dashboard")).toBe("menu.dashboard.title");
     expect(getPageTitleKey("/unknown/page")).toBe("menu.dashboard.title");
   });
+
+  // সাবস্ক্রিপশনের প্ল্যাটফর্ম পেজগুলোতে "Dashboard" না দেখিয়ে মেনুর নাম দেখায় কিনা যাচাই করা
+  it("names the subscription pages after their menu entries", () => {
+    expect(getPageTitleKey("/subscription-rollout")).toBe("menu.subscription.rollout");
+    expect(getPageTitleKey("/company-subscriptions")).toBe("menu.subscription.companies");
+    expect(getPageTitleKey("/subscription")).toBe("menu.subscription.title");
+  });
 });
