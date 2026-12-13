@@ -1,3 +1,28 @@
+## Staff location: fixes for the five causes — 2026-12-13
+
+Branch `fix/staff-location-tracking` in worktrees `isp-backend.worktrees/`, `shadcn-client.worktrees/` and `isptik-mobile.worktrees/staff-location-tracking` (from backend main, frontend master, mobile main). Committed, not merged, not pushed. Analysis: the entry below this one in the main checkout's report.
+
+**Backend** (5fcf2397, 16e05f31)
+- Migration 2026_12_26_100000: `staff_duties.started_at`, `staff_locations.recorded_at`, `short_url_visits.visited_at` get `DEFAULT CURRENT_TIMESTAMP` without ON UPDATE; duty starts put back from `created_at` (or the first point when earlier: demo duties). Proven on MySQL with explicit_defaults_for_timestamp=OFF in a throwaway database. `MigrationTimestampColumnsTest` refuses new plain NOT NULL `timestamp()` columns.
+- `record()`: rough fixes (> 150 m) become the last position when no accurate fix is recent, never route points; `sent_at` corrects a phone clock more than 30 s off; a fix up to 60 s before the duty start counts as the start.
+- Migration 2026_12_26_100100: `staffs.location_battery_restricted`, `staffs.location_app_build`. `location-access` accepts `approximate`, `service_off`, `battery_restricted`, `build`. Staff map rows carry `phone_state`. System health lists approximate, location off and battery-restricted phones.
+
+**Web** (826325d): the map's status line adds the phone's report and "position ± distance" for a rough fix (same single line, full text on hover). New en/bn keys under `staff_location.phone` and `system_health.location_access`; the check text covers the new states.
+
+**Mobile** (237586d): problem card for staff on fixed hours (only while something is wrong), retry every minute for location off / no fix, battery-optimisation prompt at most once in 20 h, wifi lock, approximate and location-off reporting with battery flag and build, Location access row covers them, `sent_at` with points, last known position when no GPS fix. Android `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; iOS `NSLocationTemporaryUsageDescriptionDictionary`.
+
+**Checks run**
+- Backend: location + system health files 61 passed; staff/demo/architecture files + tests/Unit 563 passed; full suite 4,347 passed. Debug Android build (arm64) succeeds.
+- Web: typecheck passes; full vitest 2,208 passed, 2 failed in `invoice-print-settings` (untouched; passes alone, 7 passed).
+- Mobile: `flutter analyze` no errors or warnings (only existing info notes); full `flutter test` 616 passed, 26 skipped.
+
+**Not done / needs you**
+- Local `isp` DB: both migrations run on 2026-12-13 with the user's approval (only these two, from the worktree files; the two pending referral migrations left pending). All three columns now have no ON UPDATE; 25 moved duty starts repaired, 0 left. Backup before: `isp-backend/storage/app/local-db-backups/before-staff-location-fix-2026-12-13.sql`. Not browser-checked, not phone-checked (Docker serves the main checkouts).
+- Cause 1 (old builds): builds before the in-app update screen (Dart 3.13 builds, used by Choton, Jabed, Antor) can only be updated by installing the new APK by hand. Raising `min_build` in the next release forces every admin-app user to update: your decision.
+- Production: migrate, then a new app release.
+
+---
+
 ## ONU list: a down ONU's RX power is its last reading — 2026-12-12
 
 Branch `fix/onu-last-reading` in worktrees `shadcn-client.worktrees/onu-last-reading` (from master) and `isptik-mobile.worktrees/onu-last-reading` (from main). Committed and merged locally into frontend master and mobile main on 2026-12-12; not pushed. No backend change.
