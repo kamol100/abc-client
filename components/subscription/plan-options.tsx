@@ -17,6 +17,7 @@ import {
 import PriceTag from "@/components/subscription/price-tag";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 import { cn } from "@/lib/utils";
+import LoadFailed from "@/components/subscription/load-failed";
 
 type Props = {
   currentPeriod: BillingPeriod;
@@ -137,7 +138,7 @@ export default function PlanOptions({ currentPeriod, paidUntil, canManage, inGoo
   const { t } = useTranslation();
   const [period, setPeriod] = useState<BillingPeriod>(currentPeriod);
   const [chosen, setChosen] = useState<{ option: PlanOption; mode: PlanChangeMode } | null>(null);
-  const { data, isLoading } = useApiQuery<ApiResponse<MyPlansPayload>>({
+  const { data, isLoading, isError, refetch } = useApiQuery<ApiResponse<MyPlansPayload>>({
     queryKey: ["my-subscription-plans"],
     url: "my-subscription/plans",
     pagination: false,
@@ -184,6 +185,7 @@ export default function PlanOptions({ currentPeriod, paidUntil, canManage, inGoo
         ) : null}
       </div>
 
+      {isError ? <LoadFailed message="subscription.plans.load_failed" onRetry={() => refetch()} /> : null}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {isLoading
           ? [0, 1, 2].map((index) => <PlanCardSkeleton key={index} />)

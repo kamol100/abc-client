@@ -26,6 +26,7 @@ import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import { apiErrorKey, parseApiError, toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import { toast } from "react-toastify";
+import LoadFailed from "@/components/subscription/load-failed";
 
 /** Add-ons can be bought while the subscription runs, the grace days included. */
 const GOOD_STANDING = ["active", "trialing", "grace"];
@@ -341,7 +342,7 @@ export default function MySubscription() {
   const router = useRouter();
   const params = useSearchParams();
   const paymentNotice = useSubscriptionPaymentNotice();
-  const { data, isLoading } = useApiQuery<ApiResponse<MySubscriptionPayload>>({
+  const { data, isLoading, isError, refetch } = useApiQuery<ApiResponse<MySubscriptionPayload>>({
     queryKey: ["my-subscription"],
     url: "my-subscription",
     pagination: false,
@@ -376,6 +377,8 @@ export default function MySubscription() {
         {isLoading ? (
           // The plan card's height while it loads, so the page does not jump.
           <div className="h-64 animate-pulse rounded-lg border bg-muted/40" aria-hidden />
+        ) : isError ? (
+          <LoadFailed message="subscription.load_failed" onRetry={() => refetch()} />
         ) : !summary || !payload ? (
           <p className="text-sm text-muted-foreground">{t("subscription.empty")}</p>
         ) : (

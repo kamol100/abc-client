@@ -132,7 +132,8 @@ export default function CurrentPlanCard({ payload, onPay }: Props) {
             {t("subscription.ends_at")}: <SubscriptionDate value={summary.ends_at} />
           </p>
         </div>
-        <PriceTag price={subscription?.price} size="lg" className="items-end text-right" />
+        {/* An older API sends no price: nothing is shown, not "not sold". */}
+        {subscription?.price ? <PriceTag price={subscription.price} size="lg" className="items-end text-right" /> : null}
       </div>
 
       {changes?.upgrade ? <PendingNotice kind="upgrade" change={changes.upgrade} canManage={canManage} onPay={onPay} /> : null}

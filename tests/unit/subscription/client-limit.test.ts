@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientLimitNotice, onClientLimit, reportClientLimit } from "@/lib/subscription/client-limit";
+import { clientLimitMessage, clientLimitNotice, onClientLimit, reportClientLimit } from "@/lib/subscription/client-limit";
 
 const refusal = {
   success: false,
@@ -35,5 +35,17 @@ describe("client limit refusal", () => {
 
     expect(seen).toEqual(["subscription.limit.reached"]);
     expect(reportClientLimit(refusal)).toBe(false);
+  });
+
+  // সংখ্যাগুলো হাজারের কমা সহ দেখায়, আর পরের স্ল্যাবে সীমা না থাকলে ফাঁকা সংখ্যার বদলে "সীমা নেই" বাক্য ব্যবহার হয় কিনা যাচাই করি।
+  it("Client limit: writes the numbers for reading and uses the no-limit sentence when the next slab is open", () => {
+    const notice = clientLimitNotice({ ...refusal, params: { ...refusal.params, clients: 1500, limit: 1500, next_limit: 3000, next_price: 12500 } });
+    const open = clientLimitNotice({ ...refusal, params: { ...refusal.params, next_limit: null } });
+
+    expect(notice && clientLimitMessage(notice)).toEqual({
+      key: "subscription.limit.reached",
+      values: { plan: "Basic", clients: "1,500", limit: "1,500", next_limit: "3,000", next_price: "12,500" },
+    });
+    expect(open && clientLimitMessage(open).key).toBe("subscription.limit.reached_open");
   });
 });

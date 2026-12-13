@@ -9147,6 +9147,7 @@
             "subtitle": "Prices are for your number of clients.",
             "admin_only": "Only an administrator can change the plan.",
             "pay_first": "Pay your subscription invoice to change the plan.",
+            "load_failed": "The plans could not be loaded.",
             "period": "Billing period",
             "period_month": "Monthly",
             "period_year": "Yearly",
@@ -9181,7 +9182,8 @@
             "see_plans": "See plans",
             "close": "Close",
             "reached": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. To add more, move to the next slab: up to {{next_limit}} clients for ৳{{next_price}} a month.",
-            "reached_contact": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. Contact us to add more."
+            "reached_contact": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. Contact us to add more.",
+            "reached_open": "Your plan {{plan}} allows {{limit}} clients and you have {{clients}}. To add more, move to the next slab: no client limit, for ৳{{next_price}} a month."
         },
         "reseller": {
             "title": "Reseller subscriptions",
@@ -9273,6 +9275,8 @@
         },
         "title": "Subscription",
         "empty": "No subscription is assigned to this company.",
+        "load_failed": "Your subscription could not be loaded.",
+        "retry": "Try again",
         "tabs": {
             "label": "Subscription sections",
             "plan": "Subscription",
@@ -9527,6 +9531,7 @@
                 "yearly_auto": "Auto",
                 "limit_required": "Only the last slab can be without a limit",
                 "limit_rising": "Each slab must allow more clients than the one before",
+                "limit_min": "A slab must allow at least 1 client",
                 "summary_one": "1 slab · from ৳{{price}}/mo",
                 "summary_other": "{{count}} slabs · from ৳{{price}}/mo",
                 "summary_yearly_one": "1 slab · from ৳{{price}}/yr",

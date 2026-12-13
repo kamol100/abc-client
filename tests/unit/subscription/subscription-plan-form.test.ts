@@ -116,4 +116,14 @@ describe("subscription plan form", () => {
 
     expect(values.slabs).toEqual([{ max_clients: "", monthly_price: "", yearly_price: 9000 }]);
   });
+
+  // ধাপের ক্লায়েন্ট সীমা ০ হলে ফর্ম আটকায় (API অন্তত ১ চায়), ফাঁকা রাখলে সীমাহীন থাকে কিনা যাচাই করি।
+  it("Plan form: rejects a slab limit of 0 clients and keeps an empty limit as no limit", () => {
+    const base = planToFormValues(plan);
+    const zero = SubscriptionPlanFormSchema.safeParse({ ...base, slabs: [{ max_clients: 0, monthly_price: 500, yearly_price: "" }] });
+    const open = SubscriptionPlanFormSchema.safeParse({ ...base, slabs: [{ max_clients: "", monthly_price: 500, yearly_price: "" }] });
+
+    expect(zero.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.slab.limit_min");
+    expect(open.success).toBe(true);
+  });
 });

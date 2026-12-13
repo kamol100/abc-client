@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { SubscriptionSummary } from "@/types/app";
 import { useReducedMotion } from "framer-motion";
 import { Eye } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 const DISMISS_STORAGE_KEY = "subscription-banner-dismissed";
@@ -39,12 +39,21 @@ function isDismissalRecord(value: unknown): value is Record<string, string> {
   return Object.values(value).every((entry) => typeof entry === "string");
 }
 
-function readDismissals(): Record<string, string> {
-  if (typeof window === "undefined") return {};
+/** The saved dismissals as stored, or null (also on the server, where there is no storage). */
+function storedDismissals(): string | null {
+  if (typeof window === "undefined") return null;
 
   try {
-    const raw = window.localStorage.getItem(DISMISS_STORAGE_KEY);
-    if (!raw) return {};
+    return window.localStorage.getItem(DISMISS_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function parseDismissals(raw: string | null): Record<string, string> {
+  if (!raw) return {};
+
+  try {
     const parsed: unknown = JSON.parse(raw);
     return isDismissalRecord(parsed) ? parsed : {};
   } catch {
@@ -52,15 +61,24 @@ function readDismissals(): Record<string, string> {
   }
 }
 
-function isDismissed(companyId: string, kind: AlertKind, day: string): boolean {
-  return readDismissals()[dismissalKey(companyId, kind)] === day;
+const dismissalListeners = new Set<() => void>();
+
+function subscribeToDismissals(listener: () => void): () => void {
+  dismissalListeners.add(listener);
+  window.addEventListener("storage", listener);
+
+  return () => {
+    dismissalListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
 }
 
 function writeDismissal(companyId: string, kind: AlertKind, day: string): void {
   if (typeof window === "undefined") return;
-  const next = readDismissals();
+  const next = parseDismissals(storedDismissals());
   next[dismissalKey(companyId, kind)] = day;
   window.localStorage.setItem(DISMISS_STORAGE_KEY, JSON.stringify(next));
+  dismissalListeners.forEach((listener) => listener());
 }
 
 /**
@@ -161,21 +179,13 @@ export default function SubscriptionBanner() {
   const kind = copy?.kind ?? null;
   const companyId = profile.company?.uuid || "unknown";
   const day = subscription?.today || calendarDay("UTC");
-  const [ready, setReady] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  // Read while rendering, not in an effect: the banner is in the first paint when it is due, so
+  // the page below it is not pushed down a moment later. The server has no storage and renders
+  // it as not dismissed.
+  const dismissals = useSyncExternalStore(subscribeToDismissals, storedDismissals, () => null);
+  const hidden = kind !== null && parseDismissals(dismissals)[dismissalKey(companyId, kind)] === day;
 
-  useEffect(() => {
-    if (!kind) {
-      setHidden(false);
-      setReady(true);
-      return;
-    }
-
-    setHidden(isDismissed(companyId, kind, day));
-    setReady(true);
-  }, [companyId, kind, day]);
-
-  if (!copy || !ready || hidden) return null;
+  if (!copy || hidden) return null;
 
   const expired = copy.kind === "expired";
   const message = t(copy.key, copy.values);
@@ -216,7 +226,6 @@ export default function SubscriptionBanner() {
           className={cn("h-7 w-7", actionClass)}
           onClick={() => {
             writeDismissal(companyId, copy.kind, day);
-            setHidden(true);
           }}
         />
       </div>

@@ -248,4 +248,17 @@ describe("SubscriptionBanner", () => {
     rerender(<SubscriptionBanner />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  // ব্যানার প্রথম রেন্ডারেই দেখা যায় (পরে এসে নিচের অংশ ঠেলে দেয় না), আর আজ বন্ধ করা থাকলে প্রথম রেন্ডারেই লুকানো থাকে কিনা যাচাই করি।
+  it("Subscription banner: is decided on the first render, shown when due and hidden when dismissed today", () => {
+    subscriptionState.current = summary({ state: "grace", days_remaining: 3, due_amount: 1000 });
+
+    const shown = render(<SubscriptionBanner />);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    shown.unmount();
+
+    localStorage.setItem(DISMISS_STORAGE_KEY, JSON.stringify({ "company-a:grace": "2026-10-10" }));
+    const { container } = render(<SubscriptionBanner />);
+    expect(container).toBeEmptyDOMElement();
+  });
 });

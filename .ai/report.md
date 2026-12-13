@@ -1,3 +1,16 @@
+## Subscription review: low fixes (web) — 2026-12-13
+
+Branch `fix/subscription-review-low` (from `fix/subscription-review-medium`). Not merged, not pushed.
+- **Limit dialog:** numbers are written with separators; when the next slab has no upper limit the sentence says "no client limit" (`subscription.limit.reached_open`) instead of leaving a gap.
+- **Discount dialog:** no discount shows ৳0, not "৳-0".
+- **Support assignee selects:** "Any assignee" and "Unassigned" show their own label instead of the placeholder; the value sent is still empty. Agent names still pass through `t()` in `SelectBox` (no supported way around it without changing the control).
+- **Plan form:** a slab limit must be at least 1 client, as the API requires.
+- **Subscription page:** a failed request shows an error line with "Try again" (page and plan list); a missing current price shows nothing instead of "Not sold for this period".
+- **Banner:** dismissal is read while rendering, so a due banner is in the first paint and no longer pushes the dashboard down a moment later. After a hard reload, someone who dismissed it today can still see it until the page hydrates.
+- New en and bn strings: `subscription.limit.reached_open`, `subscription.plan.slab.limit_min`, `subscription.plans.load_failed`, `subscription.load_failed`, `subscription.retry`.
+- Typecheck passes; `tests/unit/subscription` and `tests/unit/platform-support`: 22 files, 117 tests passed. Full vitest not run; not browser-checked.
+- Unrelated changes in the working tree: none.
+
 ## Subscription review: medium fixes (web part) — 2026-12-13
 
 Branch `fix/subscription-review-medium` (from `fix/subscription-review-critical`). The backend part is in `../isp-backend/.ai/report.md`.

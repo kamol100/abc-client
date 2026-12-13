@@ -101,7 +101,7 @@ function PriceBox({ price }: { price?: SubscriptionPrice }) {
         <span>{price ? t(`subscription.period.${price.period}`) : "—"}</span>
       </div>
       <PriceLine label="subscription.discount.full" value={price?.full} />
-      <PriceLine label="subscription.discount.less" value={price ? -price.discount : undefined} />
+      <PriceLine label="subscription.discount.less" value={price ? (price.discount > 0 ? -price.discount : 0) : undefined} />
       <PriceLine label="subscription.discount.tax" value={price?.tax} />
       <PriceLine label="subscription.discount.total" value={price?.total} strong />
     </div>

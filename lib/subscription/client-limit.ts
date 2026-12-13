@@ -28,6 +28,24 @@ export function clientLimitNotice(error: unknown): ClientLimitNotice | null {
   };
 }
 
+const OPEN_SLAB_KEY = "subscription.limit.reached_open";
+
+/**
+ * The dialog's sentence: the API's key with its numbers written for reading (1,000, not 1000).
+ * When the next slab has no upper limit the API sends no `next_limit`, and the sentence says so
+ * instead of leaving a gap.
+ */
+export function clientLimitMessage(notice: ClientLimitNotice): { key: string; values: Record<string, unknown> } {
+  const values: Record<string, unknown> = { ...notice.params };
+  for (const name of ["clients", "limit", "next_limit", "next_price"]) {
+    const value = values[name];
+    if (typeof value === "number") values[name] = value.toLocaleString();
+  }
+  const open = notice.messageKey === "subscription.limit.reached" && (notice.params.next_limit ?? null) === null;
+
+  return { key: open ? OPEN_SLAB_KEY : notice.messageKey, values };
+}
+
 type Listener = (notice: ClientLimitNotice) => void;
 
 const listeners = new Set<Listener>();

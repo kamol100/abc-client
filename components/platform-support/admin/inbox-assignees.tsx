@@ -7,6 +7,12 @@ import { supportQueryRetry } from "@/components/platform-support/support-model";
 import { useProfile } from "@/context/app-provider";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
 
+/**
+ * The dropdown reads an empty value as "nothing chosen" and shows its placeholder. "Any assignee"
+ * and "Unassigned" are real choices, so they carry this value in the dropdown and "" outside it.
+ */
+const EMPTY_CHOICE = "__none__";
+
 export function InboxAssigneeSelect({
     enabled,
     value,
@@ -38,10 +44,10 @@ export function InboxAssigneeSelect({
     const options = [
         ...(mode === "filter"
             ? [
-                  { label: "platform_support.inbox.filters.any_assignee", value: "" },
+                  { label: "platform_support.inbox.filters.any_assignee", value: EMPTY_CHOICE },
                   { label: "platform_support.inbox.unassigned_agent", value: "unassigned" },
               ]
-            : [{ label: "platform_support.inbox.unassigned_agent", value: "" }]),
+            : [{ label: "platform_support.inbox.unassigned_agent", value: EMPTY_CHOICE }]),
         ...agents.map((agent) => ({ label: agent.name, value: agent.uuid })),
     ];
     return (
@@ -49,8 +55,8 @@ export function InboxAssigneeSelect({
             <label className="sr-only" htmlFor={id}>{t("platform_support.inbox.filters.assignee")}</label>
             <SelectBox
                 id={id}
-                value={value}
-                onChange={(next) => onChange(next === null || Array.isArray(next) ? "" : String(next))}
+                value={value === "" ? EMPTY_CHOICE : value}
+                onChange={(next) => onChange(next === null || Array.isArray(next) || next === EMPTY_CHOICE ? "" : String(next))}
                 options={options}
                 isClearable={false}
                 placeholder="platform_support.inbox.filters.assignee"

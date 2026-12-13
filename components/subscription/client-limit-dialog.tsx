@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
-import { onClientLimit, type ClientLimitNotice } from "@/lib/subscription/client-limit";
+import { clientLimitMessage, onClientLimit, type ClientLimitNotice } from "@/lib/subscription/client-limit";
 
 /**
  * "Client limit reached", opened by any request the API refuses with `client_limit_reached`
@@ -19,7 +19,7 @@ export default function ClientLimitDialog() {
   useEffect(() => onClientLimit(setNotice), []);
 
   // The API's message names the plan, the limit and, when there is one, the next slab and its price.
-  const params = notice?.params ?? {};
+  const message = notice ? clientLimitMessage(notice) : null;
 
   return (
     <MyDialog
@@ -44,9 +44,9 @@ export default function ClientLimitDialog() {
         </>
       )}
     >
-      {notice ? (
+      {notice && message ? (
         <div className="space-y-3 text-sm">
-          <p>{t(notice.messageKey, { ...params, defaultValue: notice.message ?? "" })}</p>
+          <p>{t(message.key, { ...message.values, defaultValue: notice.message ?? "" })}</p>
           <p className="text-muted-foreground">{t("subscription.limit.dialog_hint")}</p>
         </div>
       ) : null}

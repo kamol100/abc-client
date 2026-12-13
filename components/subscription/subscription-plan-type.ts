@@ -55,6 +55,12 @@ const optionalCount = z.preprocess(
   z.coerce.number().int().min(0).nullable()
 );
 
+/** A slab's client limit: empty for no upper limit, else at least 1 (as the API requires). */
+const slabLimit = z.preprocess(
+  (value) => (value === "" || value === undefined ? null : value),
+  z.coerce.number().int().min(1, { message: "subscription.plan.slab.limit_min" }).nullable()
+);
+
 export const PLAN_LIMIT_METRICS = ["staff", "routers", "olts"] as const;
 
 export const SubscriptionPlanFormSchema = z.object({
@@ -69,7 +75,7 @@ export const SubscriptionPlanFormSchema = z.object({
   yearly_mode: z.enum(["ten_months", "manual", "none"]).optional().default("ten_months"),
   slabs: z
     .array(z.object({
-      max_clients: optionalCount,
+      max_clients: slabLimit,
       monthly_price: optionalCount,
       yearly_price: optionalCount,
     }))
