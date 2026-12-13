@@ -33,7 +33,7 @@ export function NoticeBanners({ items, onOpen, onAction, className }: NoticeBann
   if (visible.length === 0) return null;
 
   return (
-    <div className={cn("flex flex-col gap-2", className)} data-testid="notice-banners">
+    <div className={cn("flex flex-col gap-2", className)} data-testid="notice-banners" data-page-strip>
       {visible.map((item) => (
         <NoticeBanner key={item.key} item={item} onOpen={onOpen} onAction={onAction} />
       ))}

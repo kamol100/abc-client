@@ -133,9 +133,12 @@
         "reach": {
             "choose": "Choose who sees it to count how many it reaches.",
             "accounts": "Reaches about {{count}} accounts",
+            "accounts_one": "Reaches about {{count}} account",
             "clients": "Reaches about {{count}} clients",
+            "clients_one": "Reaches about {{count}} client",
             "unknown": "Could not count the reach right now.",
             "sms": "SMS to {{count}} numbers, about ৳{{cost}}",
+            "sms_one": "SMS to {{count}} number, about ৳{{cost}}",
             "sms_blocked": "SMS cannot go: the SMS gateway is not ready",
             "sms_low_balance": "(balance too low)"
         },

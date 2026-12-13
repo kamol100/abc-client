@@ -1919,7 +1919,7 @@ exports[`field markup > Form field markup: FormBuilder: every field type, empty 
           </label>
           <div
             aria-required="false"
-            class="flex gap-4 flex-row"
+            class="flex gap-4 flex-row flex-wrap gap-y-2"
             dir="ltr"
             role="radiogroup"
             style="outline: none;"
@@ -3927,7 +3927,7 @@ exports[`field markup > Form field markup: FormBuilder: every field type, filled
           </label>
           <div
             aria-required="false"
-            class="flex gap-4 flex-row"
+            class="flex gap-4 flex-row flex-wrap gap-y-2"
             dir="ltr"
             role="radiogroup"
             style="outline: none;"
@@ -6735,7 +6735,7 @@ exports[`field markup > Form field markup: FormBuilder: every field type, with a
           </label>
           <div
             aria-required="false"
-            class="flex gap-4 flex-row border-destructive rounded-md p-2"
+            class="flex gap-4 flex-row flex-wrap gap-y-2 border-destructive rounded-md p-2"
             dir="ltr"
             role="radiogroup"
             style="outline: none;"

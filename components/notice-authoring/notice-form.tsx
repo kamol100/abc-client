@@ -3,6 +3,7 @@
 import Card from "@/components/card";
 import FormBuilder from "@/components/form-builder/form-builder";
 import type { FieldConfig, FormFieldConfig } from "@/components/form-builder/types";
+import { VisibleFormField } from "@/components/form-builder/layout/visible-field";
 import { FormLoader } from "@/components/loader";
 import { NoticeLivePreview } from "@/components/notice-authoring/notice-live-preview";
 import { NoticeReachPreview } from "@/components/notice-authoring/notice-reach-preview";
@@ -97,9 +98,10 @@ function NoticeFormLayout({
 }) {
   const { t } = useTranslation();
   const byName = useMemo(() => new Map(fields.map((field) => [field.name, field])), [fields]);
+  // A custom layout places each field itself, so it applies `permission` and `visibleWhen` here.
   const field = (name: string) => {
     const config = byName.get(name);
-    return config ? renderField(config) : null;
+    return config ? <VisibleFormField field={config}>{renderField(config)}</VisibleFormField> : null;
   };
 
   return (

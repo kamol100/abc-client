@@ -58,7 +58,8 @@ export function NoticeBoardCard({
     <section
       aria-labelledby="notice-board-title"
       data-testid="notice-board-card"
-      className={cn("overflow-hidden rounded-lg border bg-card text-card-foreground", className)}
+      // shrink-0: in a fixed-height page column an overflow-hidden card would otherwise collapse.
+      className={cn("shrink-0 overflow-hidden rounded-lg border bg-card text-card-foreground", className)}
     >
       <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
         <h2 id="notice-board-title" className="text-sm font-semibold">
