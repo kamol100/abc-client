@@ -2,13 +2,19 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { MyButton } from "@/components/my-button";
 import { Badge } from "@/components/ui/badge";
 import { usePermissions } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
-import type { ApiResponse } from "@/hooks/use-api-query";
-import { type RolloutApplyResult, type RolloutRow, type RolloutSlab, slabText } from "@/components/subscription/subscription-rollout-type";
+import {
+  rolloutResultText,
+  slabText,
+  type RolloutApplyResult,
+  type RolloutRow,
+  type RolloutSlab,
+} from "@/components/subscription/subscription-rollout-type";
 import { cn } from "@/lib/utils";
 
 /** Applicable kinds stand out; the ones only the platform can settle are muted. */
@@ -41,11 +47,15 @@ function Slab({ slab }: { slab: RolloutSlab | null }) {
 /** Applies one row; the API works it out again first, so a row that no longer applies is skipped. */
 function ApplyButton({ row }: { row: RolloutRow }) {
   const { hasPermission } = usePermissions();
-  const apply = useApiMutation<ApiResponse<RolloutApplyResult>, { keys: string[] }>({
+  const { t } = useTranslation();
+  const apply = useApiMutation<RolloutApplyResult, { keys: string[] }>({
     url: "/company-subscriptions/rollout",
     method: "POST",
     invalidateKeys: "company-subscriptions",
-    successMessage: "subscription.rollout.applied_one",
+    onSuccess: (result) => {
+      const counts = { applied: result?.applied?.length ?? 0, skipped: result?.skipped?.length ?? 0 };
+      (counts.applied > 0 ? toast.success : toast.info)(rolloutResultText(counts, t));
+    },
   });
   if (!row.applicable || !hasPermission("company-subscriptions.edit")) return null;
 

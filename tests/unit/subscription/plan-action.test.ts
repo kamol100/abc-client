@@ -32,6 +32,11 @@ describe("plan action", () => {
     expect(planAction(option({ current: true, move: "current" }), "year", "month")).toBe("period");
   });
 
+  // বর্তমান প্ল্যান অন্য মেয়াদে বিক্রি না হলে মেয়াদ বদলের বোতাম আসে না কিনা যাচাই করি।
+  it("Plan action: offers no period change when the current plan is not sold for that period", () => {
+    expect(planAction(option({ current: true, move: "current", prices: { month: price, year: null } }), "year", "month")).toBe("current");
+  });
+
   // ওই মেয়াদে দাম না থাকলে বা ক্লায়েন্ট সংখ্যার ধাপ না থাকলে "যোগাযোগ" দেখায় কিনা যাচাই করি।
   it("Plan action: asks to contact when the plan has no price or slab for the subscriber", () => {
     expect(planAction(option({ prices: { month: price, year: null } }), "year", "month")).toBe("contact");

@@ -12,6 +12,7 @@ import type { BillingPeriod, PlanFeature, PlanOption, UpgradeQuote } from "@/com
 import PriceTag from "@/components/subscription/price-tag";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { type ApiResponse } from "@/hooks/use-api-query";
+import { apiErrorText } from "@/lib/helper/helper";
 
 /** upgrade: now, paying the difference; change: another plan at renewal; period: this plan, another period; trial: try it free. */
 export type PlanChangeMode = "upgrade" | "change" | "period" | "trial";
@@ -29,7 +30,7 @@ type Props = {
 };
 
 /** Every query and screen the subscriber's plan shows, refreshed after a change. */
-const REFRESH_KEYS = "my-subscription,my-subscription-plans,my-subscription-invoices,settings";
+const REFRESH_KEYS = "my-subscription,my-subscription-plans,my-subscription-invoices,my-subscription-payable,settings";
 
 const TITLES: Record<PlanChangeMode, string> = {
   upgrade: "subscription.change.upgrade_title",
@@ -96,6 +97,8 @@ export default function PlanChangeDialog({ mode, option, period, paidUntil, open
     params: { plan_id: option.id },
     pagination: false,
     enabled: open && mode === "upgrade",
+    // A refusal (the bill is unpaid, the plan is no upgrade) does not change on a retry.
+    retry: false,
   });
 
   const upgrade = useApiMutation<{ invoice_id: string | null; status: string }, { plan_id: string }>({
@@ -184,7 +187,9 @@ export default function PlanChangeDialog({ mode, option, period, paidUntil, open
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">{quote.isError ? t("subscription.change.preview_failed") : t("common.loading")}</p>
+                <p className={quote.isError ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+                  {quote.isError ? apiErrorText(quote.error, t, "subscription.change.preview_failed") : t("common.loading")}
+                </p>
               )}
             </div>
           ) : null}

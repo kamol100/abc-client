@@ -98,7 +98,8 @@ export interface UpgradeQuote {
  */
 export function planAction(option: PlanOption, period: BillingPeriod, currentPeriod: BillingPeriod): PlanMove | "period" {
   if (option.current) {
-    return period === currentPeriod ? "current" : "period";
+    // Its own plan on another period, only when the plan is sold for that period.
+    return period === currentPeriod || !option.prices[period] ? "current" : "period";
   }
   if (option.move === "contact") return "contact";
   if (!option.prices[period]) return "contact";

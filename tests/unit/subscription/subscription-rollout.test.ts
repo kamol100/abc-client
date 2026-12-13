@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applicableKeys, slabText, type RolloutRow } from "@/components/subscription/subscription-rollout-type";
+import { applicableKeys, rolloutChunks, rolloutResultText, slabText, type RolloutRow } from "@/components/subscription/subscription-rollout-type";
 
 function row(overrides: Partial<RolloutRow>): RolloutRow {
   return {
@@ -39,5 +39,23 @@ describe("subscription rollout", () => {
     expect(slabText({ position: 2, min_clients: 501, max_clients: 1000 })).toEqual({ position: 2, range: "501–1,000" });
     expect(slabText({ position: 3, min_clients: 1001, max_clients: null })).toEqual({ position: 3, range: "1,001+" });
     expect(slabText(null)).toBeNull();
+  });
+
+  // "সব প্রয়োগ" key গুলো ১০০টি করে ভাগে পাঠায়, ক্রম ঠিক রেখে, কিনা যাচাই করি।
+  it("Apply all: sends the keys in requests of 100, in order", () => {
+    const keys = Array.from({ length: 250 }, (_, index) => `company:${index + 1}`);
+    const chunks = rolloutChunks(keys);
+
+    expect(chunks.map((chunk) => chunk.length)).toEqual([100, 100, 50]);
+    expect(chunks.flat()).toEqual(keys);
+    expect(rolloutChunks([])).toEqual([]);
+  });
+
+  // প্রয়োগের ফলাফলে আসল সংখ্যা দেখায়: বাদ পড়া সারি থাকলে আলাদা বার্তা, না থাকলে শুধু প্রয়োগের সংখ্যা, কিনা যাচাই করি।
+  it("Apply result: reports the applied and skipped counts the API returned", () => {
+    const t = (key: string, options?: Record<string, unknown>) => `${key}:${options?.applied}/${options?.skipped}`;
+
+    expect(rolloutResultText({ applied: 3, skipped: 0 }, t)).toBe("subscription.rollout.result_applied:3/0");
+    expect(rolloutResultText({ applied: 0, skipped: 2 }, t)).toBe("subscription.rollout.result_skipped:0/2");
   });
 });

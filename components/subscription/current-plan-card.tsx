@@ -13,7 +13,7 @@ import type { MySubscriptionPayload, PendingPlanChange } from "@/components/subs
 import PriceTag from "@/components/subscription/price-tag";
 import useApiMutation from "@/hooks/use-api-mutation";
 
-const REFRESH_KEYS = "my-subscription,my-subscription-plans,my-subscription-invoices,settings";
+const REFRESH_KEYS = "my-subscription,my-subscription-plans,my-subscription-invoices,my-subscription-payable,settings";
 
 type Props = {
   payload: MySubscriptionPayload;

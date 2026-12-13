@@ -1,3 +1,14 @@
+## Subscription review: medium fixes (web part) — 2026-12-13
+
+Branch `fix/subscription-review-medium` (from `fix/subscription-review-critical`). The backend part is in `../isp-backend/.ai/report.md`.
+- **Stale data after a plan action:** the pay dialog's payable list is refreshed after an upgrade, a withdrawal and the automatic-move switch; a wallet or bKash payment also refreshes the plan cards, and the wallet payment the permissions.
+- **Buttons the API refuses:** Upgrade, Change and Try free are enabled only while the subscription is active or trialing (not in grace); add-ons keep their rule. The current plan offers no "Switch to yearly/monthly" when it is not sold for that period.
+- **Upgrade preview:** no retry on a refusal, and the box shows the API's own reason, translated (a failed query's error now keeps the API's `message_key`).
+- **Rollout:** Apply and Apply all show the real applied and skipped counts; Apply all sends the keys 100 per request, stops on a failed request, says what was done before it, and reads the list again once.
+- **New en and bn strings:** `subscription.rollout.result_applied`, `result_skipped`, `result_stopped` (replacing `applied_one`, `applied_all`), and `subscription.payment.errors.slab_first`.
+- Typecheck passes; `tests/unit/subscription` and `tests/unit/usage-meter.test.tsx`: 65 passed. Full vitest not run; not browser-checked.
+- Unrelated changes in the working tree: none.
+
 ## Subscription review: critical fixes (web part) — 2026-12-13
 
 Branch `fix/subscription-review-critical` (from `feat/subscription-verification`). The full report is the top entry of `../isp-backend/.ai/report.md`.

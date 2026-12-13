@@ -152,7 +152,8 @@ const SubscriptionPayDialog: FC<SubscriptionPayDialogProps> = ({
   const walletPay = useApiMutation<unknown, { invoice_ids: string[] }>({
     url: "my-subscription/invoices/pay/wallet",
     successMessage: "subscription.payment.success",
-    invalidateKeys: "my-subscription-invoices,my-subscription,my-wallet,my-subscription-payable",
+    // Paying an upgrade invoice changes the plan: the plan cards and the permissions follow.
+    invalidateKeys: "my-subscription-invoices,my-subscription,my-subscription-plans,my-wallet,my-subscription-payable,settings",
     onSuccess: () => onOpenChange(false),
   });
 

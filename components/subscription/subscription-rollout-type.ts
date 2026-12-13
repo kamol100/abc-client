@@ -32,6 +32,26 @@ export type RolloutPayload = {
 
 export type RolloutApplyResult = { applied: string[]; skipped: string[] };
 
+/** How many keys one "Apply all" request carries: the API applies each in its own transaction. */
+export const ROLLOUT_CHUNK = 100;
+
+/** The keys of "Apply all" in requests of ROLLOUT_CHUNK, in order. */
+export function rolloutChunks(keys: string[], size = ROLLOUT_CHUNK): string[][] {
+  const chunks: string[][] = [];
+  for (let start = 0; start < keys.length; start += size) {
+    chunks.push(keys.slice(start, start + size));
+  }
+  return chunks;
+}
+
+/** What an apply did, as toast text: rows the API found no longer needed a change are skipped. */
+export function rolloutResultText(
+  result: { applied: number; skipped: number },
+  t: (key: string, options?: Record<string, unknown>) => string
+): string {
+  return t(result.skipped > 0 ? "subscription.rollout.result_skipped" : "subscription.rollout.result_applied", result);
+}
+
 /** The keys "Apply all" sends: every row the API can carry out. */
 export function applicableKeys(rows: RolloutRow[]): string[] {
   return rows.filter((row) => row.applicable).map((row) => row.key);

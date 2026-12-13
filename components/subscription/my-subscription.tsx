@@ -27,7 +27,10 @@ import { apiErrorKey, parseApiError, toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import { toast } from "react-toastify";
 
+/** Add-ons can be bought while the subscription runs, the grace days included. */
 const GOOD_STANDING = ["active", "trialing", "grace"];
+/** A plan change or a plan trial needs the bill paid: the API refuses them in grace too. */
+const PLAN_CHANGE_STANDING = ["active", "trialing"];
 
 const STATUS_BADGE_TYPE: Record<string, "success" | "decline" | "warning"> = {
   paid: "success",
@@ -259,7 +262,7 @@ function useSubscriptionPaymentNotice() {
       return response?.data;
     },
     onSuccess: () => {
-      ["my-subscription-invoices", "my-subscription", "my-subscription-payable", "my-wallet", "settings"].forEach((key) => {
+      ["my-subscription-invoices", "my-subscription", "my-subscription-plans", "my-subscription-payable", "my-wallet", "settings"].forEach((key) => {
         queryClient.invalidateQueries({ queryKey: [key] });
       });
       toast.success(t("subscription.payment.success"));
@@ -382,7 +385,7 @@ export default function MySubscription() {
               currentPeriod={(summary.billing_period ?? "month") as BillingPeriod}
               paidUntil={summary.ends_at}
               canManage={payload.can_manage === true}
-              inGoodStanding={GOOD_STANDING.includes(summary.state)}
+              inGoodStanding={PLAN_CHANGE_STANDING.includes(summary.state)}
               onInvoice={setPayInvoiceId}
             />
             <SubscriptionAddons

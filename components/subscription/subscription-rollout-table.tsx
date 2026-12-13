@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
 import { Ban, CircleDollarSign, HelpCircle, Layers, PackageX, UserPlus } from "lucide-react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
@@ -11,6 +13,8 @@ import StatChips, { type StatChip } from "@/components/stat-chips";
 import { SubscriptionRolloutColumns } from "@/components/subscription/subscription-rollout-column";
 import {
   applicableKeys,
+  rolloutChunks,
+  rolloutResultText,
   type RolloutApplyResult,
   type RolloutKind,
   type RolloutPayload,
@@ -43,12 +47,38 @@ export default function SubscriptionRolloutTable() {
   });
   const rows = data?.data?.rows ?? [];
   const keys = applicableKeys(rows);
-  const applyAll = useApiMutation<ApiResponse<RolloutApplyResult>, { keys: string[] }>({
+  const queryClient = useQueryClient();
+  const applyChunk = useApiMutation<RolloutApplyResult, { keys: string[] }>({
     url: "/company-subscriptions/rollout",
     method: "POST",
-    invalidateKeys: "company-subscriptions",
-    successMessage: "subscription.rollout.applied_all",
   });
+  const [applying, setApplying] = useState(false);
+
+  /**
+   * Sends the keys in requests of ROLLOUT_CHUNK, one after another. A request that fails stops
+   * the run (its error is shown by the mutation); what was applied before it is still reported,
+   * and the list is read again once at the end either way.
+   */
+  const applyAll = async () => {
+    const counts = { applied: 0, skipped: 0 };
+    setApplying(true);
+    try {
+      for (const chunk of rolloutChunks(keys)) {
+        const result = await applyChunk.mutateAsync({ keys: chunk });
+        counts.applied += result?.applied?.length ?? 0;
+        counts.skipped += result?.skipped?.length ?? 0;
+      }
+      (counts.applied > 0 ? toast.success : toast.info)(rolloutResultText(counts, t));
+    } catch (error) {
+      if (counts.applied + counts.skipped > 0) {
+        toast.info(t("subscription.rollout.result_stopped", counts));
+      }
+      throw error;
+    } finally {
+      setApplying(false);
+      void queryClient.invalidateQueries({ queryKey: ["company-subscriptions"] });
+    }
+  };
 
   const chips: StatChip[] = CHIPS.map(({ kind, icon, tone }) => ({
     key: kind,
@@ -98,10 +128,8 @@ export default function SubscriptionRolloutTable() {
         showFooter
         confirmText="subscription.rollout.apply_all"
         // Awaited: the dialog closes once the rows are applied and stays open on an error.
-        onConfirm={async () => {
-          await applyAll.mutateAsync({ keys });
-        }}
-        loading={applyAll.isPending}
+        onConfirm={applyAll}
+        loading={applying}
         preventCloseOnLoading
       >
         <p className="text-sm">{t("subscription.rollout.apply_all_detail", { count: keys.length })}</p>
