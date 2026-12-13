@@ -1,3 +1,13 @@
+## NOC and System health: same left edge as other pages — 2026-12-13
+
+On `master`, uncommitted.
+
+- `/noc` and `/system-health` wrapped their content in a centred narrow column (`mx-auto max-w-5xl` / `max-w-6xl`). On wide screens that pushed the content right, so the left gap was bigger than on other pages. Both now fill the page width like the rest (`components/noc/noc-view.tsx`, `components/system-health/system-health-view.tsx`).
+
+**Checks run**
+- Typecheck passes. No tests touch these wrappers; not browser-checked.
+- Unrelated changes in the working tree: none.
+
 ## Notice board: low fixes from the review (web) — 2026-12-13
 
 Branch `fix/notice-review` (worktree `shadcn-client.worktrees/notice-fixes`), on top of the receipts change below. Committed, not merged, not pushed.

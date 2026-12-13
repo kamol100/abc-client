@@ -134,7 +134,7 @@ export default function NocView() {
     };
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+        <div className="flex w-full flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-0.5">
                     <h1 className="text-2xl font-semibold">{t("noc.title")}</h1>

@@ -89,7 +89,7 @@ const SystemHealthView: FC = () => {
   const tone = healthTone(report?.counts);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-semibold sm:text-2xl">{t("system_health.title")}</h1>
