@@ -227,7 +227,7 @@ export function MyDialog({
                       onClick={handleCancel}
                       disabled={isLoading}
                     >
-                      {t(cancelText ?? "cancel")}
+                      {t(cancelText ?? "common.cancel")}
                     </MyButton>
                     {onConfirm && (
                       <MyButton
@@ -238,7 +238,7 @@ export function MyDialog({
                         {isLoading && (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         )}
-                        {t(confirmText ?? "confirm")}
+                        {t(confirmText ?? "common.confirm")}
                       </MyButton>
                     )}
                   </>
