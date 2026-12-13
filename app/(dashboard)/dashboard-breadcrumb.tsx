@@ -107,6 +107,11 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/settings/invoice-print": "menu.settings.invoice_print.title",
   "/notifications": "menu.notifications.title",
   "/notice-board": "notices.inbox.title",
+  "/platform-notices": "notice_authoring.platform_title",
+  "/platform-notices/create": "notice_authoring.create_title",
+  "/platform-notices/rules": "notice_authoring.rules.title",
+  "/my-notices": "notice_authoring.own_title",
+  "/my-notices/create": "notice_authoring.create_title",
   "/system-health": "menu.system_health.title",
 };
 
@@ -128,6 +133,8 @@ const DYNAMIC_ROUTE_PATTERNS: { pattern: RegExp; key: string }[] = [
   { pattern: /^\/olts\/view\/[^/]+$/, key: "olt.view_title" },
   { pattern: /^\/olts\/view\/[^/]+\/health$/, key: "olt.health_title" },
   { pattern: /^\/tickets\/view\/[^/]+$/, key: "ticket.view_title" },
+  { pattern: /^\/(platform-notices|my-notices)\/edit\/[^/]+$/, key: "notice_authoring.edit_title" },
+  { pattern: /^\/(platform-notices|my-notices)\/[^/]+$/, key: "notice_authoring.receipts.title" },
   { pattern: /^\/mikrotik-sync\/import\/[^/]+$/, key: "mikrotik_sync.import_title" },
 ];
 

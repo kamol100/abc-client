@@ -1,4 +1,304 @@
 {
+    "notice_authoring": {
+        "platform_title": "Notice board",
+        "own_title": "My notices",
+        "list_title": {
+            "platform": "Platform notices",
+            "company": "My notices",
+            "reseller": "My notices"
+        },
+        "create_title": "New notice",
+        "edit_title": "Edit notice",
+        "compose_description": {
+            "platform": "Write a notice for tenants, resellers or their clients.",
+            "company": "Write a notice for your resellers or your clients.",
+            "reseller": "Write a notice for your clients."
+        },
+        "new": "New notice",
+        "save": "Save notice",
+        "search_placeholder": "Search by title",
+        "rules_note": "Subscription reminders are sent on their own. Change them under Automatic rules.",
+        "window_hint": "Leave the dates empty to start now and run until you end it.",
+        "delete_confirmation": "Delete this notice? People stop seeing it and its receipts are removed.",
+        "seen_ack": "{{seen}} seen · {{ack}} acknowledged",
+        "seen_only": "{{seen}} seen",
+        "sections": {
+            "message": "Message",
+            "audience": "Who sees it",
+            "display": "How and when it shows"
+        },
+        "fields": {
+            "title_en": "Title (English)",
+            "title_bn": "Title (Bangla)",
+            "body_en": "Message (English)",
+            "body_bn": "Message (Bangla)",
+            "cta_label_en": "Button text (English)",
+            "cta_label_bn": "Button text (Bangla)",
+            "cta_url": "Button link",
+            "cta_url_hint": "A page in the app, such as /subscription, or a link that starts with https://",
+            "cta_url_placeholder": "/subscription",
+            "severity": "Type",
+            "audience": "Send to",
+            "targets": "Choose who",
+            "zone_ids": "Zones",
+            "package_ids": "Packages",
+            "network_ids": "Networks",
+            "any": "Any",
+            "include_reseller_clients": "Also my resellers' clients",
+            "include_reseller_clients_hint": "Clients who belong to your resellers see it too.",
+            "staff_scope": "Which staff",
+            "staff_permission": "Staff with this permission",
+            "staff_permission_placeholder": "For example invoices.access",
+            "subscription_states": "Only accounts that are",
+            "subscription_states_hint": "Leave all unticked to reach every account.",
+            "show_banner": "Banner at the top",
+            "scroll_long_text": "Scroll long text",
+            "scroll_long_text_hint": "When the text does not fit on one line, it moves slowly from right to left.",
+            "show_board": "Notice board card",
+            "show_popup": "Popup",
+            "popup_frequency": "Show the popup",
+            "dismissible": "People can close the banner",
+            "dismissible_rule": "People can close it",
+            "requires_ack": "Must acknowledge",
+            "requires_ack_hint": "People press I understand, and you see who did.",
+            "blocks_dashboard": "Lock the dashboard",
+            "blocks_dashboard_hint": "Staff see only this notice and the subscription page until it ends.",
+            "pinned": "Pin to the top",
+            "push": "Send a push notification",
+            "sms": "Also send an SMS",
+            "sms_hint": "Uses your SMS balance. Sent once, when the notice starts.",
+            "starts_on": "Start date",
+            "starts_time": "Start time",
+            "ends_on": "End date",
+            "ends_time": "End time",
+            "publish": "Publish",
+            "publish_hint": "Off saves it as a draft.",
+            "reminder_days": "Days before the end",
+            "reminder_days_hint": "Separate with commas, such as 7, 3, 1"
+        },
+        "severity": {
+            "info": "Information",
+            "success": "Good news",
+            "warning": "Warning",
+            "critical": "Critical"
+        },
+        "audience": {
+            "platform": {
+                "all_tenants": "All tenants (staff)",
+                "all_resellers": "All resellers (staff)",
+                "everyone": "Every tenant and reseller (staff)",
+                "tenants": "Chosen tenants (staff)",
+                "resellers": "Chosen resellers (staff)",
+                "resellers_of": "Resellers of chosen tenants",
+                "clients_of": "Clients of chosen tenants"
+            },
+            "company": {
+                "my_resellers": "All my resellers",
+                "chosen_resellers": "Chosen resellers",
+                "my_clients": "All my clients",
+                "client_group": "A group of my clients"
+            },
+            "reseller": {
+                "my_clients": "All my clients",
+                "client_group": "A group of my clients"
+            }
+        },
+        "staff_scope": {
+            "all": "All staff",
+            "admin": "Admins only",
+            "permission": "Staff with a permission"
+        },
+        "popup_frequency": {
+            "once": "Once",
+            "daily": "Once a day",
+            "every_login": "Every time they sign in"
+        },
+        "errors": {
+            "title_required": "Write a title.",
+            "body_required": "Write a message.",
+            "required": "This is required.",
+            "too_long": "This is too long.",
+            "no_html": "Use plain text, without HTML.",
+            "severity_required": "Choose a type.",
+            "audience_required": "Choose who sees it.",
+            "targets_required": "Choose at least one.",
+            "permission_required": "Write a permission name.",
+            "place_required": "Choose at least one place to show it.",
+            "cta_url": "Use a page such as /subscription or a link that starts with https://",
+            "cta_label_required": "Write the button text.",
+            "time": "Use a time such as 09:30.",
+            "end_after_start": "The end must be after the start.",
+            "reminder_days": "Use whole days from 1 to 60, separated by commas."
+        },
+        "reach": {
+            "choose": "Choose who sees it to count how many it reaches.",
+            "accounts": "Reaches about {{count}} accounts",
+            "clients": "Reaches about {{count}} clients",
+            "unknown": "Could not count the reach right now."
+        },
+        "preview": {
+            "title": "Preview",
+            "empty": "Write a title to see the preview.",
+            "banner": "Banner",
+            "board": "Notice board"
+        },
+        "stats": {
+            "active": "Active",
+            "scheduled": "Scheduled",
+            "rules_on": "Automatic rules on",
+            "not_acknowledged": "Not acknowledged"
+        },
+        "tabs": {
+            "label": "Notice status",
+            "all": "All",
+            "active": "Active",
+            "scheduled": "Scheduled",
+            "draft": "Drafts",
+            "ended": "Ended"
+        },
+        "columns": {
+            "notice": "Notice",
+            "audience": "Sent to",
+            "placement": "Shown as",
+            "window": "When",
+            "seen": "Seen",
+            "status": "Status"
+        },
+        "actions": {
+            "receipts": "Who saw it",
+            "edit": "Edit",
+            "publish": "Publish",
+            "end": "End now"
+        },
+        "status": {
+            "draft": "Draft",
+            "scheduled": "Scheduled",
+            "active": "Active",
+            "ended": "Ended"
+        },
+        "summary": {
+            "banner": "Banner",
+            "board": "Board",
+            "popup": "Popup",
+            "must_ack": "must acknowledge",
+            "chosen": "{{count}} chosen",
+            "not_set": "Not set",
+            "now": "Now",
+            "no_end": "Until ended"
+        },
+        "confirm": {
+            "publish": {
+                "title": "Publish this notice?",
+                "message": "People it reaches start seeing it now, or at its start time.",
+                "button": "Publish",
+                "done": "Notice published"
+            },
+            "end": {
+                "title": "End this notice now?",
+                "message": "Nobody sees it after this. The receipts are kept.",
+                "button": "End now",
+                "done": "Notice ended"
+            }
+        },
+        "receipts": {
+            "title": "Who saw it",
+            "view": "Receipts view",
+            "by_accounts": "By account",
+            "by_people": "By person",
+            "accounts_reached": "Accounts reached",
+            "accounts_acknowledged": "Accounts acknowledged",
+            "staff_seen": "Staff who saw it",
+            "clients_reached": "Clients reached",
+            "clients_seen": "Clients who saw it",
+            "waiting": "Still waiting",
+            "account": "Account",
+            "staff": "Staff",
+            "client": "Client",
+            "staff_seen_column": "Staff seen",
+            "acknowledged": "Acknowledged",
+            "last_seen": "Last seen",
+            "first_seen": "First seen",
+            "popup_shown": "Popup shown",
+            "action": "Action",
+            "done": "Done",
+            "by": "by {{name}}, {{at}}",
+            "waiting_badge": "Waiting",
+            "clicked_ack": "Pressed I understand",
+            "dismissed": "Closed it",
+            "note": "One person acknowledging counts for the whole account.",
+            "load_failed": "Could not load the receipts.",
+            "type": {
+                "company": "Tenant",
+                "reseller": "Reseller"
+            }
+        },
+        "rules": {
+            "title": "Automatic rules",
+            "link": "Automatic rules",
+            "description": "Subscription notices the system sends on its own, from the dates of each account's plan.",
+            "timeline_title": "When each one shows",
+            "timeline": {
+                "active": {
+                    "label": "Plan running",
+                    "note": "Nothing shows"
+                },
+                "reminder": {
+                    "label": "Renewal reminder",
+                    "note": "Days before the end"
+                },
+                "end": {
+                    "label": "Ends today",
+                    "note": "Last day of the plan"
+                },
+                "grace": {
+                    "label": "Grace period",
+                    "note": "Every day of grace"
+                },
+                "grace_last": {
+                    "label": "Last grace day",
+                    "note": "Pay today"
+                },
+                "expired": {
+                    "label": "Expired",
+                    "note": "Until they pay"
+                }
+            },
+            "names": {
+                "renewal_reminder": "Renewal reminder",
+                "ends_today": "Ends today",
+                "grace_running": "Grace period",
+                "grace_last_day": "Last day of grace",
+                "expired": "Expired",
+                "renewed": "Thanks for renewing"
+            },
+            "when": {
+                "renewal_reminder": "{{days}} days before the end",
+                "ends_today": "On the plan's last day",
+                "grace_running": "Every day of the grace period",
+                "grace_last_day": "On the last day of grace",
+                "expired": "After the grace period, until they pay",
+                "renewed": "Once, after a payment"
+            },
+            "expired_title": "When an account expires",
+            "lock": "Lock the dashboard",
+            "lock_hint": "Staff see only the notice and the subscription page until they pay.",
+            "banner_only": "Show a banner only",
+            "banner_only_hint": "Staff keep working and see a red banner.",
+            "expired_note": "You can set a different choice for one account on its subscription.",
+            "shown_as": "Shown as",
+            "receiving_now": "Receiving it now",
+            "on": "On",
+            "off": "Off",
+            "edit": "Edit",
+            "edit_title": "Edit rule: {{name}}",
+            "placeholders": "You can use {{list}}",
+            "placeholders_note": "Placeholders: {{list}}",
+            "save": "Save rule",
+            "saved": "Rule saved",
+            "reset": "Back to the default text",
+            "reset_done": "Rule set back to the default"
+        }
+    },
     "usage_meter": {
         "of_limit": "{{used}} of {{limit}} · {{percent}}%",
         "no_limit": "{{used}} · no limit"
@@ -5750,6 +6050,12 @@
         "delete_success": "Expired bKash payment deleted."
     },
     "menu": {
+        "notices": {
+            "platform": "Notice board",
+            "platform_list": "Notices",
+            "rules": "Automatic rules",
+            "own": "My notices"
+        },
         "system_health": {
             "title": "System health"
         },
@@ -9072,6 +9378,12 @@
         "open_ticket": "Open ticket {{number}}"
     },
     "subscription": {
+        "notice_lock": {
+            "label": "Lock the dashboard when it expires",
+            "default": "Follow the platform rule",
+            "lock": "Always lock",
+            "open": "Never lock"
+        },
         "rollout": {
             "title": "Subscription rollout",
             "intro": "After you edit the plans: subscribers without a subscription, and subscriptions whose slab or price no longer matches their plan. Nothing changes until you apply a row, and a change starts with the subscriber's next bill.",

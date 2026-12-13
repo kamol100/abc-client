@@ -6,8 +6,9 @@ import {
   ResellerSubscriptionFormSchema,
   SUBSCRIPTION_STATUSES,
 } from "@/components/subscription/company-subscription-type";
+import { noticeLockField, noticeLockPayload, withNoticeLockChoice } from "@/components/subscription/subscription-notice-lock";
 
-const fields: FieldConfig[] = [
+const fields = (mode: "create" | "edit"): FieldConfig[] => [
   {
     type: "dropdown",
     name: "plan_id",
@@ -47,6 +48,8 @@ const fields: FieldConfig[] = [
     label: { labelText: "subscription.ends_at" },
     placeholder: "subscription.ends_at",
   },
+  // Set on an existing subscription only (the API reads it on update).
+  ...(mode === "edit" ? [noticeLockField] : []),
 ];
 
 type Props = {
@@ -70,9 +73,9 @@ export default function ResellerSubscriptionForm({ reseller, subscription, open,
       onOpenChange={onOpenChange}
     >
       <FormBuilder
-        formSchema={fields}
+        formSchema={fields(mode)}
         grids={2}
-        data={subscription}
+        data={subscription ? withNoticeLockChoice(subscription) : undefined}
         api="/company-subscriptions"
         mode={mode}
         method={mode === "create" ? "POST" : "PUT"}
@@ -81,6 +84,7 @@ export default function ResellerSubscriptionForm({ reseller, subscription, open,
         extraPayload={mode === "create" ? { reseller_id: reseller.id } : undefined}
         queryKey="company-subscriptions"
         hydrateOnEdit="never"
+        transformPayload={noticeLockPayload}
       />
     </MyDialog>
   );

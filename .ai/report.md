@@ -1,3 +1,23 @@
+## Notice board segment 4: web, writing notices — 2026-12-13
+
+Branch `feat/notice-authoring` (frontend, from `feat/notice-display`; same worktree). Needs the backend branch `feat/notice-authoring` (adds `GET /{platform-notices|notices}/options/{type}`). Not merged, not pushed.
+
+- **Screens** (`components/notice-authoring/`, pages under `app/(dashboard)/platform-notices` and `app/(dashboard)/my-notices`):
+  - List: tabs (all, active, scheduled, drafts, ended), counts, search, publish / end / delete, "Who saw it".
+  - Compose (new and edit) in three sections: message, who sees it, how and when it shows. A sticky side panel shows the live preview (the real banner plus a board card) and the reach count ("Reaches about 30 accounts"; asked from `/reach` 400 ms after typing stops, on one fixed line).
+  - Receipts: by account (who acknowledged and when) and by person.
+  - Automatic rules (platform only): a timeline, the "when an account expires" choice (banner only or lock), one card per rule with an on/off switch, and an edit drawer (texts, places, reminder days, back to default).
+- `/my-notices` writes as the signed-in company or reseller (`profile.reseller` decides). Each author sees only the audiences and fields the API accepts for it: platform gets subscription states and the lock; company gets "also my resellers' clients" and SMS; reseller gets its own clients only.
+- Choices for tenants, resellers, zones, packages and networks come from the new options endpoint. Those are the same backend queries that check a saved choice.
+- Sidebar: "Notice board" (Notices, Automatic rules) behind `platform-notices.access` / `platform-notices.rules`, and "My notices" behind `notices.access`. Menu ids 46 and 47 are new, so they show at their default place in a customised menu. Breadcrumbs added.
+- Company and reseller subscription edit forms get "Lock the dashboard when it expires": follow the platform rule, always lock, never lock (`notice_lock_on_expiry`: null / true / false). Shown on edit only, because the API reads it on update.
+- The list toolbar uses `page: null`. It is not in `list-pages.ts`, so it has no ⚙ list settings and the filter opens inline.
+- Texts: `notice_authoring.*`, `menu.notices.*` and `subscription.notice_lock.*` in en and bn (text-level insert). A script checked that all 236 keys used exist in both files.
+- Checks: typecheck passes; full unit suite 340 files, 2,278 passed. New tests: `tests/unit/notice-authoring` (12: form rules, payload per author, edit values, reach, reminder days, lock mapping, rules page). There is also one new menu test, and the menu order test is updated.
+- **Not browser-checked** (same reason as segment 3). To do at the end: compose at phone and desktop widths (the preview panel must not move the form), reach line, options dropdowns, receipts, rules drawer, and the lock field on the subscription forms.
+
+---
+
 ## Notice board segment 3: web, showing notices — 2026-12-13
 
 Branch `feat/notice-display` (frontend, worktree `shadcn-client.worktrees/notice-display`, from master). Needs the backend branch `feat/notice-api`. Not merged, not pushed.

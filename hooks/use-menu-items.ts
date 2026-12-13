@@ -17,6 +17,7 @@ import {
   Landmark,
   LayoutDashboard,
   LifeBuoy,
+  Megaphone,
   Map,
   MapPin,
   Network,
@@ -441,6 +442,24 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         { title: t("menu.subscription.plans"), url: "/subscription-plans", permission: "subscription-plans.access" },
         { title: t("menu.subscription.features"), url: "/subscription-features", permission: "features.access" },
       ],
+    },
+    {
+      id: 46,
+      title: t("menu.notices.platform"),
+      url: "#",
+      icon: Megaphone,
+      permissions: ["platform-notices.access", "platform-notices.rules"],
+      items: [
+        { title: t("menu.notices.platform_list"), url: "/platform-notices", permission: "platform-notices.access" },
+        { title: t("menu.notices.rules"), url: "/platform-notices/rules", permission: "platform-notices.rules" },
+      ],
+    },
+    {
+      id: 47,
+      title: t("menu.notices.own"),
+      url: "/my-notices",
+      icon: Megaphone,
+      permissions: ["notices.access"],
     },
     {
       id: 38,

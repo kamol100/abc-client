@@ -57,6 +57,8 @@ describe("admin menu order", () => {
       "/demo-requests",
       "/archived-clients",
       "#",
+      "#",
+      "/my-notices",
       "/platform-support",
       "/referrals",
       "/system-health",
@@ -142,6 +144,9 @@ describe("admin menu order", () => {
       "/subscription-rollout",
       "/subscription-plans",
       "/subscription-features",
+      "/platform-notices",
+      "/platform-notices/rules",
+      "/my-notices",
       "/platform-support?kind=issue",
       "/platform-support?kind=chat",
       "/help",
@@ -162,6 +167,18 @@ describe("admin menu order", () => {
 });
 
 describe("admin menu permissions", () => {
+  // প্ল্যাটফর্ম নোটিশ বোর্ড আর নিজের নোটিশ মেনু শুধু নিজ নিজ অনুমতিতে দেখা যায় কিনা যাচাই করি।
+  it("Menu items: shows the notice board pages only for their own permissions", () => {
+    const list = selectMenuItems(menu, access(["platform-notices.access"]));
+    const rules = selectMenuItems(menu, access(["platform-notices.rules"]));
+    const own = selectMenuItems(menu, access(["notices.access"]));
+    expect(group(list, 46).items?.map((item) => item.url)).toEqual(["/platform-notices"]);
+    expect(group(rules, 46).items?.map((item) => item.url)).toEqual(["/platform-notices/rules"]);
+    expect(urls(own)).toContain("/my-notices");
+    expect(urls(own).some((url) => url.startsWith("/platform-notices"))).toBe(false);
+    expect(selectMenuItems(menu, access(["notice-feed.index"])).some((item) => item.id === 46 || item.id === 47)).toBe(false);
+  });
+
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows only the Help management pages the user can access»।
   it("Menu items: shows only the Help management pages the user can access", () => {
     const articles = selectMenuItems(menu, access(["platform-help-admin.articles.access"]));

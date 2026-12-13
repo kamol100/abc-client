@@ -1,5 +1,6 @@
 import { nullableDateOnly } from "@/lib/validations/date-fields";
 import { z } from "zod";
+import { noticeLockSchema } from "@/components/subscription/subscription-notice-lock";
 
 export const SUBSCRIPTION_STATUSES = ["trialing", "active", "past_due", "canceled", "expired"] as const;
 
@@ -18,6 +19,8 @@ export const CompanySubscriptionRowSchema = z.object({
   /** Today's list price for its slab and period. */
   list_price: z.coerce.number().nullable().optional(),
   auto_next_slab: z.boolean().optional(),
+  /** Lock the dashboard on expiry: null follows the platform's Expired rule. */
+  notice_lock_on_expiry: z.boolean().nullable().optional(),
   slab: z.object({
     position: z.coerce.number(),
     min_clients: z.coerce.number().nullable().optional(),
@@ -73,6 +76,7 @@ export const CompanySubscriptionFormSchema = z.object({
   grace_days: z.coerce.number().min(0).optional().default(0),
   starts_at: nullableDateOnly,
   ends_at: nullableDateOnly,
+  notice_lock: noticeLockSchema,
 });
 
 /** One reseller of the chosen company on the platform's reseller subscriptions page. */
@@ -89,6 +93,7 @@ export const ResellerSubscriptionFormSchema = z.object({
   grace_days: z.coerce.number().min(0).optional().default(0),
   starts_at: nullableDateOnly,
   ends_at: nullableDateOnly,
+  notice_lock: noticeLockSchema,
 });
 
 export type CompanySubscriptionFormInput = z.input<typeof CompanySubscriptionFormSchema>;

@@ -7,6 +7,7 @@ import {
   CompanySubscriptionRow,
   SUBSCRIPTION_STATUSES,
 } from "@/components/subscription/company-subscription-type";
+import { noticeLockField, noticeLockPayload, withNoticeLockChoice } from "@/components/subscription/subscription-notice-lock";
 
 const fields = (mode: "create" | "edit"): FieldConfig[] => [
   {
@@ -63,6 +64,8 @@ const fields = (mode: "create" | "edit"): FieldConfig[] => [
     label: { labelText: "subscription.ends_at" },
     placeholder: "subscription.ends_at",
   },
+  // Set on an existing subscription only (the API reads it on update).
+  ...(mode === "edit" ? [noticeLockField] : []),
 ];
 
 type CompanySubscriptionFormProps = {
@@ -94,13 +97,14 @@ export default function CompanySubscriptionForm({
       <FormBuilder
         formSchema={fields(mode)}
         grids={2}
-        data={data}
+        data={data && mode === "edit" ? withNoticeLockChoice(data) : data}
         api={api}
         mode={mode}
         schema={CompanySubscriptionFormSchema}
         method={method}
         queryKey="company-subscriptions"
         hydrateOnEdit="never"
+        transformPayload={noticeLockPayload}
       />
     </MyDialog>
   );
