@@ -5985,7 +5985,8 @@
             "plans": "Subscription plans",
             "features": "Features",
             "companies": "Company subscriptions",
-            "resellers": "Reseller subscriptions"
+            "resellers": "Reseller subscriptions",
+            "rollout": "Rollout"
         },
         "company_profile": {
             "title": "Company Profile"
@@ -9063,6 +9064,38 @@
         "open_ticket": "Open ticket {{number}}"
     },
     "subscription": {
+        "rollout": {
+            "title": "Subscription rollout",
+            "intro": "After you edit the plans: subscribers without a subscription, and subscriptions whose slab or price no longer matches their plan. Nothing changes until you apply a row, and a change starts with the subscriber's next bill.",
+            "subscriber": "Subscriber",
+            "reseller_of": "Reseller of {{company}}",
+            "kind": "What to do",
+            "clients": "Clients",
+            "now": "Now",
+            "moves_to": "Moves to",
+            "legacy": "Kept free (legacy add-ons)",
+            "slab": "Slab {{position}} · {{range}} clients",
+            "apply": "Apply",
+            "apply_all": "Apply all",
+            "apply_all_title": "Apply every row?",
+            "apply_all_detail": "{{count}} subscriber(s) will move to what their plan says now. Each change starts with their next bill. Rows that need the platform are left as they are.",
+            "applied_one": "Applied",
+            "applied_all": "Rollout applied",
+            "empty": "Every subscriber matches its plan.",
+            "kinds": {
+                "assign": "Give default plan",
+                "slab": "Move slab",
+                "price": "Today's price",
+                "contact": "Past last slab",
+                "not_sold": "Period not sold",
+                "no_plan": "No default plan"
+            },
+            "hints": {
+                "contact": "More clients than the plan sells. Give it a private plan or a bigger slab.",
+                "not_sold": "Its slab has no price for its billing period. Set one on the plan.",
+                "no_plan": "Set a default plan for this kind of subscriber first."
+            }
+        },
         "change": {
             "upgrade_title": "Upgrade to {{plan}}",
             "change_title": "Change to {{plan}} at renewal",

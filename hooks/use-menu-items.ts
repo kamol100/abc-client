@@ -437,6 +437,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       items: [
         { title: t("menu.subscription.companies"), url: "/company-subscriptions", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.resellers"), url: "/reseller-subscriptions", permission: "company-subscriptions.access" },
+        { title: t("menu.subscription.rollout"), url: "/subscription-rollout", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.plans"), url: "/subscription-plans", permission: "subscription-plans.access" },
         { title: t("menu.subscription.features"), url: "/subscription-features", permission: "features.access" },
       ],

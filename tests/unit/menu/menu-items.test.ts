@@ -139,6 +139,7 @@ describe("admin menu order", () => {
       "/archived-clients",
       "/company-subscriptions",
       "/reseller-subscriptions",
+      "/subscription-rollout",
       "/subscription-plans",
       "/subscription-features",
       "/platform-support?kind=issue",
