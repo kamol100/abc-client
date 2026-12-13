@@ -1,3 +1,10 @@
+## Subscription refactor, phases 7 and 8 (web part) — 2026-12-13
+
+The full reports are the top entries of `isp-backend/.ai/report.md`.
+- Phase 7 (`feat/subscription-rollout`): the Rollout page `/subscription-rollout` (StatChips, DataTable, Apply per row, Apply all after a confirmation), a menu entry, the six subscription pages named in the breadcrumb, and en and bn strings. Typecheck passes, and full vitest passed (334 files, 2,231 tests). Checked in the browser at 1440 px and 390 px.
+- Phase 8 (`feat/subscription-verification`): the plan list says "1 slab", not "1 slabs" (en and bn).
+- Unrelated changes in the working tree: none.
+
 ## Subscription refactor, phases 3–6 — 2026-12-13
 
 The full reports, frontend included, are at the top of `../isp-backend/.ai/report.md` (phase 3: client limit text and events; phase 4: backend only; phase 5: plan editor with slabs, plan list columns, discount and accept-price dialogs). Frontend branch for phase 5: `feat/subscription-platform-ui`; phase 6 (customer Subscription page, limit banner and dialog, raw controls): `feat/subscription-customer-ui`.
