@@ -4,7 +4,8 @@ export const PlanSlabSchema = z.object({
   position: z.coerce.number().optional(),
   min_clients: z.coerce.number().optional(),
   max_clients: z.coerce.number().nullable().optional(),
-  monthly_price: z.coerce.number(),
+  /** Null: the plan is not sold by the month (a plan billed only by the year). */
+  monthly_price: z.coerce.number().nullable(),
   yearly_price: z.coerce.number().nullable().optional(),
   /** The yearly price the platform typed; null when it follows yearly_mode. */
   yearly_price_set: z.coerce.number().nullable().optional(),
@@ -45,7 +46,10 @@ export const SubscriptionPlanRowSchema = z.object({
 
 export type SubscriptionPlanRow = z.infer<typeof SubscriptionPlanRowSchema>;
 
-/** An empty number input means "no value": no upper limit, no yearly price of its own, no limit. */
+/**
+ * An empty number input means "no value": no upper limit, no price for that period, no limit.
+ * An empty price is never ৳0: a free plan has 0 typed in.
+ */
 const optionalCount = z.preprocess(
   (value) => (value === "" || value === undefined ? null : value),
   z.coerce.number().int().min(0).nullable()
@@ -66,7 +70,7 @@ export const SubscriptionPlanFormSchema = z.object({
   slabs: z
     .array(z.object({
       max_clients: optionalCount,
-      monthly_price: z.coerce.number().int().min(0, { message: "subscription.plan.price_required" }),
+      monthly_price: optionalCount,
       yearly_price: optionalCount,
     }))
     .min(1)
@@ -92,7 +96,38 @@ export const SubscriptionPlanFormSchema = z.object({
   sort_order: z.coerce.number().int().min(0).optional().default(0),
   is_active: z.boolean().optional().default(true),
   is_default: z.boolean().optional().default(false),
+}).superRefine((plan, ctx) => {
+  // Every slab needs a price for the period the plan bills by.
+  const yearly = plan.billing_interval === "year";
+  plan.slabs.forEach((slab, index) => {
+    if (!yearly && slab.monthly_price === null) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["slabs", index, "monthly_price"], message: "subscription.plan.price_required" });
+    }
+    if (yearly && slabYearlyPrice(slab, plan.yearly_mode) === null) {
+      const field = plan.yearly_mode === "ten_months" ? "monthly_price" : "yearly_price";
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: plan.yearly_mode === "none" ? ["yearly_mode"] : ["slabs", index, field],
+        message: "subscription.plan.yearly_price_required",
+      });
+    }
+  });
 });
+
+/** A slab's price for a year, as the plan's yearly mode says; null when it is not sold yearly. */
+export function slabYearlyPrice(
+  slab: { monthly_price: number | null; yearly_price?: number | null },
+  mode: "ten_months" | "manual" | "none" | undefined
+): number | null {
+  if (mode === "none") {
+    return null;
+  }
+  if (slab.yearly_price !== null && slab.yearly_price !== undefined) {
+    return slab.yearly_price;
+  }
+
+  return mode === "manual" || slab.monthly_price === null ? null : slab.monthly_price * 10;
+}
 
 export type SubscriptionPlanFormInput = z.input<typeof SubscriptionPlanFormSchema>;
 export type SubscriptionPlanFormValues = z.output<typeof SubscriptionPlanFormSchema>;

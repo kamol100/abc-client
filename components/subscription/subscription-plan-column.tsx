@@ -8,7 +8,7 @@ import { Edit, ListChecks } from "lucide-react";
 import MyBadge from "@/components/my-badge";
 import PlanFeatureMatrix from "@/components/subscription/plan-feature-matrix";
 import SubscriptionPlanForm from "@/components/subscription/subscription-plan-form";
-import { SubscriptionPlanRow } from "@/components/subscription/subscription-plan-type";
+import { slabYearlyPrice, SubscriptionPlanRow } from "@/components/subscription/subscription-plan-type";
 import { usePermissions } from "@/context/app-provider";
 import { useTranslation } from "react-i18next";
 
@@ -86,7 +86,10 @@ function PlanVisibility({ plan }: { plan: SubscriptionPlanRow }) {
   );
 }
 
-/** "3 slabs · from ৳500/mo · up to 1,000 clients" — the plan's price ladder at a glance. */
+/**
+ * "3 slabs · from ৳500/mo · up to 1,000 clients" — the plan's price ladder at a glance. A plan
+ * not sold by the month shows its yearly price.
+ */
 export function PlanSlabSummary({ plan }: { plan: SubscriptionPlanRow }) {
   const { t } = useTranslation();
   const slabs = plan.slabs ?? [];
@@ -95,12 +98,24 @@ export function PlanSlabSummary({ plan }: { plan: SubscriptionPlanRow }) {
     return <span className="text-muted-foreground">—</span>;
   }
 
-  const from = Math.min(...slabs.map((slab) => Number(slab.monthly_price) || 0));
+  const monthly = slabs.flatMap((slab) => (slab.monthly_price === null ? [] : [Number(slab.monthly_price) || 0]));
+  const yearly = slabs.flatMap((slab) => {
+    const price = slabYearlyPrice(slab, plan.yearly_mode);
+    return price === null ? [] : [price];
+  });
+  const byMonth = monthly.length > 0;
+  const prices = byMonth ? monthly : yearly;
+  const from = prices.length > 0 ? Math.min(...prices) : 0;
   const top = slabs[slabs.length - 1]?.max_clients ?? null;
 
   return (
     <span className="flex flex-col">
-      <span>{t("subscription.plan.slab.summary", { count: slabs.length, price: from.toLocaleString() })}</span>
+      <span>
+        {t(byMonth ? "subscription.plan.slab.summary" : "subscription.plan.slab.summary_yearly", {
+          count: slabs.length,
+          price: from.toLocaleString(),
+        })}
+      </span>
       <span className="text-xs text-muted-foreground">
         {top === null
           ? t("subscription.plan.slab.no_limit")

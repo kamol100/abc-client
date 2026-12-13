@@ -9494,6 +9494,7 @@
             "delete_confirm": "Delete this subscription plan?",
             "name_required": "Name is required",
             "price_required": "Price is required",
+            "yearly_price_required": "A plan billed by the year needs a yearly price on every slab",
             "visibility": {
                 "label": "Visibility",
                 "hint": "Public plans are offered to everyone of this kind. Private plans only to the companies or resellers you pick.",
@@ -9520,11 +9521,14 @@
                 "monthly_price": "Monthly price",
                 "yearly_price": "Yearly price",
                 "yearly_price_hint": "Leave empty to use the yearly rule.",
+                "monthly_price_hint": "Leave empty when the plan is not sold by the month. Type 0 for a free plan.",
                 "yearly_auto": "Auto",
                 "limit_required": "Only the last slab can be without a limit",
                 "limit_rising": "Each slab must allow more clients than the one before",
                 "summary_one": "1 slab · from ৳{{price}}/mo",
                 "summary_other": "{{count}} slabs · from ৳{{price}}/mo",
+                "summary_yearly_one": "1 slab · from ৳{{price}}/yr",
+                "summary_yearly_other": "{{count}} slabs · from ৳{{price}}/yr",
                 "up_to": "Up to {{count}} clients"
             },
             "yearly_mode": {

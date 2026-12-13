@@ -50,7 +50,7 @@ export function planToFormValues(plan: Partial<SubscriptionPlanRow> & { id: stri
     yearly_mode: plan.yearly_mode ?? "ten_months",
     slabs: (plan.slabs ?? []).map((slab) => ({
       max_clients: blank(slab.max_clients),
-      monthly_price: slab.monthly_price,
+      monthly_price: blank(slab.monthly_price),
       yearly_price: blank(slab.yearly_price_set),
     })),
     tax_percent: plan.tax_percent ?? 0,

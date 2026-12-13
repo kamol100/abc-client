@@ -85,4 +85,35 @@ describe("subscription plan form", () => {
     expect(falling.success).toBe(false);
     expect(falling.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.slab.limit_rising");
   });
+
+  // বার্ষিক বিলের প্ল্যানে মাসিক দাম ফাঁকা থাকলে null যায় (৳০ নয়), আর মাসিক প্ল্যানে ফাঁকা দাম বা বার্ষিক প্ল্যানে বার্ষিক দাম ছাড়া ফর্ম আটকায় কিনা যাচাই করি।
+  it("Plan form: a blank monthly price means not sold by the month, and each slab needs a price for the plan's billing period", () => {
+    const base = planToFormValues(plan);
+    const slabs = [{ max_clients: "", monthly_price: "", yearly_price: 9000 }];
+    const yearlyOnly = SubscriptionPlanFormSchema.safeParse({ ...base, billing_interval: "year", yearly_mode: "manual", slabs });
+    const monthlyBlank = SubscriptionPlanFormSchema.safeParse({ ...base, billing_interval: "month", slabs });
+    const yearlyBlank = SubscriptionPlanFormSchema.safeParse({
+      ...base,
+      billing_interval: "year",
+      yearly_mode: "manual",
+      slabs: [{ max_clients: "", monthly_price: 500, yearly_price: "" }],
+    });
+
+    expect(yearlyOnly.success).toBe(true);
+    expect(planPayload(yearlyOnly.data ?? {}).slabs).toEqual([{ max_clients: null, monthly_price: null, yearly_price: 9000 }]);
+    expect(monthlyBlank.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.price_required");
+    expect(yearlyBlank.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.yearly_price_required");
+  });
+
+  // API থেকে মাসিক দাম null এলে এডিটরে ফাঁকা দেখায়, ০ হয়ে যায় না কিনা যাচাই করি।
+  it("Plan form: loads a plan that is not sold by the month with an empty monthly price", () => {
+    const values = planToFormValues({
+      ...plan,
+      billing_interval: "year",
+      yearly_mode: "manual",
+      slabs: [{ position: 1, min_clients: 0, max_clients: null, monthly_price: null, yearly_price: 9000, yearly_price_set: 9000 }],
+    });
+
+    expect(values.slabs).toEqual([{ max_clients: "", monthly_price: "", yearly_price: 9000 }]);
+  });
 });

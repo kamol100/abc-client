@@ -105,7 +105,7 @@ export const SubscriptionPlanFormFieldSchema = (): FormFieldConfig[] => [
       {
         type: "number",
         name: "monthly_price",
-        label: { labelText: "subscription.plan.slab.monthly_price", mandatory: true },
+        label: { labelText: "subscription.plan.slab.monthly_price", tooltip: "subscription.plan.slab.monthly_price_hint" },
         placeholder: "subscription.plan.slab.monthly_price",
       },
       {

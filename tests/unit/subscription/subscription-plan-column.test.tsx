@@ -86,6 +86,18 @@ describe("SubscriptionPlanColumns", () => {
     expect(screen.getByText("subscription.plan.slab.no_limit")).toBeInTheDocument();
   });
 
+  // মাসিকে বিক্রি না হওয়া প্ল্যানে সারাংশ বার্ষিক দাম দেখায়, "৳০/মাস" নয় কিনা যাচাই করি।
+  it("Subscription plan column: shows the yearly price for a plan that is not sold by the month", () => {
+    renderCell("slabs", {
+      ...plan,
+      billing_interval: "year",
+      yearly_mode: "manual",
+      slabs: [{ position: 1, min_clients: 0, max_clients: null, monthly_price: null, yearly_price: 9000 }],
+    });
+
+    expect(screen.getByText("subscription.plan.slab.summary_yearly")).toBeInTheDocument();
+  });
+
   // প্রাইভেট প্ল্যানে "প্রাইভেট" ব্যাজ ও বাছাই করা গ্রাহকের সংখ্যা দেখায় কিনা যাচাই করি।
   it("Subscription plan column: marks a private plan and counts its picked customers", () => {
     renderCell("visibility", {

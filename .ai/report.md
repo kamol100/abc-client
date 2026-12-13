@@ -1,3 +1,31 @@
+## Subscription review: critical fixes (web part) — 2026-12-13
+
+Branch `fix/subscription-review-critical` (from `feat/subscription-verification`). The full report is the top entry of `../isp-backend/.ai/report.md`.
+- Plan editor: a blank monthly price is saved as "not sold by the month" (null), never ৳0; every slab needs a price for the plan's billing period; a plan loaded without a monthly price shows an empty box.
+- Plan list: a yearly-only plan shows "from ৳…/yr".
+- New en and bn strings: `subscription.plan.yearly_price_required`, `subscription.plan.slab.monthly_price_hint`, `subscription.plan.slab.summary_yearly`.
+- Typecheck passes; `tests/unit/subscription` 56 passed. Full vitest not run; not browser-checked.
+- Unrelated changes in the working tree: none.
+
+## Staff location: why some tracked staff are not tracked — analysis, 2026-12-13
+
+No code changed. Data: Genfive (company 7) in local `isp` (copy up to 2026-12-09 ~21:00 Dhaka for locations, 2026-12-11 for the activity log); schema check in `isp_mk`.
+
+**Who was tracked:** 19 staff have tracking on; 9 have duties with points, 10 never had a duty.
+
+**Causes found (reproduced where marked):**
+1. Never used an app that has tracking (10 staff, 0 duties). Soyeb, sazzad, polash, Asheq, pabel: no login at all. shubo, Junaid: browser logins only. Choton, Jabed, Antor: only `Dart/3.13` app builds (before the feature). Every `app_releases` row has `min_build = 0`, so old builds are never forced to update. The health check `staff_location_access` cannot catch this until the reporting build is out.
+2. Approximate location / poor fix dropped silently (reproduced): a point with accuracy > 150 m gets 200 OK, nothing is saved, `last_located_at` stays empty. Android 12+ "Approximate" gives about 1–3 km, so the phone "sends" but the map shows nothing. The app never checks precise vs approximate.
+3. Production `started_at ON UPDATE CURRENT_TIMESTAMP` drops points (reproduced in `isp_mk`, rolled back): every saved fix moves `started_at` to now, and `record()` skips points older than `started_at`. Stored live points: 5,239 aged ≤ 15 s, only 36 older, though the app sends fixes up to 45 s old. Hits standing-still staff and phones whose clock is behind (reproduced: a 10-minute-behind clock gives 200 OK and nothing saved).
+4. Duty opened, nothing ever sent (Joy 3 days, Shanto 2, Test-k 2, Babu 1): the server opens the duty on `GET /staff-duty` before the phone proves it can share. When the app's location check fails (permission refused, GPS off, no fix in 20 s) the tracker never starts and the reason is shown only on the duty card, which staff without `staffs.duty-start-end` never see. Nothing retries until the app comes back to the front.
+5. Sharing stops 10–17 minutes after starting (Jihad on 3 days, Shanto, Foysal) and gaps of hours: the foreground service is being stopped. The app asks for no battery-optimisation exemption, `autoRunOnBoot` is false, and only "While using" access is held, so Android cannot restart location from the background. Needs a phone check (brand and Android version of these staff).
+6. Data: Junaid's hours are 07:00–07:58 (a 58-minute window), probably an entry mistake.
+
+**Clean-up:** the 2 test duties and 3 temporary tokens made for the reproduction were deleted.
+**Unrelated changes in the working tree:** frontend `components/subscription/*`, `public/lang/*`, a subscription unit test; backend subscription files on `fix/subscription-review-critical`. Not touched.
+
+---
+
 ## Subscription refactor, phases 7 and 8 (web part) — 2026-12-13
 
 The full reports are the top entries of `isp-backend/.ai/report.md`.
