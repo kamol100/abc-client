@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import ThemeCustomize from "@/components/theme-customizer";
 import { Profile } from "@/components/profiles/profile";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { NoticeHeaderButton } from "@/components/notices/notice-header-button";
 import { SystemHealthBadge } from "@/components/system-health/system-health-badge";
 import { SupportLauncher } from "@/components/platform-support/support-launcher";
 import { WalletBalanceButton } from "@/components/wallets/my-wallet";
@@ -26,6 +27,7 @@ export const TopNavbar: FC = () => {
         <div className="hidden sm:block">
           <SystemHealthBadge />
         </div>
+        <NoticeHeaderButton />
         {hasPermission("notifications.access") && (
           <NotificationBell />
         )}

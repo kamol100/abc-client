@@ -1,18 +1,18 @@
 "use client";
 
 import MyButton from "@/components/my-button";
+import { NoticeMarquee } from "@/components/notices/notice-marquee";
 import { useProfile, useSubscription } from "@/context/app-provider";
-import { formatMoney } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
 import type { SubscriptionSummary } from "@/types/app";
-import { useReducedMotion } from "framer-motion";
 import { Eye } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 const DISMISS_STORAGE_KEY = "subscription-banner-dismissed";
 
-type AlertKind = "grace" | "expired" | "limit";
+/** Grace and expired alerts are automatic notices now (notice board); this banner keeps the limit warning. */
+type AlertKind = "limit";
 
 interface BannerCopy {
   kind: AlertKind;
@@ -97,85 +97,11 @@ function limitCopy(subscription: SubscriptionSummary): BannerCopy | null {
   };
 }
 
-function bannerCopy(subscription: SubscriptionSummary): BannerCopy | null {
-  const amount = formatMoney(Math.max(0, subscription.due_amount ?? 0));
-
-  if (subscription.state === "expired") {
-    return {
-      kind: "expired",
-      key: "subscription.banner.expired",
-      values: { amount },
-    };
-  }
-
-  if (subscription.state !== "grace") return limitCopy(subscription);
-
-  const days = Math.max(0, Math.trunc(subscription.days_remaining ?? 0));
-  const key =
-    days === 0
-      ? "subscription.banner.grace_today"
-      : days === 1
-        ? "subscription.banner.grace_one"
-        : "subscription.banner.grace";
-
-  return {
-    kind: "grace",
-    key,
-    values: { plan: subscription.plan_name, days, amount },
-  };
-}
-
-function SubscriptionMarquee({ text }: { text: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLSpanElement>(null);
-  const [overflows, setOverflows] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const measure = measureRef.current;
-    if (!container || !measure) return;
-
-    const update = () => {
-      setOverflows(measure.scrollWidth > container.clientWidth);
-    };
-
-    update();
-    if (typeof ResizeObserver === "undefined") return;
-
-    const observer = new ResizeObserver(update);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [text]);
-
-  const shouldScroll = overflows && prefersReducedMotion === false;
-
-  return (
-    <div ref={containerRef} className="relative min-w-0 flex-1 overflow-hidden">
-      <span ref={measureRef} className="invisible absolute whitespace-nowrap" aria-hidden>
-        {text}
-      </span>
-      {shouldScroll ? (
-        <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
-          <span className="whitespace-nowrap pr-16">{text}</span>
-          <span className="whitespace-nowrap pr-16" aria-hidden>
-            {text}
-          </span>
-        </div>
-      ) : (
-        <span className="block truncate whitespace-nowrap" title={overflows ? text : undefined}>
-          {text}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export default function SubscriptionBanner() {
   const { subscription } = useSubscription();
   const { profile } = useProfile();
   const { t } = useTranslation();
-  const copy = subscription ? bannerCopy(subscription) : null;
+  const copy = subscription ? limitCopy(subscription) : null;
   const kind = copy?.kind ?? null;
   const companyId = profile.company?.uuid || "unknown";
   const day = subscription?.today || calendarDay("UTC");
@@ -187,24 +113,16 @@ export default function SubscriptionBanner() {
 
   if (!copy || hidden) return null;
 
-  const expired = copy.kind === "expired";
   const message = t(copy.key, copy.values);
-  const actionClass = expired
-    ? "text-destructive-foreground hover:bg-destructive-foreground/15 hover:text-destructive-foreground"
-    : "text-warning-foreground hover:bg-warning-foreground/15 hover:text-warning-foreground";
+  const actionClass = "text-warning-foreground hover:bg-warning-foreground/15 hover:text-warning-foreground";
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className={cn(
-        "flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm",
-        expired
-          ? "border-destructive/40 bg-destructive text-destructive-foreground"
-          : "border-warning-foreground/20 bg-warning text-warning-foreground",
-      )}
+      className="flex h-10 items-center gap-2 rounded-md border border-warning-foreground/20 bg-warning px-3 text-sm text-warning-foreground"
     >
-      <SubscriptionMarquee text={message} />
+      <NoticeMarquee text={message} />
       <div className="flex shrink-0 items-center">
         <MyButton
           url="/subscription"

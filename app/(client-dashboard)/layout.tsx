@@ -10,22 +10,34 @@ import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { redirect } from "next/navigation";
 import { PropsWithChildren } from "react";
 import { useFetch } from "../actions";
+import { NoticeFeedProvider } from "@/components/notices/notice-feed-provider";
+import { NoticeHost } from "@/components/notices/notice-host";
+import { isNoticeFeed } from "@/components/notices/notice-types";
 
 export default async function ClientDashboardLayout({ children }: PropsWithChildren) {
-  const res = await useFetch({ url: "/client-profile" });
+  // The client's notices come with the page, so the banner is in the first paint.
+  const [res, noticeRes] = await Promise.all([
+    useFetch({ url: "/client-profile" }),
+    useFetch({ url: "/client-notice-board" }),
+  ]);
   const initialData = res?.data as AppData;
   if (!initialData) redirect(`/api/session-expired?to=${CLIENT_LOGIN_PATH}`);
+  const initialNotices = noticeRes?.success && isNoticeFeed(noticeRes.data) ? noticeRes.data : null;
   return (
     <AppProvider initialData={initialData}>
       <TableLayoutProvider>
-        <SidebarProvider>
-          <ClientSidebar />
-          <SidebarInset>
-            <PageContainer navbar={ClientTopNavbar}>
-              <TooltipProvider>{children}</TooltipProvider>
-            </PageContainer>
-          </SidebarInset>
-        </SidebarProvider>
+        <NoticeFeedProvider audience="client" initialFeed={initialNotices}>
+          <SidebarProvider>
+            <ClientSidebar />
+            <SidebarInset>
+              <PageContainer navbar={ClientTopNavbar}>
+                <TooltipProvider>
+                  <NoticeHost>{children}</NoticeHost>
+                </TooltipProvider>
+              </PageContainer>
+            </SidebarInset>
+          </SidebarProvider>
+        </NoticeFeedProvider>
       </TableLayoutProvider>
     </AppProvider>
   );

@@ -30,7 +30,9 @@ export default function PageContainer({
         className={cn(
           "flex flex-col flex-1 min-h-0 p-4 pb-4",
           isFixed
-            ? "overflow-hidden [&>*]:flex [&>*]:flex-col [&>*]:flex-1 [&>*]:min-h-0 [&>*]:overflow-auto"
+            ? // The page fills the height and scrolls inside. A strip above it (`data-page-strip`,
+              // such as the notice banners) keeps its own height.
+              "overflow-hidden [&>*:not([data-page-strip])]:flex [&>*:not([data-page-strip])]:flex-col [&>*:not([data-page-strip])]:flex-1 [&>*:not([data-page-strip])]:min-h-0 [&>*:not([data-page-strip])]:overflow-auto [&>[data-page-strip]]:shrink-0"
             : "overflow-auto"
         )}
       >

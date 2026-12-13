@@ -17,6 +17,7 @@ import DashboardZoneDueSummaryTable from "@/components/dashboard/items/Dashboard
 import DashboardRevenueChart from "@/components/dashboard/items/DashboardRevenueChart";
 import DashboardProductStockCard from "@/components/dashboard/items/DashboardProductStockCard";
 import SubscriptionBanner from "@/components/subscription/subscription-banner";
+import { NoticeBoardCard } from "@/components/notices/notice-board-card";
 
 export default function DashboardOverview() {
   const {
@@ -109,6 +110,7 @@ export default function DashboardOverview() {
   return (
     <div className="space-y-4">
       <SubscriptionBanner />
+      <NoticeBoardCard />
       {hasSummaryCards && (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           {canSee.client && (

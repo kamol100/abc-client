@@ -49,7 +49,8 @@ const RadioField: React.FC<RadioFieldProps> = ({
                         defaultValue={defaultValue == null ? undefined : String(defaultValue)}
                         className={cn(
                             "flex gap-4",
-                            direction === "col" ? "flex-col" : "flex-row",
+                            // A long row wraps to the next line instead of squeezing its labels.
+                            direction === "col" ? "flex-col" : "flex-row flex-wrap gap-y-2",
                             fieldError && "border-destructive rounded-md p-2"
                         )}
                     >
