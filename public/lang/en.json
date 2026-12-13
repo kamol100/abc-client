@@ -9399,10 +9399,6 @@
         "feature_not_in_plan": "This feature is not included in your subscription plan.",
         "banner": {
             "limit": "You have used over {{percent}}% of your client limit ({{limit}}). New clients will be refused at the limit. Upgrade, or turn on the automatic move to the next slab.",
-            "grace": "Your {{plan}} subscription plan will end in {{days}} days. Please pay ৳{{amount}} to continue your subscription.",
-            "grace_one": "Your {{plan}} subscription plan will end in {{days}} day. Please pay ৳{{amount}} to continue your subscription.",
-            "grace_today": "Your {{plan}} subscription plan ends today. Please pay ৳{{amount}} to continue your subscription.",
-            "expired": "Your subscription has ended. The application is running in limited mode. Please pay ৳{{amount}} to continue.",
             "view": "View subscription",
             "close": "Dismiss subscription alert"
         },
@@ -11989,6 +11985,63 @@
                 "todo": "Run the checks again. If it keeps failing, tell the developers.",
                 "passed": "Every check ran"
             }
+        }
+    },
+    "notices": {
+        "source": {
+            "platform": "From ISPTIK",
+            "company": "From your ISP",
+            "reseller": "From your reseller",
+            "automatic": "Automatic"
+        },
+        "meta": {
+            "until": "until {{date}}",
+            "ended_on": "ended {{date}}",
+            "acknowledged_by": "acknowledged by {{name}}",
+            "acknowledged": "acknowledged"
+        },
+        "actions": {
+            "acknowledge": "I understand",
+            "close": "Close",
+            "dismiss": "Dismiss notice",
+            "read_more": "Read the whole notice",
+            "mark_all_read": "Mark all as read",
+            "retry": "Try again"
+        },
+        "dialog": {
+            "title": "{{title}}"
+        },
+        "ack_hint": "One \"I understand\" from anyone in your account is enough; it then stops asking the others.",
+        "unread": "Unread",
+        "tag": {
+            "action": "Action required"
+        },
+        "header": {
+            "title": "Notices",
+            "unread": "Notices, {{count}} unread"
+        },
+        "board": {
+            "title": "Notice board",
+            "title_from": "Notices from {{name}}",
+            "view_all": "View all"
+        },
+        "inbox": {
+            "title": "Notices",
+            "description": "Everything sent to your account, newest first.",
+            "filters": "Filter notices",
+            "empty": "No notices here.",
+            "filter": {
+                "all": "All",
+                "unread": "Unread",
+                "action": "Needs action",
+                "subscription": "Subscription",
+                "ended": "Ended"
+            }
+        },
+        "errors": {
+            "action_failed": "Could not save that. Please try again.",
+            "load_failed": "Could not load the notices.",
+            "not_available": "This notice is not available."
         }
     }
 }

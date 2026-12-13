@@ -1,3 +1,21 @@
+## Notice board segment 3: web, showing notices — 2026-12-13
+
+Branch `feat/notice-display` (frontend, worktree `shadcn-client.worktrees/notice-display`, from master). Needs the backend branch `feat/notice-api`. Not merged, not pushed.
+
+- The staff layout loads `/notice-feed` (the client portal layout loads `/client-notice-board`) on the server next to its settings call. Banners and the board are in the first paint, so nothing below moves. If the call fails, the page works without notices.
+- `components/notices/`:
+  - `NoticeHost`: banners above every page, one popup at a time (each once per page load; a must-acknowledge popup comes back on the next load), the full-page lock (`NoticeGate`; `/subscription` and the notice's own link stay open) and the notice dialog.
+  - Banners keep one fixed line. Long text scrolls only with "Scroll long text" and only when the device allows motion. It pauses on hover, keyboard focus and tap. Otherwise the line is cut off with "…" and the eye button opens the full notice.
+  - Megaphone button in the navbar with the unread count, linking to the new inbox page `/notice-board` (filters: all, unread, needs action, subscription, ended; mark all as read; "I understand").
+  - Notice board card on the staff dashboard and on the client portal home ("Notices from {ISP}").
+  - Actions update the cached feed at once, then reload it.
+- `SubscriptionBanner` keeps only the client-limit warning. The grace and expired alerts are now the automatic notices. Their four unused text keys were removed.
+- Texts in `en.json` and `bn.json` (`notices.*`).
+- Checks: typecheck passes; full unit suite 2,265 passed (new: `tests/unit/notices`, 21 tests; banner tests rewritten).
+- **Not browser-checked.** It needs the backend notice branch on the local stack and its migration on the local `isp` database, which needs your approval. To do at the end: phone and desktop widths, banner and marquee, popup, lock, inbox, client portal.
+
+---
+
 ## Staff location: fixes for the five causes — 2026-12-13
 
 Branch `fix/staff-location-tracking` in worktrees `isp-backend.worktrees/`, `shadcn-client.worktrees/` and `isptik-mobile.worktrees/staff-location-tracking` (from backend main, frontend master, mobile main). Committed, not merged, not pushed. Analysis: the entry below this one in the main checkout's report.

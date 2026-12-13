@@ -16,37 +16,47 @@ import ClientViewOverlayHost from "@/components/clients/view-mode/client-view-ov
 import { BrowserCloseLogout } from "@/components/login/browser-close-logout";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import ClientLimitDialog from "@/components/subscription/client-limit-dialog";
+import { NoticeFeedProvider } from "@/components/notices/notice-feed-provider";
+import { NoticeHost } from "@/components/notices/notice-host";
+import { isNoticeFeed } from "@/components/notices/notice-types";
 
 export default async function DashboardLayout({ children }: PropsWithChildren) {
-  const res = await useFetch({ url: "/user-settings" });
+  // The notice feed comes with the page, so banners and the board are in the first paint.
+  const [res, noticeRes] = await Promise.all([
+    useFetch({ url: "/user-settings" }),
+    useFetch({ url: "/notice-feed" }),
+  ]);
   // A subscriber session (customer portal login, e.g. from another tab) is not a staff session.
   if (isStaffOnlyRejection(res)) redirect(CLIENT_DASHBOARD_PATH);
   const initialData = res?.data as AppData;
   if (!initialData) redirect("/api/session-expired");
+  const initialNotices = noticeRes?.success && isNoticeFeed(noticeRes.data) ? noticeRes.data : null;
   return (
     <AppProvider initialData={initialData}>
       <ThemeAccountSync />
       <BrowserCloseLogout />
       <TableLayoutProvider>
-        <SidebarProvider>
-          <AppSidebar />
-          <SidebarInset>
-            {initialData.demo ? <DemoBanner demo={initialData.demo} /> : null}
-            <SupportRuntime>
-              <PageContainer>
-                <TooltipProvider>
-                  {children}
-                  {/* Modal / drawer client view; Suspense because it reads the URL query (useSearchParams). */}
-                  <Suspense fallback={null}>
-                    <ClientViewOverlayHost />
-                  </Suspense>
-                  {/* Opened by any request refused at the subscription's client limit. */}
-                  <ClientLimitDialog />
-                </TooltipProvider>
-              </PageContainer>
-            </SupportRuntime>
-          </SidebarInset>
-        </SidebarProvider>
+        <NoticeFeedProvider audience="staff" initialFeed={initialNotices}>
+          <SidebarProvider>
+            <AppSidebar />
+            <SidebarInset>
+              {initialData.demo ? <DemoBanner demo={initialData.demo} /> : null}
+              <SupportRuntime>
+                <PageContainer>
+                  <TooltipProvider>
+                    <NoticeHost>{children}</NoticeHost>
+                    {/* Modal / drawer client view; Suspense because it reads the URL query (useSearchParams). */}
+                    <Suspense fallback={null}>
+                      <ClientViewOverlayHost />
+                    </Suspense>
+                    {/* Opened by any request refused at the subscription's client limit. */}
+                    <ClientLimitDialog />
+                  </TooltipProvider>
+                </PageContainer>
+              </SupportRuntime>
+            </SidebarInset>
+          </SidebarProvider>
+        </NoticeFeedProvider>
       </TableLayoutProvider>
     </AppProvider>
   );
