@@ -14,6 +14,7 @@ Branch `feat/notice-authoring` (frontend, from `feat/notice-display`; same workt
 - The list toolbar uses `page: null`. It is not in `list-pages.ts`, so it has no ⚙ list settings and the filter opens inline.
 - Texts: `notice_authoring.*`, `menu.notices.*` and `subscription.notice_lock.*` in en and bn (text-level insert). A script checked that all 236 keys used exist in both files.
 - Checks: typecheck passes; full unit suite 340 files, 2,278 passed. New tests: `tests/unit/notice-authoring` (12: form rules, payload per author, edit values, reach, reminder days, lock mapping, rules page). There is also one new menu test, and the menu order test is updated.
+- Segment 5 follow-up: when "Also send an SMS" is ticked, the reach line adds "SMS to N numbers, about ৳X" (or why it cannot go), from the backend `sms` quote. Same fixed line, cut off with the full text on hover. 13 notice-authoring tests pass; typecheck passes.
 - **Not browser-checked** (same reason as segment 3). To do at the end: compose at phone and desktop widths (the preview panel must not move the form), reach line, options dropdowns, receipts, rules drawer, and the lock field on the subscription forms.
 
 ---

@@ -105,9 +105,22 @@ export interface NoticeStats {
   rules_total?: number;
 }
 
+/** The SMS part of the reach count: priced like the Send SMS screen, only when SMS is ticked. */
+export interface NoticeSmsQuote {
+  recipients: number;
+  total_units: number;
+  total_cost: number;
+  balance: number | null;
+  sufficient: boolean;
+  billing_mode: string;
+  /** Why the account's gateway refuses sends now, or null. */
+  blocked: string | null;
+}
+
 export interface NoticeReach {
   accounts: number;
   clients: number;
+  sms?: NoticeSmsQuote | null;
 }
 
 const NO_HTML = /<\s*[a-z/!?]/i;

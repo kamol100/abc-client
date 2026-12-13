@@ -12,6 +12,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { formatMoney } from "@/lib/helper/helper";
+import { cn } from "@/lib/utils";
 
 const DEBOUNCE_MS = 400;
 
@@ -36,8 +39,22 @@ export function reachPayload(values: Record<string, unknown>, author: NoticeAuth
   };
   if (author.kind === "company") payload.include_reseller_clients = isClientAudience(audience) && values.include_reseller_clients === true;
   if (author.kind === "platform") payload.subscription_states = staff ? list(values.subscription_states) : [];
+  // SMS cost: priced from the message, so the text goes along only while SMS is ticked.
+  if (author.kind !== "platform" && isClientAudience(audience) && values.sms === true) {
+    payload.sms = true;
+    payload.title_en = typeof values.title_en === "string" ? values.title_en.trim() : "";
+    payload.body_en = typeof values.body_en === "string" ? values.body_en.trim() : "";
+  }
 
   return payload;
+}
+
+/** "SMS to 98 numbers, about ৳196", or why it cannot go. */
+export function smsQuoteText(sms: NoticeReach["sms"], t: TFunction): string | null {
+  if (!sms) return null;
+  if (sms.blocked) return t("notice_authoring.reach.sms_blocked");
+  const text = t("notice_authoring.reach.sms", { count: sms.recipients, cost: formatMoney(sms.total_cost, 0) });
+  return sms.sufficient ? text : `${text} ${t("notice_authoring.reach.sms_low_balance")}`;
 }
 
 /** "Reaches 30 accounts right now", worked out by the server from the audience as it is typed. */
@@ -70,6 +87,8 @@ export function NoticeReachPreview({ author }: { author: NoticeAuthorConfig }) {
     text = isClientAudience(payload?.audience)
       ? t("notice_authoring.reach.clients", { count: reach.data.clients })
       : t("notice_authoring.reach.accounts", { count: reach.data.accounts });
+    const sms = smsQuoteText(reach.data.sms, t);
+    if (sms && payload?.sms === true) text = `${text} · ${sms}`;
   } else if (debounced !== null && reach.isError) {
     text = t("notice_authoring.reach.unknown");
   }
@@ -81,7 +100,9 @@ export function NoticeReachPreview({ author }: { author: NoticeAuthorConfig }) {
       data-testid="notice-reach"
       className="flex h-10 items-center rounded-md bg-muted px-3 text-sm text-foreground/90"
     >
-      <span className={reach.isFetching ? "opacity-60" : undefined}>{text}</span>
+      <span title={text} className={cn("truncate", reach.isFetching && "opacity-60")}>
+        {text}
+      </span>
     </p>
   );
 }

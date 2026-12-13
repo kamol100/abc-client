@@ -8,7 +8,7 @@ import {
   type NoticeFormValues,
   type NoticeRow,
 } from "@/components/notice-authoring/notice-authoring-type";
-import { reachPayload } from "@/components/notice-authoring/notice-reach-preview";
+import { reachPayload, smsQuoteText } from "@/components/notice-authoring/notice-reach-preview";
 import { parseReminderDays } from "@/components/notice-authoring/notice-rules";
 import { noticeLockChoice, noticeLockPayload, withNoticeLockChoice } from "@/components/subscription/subscription-notice-lock";
 
@@ -185,6 +185,26 @@ describe("notice reach and rules", () => {
       include_reseller_clients: true,
       client_filter: null,
     });
+  });
+
+  // এসএমএস টিক দিলে রিচ অনুরোধে লেখা যায় আর খরচের লাইন দেখায়, প্ল্যাটফর্ম বা স্টাফ নোটিশে যায় না কিনা যাচাই করি।
+  it("Notice reach: asks the SMS cost only for a ticked client SMS and writes it on the line", () => {
+    const company = noticeAuthorConfig("company");
+    const t = ((key: string, values?: Record<string, unknown>) => (values ? `${key}|${JSON.stringify(values)}` : key)) as never;
+
+    expect(reachPayload({ audience: "my_clients", sms: true, title_en: " Outage ", body_en: "Back at 6" }, company)).toMatchObject({
+      sms: true,
+      title_en: "Outage",
+      body_en: "Back at 6",
+    });
+    expect(reachPayload({ audience: "my_clients", sms: false, title_en: "Outage" }, company)).not.toHaveProperty("sms");
+    expect(reachPayload({ audience: "my_resellers", sms: true }, company)).not.toHaveProperty("sms");
+    expect(reachPayload({ audience: "clients_of", target_ids: [TENANT], sms: true }, noticeAuthorConfig("platform"))).not.toHaveProperty("sms");
+
+    const quote = { recipients: 98, total_units: 98, total_cost: 1960, balance: 50, sufficient: false, billing_mode: "wallet", blocked: null };
+    expect(smsQuoteText(null, t)).toBeNull();
+    expect(smsQuoteText(quote, t)).toBe('notice_authoring.reach.sms|{"count":98,"cost":"1,960"} notice_authoring.reach.sms_low_balance');
+    expect(smsQuoteText({ ...quote, blocked: "sms_gateway_unconfigured" }, t)).toBe("notice_authoring.reach.sms_blocked");
   });
 
   // রিমাইন্ডারের দিন কমা দিয়ে লেখা গেলে বড় থেকে ছোট সাজায়, আর ভুল দিন হলে বাতিল করে কিনা যাচাই করি।
