@@ -10,6 +10,10 @@ The plan dialog (Subscription plans → Create / Edit) is rebuilt after the prot
 
 Form values changed, payload not: `highlights` is text split into lines, `status` becomes `is_active`, `after_last_slab` only decides whether the last slab's limit is sent.
 
+**Alignment fixes after the first look (2026-12-13)**
+- The "Default plan" switch rests on the line of the boxes beside it instead of sitting at the top of its cell.
+- Under the slab table: "After the last slab" at the left edge and "Add slab" at the right edge, on one bottom line (the choice no longer keeps an empty error line under it, which had lifted it); the "From" hint is a line of its own below.
+
 **Checks run**
 - Typecheck passes.
 - `tests/unit/subscription`: 15 files, 70 tests passed (3 new form tests, new `subscription-plan-editor.test.tsx` renders the real dialog and saves).

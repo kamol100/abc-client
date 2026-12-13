@@ -1,10 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useContext, useMemo, type ReactNode } from "react";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import InputField from "@/components/form/input-field";
-import { useFieldId } from "@/components/form-builder/fields/field-shell";
+import { FieldOptionsContext, FieldOptionsProvider, useFieldId } from "@/components/form-builder/fields/field-shell";
 import type { FieldArrayRenderProps, FieldArrayRow } from "@/components/form-builder/types";
 import MyButton from "@/components/my-button";
 import { Input } from "@/components/ui/input";
@@ -133,7 +133,7 @@ function SlabRow({ row, from, monthly, openEnded, yearlyMode, canRemove }: SlabR
 }
 
 type Props = FieldArrayRenderProps & {
-  /** Drawn next to the Add button: the "After the last slab" choice. */
+  /** Drawn under the table, at the left edge: the "After the last slab" choice. */
   controls?: ReactNode;
 };
 
@@ -146,6 +146,11 @@ export default function PlanSlabRows({ rows, addRow, canAppend, canRemove, contr
   const slabs = (useWatch({ name: "slabs" }) ?? []) as SlabValues[];
   const yearlyMode = String(useWatch({ name: "yearly_mode" }) ?? "ten_months");
   const noUpperLimit = useWatch({ name: "after_last_slab" }) !== "contact";
+
+  // The rows keep room for an error line under each box. The choice under the table must not:
+  // that empty line would lift its box above the Add button beside it.
+  const rowOptions = useContext(FieldOptionsContext);
+  const controlOptions = useMemo(() => ({ ...rowOptions, reserveErrorSpace: false }), [rowOptions]);
 
   const fromOf = (index: number): number | null => {
     if (index === 0) {
@@ -185,22 +190,25 @@ export default function PlanSlabRows({ rows, addRow, canAppend, canRemove, contr
         ))}
       </div>
 
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+      {/* One line: the choice at the left edge, Add slab at the right edge, both resting on the same bottom line. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        {controls ? (
+          <div className="w-full sm:w-64">
+            <FieldOptionsProvider value={controlOptions}>{controls}</FieldOptionsProvider>
+          </div>
+        ) : null}
         <MyButton
           type="button"
           action="add"
           variant="outline"
           size="default"
-          className="border-dashed"
+          className="ml-auto h-9 border-dashed"
           onClick={addRow}
           disabled={!canAppend}
           title="subscription.plan.slab.add"
         />
-        {controls ? <div className="w-full sm:w-64">{controls}</div> : null}
-        <p className="min-w-0 flex-1 basis-60 text-xs text-muted-foreground sm:pb-2.5">
-          {t("subscription.plan.editor.slab.from_hint")}
-        </p>
       </div>
+      <p className="text-xs text-muted-foreground">{t("subscription.plan.editor.slab.from_hint")}</p>
     </div>
   );
 }

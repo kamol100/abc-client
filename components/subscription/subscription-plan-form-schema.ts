@@ -129,7 +129,8 @@ export const SubscriptionPlanFormFieldSchema = (): FormFieldConfig[] => [
     type: "switch",
     name: "is_default",
     label: { labelText: "subscription.plan.is_default" },
-    className: "sm:col-span-2",
+    // No label above it: it rests on the line of the boxes beside it, centred on their height.
+    className: "flex items-end pb-1.5 sm:col-span-2",
   },
   {
     type: "textarea",
