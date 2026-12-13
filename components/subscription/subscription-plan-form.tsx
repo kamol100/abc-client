@@ -2,9 +2,11 @@ import type { FieldValues } from "react-hook-form";
 import FormBuilder from "@/components/form-builder/form-builder";
 import FormTrigger from "@/components/form-trigger";
 import { MyDialog } from "@/components/my-dialog";
+import SubscriptionPlanEditor from "@/components/subscription/subscription-plan-editor";
 import SubscriptionPlanFormFieldSchema from "@/components/subscription/subscription-plan-form-schema";
 import {
   PLAN_LIMIT_METRICS,
+  planHighlightLines,
   SubscriptionPlanFormSchema,
   type SubscriptionPlanFormValues,
   type SubscriptionPlanRow,
@@ -23,12 +25,17 @@ type Props = {
 /** A new plan starts as one open slab; the platform adds slabs and prices. */
 const NEW_PLAN = {
   slabs: [{ max_clients: "", monthly_price: "", yearly_price: "" }],
-  highlights: [],
+  highlights: "",
+  audience: "company",
   visibility: "public",
   yearly_mode: "ten_months",
+  after_last_slab: "unlimited",
   billing_interval: "month",
-  is_active: true,
+  status: "active",
 };
+
+/** One list for the form builder and the editor's layout, so neither is rebuilt on every render. */
+const PLAN_FIELDS = SubscriptionPlanFormFieldSchema();
 
 const blank = (value: number | null | undefined): number | string => (value === null || value === undefined ? "" : value);
 
@@ -36,6 +43,8 @@ const blank = (value: number | null | undefined): number | string => (value === 
 export function planToFormValues(plan: Partial<SubscriptionPlanRow> & { id: string }): Record<string, unknown> {
   const audience = plan.audience_subscribers ?? [];
   const limits = plan.limits ?? {};
+  const slabs = plan.slabs ?? [];
+  const lastLimit = slabs.length > 0 ? slabs[slabs.length - 1].max_clients : null;
 
   return {
     id: plan.id,
@@ -43,12 +52,14 @@ export function planToFormValues(plan: Partial<SubscriptionPlanRow> & { id: stri
     audience: plan.audience ?? "company",
     visibility: plan.visibility ?? "public",
     description: plan.description ?? "",
-    highlights: (plan.highlights ?? []).map((text) => ({ text })),
+    highlights: (plan.highlights ?? []).join("\n"),
     audience_companies: audience.filter((row) => row.type === "company").map((row) => row.id),
     audience_resellers: audience.filter((row) => row.type === "reseller").map((row) => row.id),
     billing_interval: plan.billing_interval ?? "month",
     yearly_mode: plan.yearly_mode ?? "ten_months",
-    slabs: (plan.slabs ?? []).map((slab) => ({
+    // A last slab with a limit stops there and shows "Contact us"; without one the plan has no upper limit.
+    after_last_slab: lastLimit === null || lastLimit === undefined ? "unlimited" : "contact",
+    slabs: slabs.map((slab) => ({
       max_clients: blank(slab.max_clients),
       monthly_price: blank(slab.monthly_price),
       yearly_price: blank(slab.yearly_price_set),
@@ -60,7 +71,7 @@ export function planToFormValues(plan: Partial<SubscriptionPlanRow> & { id: stri
     limit_staff: blank(limits.staff),
     limit_routers: blank(limits.routers),
     limit_olts: blank(limits.olts),
-    is_active: plan.is_active ?? true,
+    status: plan.is_active === false ? "retired" : "active",
     is_default: plan.is_default ?? false,
   };
 }
@@ -77,7 +88,7 @@ export function planPayload(values: FieldValues): FieldValues {
     audience: form.audience,
     visibility: form.visibility,
     description: form.description ?? "",
-    highlights: (form.highlights ?? []).map((row) => row.text.trim()).filter((text) => text !== ""),
+    highlights: planHighlightLines(form.highlights),
     billing_interval: form.billing_interval,
     yearly_mode: form.yearly_mode,
     slabs: form.slabs.map((slab) => ({
@@ -94,7 +105,7 @@ export function planPayload(values: FieldValues): FieldValues {
       ...companies.map((id) => ({ type: "company", id })),
       ...resellers.map((id) => ({ type: "reseller", id })),
     ],
-    is_active: form.is_active,
+    is_active: form.status !== "retired",
     is_default: form.is_default,
   };
 }
@@ -109,15 +120,15 @@ export default function SubscriptionPlanForm({
 }: Props) {
   return (
     <MyDialog
-      size="xl"
-      title={mode === "create" ? "subscription.plan.create" : "subscription.plan.edit"}
+      size="5xl"
+      title={mode === "create" || !data?.name ? `subscription.plan.${mode}` : "subscription.plan.editor.edit_named"}
+      titleValues={data?.name ? { name: data.name } : undefined}
       trigger={open === undefined ? <FormTrigger mode={mode} /> : undefined}
       open={open}
       onOpenChange={onOpenChange}
     >
       <FormBuilder
-        formSchema={SubscriptionPlanFormFieldSchema()}
-        grids={2}
+        formSchema={PLAN_FIELDS}
         data={data ? planToFormValues(data) : NEW_PLAN}
         api={api}
         mode={mode}
@@ -125,7 +136,9 @@ export default function SubscriptionPlanForm({
         method={method}
         queryKey="subscription-plans"
         transformPayload={planPayload}
-      />
+      >
+        {(render) => <SubscriptionPlanEditor fields={PLAN_FIELDS} render={render} plan={mode === "edit" ? data : undefined} />}
+      </FormBuilder>
     </MyDialog>
   );
 }

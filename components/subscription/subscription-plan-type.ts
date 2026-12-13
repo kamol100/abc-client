@@ -63,16 +63,51 @@ const slabLimit = z.preprocess(
 
 export const PLAN_LIMIT_METRICS = ["staff", "routers", "olts"] as const;
 
-export const SubscriptionPlanFormSchema = z.object({
+/** The highlight lines typed in the editor: one per line, blank lines dropped. */
+export const planHighlightLines = (text: string | null | undefined): string[] =>
+  (text ?? "").split("\n").map((line) => line.trim()).filter((line) => line !== "");
+
+/**
+ * "No upper limit" after the last slab: the last slab's limit is not shown in the editor, so
+ * whatever it still holds is dropped before the slabs are checked.
+ */
+function openLastSlab(value: unknown): unknown {
+  if (value === null || typeof value !== "object") {
+    return value;
+  }
+  const plan = value as { after_last_slab?: unknown; slabs?: unknown };
+  if (plan.after_last_slab !== "unlimited" || !Array.isArray(plan.slabs) || plan.slabs.length === 0) {
+    return value;
+  }
+  const last = plan.slabs.length - 1;
+  const slabs = plan.slabs.map((slab: unknown, index: number) =>
+    index === last && slab !== null && typeof slab === "object" ? { ...slab, max_clients: "" } : slab
+  );
+
+  return { ...plan, slabs };
+}
+
+const PlanFormObject = z.object({
   name: z.string().min(1, { message: "subscription.plan.name_required" }),
   audience: z.enum(["company", "reseller"]).optional().default("company"),
   visibility: z.enum(["public", "private"]).optional().default("public"),
   description: z.string().nullable().optional().default(""),
-  highlights: z.array(z.object({ text: z.string().max(120) })).max(5).optional().default([]),
+  /** One highlight per line. */
+  highlights: z.string().nullable().optional().default("").superRefine((text, ctx) => {
+    const lines = planHighlightLines(text);
+    if (lines.length > 5) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "subscription.plan.editor.highlights_max" });
+    }
+    if (lines.some((line) => line.length > 120)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "subscription.plan.editor.highlights_long" });
+    }
+  }),
   audience_companies: z.array(z.string()).nullable().optional().default([]),
   audience_resellers: z.array(z.string()).nullable().optional().default([]),
   billing_interval: z.enum(["month", "year"]).optional().default("month"),
   yearly_mode: z.enum(["ten_months", "manual", "none"]).optional().default("ten_months"),
+  /** What a customer past the last slab gets: no limit, or a stop with "Contact us". */
+  after_last_slab: z.enum(["unlimited", "contact"]).optional(),
   slabs: z
     .array(z.object({
       max_clients: slabLimit,
@@ -100,9 +135,20 @@ export const SubscriptionPlanFormSchema = z.object({
   limit_routers: optionalCount,
   limit_olts: optionalCount,
   sort_order: z.coerce.number().int().min(0).optional().default(0),
-  is_active: z.boolean().optional().default(true),
+  /** Retired: no longer sold; current customers keep it. */
+  status: z.enum(["active", "retired"]).optional().default("active"),
   is_default: z.boolean().optional().default(false),
 }).superRefine((plan, ctx) => {
+  // "Contact us" after the last slab needs a limit to stop at.
+  const last = plan.slabs.length - 1;
+  if (plan.after_last_slab === "contact" && last >= 0 && plan.slabs[last].max_clients === null) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["slabs", last, "max_clients"],
+      message: "subscription.plan.editor.after_last.limit_needed",
+    });
+  }
+
   // Every slab needs a price for the period the plan bills by.
   const yearly = plan.billing_interval === "year";
   plan.slabs.forEach((slab, index) => {
@@ -135,5 +181,7 @@ export function slabYearlyPrice(
   return mode === "manual" || slab.monthly_price === null ? null : slab.monthly_price * 10;
 }
 
-export type SubscriptionPlanFormInput = z.input<typeof SubscriptionPlanFormSchema>;
-export type SubscriptionPlanFormValues = z.output<typeof SubscriptionPlanFormSchema>;
+export const SubscriptionPlanFormSchema = z.preprocess(openLastSlab, PlanFormObject);
+
+export type SubscriptionPlanFormInput = z.input<typeof PlanFormObject>;
+export type SubscriptionPlanFormValues = z.output<typeof PlanFormObject>;

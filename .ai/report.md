@@ -1,3 +1,24 @@
+## Plan editor matches the prototype — 2026-12-13
+
+Branch `feat/plan-editor-prototype-design` (from `master`). Committed, not merged, not pushed. Web only; the plan API is unchanged.
+
+The plan dialog (Subscription plans → Create / Edit) is rebuilt after the prototype's "Platform — Plan editor with slabs" board. It is still a dialog, now wide (`5xl`), with four cards:
+- **Basics:** plan name, "Sold to" as a two-button bar (new reusable `components/form/segmented-field.tsx`), visibility and status as selects with the prototype's wording (status Retired = inactive), grace days, trial and tax with their hint under the box, yearly price rule. Kept although the prototype has none: default billing period, sort order, default plan, description, and the customer pick of a private plan.
+- **Client slabs:** a table with Slab, From clients (fills itself from the slab above), Up to clients, Monthly price, Yearly price, remove. "After the last slab": No upper limit (the last slab's limit is not typed) or Stop and show "Contact us" (the last slab needs a limit). An empty yearly price shows what the yearly rule comes to; a typed one still overrides it. When editing: the price-change note with a link to the rollout page (new tab, so unsaved edits stay).
+- **Other limits:** Limit / Value on this plan / Enforced; staff, routers and OLTs are typed in the table.
+- **Features in this plan:** the plan's features as cards and "Change features", which opens the existing feature screen (kept because it shows the effect of a removal before saving). A new plan shows "Save the plan first". Highlights are one text box, one per line, at most 5.
+
+Form values changed, payload not: `highlights` is text split into lines, `status` becomes `is_active`, `after_last_slab` only decides whether the last slab's limit is sent.
+
+**Checks run**
+- Typecheck passes.
+- `tests/unit/subscription`: 15 files, 70 tests passed (3 new form tests, new `subscription-plan-editor.test.tsx` renders the real dialog and saves).
+- Full vitest: 2,253 passed, 1 failed in `invoice-print-settings` (untouched; `tests/unit/settings` alone: 302 passed).
+
+**Not done**
+- Not browser-checked at desktop or phone width, light or dark: no browser tool in this session. The layout-stability check of `UI-update.mdc` is therefore still open.
+- Unrelated changes in the working tree: none.
+
 ## Staff location: fixes for the five causes — 2026-12-13
 
 Branch `fix/staff-location-tracking` in worktrees `isp-backend.worktrees/`, `shadcn-client.worktrees/` and `isptik-mobile.worktrees/staff-location-tracking` (from backend main, frontend master, mobile main). Committed, not merged, not pushed. Analysis: the entry below this one in the main checkout's report.

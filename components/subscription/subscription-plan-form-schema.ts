@@ -1,28 +1,36 @@
+import { createElement } from "react";
+import SegmentedField from "@/components/form/segmented-field";
 import type { FormFieldConfig } from "@/components/form-builder/types";
 
 const PRIVATE_PLAN = { field: "visibility", equals: "private" } as const;
 
+const AUDIENCE_OPTIONS = [
+  { label: "subscription.plan.editor.sold_to_company", value: "company" },
+  { label: "subscription.plan.editor.sold_to_reseller", value: "reseller" },
+];
+
 /**
- * The plan editor (platform): who it is for, its client slabs and prices, trial and tax, the
- * other limits, and whether it is sold. Every price is whole taka a month unless it says yearly.
+ * The fields of the plan editor (platform). The editor places them in its sections by name
+ * (`subscription-plan-editor.tsx`): the basics, the client slabs, the other limits and the
+ * plan card's highlights. Every price is whole taka a month unless it says yearly.
  */
 export const SubscriptionPlanFormFieldSchema = (): FormFieldConfig[] => [
   {
     type: "text",
     name: "name",
-    label: { labelText: "subscription.plan.name", mandatory: true },
-    placeholder: "subscription.plan.name",
+    label: { labelText: "subscription.plan.editor.name", mandatory: true },
+    placeholder: "subscription.plan.editor.name",
   },
   {
-    type: "dropdown",
+    type: "custom",
     name: "audience",
-    label: { labelText: "subscription.plan.audience", mandatory: true },
-    placeholder: "subscription.plan.audience",
-    defaultValue: "company",
-    options: [
-      { label: "subscription.plan.audience_value.company", value: "company" },
-      { label: "subscription.plan.audience_value.reseller", value: "reseller" },
-    ],
+    sourceKeys: ["audience"],
+    render: ({ name }) =>
+      createElement(SegmentedField, {
+        name,
+        label: { labelText: "subscription.plan.editor.sold_to" },
+        options: AUDIENCE_OPTIONS,
+      }),
   },
   {
     type: "dropdown",
@@ -31,8 +39,19 @@ export const SubscriptionPlanFormFieldSchema = (): FormFieldConfig[] => [
     placeholder: "subscription.plan.visibility.label",
     defaultValue: "public",
     options: [
-      { label: "subscription.plan.visibility.public", value: "public" },
-      { label: "subscription.plan.visibility.private", value: "private" },
+      { label: "subscription.plan.editor.visibility_public", value: "public" },
+      { label: "subscription.plan.editor.visibility_private", value: "private" },
+    ],
+  },
+  {
+    type: "dropdown",
+    name: "status",
+    label: { labelText: "common.status" },
+    placeholder: "common.status",
+    defaultValue: "active",
+    options: [
+      { label: "subscription.plan.editor.status_active", value: "active" },
+      { label: "subscription.plan.editor.status_retired", value: "retired" },
     ],
   },
   {
@@ -44,6 +63,7 @@ export const SubscriptionPlanFormFieldSchema = (): FormFieldConfig[] => [
     // The plan API names its audience by uuid, not by the numeric id.
     valueMapping: { idKey: "uuid", labelKey: "name" },
     isMulti: true,
+    className: "sm:col-span-2 lg:col-span-4",
     visibleWhen: { all: [PRIVATE_PLAN, { field: "audience", equals: "company" }] },
   },
   {
@@ -54,68 +74,27 @@ export const SubscriptionPlanFormFieldSchema = (): FormFieldConfig[] => [
     api: "/subscription-plans/resellers",
     valueMapping: { idKey: "id", labelKey: "name" },
     isMulti: true,
+    className: "sm:col-span-2 lg:col-span-4",
     visibleWhen: { all: [PRIVATE_PLAN, { field: "audience", equals: "reseller" }] },
   },
   {
-    type: "textarea",
-    name: "description",
-    label: { labelText: "subscription.plan.description" },
-    placeholder: "subscription.plan.description",
-    className: "col-span-full",
+    type: "number",
+    name: "grace_days",
+    label: { labelText: "subscription.plan.editor.grace_days" },
+    placeholder: "0",
   },
   {
-    type: "fieldArray",
-    name: "highlights",
-    label: { labelText: "subscription.plan.highlights.label", tooltip: "subscription.plan.highlights.hint" },
-    className: "col-span-full",
-    maxItems: 5,
-    defaultItem: { text: "" },
-    addButtonLabel: "subscription.plan.highlights.add",
-    omitBlankItems: true,
-    itemFields: [
-      {
-        type: "text",
-        name: "text",
-        placeholder: "subscription.plan.highlights.placeholder",
-      },
-    ],
+    type: "number",
+    name: "trial_days",
+    label: { labelText: "subscription.plan.editor.trial_days" },
+    placeholder: "0",
   },
   {
-    type: "fieldArray",
-    name: "slabs",
-    className: "col-span-full",
-    minItems: 1,
-    maxItems: 20,
-    defaultItem: { max_clients: "", monthly_price: "", yearly_price: "" },
-    addButtonLabel: "subscription.plan.slab.add",
-    reserveErrorSpace: true,
-    table: {
-      title: "subscription.plan.slab.title",
-      rowLabel: "subscription.plan.slab.row",
-      removeLabel: "subscription.plan.slab.remove",
-      columns: { max_clients: 4, monthly_price: 4, yearly_price: 3 },
-    },
-    itemFields: [
-      {
-        type: "number",
-        name: "max_clients",
-        label: { labelText: "subscription.plan.slab.max_clients", tooltip: "subscription.plan.slab.max_clients_hint" },
-        placeholder: "subscription.plan.slab.no_limit",
-      },
-      {
-        type: "number",
-        name: "monthly_price",
-        label: { labelText: "subscription.plan.slab.monthly_price", tooltip: "subscription.plan.slab.monthly_price_hint" },
-        placeholder: "subscription.plan.slab.monthly_price",
-      },
-      {
-        type: "number",
-        name: "yearly_price",
-        label: { labelText: "subscription.plan.slab.yearly_price", tooltip: "subscription.plan.slab.yearly_price_hint" },
-        placeholder: "subscription.plan.slab.yearly_auto",
-        visibleWhen: { field: "/yearly_mode", when: (mode) => mode !== "none" },
-      },
-    ],
+    type: "number",
+    name: "tax_percent",
+    label: { labelText: "subscription.plan.editor.tax_percent" },
+    placeholder: "0",
+    step: "0.01",
   },
   {
     type: "dropdown",
@@ -142,56 +121,61 @@ export const SubscriptionPlanFormFieldSchema = (): FormFieldConfig[] => [
   },
   {
     type: "number",
-    name: "trial_days",
-    label: { labelText: "subscription.plan.trial_days", tooltip: "subscription.plan.trial_days_hint" },
-    placeholder: "0",
-  },
-  {
-    type: "number",
-    name: "tax_percent",
-    label: { labelText: "subscription.plan.tax_percent" },
-    placeholder: "0",
-    step: "0.01",
-  },
-  {
-    type: "number",
-    name: "grace_days",
-    label: { labelText: "subscription.plan.grace_days" },
-    placeholder: "0",
-  },
-  {
-    type: "number",
     name: "sort_order",
     label: { labelText: "subscription.plan.sort_order" },
     placeholder: "0",
   },
   {
-    type: "number",
-    name: "limit_staff",
-    label: { labelText: "subscription.plan.limits.staff", tooltip: "subscription.plan.limits.hint" },
-    placeholder: "subscription.plan.limits.unlimited",
-  },
-  {
-    type: "number",
-    name: "limit_routers",
-    label: { labelText: "subscription.plan.limits.routers", tooltip: "subscription.plan.limits.hint" },
-    placeholder: "subscription.plan.limits.unlimited",
-  },
-  {
-    type: "number",
-    name: "limit_olts",
-    label: { labelText: "subscription.plan.limits.olts", tooltip: "subscription.plan.limits.hint" },
-    placeholder: "subscription.plan.limits.unlimited",
-  },
-  {
     type: "switch",
     name: "is_default",
     label: { labelText: "subscription.plan.is_default" },
+    className: "sm:col-span-2",
   },
   {
-    type: "switch",
-    name: "is_active",
-    label: { labelText: "subscription.plan.active" },
+    type: "textarea",
+    name: "description",
+    label: { labelText: "subscription.plan.description" },
+    placeholder: "subscription.plan.description",
+    rows: 2,
+    className: "col-span-full",
+  },
+  {
+    // Drawn by the editor as a table (`subscription-plan-slabs.tsx`), which also shows where
+    // each slab starts. The fields carry no label: the table's header row names them.
+    type: "fieldArray",
+    name: "slabs",
+    minItems: 1,
+    maxItems: 20,
+    defaultItem: { max_clients: "", monthly_price: "", yearly_price: "" },
+    addButtonLabel: "subscription.plan.slab.add",
+    reserveErrorSpace: true,
+    itemFields: [
+      { type: "number", name: "max_clients", placeholder: "subscription.plan.slab.max_clients" },
+      { type: "number", name: "monthly_price", placeholder: "subscription.plan.slab.monthly_price" },
+      { type: "number", name: "yearly_price", placeholder: "subscription.plan.slab.yearly_auto" },
+    ],
+  },
+  {
+    type: "dropdown",
+    name: "after_last_slab",
+    label: { labelText: "subscription.plan.editor.after_last.label" },
+    placeholder: "subscription.plan.editor.after_last.label",
+    defaultValue: "unlimited",
+    options: [
+      { label: "subscription.plan.editor.after_last.unlimited", value: "unlimited" },
+      { label: "subscription.plan.editor.after_last.contact", value: "contact" },
+    ],
+  },
+  // The other limits sit in a table whose first column names them, so they carry no label.
+  { type: "number", name: "limit_staff", placeholder: "subscription.plan.limits.unlimited" },
+  { type: "number", name: "limit_routers", placeholder: "subscription.plan.limits.unlimited" },
+  { type: "number", name: "limit_olts", placeholder: "subscription.plan.limits.unlimited" },
+  {
+    type: "textarea",
+    name: "highlights",
+    label: { labelText: "subscription.plan.editor.highlights" },
+    placeholder: "subscription.plan.highlights.placeholder",
+    rows: 4,
   },
 ];
 

@@ -9564,6 +9564,64 @@
                 "olts": "OLT limit",
                 "hint": "Leave empty for no limit.",
                 "unlimited": "No limit"
+            },
+            "editor": {
+                "edit_named": "Edit plan: {{name}}",
+                "name": "Plan name",
+                "sold_to": "Sold to",
+                "sold_to_company": "Companies",
+                "sold_to_reseller": "Resellers",
+                "visibility_public": "Public · every customer sees it",
+                "visibility_private": "Private · chosen customers only",
+                "status_active": "Active · can be sold",
+                "status_retired": "Retired · current customers keep it",
+                "grace_days": "Grace days after due date",
+                "trial_days": "Free trial of this plan (days)",
+                "trial_hint": "Once per customer. 0 = no trial.",
+                "tax_percent": "Tax / VAT %",
+                "tax_hint": "Added on every invoice of this plan.",
+                "slab": {
+                    "title": "Client slabs",
+                    "intro": "The whole plan price is the price of the slab the customer's client count falls in. Counted: every client that is not deleted. A company does not count its resellers' clients.",
+                    "number": "Slab",
+                    "from": "From clients",
+                    "monthly": "Monthly price ৳",
+                    "yearly": "Yearly price ৳",
+                    "remove": "Remove slab {{index}}",
+                    "from_hint": "\"From\" fills itself from the slab above, so slabs never overlap or leave gaps."
+                },
+                "after_last": {
+                    "label": "After the last slab",
+                    "unlimited": "No upper limit",
+                    "contact": "Stop and show \"Contact us\"",
+                    "limit_needed": "Type where the last slab stops"
+                },
+                "price_note": "Price change: current customers on this plan keep the price they bought at. New customers and plan changes get the new prices.",
+                "price_note_link": "Review and move current customers",
+                "limits": {
+                    "title": "Other limits",
+                    "intro": "One list for every limit a plan can carry. Only clients is enforced now; the rest are ready for later.",
+                    "limit": "Limit",
+                    "value": "Value on this plan",
+                    "enforced": "Enforced",
+                    "clients": "Clients",
+                    "from_slabs": "From the slabs above",
+                    "staff": "Staff logins",
+                    "routers": "Routers",
+                    "olts": "OLTs",
+                    "yes": "Yes",
+                    "later": "Later"
+                },
+                "features": {
+                    "title": "Features in this plan",
+                    "intro": "What the plan includes. Removing a feature later never takes it from current customers.",
+                    "manage": "Change features",
+                    "empty": "This plan has no features yet.",
+                    "after_save": "Save the plan first. Then choose its features with \"Plan features\" in the list."
+                },
+                "highlights": "Highlights on the plan card (one per line, up to 5)",
+                "highlights_max": "At most 5 highlights",
+                "highlights_long": "A highlight can be at most 120 characters"
             }
         },
         "feature": {

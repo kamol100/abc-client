@@ -4,6 +4,7 @@ vi.mock("@/components/form-builder/form-builder", () => ({ default: () => null }
 vi.mock("@/components/form-trigger", () => ({ default: () => null }));
 vi.mock("@/components/my-dialog", () => ({ MyDialog: () => null }));
 vi.mock("@/components/subscription/subscription-plan-form-schema", () => ({ default: () => [] }));
+vi.mock("@/components/subscription/subscription-plan-editor", () => ({ default: () => null }));
 
 import { planPayload, planToFormValues } from "@/components/subscription/subscription-plan-form";
 import { SubscriptionPlanFormSchema } from "@/components/subscription/subscription-plan-type";
@@ -74,6 +75,7 @@ describe("subscription plan form", () => {
     });
     const falling = SubscriptionPlanFormSchema.safeParse({
       ...base,
+      after_last_slab: "contact",
       slabs: [
         { max_clients: 200, monthly_price: 500, yearly_price: "" },
         { max_clients: 100, monthly_price: 900, yearly_price: "" },
@@ -120,10 +122,51 @@ describe("subscription plan form", () => {
   // ধাপের ক্লায়েন্ট সীমা ০ হলে ফর্ম আটকায় (API অন্তত ১ চায়), ফাঁকা রাখলে সীমাহীন থাকে কিনা যাচাই করি।
   it("Plan form: rejects a slab limit of 0 clients and keeps an empty limit as no limit", () => {
     const base = planToFormValues(plan);
-    const zero = SubscriptionPlanFormSchema.safeParse({ ...base, slabs: [{ max_clients: 0, monthly_price: 500, yearly_price: "" }] });
+    const zero = SubscriptionPlanFormSchema.safeParse({ ...base, after_last_slab: "contact", slabs: [{ max_clients: 0, monthly_price: 500, yearly_price: "" }] });
     const open = SubscriptionPlanFormSchema.safeParse({ ...base, slabs: [{ max_clients: "", monthly_price: 500, yearly_price: "" }] });
 
     expect(zero.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.slab.limit_min");
     expect(open.success).toBe(true);
+  });
+
+  // শেষ ধাপের পরে "সীমা নেই" বাছলে শেষ ধাপে লেখা সীমা বাদ যায়, আর "যোগাযোগ করুন" বাছলে শেষ ধাপে সীমা ছাড়া ফর্ম আটকায় কিনা যাচাই করি।
+  it("Plan form: no upper limit drops the last slab's limit, and Contact us needs a limit on the last slab", () => {
+    const base = planToFormValues(plan);
+    const slabs = [
+      { max_clients: 100, monthly_price: 500, yearly_price: "" },
+      { max_clients: 50, monthly_price: 900, yearly_price: "" },
+    ];
+    const open = SubscriptionPlanFormSchema.safeParse({ ...base, after_last_slab: "unlimited", slabs });
+    const stop = SubscriptionPlanFormSchema.safeParse({
+      ...base,
+      after_last_slab: "contact",
+      slabs: [slabs[0], { ...slabs[1], max_clients: "" }],
+    });
+
+    expect(base.after_last_slab).toBe("unlimited");
+    expect(open.success).toBe(true);
+    expect(planPayload(open.data ?? {}).slabs[1].max_clients).toBeNull();
+    expect(stop.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.editor.after_last.limit_needed");
+  });
+
+  // হাইলাইট প্রতি লাইনে একটি করে যায়, ফাঁকা লাইন বাদ পড়ে, আর ৫টির বেশি হলে ফর্ম আটকায় কিনা যাচাই করি।
+  it("Plan form: sends one highlight per typed line, skips blank lines and rejects more than 5", () => {
+    const base = planToFormValues({ ...plan, highlights: ["Clients and packages", "Support tickets"] });
+    const typedLines = SubscriptionPlanFormSchema.parse({ ...base, highlights: " Clients and packages \n\nSupport tickets\n" });
+    const tooMany = SubscriptionPlanFormSchema.safeParse({ ...base, highlights: "1\n2\n3\n4\n5\n6" });
+
+    expect(base.highlights).toBe("Clients and packages\nSupport tickets");
+    expect(planPayload(typedLines).highlights).toEqual(["Clients and packages", "Support tickets"]);
+    expect(tooMany.error?.issues.map((issue) => issue.message)).toContain("subscription.plan.editor.highlights_max");
+  });
+
+  // অবসরে পাঠানো প্ল্যান নিষ্ক্রিয় হিসেবে যায়, আর নিষ্ক্রিয় প্ল্যান এডিটরে "অবসরপ্রাপ্ত" দেখায় কিনা যাচাই করি।
+  it("Plan form: a retired plan is sent as inactive, and an inactive plan loads as retired", () => {
+    const loaded = planToFormValues({ ...plan, is_active: false });
+    const retired = SubscriptionPlanFormSchema.parse({ ...planToFormValues(plan), status: "retired" });
+
+    expect(loaded.status).toBe("retired");
+    expect(planPayload(retired).is_active).toBe(false);
+    expect(planPayload(SubscriptionPlanFormSchema.parse(planToFormValues(plan))).is_active).toBe(true);
   });
 });
