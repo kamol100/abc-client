@@ -23,6 +23,10 @@ describe("expense id prefix setting", () => {
             "create_invoice_billing_type_auto",
             "books_closed_until",
             "logout_on_browser_close",
+            "top_bar_show_support",
+            "top_bar_show_notifications",
+            "top_bar_show_system_health",
+            "top_bar_show_notices",
         ]);
         expect(getSectionFieldKeys("general")[2]).toBe("expense_id_prefix");
         expect(fieldOf("expense_id_prefix").kind).toBe("text");
