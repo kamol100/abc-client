@@ -36,10 +36,25 @@ describe("PermissionEntityForm", () => {
     push.mockReset();
     useFetch.mockImplementation(async ({ url, method, data }: Call) => {
       if (url === "/permissions") {
-        return { success: true, data: ["clients.access", "clients.create", "invoices.access"].map((name) => ({ name })) };
+        return {
+          success: true,
+          data: ["clients.access", "clients.create", "invoices.access", "dashboard-card.expense", "dashboard-card.reseller"].map(
+            (name) => ({ name }),
+          ),
+        };
       }
       if (url === "/user-permissions/u-1") return { success: true, data: { role_id: 7, permissions: ["clients.access"], name: "Karim" } };
-      if (url === "/reseller-permissions/r-1") return { success: true, data: { role_id: 9, permissions: [], name: "Somrat" } };
+      if (url === "/reseller-permissions/r-1") {
+        return {
+          success: true,
+          data: {
+            role_id: 9,
+            permissions: ["clients.access", "dashboard-card.expense"],
+            hidden_permissions: ["dashboard-card.expense", "dashboard-card.reseller"],
+            name: "Somrat",
+          },
+        };
+      }
       if (url === "/dropdown-resellers/company") {
         return { success: true, data: [{ id: 1, uuid: "r-1", name: "Somrat" }, { id: 2, uuid: "r-2", name: "Rahim" }] };
       }
@@ -71,7 +86,8 @@ describe("PermissionEntityForm", () => {
     );
 
     const nav = screen.getByRole("navigation", { name: "permission.groups" });
-    expect(within(nav).getAllByRole("listitem")).toHaveLength(2);
+    // A company user's page still lists the dashboard card group.
+    expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
   });
 
   // ব্যবহারকারীর অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «revokes a whole group with the group checkbox»।
@@ -105,5 +121,17 @@ describe("PermissionEntityForm", () => {
     await user.click(await screen.findByText("Rahim"));
 
     expect(push).toHaveBeenCalledWith("/permissions/r-2?type=reseller");
+  });
+
+  // রিসেলারের অনুমতি পাতায় ড্যাশবোর্ড কার্ডের অনুমতি লুকানো থাকে, কারণ রিসেলারের কার্ড তার ফিচার থেকে আসে।
+  it("Permission entity form: reseller page hides the dashboard card permissions the API names as hidden", async () => {
+    renderForm("r-1", "reseller");
+
+    expect(await screen.findByRole("checkbox", { name: /clients\.create/ })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /dashboard-card\./ })).not.toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "permission.groups" });
+    expect(within(nav).getAllByRole("listitem")).toHaveLength(2);
+    // The hidden card the role still holds is not counted: 1 of the 3 listed permissions.
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
   });
 });

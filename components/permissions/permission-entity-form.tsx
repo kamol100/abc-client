@@ -41,6 +41,8 @@ type EntityPermissionData = {
   name?: string | null;
   /** What the reseller's subscription plan and add-ons allow; null or absent when no plan limits it. */
   plan_permissions?: string[] | null;
+  /** Permissions the page does not list for a reseller (its dashboard cards follow its features). */
+  hidden_permissions?: string[] | null;
 };
 
 type EntityPermissionResponse = ApiResponse<EntityPermissionData>;
@@ -97,13 +99,20 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
 
   // A reseller cannot be given more than its own subscription plan holds: only those permissions
   // are listed, plus any it already has (so they can still be taken away).
+  // The API also names permissions that are never listed for this reseller (its dashboard cards).
   const planPermissions = entityPermissionsResponse?.data?.plan_permissions;
+  const hiddenPermissions = entityPermissionsResponse?.data?.hidden_permissions;
+  const listedPermissions = useMemo(() => {
+    if (!Array.isArray(hiddenPermissions)) return allPermissions;
+    const hidden = new Set(hiddenPermissions);
+    return allPermissions.filter((permission) => !hidden.has(permission.name));
+  }, [allPermissions, hiddenPermissions]);
   const permissions = useMemo(() => {
-    if (!Array.isArray(planPermissions)) return allPermissions;
+    if (!Array.isArray(planPermissions)) return listedPermissions;
     const allowed = new Set([...planPermissions, ...(entityPermissionsResponse?.data?.permissions ?? [])]);
-    return allPermissions.filter((permission) => allowed.has(permission.name));
-  }, [allPermissions, planPermissions, entityPermissionsResponse]);
-  const hiddenByPlan = allPermissions.length - permissions.length;
+    return listedPermissions.filter((permission) => allowed.has(permission.name));
+  }, [listedPermissions, planPermissions, entityPermissionsResponse]);
+  const hiddenByPlan = listedPermissions.length - permissions.length;
 
   const roleId = useMemo(() => {
     const parsed = z.coerce.number().safeParse(entityPermissionsResponse?.data?.role_id);
@@ -116,6 +125,11 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
   }, [entityPermissionsResponse]);
 
   const permissionGroups = useMemo(() => buildPermissionGroups(permissions), [permissions]);
+  // Count only what the page lists: a hidden permission the role still holds is not shown.
+  const grantedCount = useMemo(() => {
+    const selected = new Set(selectedPermissions);
+    return permissions.filter((permission) => selected.has(permission.name)).length;
+  }, [permissions, selectedPermissions]);
 
   const getGroupPermissionNames = (groupPermissions: PermissionRow[]): string[] =>
     groupPermissions.map((permission) => permission.name);
@@ -285,7 +299,7 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
           <div className="flex h-9 items-center gap-2 whitespace-nowrap rounded-[var(--radius)] border px-3 text-xs text-muted-foreground">
             {t("permission.granted")}
             <span className="text-sm font-semibold tabular-nums text-foreground">
-              {selectedPermissions.length} / {permissions.length}
+              {grantedCount} / {permissions.length}
             </span>
           </div>
         </CardContent>
