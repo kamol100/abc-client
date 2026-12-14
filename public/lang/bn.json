@@ -4825,6 +4825,9 @@
         "balance": {
             "label": "ব্যালেন্স"
         },
+        "today_collection": {
+            "label": "আজকের কালেকশন"
+        },
         "name": {
             "label": "ফান্ড নেম",
             "placeholder": "ফান্ড নেম দিন",

@@ -4825,6 +4825,9 @@
         "balance": {
             "label": "Balance"
         },
+        "today_collection": {
+            "label": "Today's Collection"
+        },
         "name": {
             "label": "Fund Name",
             "placeholder": "Enter fund name",

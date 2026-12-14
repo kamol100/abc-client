@@ -135,6 +135,19 @@ export const getFundColumns = (
       enableSorting: false,
     },
     {
+      // Money paid into the fund today (not transfers from other funds), from the API.
+      accessorKey: "today_collection",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="fund.today_collection.label" />
+      ),
+      cell: ({ row }) => (
+        <MyBadge icon={false} variant="outline" type="info">
+          <DisplayCount amount={toNumber(row.original.today_collection)} formatCurrency />
+        </MyBadge>
+      ),
+      enableSorting: false,
+    },
+    {
       id: "actions",
       header: ({ column }) => (
         <DataTableColumnHeader
