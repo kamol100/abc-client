@@ -1,3 +1,17 @@
+## Reseller dashboard cards follow the reseller's features — 2026-12-14
+
+Merged locally into backend `main` (aa9f5257) and frontend `master` (ac41133c), not pushed.
+
+- Reseller count and Reseller collection cards are company-only: never shown or served to a reseller; reseller roles can no longer be given them.
+- Every other card shows for a reseller's staff exactly when they hold a permission of its feature (clients, invoices incl. chart/top due/zone due, expenses, funds, tickets, products). Giving the feature gives the card. Company staff unchanged.
+- Rule in `isp-backend/app/Services/Resellers/ResellerDashboardCards.php`, applied by `/user-permissions`, the permission middleware and a new `dashboard-card:{card}` route middleware on the dashboard endpoints. Web and mobile follow without code change.
+- Permission editors: the reseller permission page (API `hidden_permissions`) and a reseller's own role editor (`/permissions` catalog, web + app) no longer list card permissions.
+
+**Checks run**
+- Backend full suite: 4,520 passed. Web `scripts/ai/check`: typecheck + 2,307 tests passed.
+- Not browser- or phone-checked. Production needs `php artisan update:permission`.
+- Unrelated changes in the working tree: none.
+
 ## System health: reseller package with selling price 0 (text) — 2026-12-13
 
 Branch `feat/health-zero-package-price`, uncommitted.
