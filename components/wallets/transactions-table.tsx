@@ -2,9 +2,10 @@
 
 import { FC, ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownToLine, ArrowUpFromLine, Undo2, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ReceiptText, Undo2, Wallet } from "lucide-react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
+import MyButton from "@/components/my-button";
 import { getTransactionsColumns } from "@/components/wallets/transactions-column";
 import WalletTransactionFilterSchema from "@/components/wallets/wallet-transaction-filter-schema";
 import StatChips, { type StatChip, useStatChipsToolbar } from "@/components/stat-chips";
@@ -100,6 +101,17 @@ export const TransactionsTable: FC<TransactionsTableProps> = ({ walletId, myWall
         // Inline filter: the open filter row takes the toolbar's place, chips included.
         // The "below" filter position keeps the chips visible while filtering.
         inFilterRow: false,
+      }],
+      // The recharge receipts and other bills behind these transactions.
+      end: [{
+        key: "my-bills",
+        show: !hasPermission("company-subscriptions.access"),
+        inFilterRow: false,
+        node: (
+          <MyButton url="/my-bills" size="icon" icon={false} tooltip={t("my_bill.all_bills")} aria-label={t("my_bill.all_bills")}>
+            <ReceiptText aria-hidden />
+          </MyButton>
+        ),
       }],
       // ⚙ settings dialog with the filter position (inline / below), like the other list pages.
       page: "my_wallets",

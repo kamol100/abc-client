@@ -76,8 +76,8 @@ describe("MenuLayoutSettingsPage", () => {
     expect(call.url).toBe("/menu-layout");
     expect(call.method).toBe("PUT");
     expect(call.data.items).toContainEqual({ id: 2, icon: "contact", children: [] });
-    // Dashboard, Clients, Support Tickets, plus Subscription (always shown) and Settings (opened by menu-layout.edit).
-    expect(call.data.items.map((item: { id: number }) => item.id)).toEqual([1, 2, 13, 36, 31]);
+    // Dashboard, Clients, Support Tickets, plus Invoice (for "My bills") and Subscription (always shown) and Settings (opened by menu-layout.edit).
+    expect(call.data.items.map((item: { id: number }) => item.id)).toEqual([1, 2, 13, 9, 36, 31]);
     await waitFor(() =>
       expect(app.updateSettings).toHaveBeenCalledWith({
         menu_layout: { items: [{ id: 2, icon: "contact", children: [] }], updated_at: "2026-11-24T21:42:00+06:00", updated_by: "vp" },

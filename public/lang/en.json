@@ -6202,6 +6202,7 @@
             "chats": "Chats"
         },
         "resellers": {
+            "subscription_billing": "Resellers' subscriptions",
             "title": "Resellers"
         },
         "agents": {
@@ -6316,6 +6317,7 @@
             "title": "Companies"
         },
         "subscription": {
+            "invoices": "Subscription invoices",
             "title": "Subscription",
             "plans": "Subscription plans",
             "features": "Features",
@@ -12509,6 +12511,173 @@
             "action_failed": "Could not save that. Please try again.",
             "load_failed": "Could not load the notices.",
             "not_available": "This notice is not available."
+        }
+    },
+    "my_bill": {
+        "title": "My Bills",
+        "empty": "No bills yet.",
+        "kind": {
+            "subscription": "Subscription",
+            "wallet_recharge": "Wallet recharge",
+            "bill": "Bill"
+        },
+        "status": {
+            "due": "Due",
+            "paid": "Paid",
+            "partial": "Part paid"
+        },
+        "filter": {
+            "kind": "Kind of bill",
+            "status": "Status"
+        },
+        "totals": {
+            "billed": "Billed",
+            "paid": "Paid",
+            "due": "Due",
+            "subscription": "Subscription",
+            "wallet_recharge": "Wallet recharge"
+        },
+        "columns": {
+            "number": "Bill no.",
+            "kind": "Kind",
+            "issuer": "Billed by",
+            "issued_on": "Date",
+            "amount": "Amount",
+            "paid": "Paid",
+            "due": "Due",
+            "expense": "Expense"
+        },
+        "actions": {
+            "view": "View and print",
+            "pay": "Pay on the Subscription page"
+        },
+        "all_bills": "All my bills",
+        "expense": {
+            "title": "Record as expense",
+            "submit": "Record expense",
+            "success": "Bill recorded as an expense",
+            "amount": "Expense amount",
+            "hint": "This adds an expense in your own books and takes the amount out of the fund you choose. A bill can be recorded once.",
+            "recorded": "Recorded · {{number}}",
+            "not_recorded": "Not recorded",
+            "fund": {
+                "label": "Paid from fund",
+                "placeholder": "Select the fund the money left",
+                "required": "Select a fund"
+            },
+            "type": {
+                "label": "Expense type",
+                "placeholder": "Select an expense type",
+                "required": "Select an expense type"
+            },
+            "date": {
+                "label": "Expense date"
+            },
+            "voucher": {
+                "label": "Voucher",
+                "max": "Voucher cannot be longer than 255 characters"
+            },
+            "note": {
+                "label": "Note",
+                "placeholder": "Leave empty to use the bill's title",
+                "max": "Note cannot be longer than 1000 characters"
+            }
+        }
+    },
+    "subscription_invoice": {
+        "title": "Subscription Invoices",
+        "empty": "No subscription invoices match.",
+        "status": {
+            "due": "Due",
+            "overdue": "Overdue",
+            "paid": "Paid",
+            "partial": "Part paid"
+        },
+        "payer": {
+            "company": "Companies",
+            "reseller": "Resellers",
+            "company_one": "Company"
+        },
+        "reseller_of": "Reseller of {{company}}",
+        "method": {
+            "bkash": "bKash",
+            "wallet": "Wallet",
+            "cash": "Cash / bank"
+        },
+        "filter": {
+            "status": "Status",
+            "payer": "Billed to",
+            "company": "Company"
+        },
+        "totals": {
+            "billed": "Billed",
+            "received": "Received",
+            "bkash": "bKash",
+            "cash": "Cash / bank",
+            "wallet": "From wallet",
+            "owed": "Still owed",
+            "overdue": "Overdue invoices"
+        },
+        "columns": {
+            "number": "Invoice",
+            "billed_to": "Billed to",
+            "issued_on": "Issued",
+            "due_on": "Due date",
+            "amount": "Amount",
+            "received": "Received",
+            "payments": "Payments"
+        },
+        "pay": {
+            "title": "Record payment",
+            "submit": "Record payment",
+            "success": "Payment recorded",
+            "amount": "Amount received",
+            "hint": "Use this when the bill was paid in cash or by bank. It is marked paid for the subscriber too, and the amount is added to the fund you choose.",
+            "fund": {
+                "label": "Received in fund",
+                "placeholder": "Select the fund that received the money",
+                "required": "Select a fund"
+            },
+            "received_on": {
+                "label": "Received on",
+                "required": "Select the date"
+            },
+            "reference": {
+                "label": "Reference",
+                "placeholder": "Bank reference or receipt number",
+                "max": "Reference cannot be longer than 120 characters"
+            },
+            "note": {
+                "label": "Note",
+                "max": "Note cannot be longer than 255 characters"
+            }
+        }
+    },
+    "reseller_billing": {
+        "title": "Resellers' Subscriptions",
+        "intro": "What ISPTIK bills each of your resellers for its plan. The reseller pays ISPTIK itself; this page only shows where each one stands.",
+        "empty": "You have no resellers.",
+        "no_plan": "No plan",
+        "slab_up_to": "Slab {{slab}} · up to {{count}} clients",
+        "slab_open": "Slab {{slab}} · no client limit",
+        "period": {
+            "month": "month",
+            "year": "year"
+        },
+        "totals": {
+            "resellers": "Resellers",
+            "paid": "Paid up",
+            "unpaid": "With a due bill",
+            "owed": "Owed to ISPTIK"
+        },
+        "columns": {
+            "reseller": "Reseller",
+            "plan": "Plan",
+            "clients": "Clients",
+            "price": "Price",
+            "paid_until": "Paid until",
+            "last_bill": "Last bill",
+            "due": "Due"
         }
     }
 }

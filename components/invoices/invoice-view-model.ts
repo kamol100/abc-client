@@ -138,7 +138,10 @@ export const buildInvoiceViewModel = (
     const client = isRecord(source.client) ? source.client : null;
     const reseller = isRecord(source.reseller) ? source.reseller : null;
     // A reseller invoice has no client: the reseller it is billed to is the customer.
-    const billedReseller = isRecord(source.bill_to) && source.bill_to.type === "reseller" ? source.bill_to : null;
+    // "account": the signed-in account reading a bill issued to it (My bills).
+    const billedReseller = isRecord(source.bill_to) && (source.bill_to.type === "reseller" || source.bill_to.type === "account")
+        ? source.bill_to
+        : null;
     // Sent with a reseller's own bills: the company or parent reseller that issued the invoice.
     const issuer = isRecord(source.issuer) ? source.issuer : null;
     const zone = isRecord(source.zone) ? source.zone : null;

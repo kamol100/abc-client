@@ -58,6 +58,12 @@ interface MenuSubItemConfig {
   feature?: string;
   /** Shown to reseller accounts only, e.g. the bills a reseller owes. */
   resellerOnly?: boolean;
+  /** Shown to company accounts only, e.g. the company's view of its resellers. */
+  companyOnly?: boolean;
+  /** Hidden from an account that holds this permission (the platform bills others; nobody bills it). */
+  hiddenWith?: string;
+  /** Stays open when the group's feature is locked by the subscription, e.g. the account's own bills. */
+  neverLocked?: boolean;
 }
 
 interface MenuItemConfig {
@@ -174,7 +180,8 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       feature: "billing",
       items: [
         { title: t("menu.invoice.title"), url: "/invoices", permission: "invoices.access" },
-        { title: t("menu.invoice.my_bills.title"), url: "/my-bills", permission: "reseller-invoices.access", resellerOnly: true },
+        // What another account billed this one. No permission and no feature: every account can read its own bills.
+        { title: t("menu.invoice.my_bills.title"), url: "/my-bills", hiddenWith: "company-subscriptions.access", neverLocked: true },
         { title: t("menu.payments.title"), url: "/payments", permission: "payments.access" },
         { title: t("menu.invoice.type.title"), url: "/invoice-types", permission: "invoice-types.access" },
       ],
@@ -200,6 +207,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       feature: "resellers",
       items: [
         { title: t("menu.resellers.title"), url: "/resellers", permission: "resellers.access" },
+        { title: t("menu.resellers.subscription_billing"), url: "/reseller-subscription-billing", permission: "resellers.access", companyOnly: true },
         { title: t("menu.agents.title"), url: "/agents", permission: "agents.access" },
         { title: t("menu.agent_transactions.title"), url: "/agent-transactions", permission: "agent-transactions.access" },
         { title: t("menu.reports.reseller_clients.title"), url: "/reports/reseller-clients", permission: "resellers.clients.report" },
@@ -438,6 +446,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       items: [
         { title: t("menu.subscription.companies"), url: "/company-subscriptions", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.resellers"), url: "/reseller-subscriptions", permission: "company-subscriptions.access" },
+        { title: t("menu.subscription.invoices"), url: "/subscription-invoices", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.rollout"), url: "/subscription-rollout", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.plans"), url: "/subscription-plans", permission: "subscription-plans.access" },
         { title: t("menu.subscription.features"), url: "/subscription-features", permission: "features.access" },
@@ -550,6 +559,8 @@ function childIsLocked(access: MenuAccess, feature?: string): boolean {
 
 function childIsPermitted(access: MenuAccess, sub: MenuSubItemConfig): boolean {
   if (sub.resellerOnly && !access.isReseller) return false;
+  if (sub.companyOnly && access.isReseller) return false;
+  if (sub.hiddenWith && access.hasPermission(sub.hiddenWith)) return false;
   if (sub.permission && !access.hasPermission(sub.permission)) return false;
   if (!sub.requiresAny) return true;
   return sub.requiresAny.some((permission) => access.hasPermission(permission));
@@ -583,7 +594,7 @@ export function selectMenuItems(menuConfig: MenuItemConfig[], access: MenuAccess
     }
 
     const visibleSubItems = config.items.flatMap((sub) => {
-      const locked = parentLocked || childIsLocked(access, sub.feature);
+      const locked = !sub.neverLocked && (parentLocked || childIsLocked(access, sub.feature));
       if (!locked && !childIsPermitted(access, sub)) return [];
       return [{ title: sub.title, url: sub.url, disabled: locked }];
     });
@@ -594,7 +605,7 @@ export function selectMenuItems(menuConfig: MenuItemConfig[], access: MenuAccess
       title: config.title,
       url: config.url,
       icon: config.icon,
-      disabled: parentLocked || visibleSubItems.every((sub) => sub.disabled),
+      disabled: visibleSubItems.every((sub) => sub.disabled),
       items: visibleSubItems,
     });
     return acc;

@@ -18,6 +18,8 @@ type InvoiceViewDialogProps = {
     fallback?: InvoiceRow;
     /** False shows `fallback` as it is, for an invoice the user cannot open through /invoices. */
     fetchDetail?: boolean;
+    /** False for a bill another account issued: the reader's own logo is not the issuer's. */
+    ownLogo?: boolean;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 };
@@ -26,13 +28,14 @@ const InvoiceViewDialog: FC<InvoiceViewDialogProps> = ({
     invoiceKey,
     fallback,
     fetchDetail = true,
+    ownLogo = true,
     open,
     onOpenChange,
 }) => {
     const { t } = useTranslation();
     const { settings } = useSettings();
     const profile = useSafeProfile()?.profile;
-    const logoUrl = resolveApiAssetUrl(profile?.reseller?.logo || profile?.company?.logo);
+    const logoUrl = ownLogo ? resolveApiAssetUrl(profile?.reseller?.logo || profile?.company?.logo) : null;
     const sheetRef = useRef<HTMLDivElement | null>(null);
     const canFetch = fetchDetail && open && invoiceKey.length > 0;
 
