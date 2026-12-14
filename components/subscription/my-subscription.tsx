@@ -15,6 +15,7 @@ import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import DisplayCount from "@/components/display-count";
 import { InvoiceListApiResponse, InvoiceRow } from "@/components/invoices/invoice-type";
 import MyBadge from "@/components/my-badge";
+import MyButton from "@/components/my-button";
 import MyTooltip from "@/components/my-tooltip";
 import PillTabs from "@/components/pill-tabs";
 import CurrentPlanCard from "@/components/subscription/current-plan-card";
@@ -206,6 +207,8 @@ function SubscriptionInvoiceTable() {
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
     page: "subscription_invoices",
+    // Everything this account was billed, wallet recharges included.
+    end: [{ key: "my-bills", node: <MyButton url="/my-bills" icon={false} title="my_bill.all_bills" />, inFilterRow: false }],
   };
 
   return (

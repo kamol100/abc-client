@@ -1,3 +1,24 @@
+## Invoices on both ends, segment 7: the web screens — 2026-12-15
+
+Branch `feat/account-invoicing-web` in worktree `shadcn-client.worktrees/account-invoicing`. Committed, not merged, not pushed. Needs the backend branch `feat/invoice-backfill` (segments 1 to 6).
+
+- **Platform, `/subscription-invoices`** (Subscription menu): every subscription bill of every company and reseller, totals as chips (billed, received, bKash, cash / bank, from wallet, still owed, overdue), filters for status, payer and company, and **Record payment** (fund, date, reference, note) for a bill paid in cash or by bank.
+- **Company and reseller, `/my-bills`** (Invoice menu): what another account billed this one. Chips for billed, paid, due, subscription and wallet recharge; filters for kind and status; view and print; pay (a reseller's company bill from its wallet, a subscription bill on the Subscription page); **Record as expense** once per bill. It replaces the reseller-only list. Linked from the Subscription invoices tab and from My wallet.
+- **Company, `/reseller-subscription-billing`** (Resellers menu): each reseller's plan, slab, clients, price, paid-until date, last bill and what it owes ISPTIK. Read only.
+- **Menu:** "My bills" needs no permission and stays open when the billing feature is locked; it is hidden from platform staff. So the Invoice group now shows for every company and reseller account.
+- A bill view shows the issuer as the merchant, without the reader's own logo (`ownLogo` on `InvoiceViewDialog`).
+- English and Bangla strings for all of it.
+
+**Found and fixed in the browser:** both dialogs sent the date as a Date, which the API refused; they now send `YYYY-MM-DD` (covered by a unit test).
+
+**Checks run**
+- `scripts/ai/typecheck`: passed.
+- Full unit suite: 2,315 passed, 2 failed. The 2 (`invoice-print-settings.test.tsx`) fail the same way on master in a full run and pass when run alone; not touched here.
+- Browser (Chromium, a second dev server on port 3100 against a throwaway API on the neutralised production copy `isptik_copy`): the three screens as platform, company and reseller staff; Record payment end to end (bill paid on both ends, fund credited); Record as expense end to end (expense written, fund debited, row shows the expense number); the closed-period refusal shows its message.
+- Not checked: Bangla rendering, phone widths, dark theme, printing on paper.
+
+**Not done:** a link from an expense back to its bill (the expense API does not return the bill); a month filter on the platform list (no month field in the filter set); the list pages have no ⚙ settings entry (`page: null`), so the old `reseller_bills` row-action setting no longer applies to anything.
+
 ## Funds list: Today's Collection column — 2026-12-14
 
 Merged locally into backend `main` and frontend `master`, not pushed.

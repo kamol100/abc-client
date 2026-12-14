@@ -3,9 +3,8 @@ import { toNumber } from "@/lib/helper/helper";
 import type { InvoiceRow } from "@/components/invoices/invoice-type";
 
 /**
- * An invoice billed to the signed-in reseller, as GET /reseller-invoices returns it.
- * `id` is the invoice uuid. The rest of the row (lines, bill_to, issuer) is only
- * passed on to the invoice view.
+ * A bill of the signed-in reseller's company, as the pay-from-wallet dialog reads it
+ * (built from a "My bills" row). `id` is the invoice uuid.
  */
 export type ResellerBillRow = {
     id?: string | null;

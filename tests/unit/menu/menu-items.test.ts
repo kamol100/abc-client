@@ -82,6 +82,7 @@ describe("admin menu order", () => {
       "/expenses",
       "/expense-types",
       "/resellers",
+      "/reseller-subscription-billing",
       "/agents",
       "/agent-transactions",
       "/reports/reseller-clients",
@@ -141,6 +142,7 @@ describe("admin menu order", () => {
       "/archived-clients",
       "/company-subscriptions",
       "/reseller-subscriptions",
+      "/subscription-invoices",
       "/subscription-rollout",
       "/subscription-plans",
       "/subscription-features",
@@ -192,7 +194,7 @@ describe("admin menu permissions", () => {
   it("Menu items: shows a network child only for its own permission", () => {
     const items = selectMenuItems(menu, access(["networks.access", "mikrotik-packages.access"]));
 
-    expect(urls(items)).toEqual(["/networks", "/subscription"]);
+    expect(urls(items)).toEqual(["/my-bills", "/networks", "/subscription"]);
   });
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps mikrotik package behind the old packages gate»।
@@ -200,13 +202,14 @@ describe("admin menu permissions", () => {
     const hidden = selectMenuItems(menu, access(["mikrotik-packages.access"]));
     const visible = selectMenuItems(menu, access(["packages.access", "mikrotik-packages.access"]));
 
-    expect(urls(hidden)).toEqual(["/subscription"]);
-    expect(urls(visible)).toEqual(["/mikrotik-packages", "/client-packages", "/subscription"]);
+    expect(urls(hidden)).toEqual(["/my-bills", "/subscription"]);
+    expect(urls(visible)).toEqual(["/my-bills", "/mikrotik-packages", "/client-packages", "/subscription"]);
   });
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows mikrotik sync for its own permission»।
   it("Menu items: shows mikrotik sync for its own permission", () => {
     expect(urls(selectMenuItems(menu, access(["mikrotik-sync.access"])))).toEqual([
+      "/my-bills",
       "/mikrotik-sync",
       "/subscription",
     ]);
@@ -214,12 +217,12 @@ describe("admin menu permissions", () => {
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows noc only with monitoring access»।
   it("Menu items: shows noc only with monitoring access", () => {
-    expect(urls(selectMenuItems(menu, access(["monitoring.summary"])))).toEqual(["/noc", "/subscription"]);
+    expect(urls(selectMenuItems(menu, access(["monitoring.summary"])))).toEqual(["/my-bills", "/noc", "/subscription"]);
   });
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows send sms inside communication without the other communication links»।
   it("Menu items: shows send sms inside communication without the other communication links", () => {
-    expect(urls(selectMenuItems(menu, access(["sms-send.access"])))).toEqual(["/sms-send", "/subscription"]);
+    expect(urls(selectMenuItems(menu, access(["sms-send.access"])))).toEqual(["/my-bills", "/sms-send", "/subscription"]);
   });
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows reseller clients under the reseller menu»।
@@ -233,8 +236,9 @@ describe("admin menu permissions", () => {
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «does not open a report link from an unrelated permission»।
   it("Menu items: does not open a report link from an unrelated permission", () => {
-    expect(urls(selectMenuItems(menu, access(["funds.access"])))).toEqual(["/funds", "/subscription"]);
+    expect(urls(selectMenuItems(menu, access(["funds.access"])))).toEqual(["/my-bills", "/funds", "/subscription"]);
     expect(urls(selectMenuItems(menu, access(["reports.access"])))).toEqual([
+      "/my-bills",
       "/reports/income-expense",
       "/reports/new-clients",
       "/reports/btrc",
@@ -307,6 +311,7 @@ describe("admin menu feature locks", () => {
     const items = selectMenuItems(menu, access(["platform-support.access"]));
 
     expect(urls(items)).toEqual([
+      "/my-bills",
       "/subscription",
       "/platform-support?kind=issue",
       "/platform-support?kind=chat",
@@ -326,6 +331,7 @@ describe("admin menu feature locks", () => {
     expect(urls(visible)).toEqual([
       "/platform-support-admin?kind=issue",
       "/platform-support-admin?kind=chat",
+      "/my-bills",
       "/subscription",
     ]);
     expect(group(visible, 39).disabled).toBe(false);

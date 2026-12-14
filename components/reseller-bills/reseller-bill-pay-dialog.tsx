@@ -56,7 +56,7 @@ const ResellerBillPayDialog: FC<Props> = ({ bill, open, onOpenChange }) => {
                 mode="create"
                 method="POST"
                 schema={schema}
-                queryKey="reseller-invoices,my-wallet,wallets"
+                queryKey="my-bills,reseller-invoices,my-wallet,wallets"
                 submitTitle="reseller_bill.pay.submit"
                 successMessage="reseller_bill.pay.success"
                 preventDuplicateSubmit

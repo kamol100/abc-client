@@ -94,6 +94,8 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/subscription-plans": "menu.subscription.plans",
   "/subscription-features": "menu.subscription.features",
   "/subscription-rollout": "menu.subscription.rollout",
+  "/subscription-invoices": "menu.subscription.invoices",
+  "/reseller-subscription-billing": "menu.resellers.subscription_billing",
   "/mikrotik-sync": "menu.mikrotik_sync.unified.title",
   "/roles": "menu.role_permission.roles.title",
   "/permissions": "menu.role_permission.permissions.title",
