@@ -1,3 +1,15 @@
+## Funds list: Today's Collection column — 2026-12-14
+
+Merged locally into backend `main` and frontend `master`, not pushed.
+
+- New column after Balance on /funds. Value = money paid into the fund today, without transfers from other funds (the fund statement's "Collected" for today).
+- API: `GET /funds` rows carry `today_collection` (taka), from `FundLedger::statements()`.
+- en/bn key `fund.today_collection.label`.
+
+**Checks run**
+- Backend full suite: 4,521 passed. Web: typecheck passes; full vitest 2,309 passed (first run had 1 failure that did not repeat).
+- Not browser-checked. Mobile app not changed.
+
 ## Reseller dashboard cards follow the reseller's features — 2026-12-14
 
 Merged locally into backend `main` (aa9f5257) and frontend `master` (ac41133c), not pushed.
