@@ -1,3 +1,24 @@
+## Reseller bulk recharge: its own permission — 2026-12-16
+
+Branch `feat/bulk-recharge-permission` in all 3 repos, merged locally into backend `main` (6abc356a), web `master` (30982cea) and mobile `main` (294c1c7), not pushed.
+
+- Before: bulk recharge had no permission of its own. The API accepted any of `client-wallet.recharge`, `wallets.access`, `clients.advanced-payment` or `clients.wallet-recharge`. The web checked the same list plus "is a reseller". The app showed it to every reseller staff member, whatever their permissions.
+- Now `clients.bulk-recharge` is a real permission that **only a reseller's roles may hold**. This uses a new rule, `ResellerOnlyPermissions` (the reverse of the company-only `ResellerPermissionRules`):
+  - Routes are renamed to `clients.bulk-recharge` (POST) and `clients.bulk-recharge.clients` (the list). Company staff are refused with 403 `permission.errors.reseller_only_permission`, Super Admin included.
+  - A company role cannot be given it (422, same key). Company users never count as holding it (`/user-permissions`, `/user-settings`, login permissions). Company Admin roles never get it from a plan (`get_admin_permissions`, `SubscriberRoles::grantToAdmins`).
+  - The `/permissions` catalog marks it `reseller_only` and also lists it to company users, so they can give it to their resellers. Roles now carry `reseller_role`. The web (Role & Permission, user/reseller permission pages) and the app's role permissions page list it only for a reseller's role.
+  - `update:permission` creates it in the `clients` feature (Write), without giving it to company Admin roles. It gives it **once** to every role that holds one of the four old recharge permissions, so no reseller loses bulk recharge on deploy, then removes it from company roles. Later runs leave reseller grants alone. New resellers get it by default.
+- Web: the bulk recharge icon checks only `clients.bulk-recharge`. App: Home and Clients bulk recharge check only `clients.bulk-recharge`. New en/bn message in both.
+
+**Checks run**
+- Backend: `ResellerBulkRechargeTest` + `ResellerArchitectureTest` all passed (new: company staff and Super Admin refused, reseller with only the one-client permissions refused, company role grant refused, never shown to company users, catalog/role marking, grant-once to reseller roles only and stays removed). Pint passed on all 16 changed files.
+- Backend full suite (parallel, run at about 01:15 +06): 4,573 passed, 8 failed, 2 skipped. 7 of these are probably the known after-midnight date tests (see today-clock note). The 8th is `DemoTenantResetTest` "rebuilds when another tenant…" (`demo:reset --force` exit 1), which also failed in a role/permission subset run (4 failed, 534 passed). It is being rerun alone, and on `main` from before the change, to see whether this change caused it. **Not yet settled.**
+- Web: typecheck passed. Permission + bulk recharge tests 45 passed. Full unit suite 2,336 passed, 1 failed (`invoice-print-settings.test.tsx`, the known full-run timeout; it passes alone with and without this change).
+- Mobile: `flutter test` all 653 passed. `flutter analyze` has the same 120 info items as before, none in changed files.
+- Not done: `update:permission` on the local `isp` DB, browser check, phone check.
+
+**Production needs:** `php artisan update:permission`, plus an app release for the mobile change. Until the app updates, older apps keep showing the button to every reseller staff member, but the API refuses those without the permission.
+
 ## Subscription guide on Company subscriptions — 2026-12-16
 
 Branch `feat/subscription-guide` (from `master`). Committed, not merged, not pushed. Web only.
