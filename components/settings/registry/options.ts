@@ -55,6 +55,12 @@ export const REMINDER_DAY_OPTIONS: SettingOption[] = range(1, 15)
 export const OLT_POLL_INTERVAL_OPTIONS: SettingOption[] = [0, 5, 15, 30]
   .map((minutes) => ({ value: minutes, label: `settings.options.olt_poll_interval_${minutes}` }));
 
+/** How the OLT list opens: table or cards. Same values as the API's olt_default_view rule. */
+export const OLT_DEFAULT_VIEW_OPTIONS: SettingOption[] = [
+  { value: "list", label: "settings.options.olt_default_view_list" },
+  { value: "grid", label: "settings.options.olt_default_view_grid" },
+];
+
 /** Minutes between automatic device checks; 0 = off. */
 export const MONITOR_INTERVAL_OPTIONS: SettingOption[] = [0, 1, 2, 5, 10, 15, 30, 60]
   .map((minutes) => ({ value: minutes, label: `settings.options.monitor_interval_${minutes === 0 ? "off" : minutes}` }));

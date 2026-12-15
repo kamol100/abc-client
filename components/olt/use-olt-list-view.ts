@@ -1,54 +1,31 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
-import { useSafeProfile } from "@/context/app-provider";
+import { useCallback, useState } from "react";
+import { useOptionalSettings } from "@/context/app-provider";
 
 export type OltListView = "list" | "grid";
 
-const STORAGE_PREFIX = "olt-list-view:";
-const listeners = new Set<() => void>();
-/** Used when storage is blocked: the choice lasts for this tab. */
-const memory = new Map<string, OltListView>();
+/** The company setting (OLT settings): how the OLT list opens for every staff member. */
+export const OLT_DEFAULT_VIEW_KEY = "olt_default_view";
 
-function read(key: string): OltListView {
-    try {
-        return window.localStorage.getItem(key) === "grid" ? "grid" : "list";
-    } catch {
-        return memory.get(key) ?? "list";
-    }
-}
-
-function subscribe(listener: () => void) {
-    listeners.add(listener);
-    // Another tab switched the view.
-    window.addEventListener("storage", listener);
-    return () => {
-        listeners.delete(listener);
-        window.removeEventListener("storage", listener);
-    };
+/** The saved view, or "list" when nothing (or an unknown value) is saved. */
+export function toOltListView(raw: unknown): OltListView {
+    return raw === "grid" ? "grid" : "list";
 }
 
 /**
- * The OLT list's view: table ("list", the default) or cards ("grid"). Kept in this browser for the
- * signed-in account, so each staff member keeps their own choice.
+ * The OLT list's view: table ("list") or cards ("grid"). It opens in the company's default view; the
+ * page's button switches it for this visit only. Saving a new default (⚙ on the page) shows it at once.
  */
 export function useOltListView(): [OltListView, (view: OltListView) => void] {
-    const accountId = useSafeProfile()?.profile?.id ?? "guest";
-    const key = `${STORAGE_PREFIX}${accountId}`;
-    const view = useSyncExternalStore(subscribe, () => read(key), () => "list" as const);
+    const saved = toOltListView(useOptionalSettings()?.[OLT_DEFAULT_VIEW_KEY]);
+    // The visit's choice counts only while the default it was made against is still the saved one;
+    // a newly saved default drops it (adjusting state while rendering, not in an effect: no extra frame).
+    const [choice, setChoice] = useState<{ from: OltListView; view: OltListView } | null>(null);
+    if (choice && choice.from !== saved) setChoice(null);
+    const view = choice && choice.from === saved ? choice.view : saved;
 
-    const setView = useCallback(
-        (next: OltListView) => {
-            memory.set(key, next);
-            try {
-                window.localStorage.setItem(key, next);
-            } catch {
-                // Kept in memory only.
-            }
-            listeners.forEach((listener) => listener());
-        },
-        [key],
-    );
+    const setView = useCallback((next: OltListView) => setChoice({ from: saved, view: next }), [saved]);
 
     return [view, setView];
 }

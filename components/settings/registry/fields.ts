@@ -23,6 +23,7 @@ import {
   MONITOR_FAIL_THRESHOLD_OPTIONS,
   MONITOR_INTERVAL_OPTIONS,
   OLT_POLL_INTERVAL_OPTIONS,
+  OLT_DEFAULT_VIEW_OPTIONS,
   ONU_RX_LOW_DBM_RANGE,
   PAYMENT_DEADLINE_OPTIONS,
   PAYMENT_DEADLINE_RANGE,
@@ -231,6 +232,8 @@ export const SETTINGS = {
   // ── OLT polling ────────────────────────────────────────────────────
   olt_poll_interval: select({ companyOnly: true, options: OLT_POLL_INTERVAL_OPTIONS, default: 0 }),
   onu_rx_power_low_dbm: number({ ...ONU_RX_LOW_DBM_RANGE, companyOnly: true }),
+  // How /olts opens for every staff member; the page's own button switches for that visit only.
+  olt_default_view: select({ companyOnly: true, options: OLT_DEFAULT_VIEW_OPTIONS, default: "list", strict: true }),
 
   // ── Telegram ───────────────────────────────────────────────────────
   // Each owner's own bot: the company's sends the company's channels, a reseller's its own channels.

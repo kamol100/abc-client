@@ -1,5 +1,5 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import OltCard from "@/components/olt/olt-card";
 import { signalCounts } from "@/components/olt/olt-signal";
 import type { OltRow } from "@/components/olt/olt-type";
@@ -15,11 +15,10 @@ const i18n = vi.hoisted(() => ({
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => i18n }));
 
-const profile = vi.hoisted(() => ({ id: 7 as number | undefined }));
+const company = vi.hoisted(() => ({ settings: {} as Record<string, unknown> }));
 vi.mock("@/context/app-provider", () => ({
-    useSafeProfile: () => ({ profile: profile.id === undefined ? null : { id: profile.id } }),
     usePermissions: () => ({ hasPermission: () => true }),
-    useOptionalSettings: () => null,
+    useOptionalSettings: () => company.settings,
 }));
 
 vi.mock("@/components/monitoring/ping-dialog", () => ({ default: () => null }));
@@ -101,21 +100,41 @@ describe("OLT grid view", () => {
 });
 
 describe("OLT list view choice", () => {
-    beforeEach(() => window.localStorage.clear());
-    afterEach(() => {
-        profile.id = 7;
+    beforeEach(() => {
+        company.settings = {};
     });
 
-    // শুরুতে লিস্ট ভিউ থাকে, গ্রিড বেছে নিলে মনে থাকে এবং অন্য অ্যাকাউন্টের পছন্দ আলাদা থাকে কি না যাচাই করি।
-    it("View choice: starts as list, remembers grid for the account, and another account keeps its own", () => {
-        const first = renderHook(() => useOltListView());
-        expect(first.result.current[0]).toBe("list");
-
-        act(() => first.result.current[1]("grid"));
-        expect(first.result.current[0]).toBe("grid");
-        expect(renderHook(() => useOltListView()).result.current[0]).toBe("grid");
-
-        profile.id = 8;
+    // কিছু সেভ না থাকলে বা অজানা মান থাকলে লিস্ট ভিউ, আর কোম্পানি গ্রিড সেভ করলে গ্রিড ভিউতে খোলে কি না যাচাই করি।
+    it("Default view: opens as list without a saved value or with an unknown one, and as grid when the company saved grid", () => {
         expect(renderHook(() => useOltListView()).result.current[0]).toBe("list");
+
+        company.settings = { olt_default_view: "table" };
+        expect(renderHook(() => useOltListView()).result.current[0]).toBe("list");
+
+        company.settings = { olt_default_view: "grid" };
+        expect(renderHook(() => useOltListView()).result.current[0]).toBe("grid");
+    });
+
+    // বাটনে বদলানো ভিউ শুধু এই ভিজিটে থাকে, নতুন করে খুললে আবার সেভ করা ডিফল্টে ফেরে, আর নতুন ডিফল্ট সেভ হলে সেটাই দেখায় কি না যাচাই করি।
+    it("View button: switches for this visit only, a new visit opens in the saved default, and a newly saved default shows at once", () => {
+        const visit = renderHook(() => useOltListView());
+        act(() => visit.result.current[1]("grid"));
+        expect(visit.result.current[0]).toBe("grid");
+
+        expect(renderHook(() => useOltListView()).result.current[0]).toBe("list");
+
+        company.settings = { olt_default_view: "list" };
+        visit.rerender();
+        expect(visit.result.current[0]).toBe("grid");
+
+        company.settings = { olt_default_view: "grid" };
+        visit.rerender();
+        act(() => visit.result.current[1]("list"));
+        company.settings = { olt_default_view: "list" };
+        visit.rerender();
+        expect(visit.result.current[0]).toBe("list");
+        company.settings = { olt_default_view: "grid" };
+        visit.rerender();
+        expect(visit.result.current[0]).toBe("grid");
     });
 });
