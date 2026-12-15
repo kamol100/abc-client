@@ -203,11 +203,11 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.resellers.title"),
       url: "/resellers",
       icon: UserCheck,
-      permissions: ["resellers.access", "agents.access", "agent-transactions.access", "resellers.clients.report"],
+      permissions: ["resellers.access", "resellers.subscription-billing", "agents.access", "agent-transactions.access", "resellers.clients.report"],
       feature: "resellers",
       items: [
         { title: t("menu.resellers.title"), url: "/resellers", permission: "resellers.access" },
-        { title: t("menu.resellers.subscription_billing"), url: "/reseller-subscription-billing", permission: "resellers.access", companyOnly: true },
+        { title: t("menu.resellers.subscription_billing"), url: "/reseller-subscription-billing", permission: "resellers.subscription-billing", companyOnly: true },
         { title: t("menu.agents.title"), url: "/agents", permission: "agents.access" },
         { title: t("menu.agent_transactions.title"), url: "/agent-transactions", permission: "agent-transactions.access" },
         { title: t("menu.reports.reseller_clients.title"), url: "/reports/reseller-clients", permission: "resellers.clients.report" },

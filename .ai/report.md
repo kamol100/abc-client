@@ -1,3 +1,20 @@
+## Resellers' subscriptions: its own permission — 2026-12-15
+
+Branch `feat/reseller-subscription-billing-permission` in backend and frontend worktrees. Not committed, not merged, not pushed. Mobile has no such page.
+
+- Before: the menu item Resellers → "Resellers' subscriptions" (`/reseller-subscription-billing`) and its API had no permission of their own; both followed `resellers.access` (an alias in `CheckRolePermissions`). It could not be granted or removed without the reseller list.
+- Now `resellers.subscription-billing` is a real permission. It shows under the "resellers" group on Role & Permission, and the menu item and the API check it. The alias is gone, so `resellers.access` alone no longer opens the page.
+- `update:permission` creates it and gives it once to every company role that holds `resellers.access` (nobody loses the page on deploy). Later runs leave it alone, so an admin's untick stays. It is put on the `resellers` subscription feature, and company Admin roles get it.
+- Company-only (`ResellerPermissionRules`): a reseller's role cannot be given it, `update:permission` sweeps it off reseller roles, and a reseller login is refused (its own plan answers 402 first, the role check 403).
+- The Resellers menu group also opens for a role that has only this permission. Demo seeder: the company 2 Admin gets it with the other reseller permissions. Plan doc line updated.
+
+**Checks run**
+- Backend: full `tests/Feature` 4,269 passed; Pint passed. `MyBillsTest` 10 passed (new: list permission alone is refused, own permission alone opens it, company-only, grant-once to company roles only and stays removed).
+- Web: typecheck passes; full unit suite 2,330 passed, 2 failed (`invoice-print-settings.test.tsx`, the known full-run flake). Menu tests updated (own permission shows the link; list permission alone hides it).
+- Local `isp`: `update:permission` run from the backend worktree. It gave the permission to the 4 roles with `resellers.access` (Admin of companies 1, 5, 7 and Manager of 7) and, through the feature, to the company 3 Admin. No reseller role got it.
+- Browser (worktree servers): cp (both permissions) sees Resellers → Resellers, Resellers' subscriptions, Agents, Agent Transactions, Reseller Clients. vp (only the new permission) sees the Resellers group with only Resellers' subscriptions, and the page loads its 2 resellers. On vp's Role & Permission screen the permission sits in the "resellers" group; unticking it saved, the Resellers menu group disappeared, and the page no longer loads data. The grant was put back afterwards (by SQL, see below) and vp sees the page again.
+- Found, not changed: the Role & Permission screen only offers permissions the signed-in admin holds, so an admin who unticks a permission on their own role cannot tick it back. And no page has a page-level permission guard: typing the URL of a refused page shows that list's empty state ("You have no resellers") instead of a "no access" message. Both are app-wide and older than this change.
+
 ## Telegram list: status as a badge — 2026-12-15
 
 Branch `feat/telegram-status-badge`, merged locally into frontend `master` (8820180c), not pushed. After the merge: telegram unit tests 7 passed, typecheck passes.
