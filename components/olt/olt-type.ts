@@ -8,6 +8,16 @@ import type { OnuDataFreshness } from "@/components/onu/onu-freshness";
 
 type NameRef = { name: string } | null;
 
+/** GET /olts `onus_signal`: online ONUs by signal (company RX threshold), then offline and unknown. */
+export interface OnuSignalCounts {
+    good: number;
+    near_limit: number;
+    low: number;
+    too_strong: number;
+    offline: number;
+    unknown: number;
+}
+
 export interface OltRow {
     id: string;
     name: string;
@@ -26,6 +36,8 @@ export interface OltRow {
     clients_total: number;
     onus_total: number;
     onus_online: number;
+    /** Every ONU in exactly one slice (grid view donut); absent on older APIs. */
+    onus_signal?: OnuSignalCounts | null;
     /** How current `onus_online` is (last polled count when not fresh). */
     onu_data?: OnuDataFreshness | null;
     /** Phase 3: access state for the list's warning icon. */

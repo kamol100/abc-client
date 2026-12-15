@@ -1,3 +1,22 @@
+## OLT list: grid view (cards with an ONU signal ring) — 2026-12-15
+
+Branch `feat/olt-grid-view`, merged locally into backend `main` and frontend `master`, not pushed.
+
+- **/olts** has a toolbar button (before the filter) that switches between the table (default) and a card grid. It shows the other view's icon. The choice is kept in this browser per signed-in account.
+- **Card:** OLT name (link) with the poll/test warning, model · network, vendor, Up/Down badge; a ring of all ONUs (total in the middle) with a legend: Good RX, Near limit, Low RX, High RX, Offline, Unknown; the "as of" note when the ONU data is old (ring and legend dimmed); clients count, last poll time; and **View OLT, Health check and Ping** at the bottom right (the same action list as the table row, always as icons; on phones they fold into ⋯).
+- Grid: 1 / 2 / 3 / 4 columns (mobile / md / xl / 2xl). Every card part has a fixed height, and the skeleton has the same shape.
+- **API:** `GET /olts` rows carry `onus_signal` {good, near_limit, low, too_strong, offline, unknown}. It uses one grouped query per OLT and replaces the two count queries; `onus_total` and `onus_online` are now derived from it. The slices follow the OLT page's rule (company RX threshold; near limit = threshold to threshold + 2; too strong above −8 dBm). Offline = offline, LOS and dying gasp. Unknown = status unknown, or online without a reading.
+- `DataTable` has a new optional `cards` prop: it draws the page of rows as cards and keeps the toolbar, filter and pagination. The columns menu and the table-width toggle are hidden in grid view.
+- The ring is a shared `OnuDonut`; the health page's ONU card now uses it (same drawing).
+
+**Checks run**
+- Backend: `tests/Feature/OltControllerTest.php` + `tests/Feature/Olt`: 247 passed (new: every ONU in exactly one slice). Pint passed on the 2 files. The query also ran on local MariaDB through the API (company 5: 5 OLTs, slices add up to the ONU total).
+- Web: typecheck passes. Full unit suite: 2,320 passed, 2 failed (`invoice-print-settings.test.tsx`, the known full-run flake; passes alone). New `tests/unit/olt/olt-grid-view.test.tsx` (5 tests).
+- Browser (Chromium, worktree backend on :8101 against local `isp`, worktree web on :3100 with `--webpack`, company 5 login): table → grid switch; reload keeps grid; desktop 1600 and 1100, phone 390, dark theme; all cards 326 px; layout shift 0.0004 during a 2.5 s slowed load; Ping dialog opened from a card.
+- Not checked: Bangla rendering, a real OLT with fresh data (local data is 3 days old, so cards show dimmed), and the skeleton frame itself (the screenshot came after the cards had loaded).
+
+**Note:** `next dev` with Turbopack does not start in a worktree whose `node_modules` is a symlink ("Could not find the Next.js package"). `--webpack` works.
+
 ## Reseller wallet payments are never refunded — 2026-12-15
 
 Branch `fix/reseller-wallet-payment-no-refund` in backend and frontend (main checkouts). Not committed, not merged, not pushed. Mobile not changed: it has no delete for payments, invoices, wallet or fund transactions.

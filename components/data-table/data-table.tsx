@@ -75,6 +75,14 @@ interface DataTableProps<TData, TValue> {
    * toolbar page of its own, e.g. the invoices tab in the client view follows "invoices".
    */
   rowActionsPage?: ListPageId;
+  /**
+   * Draws this page of rows as cards in place of the table. The toolbar, filter and pagination stay;
+   * `skeleton` is shown while loading and should have the cards' shape.
+   */
+  cards?: {
+    render: (rows: TData[]) => React.ReactNode;
+    skeleton: React.ReactNode;
+  };
 }
 
 type CellRenderer<TData> = ColumnDef<TData, unknown>["cell"];
@@ -126,6 +134,7 @@ export function DataTable<TData, TValue>({
   maxVisibleRows,
   emptyMessage,
   rowActionsPage,
+  cards,
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({});
   const { t } = useTranslation();
@@ -228,7 +237,19 @@ export function DataTable<TData, TValue>({
           // The height follows the `maxVisibleRows` prop; a Tailwind class cannot hold it.
           style={limitHeight !== null ? { height: limitHeight } : undefined}
         >
-          {showSkeleton ? (
+          {cards ? (
+            <div className="bg-muted/30 p-3" aria-busy={showSkeleton}>
+              {showSkeleton ? (
+                cards.skeleton
+              ) : data.length > 0 ? (
+                cards.render(data)
+              ) : (
+                <div className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+                  {t(emptyMessage ?? "data_table.no_results")}
+                </div>
+              )}
+            </div>
+          ) : showSkeleton ? (
             <DataTableSkeleton
               rows={rowLimit !== null ? Math.min(rowLimit, pagination.pageSize) : pagination.pageSize}
               columns={visibleColumnCount}

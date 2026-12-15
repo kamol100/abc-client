@@ -8,12 +8,37 @@ import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { staleNoteText } from "@/components/onu/onu-freshness";
 import { cn } from "@/lib/utils";
-import { RowActions } from "@/components/data-table/row-actions/row-actions";
+import { RowActions, type RowAction } from "@/components/data-table/row-actions/row-actions";
 import { usePermissions } from "@/context/app-provider";
 import MonitorStateBadge from "@/components/monitoring/monitor-state-badge";
 import PingDialog from "@/components/monitoring/ping-dialog";
 import { formatDateTime, formatMs, formatPct, useMonitoringFormat } from "@/components/monitoring/monitoring-format";
 import { OltRow } from "@/components/olt/olt-type";
+
+/** View OLT, Health check and Ping: the same actions in the table row and on the grid card. */
+export function oltRowActions(olt: OltRow, { canShow, canPing }: { canShow: boolean; canPing: boolean }): RowAction[] {
+    return [
+        { key: "view", label: "olt.actions.view", icon: Eye, permitted: canShow, href: `/olts/view/${olt.id}` },
+        { key: "health", label: "olt.actions.health", icon: Activity, permitted: canShow, href: `/olts/view/${olt.id}/health` },
+        {
+            key: "ping",
+            label: "monitoring.ping.button",
+            icon: Radio,
+            permitted: canPing,
+            dialog: (state) => <PingDialog deviceId={olt.id} deviceName={olt.name} {...state} />,
+        },
+    ];
+}
+
+/** The warning next to an OLT's name: the last poll or connection test failed, so PON/ONU data may be stale. */
+export function oltProblemText(olt: OltRow, t: (key: string, options?: Record<string, unknown>) => string): string | null {
+    const access = olt.access;
+    // Users without olts.access-settings get `last_poll_failed` but no error text.
+    if (access?.last_poll_error) return t("olt.table.poll_failed", { error: access.last_poll_error });
+    if (access?.last_poll_failed) return t("olt.poll.failed");
+    if (access?.last_test_ok === false) return t("olt.table.test_failed");
+    return null;
+}
 
 // Column ids double as `common.<id>` keys for the column toggle.
 export function useOltColumns(): ColumnDef<OltRow>[] {
@@ -30,16 +55,7 @@ export function useOltColumns(): ColumnDef<OltRow>[] {
             id: "name",
             header: ({ column }) => <DataTableColumnHeader column={column} title="olt.table.name" />,
             cell: ({ row }) => {
-                const access = row.original.access;
-                // The last poll or connection test failed: PON/ONU data may be stale.
-                // Users without olts.access-settings get `last_poll_failed` but no error text.
-                const problem = access?.last_poll_error
-                    ? t("olt.table.poll_failed", { error: access.last_poll_error })
-                    : access?.last_poll_failed
-                        ? t("olt.poll.failed")
-                        : access?.last_test_ok === false
-                        ? t("olt.table.test_failed")
-                        : null;
+                const problem = oltProblemText(row.original, t);
                 return (
                     <div className="flex items-center gap-1.5">
                         {canShow ? (
@@ -151,31 +167,7 @@ export function useOltColumns(): ColumnDef<OltRow>[] {
                 <RowActions
                     className="mr-3"
                     defaultStyle="icons"
-                    actions={[
-                        {
-                            key: "view",
-                            label: "olt.actions.view",
-                            icon: Eye,
-                            permitted: canShow,
-                            href: `/olts/view/${row.original.id}`,
-                        },
-                        {
-                            key: "health",
-                            label: "olt.actions.health",
-                            icon: Activity,
-                            permitted: canShow,
-                            href: `/olts/view/${row.original.id}/health`,
-                        },
-                        {
-                            key: "ping",
-                            label: "monitoring.ping.button",
-                            icon: Radio,
-                            permitted: canPing,
-                            dialog: (state) => (
-                                <PingDialog deviceId={row.original.id} deviceName={row.original.name} {...state} />
-                            ),
-                        },
-                    ]}
+                    actions={oltRowActions(row.original, { canShow, canPing })}
                 />
             ),
             enableSorting: false,

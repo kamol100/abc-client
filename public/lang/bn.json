@@ -8713,6 +8713,22 @@
         "grid_label": "বারোটি মডিউল"
     },
     "olt": {
+        "grid": {
+            "to_grid": "গ্রিড ভিউ",
+            "to_list": "লিস্ট ভিউ",
+            "onus": "ONU",
+            "clients": "ক্লায়েন্ট",
+            "polled": "শেষ পোল: {{time}}",
+            "donut_aria": "সিগন্যাল অনুযায়ী {{total}}টি ONU",
+            "signal": {
+                "good": "ভালো RX",
+                "near_limit": "সীমার কাছে",
+                "low": "কম RX",
+                "too_strong": "বেশি RX",
+                "offline": "অফলাইন",
+                "unknown": "অজানা"
+            }
+        },
         "title_plural": "ওএলটি",
         "view_title": "ওএলটি বিবরণ",
         "monitoring_title": "ওএলটি মনিটরিং",
