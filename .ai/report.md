@@ -1,3 +1,25 @@
+## Telegram: missing bot token report, Test button, activation check — 2026-12-15
+
+Branch `feat/telegram-config-check` in backend, frontend and mobile worktrees. Not committed, not merged, not pushed.
+
+- **Missing bot token:** when a Telegram message (either send job, including ticket notices) finds no bot token for the channel owner, every active channel of that owner is switched off (logged in activity), and the owner's System health report runs at once. Owners whose channels are already off are left alone, so a burst of messages reports once. Company and reseller are separate owners: a company's missing token never touches reseller channels, and the reverse.
+- **New System health check `telegram_bot_missing`** (warning, company + reseller): the owner has channels but no bot token. The card lists the channels and has 5 steps (create a bot with @BotFather, add it as admin with "Post messages", find the channel ID, paste the token in Telegram ⚙ Settings, Test and activate). Card text keeps line breaks (`whitespace-pre-line`).
+- **Test button** on each Telegram row, before Edit (`POST /telegram/{uuid}/test`, permission `telegram.test`, 10 per minute). It checks token → getMe → getChat → getChatMember (channel: admin with Post messages; group: may send), then posts a test message. The toast says the configuration is correct, or names the reason (no token, wrong token, chat not found, bot not admin, cannot post, Telegram unreachable).
+- **Activation check:** creating an active channel, switching one to Active, or changing the chat of an active one runs the same check (without posting). If it fails, nothing is saved and the toast says "The channel configuration is not correct: …". Renaming or changing zones/events of an active channel does not re-check.
+- Mobile: System health strings regenerated from the web text; the app shows the channel status cell.
+
+**Checks run**
+- Backend: full `tests/Feature` 4,264 passed. New tests in `TelegramControllerTest` (test button ok / reasons / permission, activation refused/allowed, create refused without token, reseller uses its own bot), `TelegramNotificationJobTest` (switch off + report, reseller only, once), `SystemHealthTest` (warns per owner, passes with token or no channels). `ResellerArchitectureTest` updated: the reseller's channel is now switched off when it has no bot. Pint on changed files.
+- Web: typecheck passes; full unit suite 2,328 passed, 2 failed (`invoice-print-settings.test.tsx`, the known full-run flake; 7/7 alone). New `tests/unit/telegram/telegram-test-action.test.tsx` and health card/text tests.
+- Mobile: `flutter test test/system_health_test.dart` 15 passed.
+- Browser (worktree servers, company 5 cp): the health card with steps and the channel table at 1400 and 390 px. A test channel row was inserted by SQL for this and removed after; cp's report was re-run and is clean.
+- `update:permission` fix: it created `telegram.test` but gave it to no role. It now gives it once to roles that hold `telegram.edit` (an admin can take it away later), and puts it in the `sms` feature with the other `telegram.*` permissions. New test in `TelegramControllerTest`; permission command tests pass (66).
+- Local `isp`: `update:permission` run from the worktree (the container runs the main checkout). The first run created the permission with no roles before the fix, so that empty row (no role, user or feature held it) was deleted and the command run again: 13 roles with `telegram.edit` got it, plus one company Admin role through the `sms` feature.
+- Browser, platform tenant (app, company 1, real bot) with a made-up channel ID so nothing was posted: Test sits before Edit; Test → "not correct: the bot cannot find this channel"; Save as Active (create and edit) → same refusal, nothing saved; Save as Inactive works; phone width 390 checked. The first create answered "Telegram could not be reached" once (a slow first connection); repeat checks gave "chat not found" in about 2.5 s. The test row was deleted afterwards.
+- Not checked in a browser: the success toast with a real test message (needs a channel where a test post is fine), and the vp tenant (its Admin role has no `telegram.*` locally).
+
+**Production:** deploy + `php artisan update:permission` (creates `telegram.test` and gives it once to roles with `telegram.edit`). Mobile needs an app release for the new strings. No migration.
+
 ## OLT default view setting — 2026-12-15
 
 Branch `feat/olt-default-view`, merged locally into backend `main` and frontend `master`, not pushed.
