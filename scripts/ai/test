@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
+# Unit tests (Vitest).
+#   scripts/ai/test                          whole suite
+#   scripts/ai/test tests/unit/x/y.test.tsx  only those files (any vitest arguments)
+#   scripts/ai/test-related                  only tests that touch what this branch changed
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 cd "$AI_ROOT"
-exec npm test
+exec npx vitest run "$@"

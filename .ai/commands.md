@@ -7,7 +7,8 @@ Scripts in `scripts/ai/` `cd` to this repo. They use the scripts already in `pac
 | `status` | `git status` | No |
 | `diff` | unstaged and staged diffs | No |
 | `typecheck` | `node_modules/.bin/tsc --noEmit` | No |
-| `test` | `npm test` (`vitest run`) | No |
+| `test` | `vitest run`, with any file paths or Vitest arguments you pass | No |
+| `test-related` | `vitest related` on the files this branch changed (base `master`, or the branch you pass) | No |
 | `check`, `frontend-check` | typecheck, then unit tests | No |
 | `lint` | `node_modules/.bin/eslint` | No |
 
@@ -17,7 +18,9 @@ Playwright is `npm run test:e2e`. It is not part of `check`. Run it only when th
 
 ```bash
 scripts/ai/status
-scripts/ai/test
+scripts/ai/test tests/unit/clients/foo.test.tsx   # only these files
+scripts/ai/test-related                          # tests that import a file this branch changed
+scripts/ai/test                                  # whole suite, about 2 minutes: once before merging
 scripts/ai/frontend-check
 ```
 
