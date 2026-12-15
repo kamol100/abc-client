@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ChainDeleteModal } from "@/components/wallets/chain-delete-modal";
+import { chainDeleteRowAction } from "@/components/wallets/chain-delete-row-action";
 import { LinkedPaymentChainSchema } from "@/components/wallets/wallet-type";
 import en from "@/public/lang/en.json";
 
@@ -89,50 +90,50 @@ describe("ChainDeleteModal for a payment", () => {
     });
 });
 
-const clientRecharge = LinkedPaymentChainSchema.parse({
+const resellerWalletPayment = LinkedPaymentChainSchema.parse({
     source: "reseller_wallet",
     amount: 500,
     payment: "PAY-12",
     invoice: "INV-12",
     invoice_deleted: false,
-    wallet: true,
-    client_extension_days: 15,
+    wallet: false,
+    wallet_kept: true,
+    delete_locked: false,
 });
 
-describe("ChainDeleteModal for a reseller's client recharge", () => {
-    // রিসেলারের ক্লায়েন্ট রিচার্জের পেমেন্ট মোছার সময় "Client will be inactive" চেকবক্স টিক দেওয়া অবস্থায় দেখায় এবং মোছার অনুরোধে ক্লায়েন্ট বন্ধ করার নির্দেশ যায় কি না যাচাই করি।
-    it("Client recharge delete confirmation: shows \"Client will be inactive\" ticked and asks the API to deactivate the client", async () => {
+describe("ChainDeleteModal for a payment from a reseller wallet", () => {
+    // কোম্পানি রিসেলার-ওয়ালেট পেমেন্ট মোছার সময় নিশ্চিতকরণে জানায় যে ওয়ালেটের চার্জ থাকবে ও টাকা ফেরত যাবে না, ওয়ালেট লেনদেন মোছার তালিকায় থাকে না এবং সাধারণ মোছার অনুরোধ যায় কি না যাচাই করি।
+    it("Reseller wallet payment delete confirmation: says nothing goes back to the wallet and sends the plain delete", async () => {
         const user = userEvent.setup();
-        render(<ChainDeleteModal api_url="/payments/pay-uuid" linked={clientRecharge} />);
+        render(<ChainDeleteModal api_url="/payments/pay-uuid" linked={resellerWalletPayment} />);
 
         await user.click(screen.getByRole("button"));
 
-        expect(screen.getByRole("checkbox", { name: "Client will be inactive" })).toHaveAttribute("data-state", "checked");
-        expect(screen.getByText(/^This recharge gave the client 15 days\./)).toBeInTheDocument();
-        expect(mutationUrl.current).toBe("/payments/pay-uuid?deactivate_client=1");
+        expect(screen.getByText("The reseller wallet charge stays. Nothing goes back to the wallet.")).toBeInTheDocument();
+        expect(screen.queryByText("Wallet transaction")).not.toBeInTheDocument();
+        expect(screen.queryByRole("checkbox", { name: "Client will be inactive" })).not.toBeInTheDocument();
+        expect(mutationUrl.current).toBe("/payments/pay-uuid");
     });
 
-    // চেকবক্সের টিক তুলে দিলে ক্লায়েন্ট চালু থাকার বার্তা দেখায় এবং মোছার অনুরোধে ক্লায়েন্ট চালু রাখার নির্দেশ যায় কি না যাচাই করি।
-    it("Client recharge delete confirmation - unticked: says the client keeps running and asks the API to keep it active", async () => {
-        const user = userEvent.setup();
-        render(<ChainDeleteModal api_url="/payments/pay-uuid" linked={clientRecharge} />);
-
-        await user.click(screen.getByRole("button"));
-        await user.click(screen.getByRole("checkbox", { name: "Client will be inactive" }));
-
-        expect(screen.getByRole("checkbox", { name: "Client will be inactive" })).toHaveAttribute("data-state", "unchecked");
-        expect(screen.getByText(/the client keeps running with the 15 days of this recharge/)).toBeInTheDocument();
-        expect(mutationUrl.current).toBe("/payments/pay-uuid?deactivate_client=0");
-    });
-
-    // সাধারণ বিল পেমেন্ট মোছার নিশ্চিতকরণে এই চেকবক্স দেখায় না এবং মোছার ঠিকানায় বাড়তি কিছু যোগ হয় না কি না যাচাই করি।
-    it("Ordinary payment delete confirmation: has no \"Client will be inactive\" choice and sends the plain delete", async () => {
+    // সাধারণ বিল পেমেন্ট মোছার নিশ্চিতকরণে "টাকা ফেরত যাবে না" বার্তা দেখায় না কি না যাচাই করি।
+    it("Ordinary payment delete confirmation: has no reseller wallet note and sends the plain delete", async () => {
         const user = userEvent.setup();
         render(<ChainDeleteModal api_url="/payments/pay-uuid" linked={billPayment} />);
 
         await user.click(screen.getByRole("button"));
 
-        expect(screen.queryByRole("checkbox", { name: "Client will be inactive" })).not.toBeInTheDocument();
+        expect(screen.queryByText("The reseller wallet charge stays. Nothing goes back to the wallet.")).not.toBeInTheDocument();
         expect(mutationUrl.current).toBe("/payments/pay-uuid");
+    });
+});
+
+describe("chainDeleteRowAction", () => {
+    // রিসেলার নিজের ওয়ালেট থেকে করা পেমেন্টে (API delete_locked পাঠালে) ডিলিট অ্যাকশন লুকানো থাকে, অন্যথায় দেখায় কি না যাচাই করি।
+    it("Delete row action: hidden when the API locks the delete, shown otherwise", () => {
+        const locked = chainDeleteRowAction({ api_url: "/payments/pay-uuid", linked: { ...resellerWalletPayment, delete_locked: true } });
+        const open = chainDeleteRowAction({ api_url: "/payments/pay-uuid", linked: resellerWalletPayment });
+
+        expect(locked.visible).toBe(false);
+        expect(open.visible).toBe(true);
     });
 });

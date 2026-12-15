@@ -4218,11 +4218,7 @@
             },
             "invoice_due_again": "Invoice {{id}} is not deleted. This amount becomes due on it again.",
             "confirm_label": "Type {{word}} to confirm",
-            "client_inactive": {
-                "label": "Client will be inactive",
-                "checked": "This recharge gave the client {{days}} days. The money goes back to your wallet, so the days are taken back and the client is switched off. Untick to keep the client running.",
-                "unchecked": "The money goes back to your wallet, and the client keeps running with the {{days}} days of this recharge."
-            }
+            "wallet_kept": "The reseller wallet charge stays. Nothing goes back to the wallet."
         },
         "title_plural": "Wallet Transactions",
         "view_transactions": "View Transactions",

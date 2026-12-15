@@ -50,17 +50,13 @@ export function ChainDeleteModal({
   const { t } = useTranslation();
   const inputId = useId();
   const [typed, setTyped] = useState("");
-  const deactivateId = useId();
-  // A reseller's client recharge: the client is switched off with the delete unless this is unticked.
-  const extensionDays = linked.client_extension_days ?? null;
-  const [deactivateClient, setDeactivateClient] = useState(true);
   const confirmed = isChainDeleteConfirmed(typed);
   const entries = chainDeleteEntries(linked);
   const dueAgainInvoice = chainDeleteDueAgainInvoice(linked);
   const amount = formatMoney(linked.amount);
 
   const { mutateAsync: deleteItem, isPending } = useApiMutation<unknown, undefined>({
-    url: extensionDays === null ? api_url : `${api_url}?deactivate_client=${deactivateClient ? 1 : 0}`,
+    url: api_url,
     method: "DELETE",
     invalidateKeys: CHAIN_QUERY_KEYS,
     successMessage: "common.item_deleted_successfully",
@@ -80,10 +76,7 @@ export function ChainDeleteModal({
       size="md"
       loading={isPending}
       onOpenChange={(next) => {
-        if (!next) {
-          setTyped("");
-          setDeactivateClient(true);
-        }
+        if (!next) setTyped("");
         onOpenChange?.(next);
       }}
       footer={({ close, loading }) => (
@@ -150,29 +143,10 @@ export function ChainDeleteModal({
           </p>
         )}
 
-        {extensionDays !== null && (
-          <div className="flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-left">
-            <Checkbox
-              id={deactivateId}
-              checked={deactivateClient}
-              onCheckedChange={(checked) => setDeactivateClient(checked === true)}
-              disabled={isPending}
-              className="mt-0.5"
-            />
-            <div className="min-w-0 text-sm">
-              <Label htmlFor={deactivateId} className="font-medium">
-                {t("wallet.chain_delete.client_inactive.label")}
-              </Label>
-              <p className="text-muted-foreground break-words">
-                {t(
-                  deactivateClient
-                    ? "wallet.chain_delete.client_inactive.checked"
-                    : "wallet.chain_delete.client_inactive.unchecked",
-                  { days: extensionDays },
-                )}
-              </p>
-            </div>
-          </div>
+        {linked.wallet_kept && (
+          <p className="text-sm text-muted-foreground">
+            {t("wallet.chain_delete.wallet_kept")}
+          </p>
         )}
 
         <div className="flex flex-col gap-1.5 text-left">
