@@ -1,6 +1,6 @@
 ## Telegram list: status as a badge — 2026-12-15
 
-Branch `feat/telegram-status-badge` (frontend worktree only). Not committed, not merged, not pushed.
+Branch `feat/telegram-status-badge`, merged locally into frontend `master` (8820180c), not pushed. After the merge: telegram unit tests 7 passed, typecheck passes.
 
 - The Status column on /telegram shows a small soft `MyBadge`: Active = green with a check-circle, Inactive = muted grey with a "circle off" icon. Text still from `telegram.status.options.*` (en/bn), so no new keys.
 
