@@ -93,4 +93,19 @@ describe("Telegram row Test action", () => {
       expect((en.telegram.check.errors as Record<string, string>)[reason]).toMatch(/configuration is not correct/);
     }
   });
+
+  // স্ট্যাটাস কলামে সক্রিয় ও নিষ্ক্রিয় অবস্থা আইকনসহ ব্যাজ হিসেবে দেখায় কি না যাচাই করি।
+  it("Status column: shows Active and Inactive as badges with an icon", () => {
+    const column = getTelegramColumns().find((item) => "accessorKey" in item && item.accessorKey === "status");
+    const Cell = column?.cell as (props: { row: { original: TelegramRow } }) => ReactNode;
+
+    for (const status of ["active", "inactive"] as const) {
+      const { unmount } = render(<>{Cell({ row: { original: { ...row, status } } })}</>);
+      const badge = screen.getByTestId(`telegram-status-${status}`);
+      expect(badge).toHaveTextContent(`telegram.status.options.${status}`);
+      expect(badge.querySelector("svg")).not.toBeNull();
+      expect(badge.className).toContain(status === "active" ? "theme-badge-success" : "theme-badge-muted");
+      unmount();
+    }
+  });
 });

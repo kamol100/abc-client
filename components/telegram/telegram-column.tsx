@@ -3,7 +3,8 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { Edit, Send } from "lucide-react";
+import { CircleCheck, CircleOff, Edit, Send } from "lucide-react";
+import MyBadge from "@/components/my-badge";
 import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import { usePermissions } from "@/context/app-provider";
@@ -11,10 +12,22 @@ import useApiMutation from "@/hooks/use-api-mutation";
 import TelegramForm from "@/components/telegram/telegram-form";
 import { TelegramRow } from "@/components/telegram/telegram-type";
 
+/** Active: green with a check. Inactive (switched off, or not set up yet): muted with "off". */
 function TelegramStatusCell({ status }: { status: TelegramRow["status"] }) {
   const { t } = useTranslation();
+  const active = status === "active";
 
-  return <span>{t(`telegram.status.options.${status}`)}</span>;
+  return (
+    <MyBadge
+      type={active ? "success" : "closed"}
+      icon={active ? CircleCheck : CircleOff}
+      variant="soft"
+      size="sm"
+      data-testid={`telegram-status-${status}`}
+    >
+      {t(`telegram.status.options.${status}`)}
+    </MyBadge>
+  );
 }
 
 function TelegramActionsCell({ row }: { row: TelegramRow }) {
