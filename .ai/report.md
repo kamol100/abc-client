@@ -1,6 +1,6 @@
 ## Resellers' subscriptions: its own permission — 2026-12-15
 
-Branch `feat/reseller-subscription-billing-permission` in backend and frontend worktrees. Not committed, not merged, not pushed. Mobile has no such page.
+Branch `feat/reseller-subscription-billing-permission`, merged locally into backend `main` (4f9ebf9a) and frontend `master` (fa78df0e), not pushed. After the merge: backend permission/billing tests 75 passed, web typecheck + menu/help tests 71 passed. Mobile has no such page.
 
 - Before: the menu item Resellers → "Resellers' subscriptions" (`/reseller-subscription-billing`) and its API had no permission of their own; both followed `resellers.access` (an alias in `CheckRolePermissions`). It could not be granted or removed without the reseller list.
 - Now `resellers.subscription-billing` is a real permission. It shows under the "resellers" group on Role & Permission, and the menu item and the API check it. The alias is gone, so `resellers.access` alone no longer opens the page.
