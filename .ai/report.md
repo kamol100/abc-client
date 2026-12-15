@@ -1,6 +1,6 @@
 ## Telegram: missing bot token report, Test button, activation check — 2026-12-15
 
-Branch `feat/telegram-config-check` in backend, frontend and mobile worktrees. Not committed, not merged, not pushed.
+Branch `feat/telegram-config-check`, merged locally into backend `main` (e0538a30), frontend `master` (8450bd42) and mobile `main` (9eefc5c), not pushed. After the merge: backend Telegram/health/permission tests 128 passed, web typecheck + 336 related unit tests passed, mobile system health tests 15 passed.
 
 - **Missing bot token:** when a Telegram message (either send job, including ticket notices) finds no bot token for the channel owner, every active channel of that owner is switched off (logged in activity), and the owner's System health report runs at once. Owners whose channels are already off are left alone, so a burst of messages reports once. Company and reseller are separate owners: a company's missing token never touches reseller channels, and the reverse.
 - **New System health check `telegram_bot_missing`** (warning, company + reseller): the owner has channels but no bot token. The card lists the channels and has 5 steps (create a bot with @BotFather, add it as admin with "Post messages", find the channel ID, paste the token in Telegram ⚙ Settings, Test and activate). Card text keeps line breaks (`whitespace-pre-line`).
