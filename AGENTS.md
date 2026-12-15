@@ -44,7 +44,8 @@ Tenant and reseller filtering is enforced by the API. The UI still hides actions
 - Follow [test-naming.mdc](.cursor/rules/test-naming.mdc): use plain-English action/expected-result titles, preserve scenario IDs, and add a Bengali purpose comment above each test definition. Update exact title references when renaming tests.
 - Unit: Vitest, `tests/unit/**/*.test.{ts,tsx}`, via `scripts/ai/test`.
 - Types: `scripts/ai/typecheck` (`tsc --noEmit`). This passes on the current tree.
-- Unit: `scripts/ai/test` (`vitest run`).
+- Unit: `scripts/ai/test` (`vitest run`, about 2 minutes). `scripts/ai/test <files>` runs only those files.
+- **While working, run only the tests your change touches**, not the whole suite after every edit: `scripts/ai/test <files>` for the tests you wrote or changed, or `scripts/ai/test-related` (every test that imports a file this branch changed, compared with `master`; usually seconds). Run the whole suite (`scripts/ai/check`) once, before merging.
 - Combined: `scripts/ai/check` or `scripts/ai/frontend-check` (typecheck, then unit).
 - `npm run lint` and `scripts/ai/lint` do not currently succeed. Next 16 removed `next lint`, and `eslint.config.mjs` crashes ESLint 9. Do not rebuild that config unless lint is the task. Playwright (`npm run test:e2e`) needs a browser, auth storage, and a running app. Do not start it unless the task is an e2e change.
 - Do not claim a command passed unless you ran it.

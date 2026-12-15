@@ -1,3 +1,16 @@
+## Faster test runs: targeted unit tests — 2026-12-16
+
+- `scripts/ai/test` passes its arguments to `vitest run`. Before, it ran `npm test` and ignored them, so "run the test for that file" ran all 2,337 tests.
+- New `scripts/ai/test-related [base]`: `vitest related` on every file this branch changed (commits since `master`, uncommitted edits, new files).
+- `AGENTS.md` and `.ai/commands.md`: run only the tests a change touches while working, and the whole suite once before merging.
+
+Checks:
+- Whole suite: 1 min 45 s. Tests related to `feat/bulk-recharge-permission`'s changes: 4 files, 15 tests, 5 s.
+- `scripts/ai/test tests/unit/permissions`: 5 files, 27 passed.
+- `scripts/ai/test-related` with no changes prints "Nothing to test"; against `HEAD~3`: 69 files, 398 passed, 33 s.
+
+Backend part of this change: `isp-backend` branch `chore/faster-tests`. Not pushed.
+
 ## Reseller bulk recharge: its own permission — 2026-12-16
 
 Branch `feat/bulk-recharge-permission` in all 3 repos, merged locally into backend `main` (6abc356a), web `master` (30982cea) and mobile `main` (294c1c7), not pushed.
