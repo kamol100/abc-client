@@ -1,6 +1,6 @@
 ## OLT default view setting — 2026-12-15
 
-Branch `feat/olt-default-view` in worktrees `shadcn-client.worktrees/olt-default-view` and `isp-backend.worktrees/olt-default-view`. Not committed, not merged, not pushed.
+Branch `feat/olt-default-view`, merged locally into backend `main` and frontend `master`, not pushed.
 
 - New company setting **OLT default view** (List / Grid (cards)) under OLT settings (`/settings/olt` and the ⚙ on `/olts`). Default List. Saved in the database as company meta `olt_default_view`.
 - `/olts` opens in the saved view for every staff member. The page's grid/list button switches only for that visit; a reload or a new visit opens the saved view again. Saving a new default shows it at once and drops the visit's choice.
