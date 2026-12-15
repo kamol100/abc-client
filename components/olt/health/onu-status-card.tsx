@@ -2,6 +2,7 @@
 
 import { useTranslation } from "react-i18next";
 import Card from "@/components/card";
+import OnuDonut from "@/components/olt/onu-donut";
 import { cn } from "@/lib/utils";
 import type { OltHealth } from "./olt-health-type";
 
@@ -19,15 +20,6 @@ export default function OnuStatusCard({ onus, asOf, className }: { onus: Onus; a
     const { t } = useTranslation();
     const onlinePct = onus.total > 0 ? Math.round((onus.online / onus.total) * 100) : 0;
 
-    // Donut segments as dashes of a pathLength=100 circle, laid one after another.
-    let offset = 0;
-    const segments = ROWS.map((row) => {
-        const share = onus.total > 0 ? (onus[row.key] / onus.total) * 100 : 0;
-        const segment = { ...row, share, offset };
-        offset += share;
-        return segment;
-    }).filter((segment) => segment.share > 0);
-
     return (
         <Card className={cn("flex flex-col gap-5 p-4 sm:p-5", className)}>
             <div className="flex items-start justify-between gap-4">
@@ -40,29 +32,15 @@ export default function OnuStatusCard({ onus, asOf, className }: { onus: Onus; a
                     <p className="text-sm text-muted-foreground">{t("olt.health.onus.of_total", { total: onus.total })}</p>
                     <p className="h-4 truncate text-xs text-muted-foreground">{asOf}</p>
                 </div>
-                <div className="relative h-28 w-28 shrink-0">
-                    <svg viewBox="0 0 42 42" className="h-full w-full -rotate-90" role="img" aria-label={t("olt.health.onus.donut_aria", { pct: onlinePct })}>
-                        <circle cx="21" cy="21" r="15.9155" fill="none" strokeWidth="4.5" className="stroke-muted" />
-                        {segments.map((segment) => (
-                            <circle
-                                key={segment.key}
-                                cx="21"
-                                cy="21"
-                                r="15.9155"
-                                fill="none"
-                                strokeWidth="4.5"
-                                pathLength={100}
-                                strokeDasharray={`${segment.share} ${100 - segment.share}`}
-                                strokeDashoffset={-segment.offset}
-                                className={segment.ring}
-                            />
-                        ))}
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-xl font-semibold tabular-nums">{onlinePct}%</span>
-                        <span className="text-[11px] text-muted-foreground">{t("olt.health.onus.online_word")}</span>
-                    </div>
-                </div>
+                <OnuDonut
+                    className="h-28 w-28"
+                    total={onus.total}
+                    label={t("olt.health.onus.donut_aria", { pct: onlinePct })}
+                    segments={ROWS.map((row) => ({ key: row.key, value: onus[row.key], ring: row.ring }))}
+                >
+                    <span className="text-xl font-semibold tabular-nums">{onlinePct}%</span>
+                    <span className="text-[11px] text-muted-foreground">{t("olt.health.onus.online_word")}</span>
+                </OnuDonut>
             </div>
 
             <ul className="mt-auto flex flex-col gap-4">

@@ -8717,6 +8717,22 @@
         "grid_label": "All twelve modules"
     },
     "olt": {
+        "grid": {
+            "to_grid": "Grid view",
+            "to_list": "List view",
+            "onus": "ONUs",
+            "clients": "Clients",
+            "polled": "Last poll: {{time}}",
+            "donut_aria": "{{total}} ONUs by signal",
+            "signal": {
+                "good": "Good RX",
+                "near_limit": "Near limit",
+                "low": "Low RX",
+                "too_strong": "High RX",
+                "offline": "Offline",
+                "unknown": "Unknown"
+            }
+        },
         "title_plural": "OLTs",
         "view_title": "OLT Details",
         "monitoring_title": "OLT Monitoring",
