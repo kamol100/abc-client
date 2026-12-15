@@ -4,6 +4,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import { CompanySubscriptionColumns } from "@/components/subscription/company-subscription-column";
 import CompanySubscriptionForm from "@/components/subscription/company-subscription-form";
+import SubscriptionGuide from "@/components/subscription/subscription-guide";
 import { CompanySubscriptionRow } from "@/components/subscription/company-subscription-type";
 import { usePermissions } from "@/context/app-provider";
 import useApiQuery, { PaginatedApiResponse } from "@/hooks/use-api-query";
@@ -22,6 +23,8 @@ export default function CompanySubscriptionTable() {
   const toolbar: DataTableToolbarConfig = {
     title: t("subscription.company.title"),
     page: "company_subscriptions",
+    // Right before the ⚙ settings button: how subscriptions work, in plain text.
+    end: [{ key: "guide", node: <SubscriptionGuide />, inFilterRow: false }],
     features: {
       add: hasPermission("company-subscriptions.create") ? CompanySubscriptionForm : undefined,
     },

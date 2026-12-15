@@ -9445,6 +9445,108 @@
         "open_ticket": "Open ticket {{number}}"
     },
     "subscription": {
+        "guide": {
+            "button": "How subscriptions work",
+            "title": "How subscriptions work",
+            "language": "Language of this guide",
+            "intro": "A subscription is what a company or a reseller pays ISPTIK to use the software. It decides which features they can open, how many clients they can have, and what they are billed.",
+            "sections": {
+                "plans": {
+                    "title": "1. Plans",
+                    "points": [
+                        "A plan is made either for companies or for resellers. A company can only be put on a company plan, a reseller only on a reseller plan.",
+                        "A plan has a name, the features it includes, its client slabs with their prices, and the number of grace days.",
+                        "A subscription is billed by the month or by the year. Each slab has its own monthly and yearly price.",
+                        "One plan of each kind can be the default: a new company or reseller starts on it."
+                    ]
+                },
+                "slabs": {
+                    "title": "2. Client slabs",
+                    "points": [
+                        "The price follows the number of clients. Each slab covers a range, for example 0 to 500 clients, and the last slab can have no upper limit.",
+                        "The subscriber is warned when it has used 80% and 95% of its slab.",
+                        "When a new client would pass the slab and \"Move to the next slab automatically\" is on, the subscription moves up at once and is billed the difference for the days left in the paid period.",
+                        "When that option is off, the new client is refused until the subscriber moves to a bigger slab."
+                    ]
+                },
+                "features": {
+                    "title": "3. Features",
+                    "points": [
+                        "A feature is a group of pages and permissions, such as Clients, Billing, Network or Inventory.",
+                        "A subscriber can use the features its plan includes. A feature outside the plan cannot be opened.",
+                        "A feature is either Core or Add-on. Core features are given through plans only. An Add-on feature can also be sold on its own."
+                    ]
+                },
+                "addons": {
+                    "title": "4. Add-ons",
+                    "points": [
+                        "An add-on is a feature a subscriber holds outside its plan.",
+                        "A feature marked Add-on has a monthly price for companies and one for resellers, and can have a discount for the first months and free trial days.",
+                        "The platform can set other terms for one company or one reseller, or give an add-on to one subscriber for free.",
+                        "A feature the plan already includes is never offered as an add-on."
+                    ]
+                },
+                "free_addons": {
+                    "title": "5. Free add-ons kept automatically",
+                    "points": [
+                        "Nobody loses access by a change they did not ask for.",
+                        "When a subscriber is moved to another plan, or a feature leaves its plan, every feature its staff really use stays with it as a free add-on. This is why a Core feature can appear among a subscriber's add-ons with no price.",
+                        "Only the platform can take such an add-on away, one subscriber at a time. System health lists them."
+                    ]
+                },
+                "bills": {
+                    "title": "6. Bills",
+                    "points": [
+                        "On the 1st of each month a bill is made for every subscription whose period is due: the plan price for its slab, less any discount, plus tax and paid add-ons.",
+                        "A yearly subscription is billed once for twelve months.",
+                        "Moving to a bigger slab, upgrading the plan or buying an add-on in the middle of a period makes its own bill for the days left.",
+                        "Every bill has two sides: the subscriber sees it under My Bills, and the platform sees the same bill under Subscription invoices."
+                    ]
+                },
+                "payment": {
+                    "title": "7. Payment",
+                    "points": [
+                        "bKash: the subscriber pays from its Subscription page. The money goes into the platform's bKash fund.",
+                        "Wallet: the subscriber pays from its wallet balance. No new money arrives, because the recharge that filled the wallet was already received.",
+                        "Cash or bank: the platform records it under Subscription invoices with \"Record payment\" and chooses the fund that received the money.",
+                        "A paid bill extends the subscription to the end of the period it paid for."
+                    ]
+                },
+                "expiry": {
+                    "title": "8. Trial, grace and expiry",
+                    "points": [
+                        "A subscription is active, on trial, in grace or expired.",
+                        "A trial gives the plan for a number of days before the first bill.",
+                        "When the paid period ends with an unpaid bill, the grace days start. Everything still works during grace.",
+                        "After grace the subscription is expired. Each feature then follows its own rule: still fully open, read only, or closed.",
+                        "This is checked every night."
+                    ]
+                },
+                "pricing": {
+                    "title": "9. Discounts and special prices",
+                    "points": [
+                        "The platform can give one subscriber a discount for a number of months.",
+                        "The platform can lock a price for one subscriber. A locked price stays the same when the plan's price changes."
+                    ]
+                },
+                "resellers": {
+                    "title": "10. Resellers",
+                    "points": [
+                        "A reseller has its own subscription and pays ISPTIK itself, not its company.",
+                        "The company can see what each of its resellers is billed and owes, but cannot pay or change it.",
+                        "A reseller can only be given features that a reseller is able to use."
+                    ]
+                },
+                "rollout": {
+                    "title": "11. After changing a plan",
+                    "points": [
+                        "Editing a plan does not change anyone's price or slab by itself.",
+                        "The Rollout page lists, subscriber by subscriber, what would change. Each change is applied there, one at a time or all together.",
+                        "An applied change starts with the subscriber's next bill."
+                    ]
+                }
+            }
+        },
         "page": {
             "subtitle": "Your plan, your client slab and every plan you can move to.",
             "tab_plan": "Subscription and add-ons",
