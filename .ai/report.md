@@ -1,3 +1,13 @@
+## Telegram list: status as a badge — 2026-12-15
+
+Branch `feat/telegram-status-badge` (frontend worktree only). Not committed, not merged, not pushed.
+
+- The Status column on /telegram shows a small soft `MyBadge`: Active = green with a check-circle, Inactive = muted grey with a "circle off" icon. Text still from `telegram.status.options.*` (en/bn), so no new keys.
+
+**Checks run**
+- `tests/unit/telegram` 7 passed (new: both statuses render as badges with an icon and the right tone). Typecheck passes.
+- Browser (platform tenant, one inactive test row added by SQL and deleted after): light and dark theme, 1400 and 390 px; row heights unchanged (about 49 px).
+
 ## Telegram: missing bot token report, Test button, activation check — 2026-12-15
 
 Branch `feat/telegram-config-check`, merged locally into backend `main` (e0538a30), frontend `master` (8450bd42) and mobile `main` (9eefc5c), not pushed. After the merge: backend Telegram/health/permission tests 128 passed, web typecheck + 336 related unit tests passed, mobile system health tests 15 passed.
