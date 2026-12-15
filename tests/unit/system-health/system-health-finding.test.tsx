@@ -124,4 +124,26 @@ describe("System health finding card", () => {
     expect(screen.getByText("system_health.location_access.denied_forever")).toBeInTheDocument();
     expect(screen.getByText("system_health.location_access.not_reported")).toBeInTheDocument();
   });
+
+  // টেলিগ্রাম চেকের ধাপগুলো আলাদা লাইনে দেখায় এবং চ্যানেলের স্ট্যাটাস অনুবাদ করে দেখায় কি না যাচাই করি।
+  it("Finding card - Telegram bot missing: keeps the steps on their own lines and names the channel status", () => {
+    render(
+      <SystemHealthFinding
+        finding={finding({
+          check: "telegram_bot_missing",
+          params: { channels: 1 },
+          columns: ["channel", "channel_id", "channel_status"],
+          rows: [{ channel: "Desk", channel_id: "-100555", channel_status: "inactive" }],
+          total: 1,
+        })}
+        audience="company"
+        canDismiss
+        onReport={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("system_health.checks.telegram_bot_missing.todo")).toHaveClass("whitespace-pre-line");
+    expect(screen.getByText("-100555")).toBeInTheDocument();
+    expect(screen.getByText("system_health.channel_status.inactive")).toBeInTheDocument();
+  });
 });

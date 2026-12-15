@@ -31,4 +31,19 @@ describe("System health text", () => {
       expect((lang.system_health.columns as Record<string, string>).package).toBeTruthy();
     }
   });
+
+  // টেলিগ্রাম বট টোকেন না থাকার চেকে ধাপে ধাপে বট ও চ্যানেল তৈরির নিয়ম এবং চ্যানেলের কলামগুলোর নাম আছে কি না যাচাই করি।
+  it("Telegram bot token missing: explains step by step how to create the bot and the channel, with channel columns", () => {
+    for (const lang of [en, bn]) {
+      const text = checks(lang).telegram_bot_missing;
+      for (const part of ["title", "what", "why", "todo", "passed"]) expect(text[part], part).toBeTruthy();
+      expect(placeholders(text.title)).toEqual(["channels"]);
+      expect(text.todo).toContain("@BotFather");
+      expect(text.todo.split("\n")).toHaveLength(5);
+      const columns = lang.system_health.columns as Record<string, string>;
+      for (const column of ["channel", "channel_id", "channel_status"]) expect(columns[column], column).toBeTruthy();
+      const statuses = lang.system_health.channel_status as Record<string, string>;
+      expect(statuses.active && statuses.inactive).toBeTruthy();
+    }
+  });
 });

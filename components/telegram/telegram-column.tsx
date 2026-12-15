@@ -3,10 +3,11 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { Edit } from "lucide-react";
+import { Edit, Send } from "lucide-react";
 import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import { usePermissions } from "@/context/app-provider";
+import useApiMutation from "@/hooks/use-api-mutation";
 import TelegramForm from "@/components/telegram/telegram-form";
 import { TelegramRow } from "@/components/telegram/telegram-type";
 
@@ -18,6 +19,13 @@ function TelegramStatusCell({ status }: { status: TelegramRow["status"] }) {
 
 function TelegramActionsCell({ row }: { row: TelegramRow }) {
   const { hasPermission } = usePermissions();
+  // The API checks the bot token, the chat and the bot's right to post, then posts a test message.
+  // Either answer is a toast: telegram.check.ok, or telegram.check.errors.{reason}.
+  const test = useApiMutation({
+    url: `/telegram/${row.id}/test`,
+    successMessage: "telegram.check.ok",
+    defaultErrorMessage: "telegram.check.errors.failed",
+  });
 
   return (
     <RowActions
@@ -25,6 +33,15 @@ function TelegramActionsCell({ row }: { row: TelegramRow }) {
       className="mr-3"
       empty={null}
       actions={[
+        {
+          key: "test",
+          label: "telegram.check.button",
+          icon: Send,
+          permitted: hasPermission("telegram.test"),
+          loading: test.isPending,
+          disabled: test.isPending,
+          onSelect: () => test.mutate(),
+        },
         {
           key: "edit",
           label: "telegram.edit_title",

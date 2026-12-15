@@ -5207,6 +5207,19 @@
         "create_title": "Add Telegram",
         "edit_title": "Edit Telegram",
         "delete_confirmation": "Are you sure you want to delete this Telegram?",
+        "check": {
+            "button": "Test",
+            "ok": "The Telegram channel configuration is correct. A test message was sent to the channel.",
+            "errors": {
+                "failed": "The Telegram channel configuration could not be checked.",
+                "no_token": "The channel configuration is not correct: no Telegram bot token is saved. Add it under Telegram → ⚙ Settings → Telegram Bot Token.",
+                "bad_token": "The channel configuration is not correct: Telegram refused the bot token. Copy the token from @BotFather again.",
+                "chat_not_found": "The channel configuration is not correct: the bot cannot find this channel. Check the channel ID and add the bot to the channel.",
+                "not_admin": "The channel configuration is not correct: the bot is not an admin of the channel with \"Post messages\".",
+                "cannot_post": "The channel configuration is not correct: the bot may not send messages in this chat.",
+                "unreachable": "Telegram could not be reached, so the channel configuration was not confirmed. Try again in a minute."
+            }
+        },
         "name": {
             "label": "Name",
             "placeholder": "Enter name",
@@ -12316,8 +12329,12 @@
             "network": "Network",
             "critical": "Critical",
             "warning": "Warnings",
-            "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location", "clients": "Clients", "limit": "Limit", "package": "Package"
+            "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location", "clients": "Clients", "limit": "Limit", "package": "Package",
+            "channel": "Channel",
+            "channel_id": "Channel ID",
+            "channel_status": "Status"
         },
+        "channel_status": { "active": "Active", "inactive": "Inactive" },
         "sms_steps": {
             "screen": "Send SMS screen",
             "send": "Right to send SMS",
@@ -12418,6 +12435,13 @@
                 "todo": "Ask each staff member to open the ISPTIK app → More → Location access and fix what it shows: allow location, turn on Precise location, switch location on, and let ISPTIK run in the background. \"Not reported\" staff should install the latest ISPTIK app and sign in once.",
                 "passed": "Every tracked staff member's phone allows location",
                 "passed_reseller": "Every tracked staff member's phone allows location"
+            },
+            "telegram_bot_missing": {
+                "title": "Telegram bot token is missing: {{channels}} channel(s) cannot send",
+                "what": "You have {{channels}} Telegram channel(s), but no Telegram bot token is saved, so no message can be sent. Each channel is switched off when it tries to send.",
+                "why": "Notifications for these channels (payments, tickets, OLT alerts and others) are lost until a bot is set up.",
+                "todo": "1. In Telegram, open @BotFather, send /newbot and follow the steps. Copy the bot token it gives you.\n2. Create a channel (or use an existing one). Open its settings → Administrators → Add admin, pick your bot and allow \"Post messages\".\n3. Find the channel ID: open the channel at web.telegram.org; the address ends with the ID, e.g. -1001234567890. A public channel can also use @channelname.\n4. Telegram page → ⚙ Settings → Telegram Bot Token: paste the token and save.\n5. On each channel: put the channel ID, press Test, then set it Active.",
+                "passed": "Every Telegram channel has a bot token to send with"
             },
             "sms_setup": {
                 "title": "SMS is not fully set up for {{owners}} account(s)",

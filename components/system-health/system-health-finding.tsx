@@ -77,7 +77,8 @@ const SystemHealthFinding: FC<Props> = ({ finding, audience, canDismiss, hidden 
         {(["what", "why", "todo"] as const).map((part) => (
           <div key={part}>
             <dt className="text-xs font-medium text-muted-foreground">{t(`system_health.parts.${part}`)}</dt>
-            <dd className="mt-0.5">{t(textKey(part), params)}</dd>
+            {/* A text may list steps on lines of their own. */}
+            <dd className="mt-0.5 whitespace-pre-line">{t(textKey(part), params)}</dd>
           </div>
         ))}
       </dl>
@@ -234,6 +235,10 @@ const FindingCell: FC<{ column: string; row: Record<string, HealthCell> }> = ({ 
       // Subscription setup of a tenant or reseller: there (green) or missing (red).
       return (
         <TonePill tone={value === "ok" ? "healthy" : "critical"}>{t(`system_health.setup_state.${value}`)}</TonePill>
+      );
+    case "channel_status":
+      return (
+        <TonePill tone={value === "active" ? "healthy" : "warning"}>{t(`system_health.channel_status.${value}`)}</TonePill>
       );
     case "gateway":
       return <>{value ? t(`system_health.gateway.${value}`) : "—"}</>;

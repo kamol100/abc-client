@@ -331,6 +331,7 @@
     "telegram.delete",
     "telegram.edit",
     "telegram.show",
+    "telegram.test",
     "ticket-messages.access",
     "ticket-messages.create",
     "ticket-messages.delete",
