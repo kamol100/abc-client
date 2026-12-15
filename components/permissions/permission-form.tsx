@@ -29,7 +29,8 @@ import {
   PermissionSelectionSchema,
   RoleRef,
   RoleRefSchema,
-} from "./permission-type";
+  permissionsForRole,
+} from "@/components/permissions/permission-type";
 
 type RoleResponse = ApiResponse<RoleRef[]> | PaginatedApiResponse<RoleRef>;
 type PermissionMutationInput = {
@@ -108,13 +109,18 @@ const PermissionForm: FC = () => {
     return [];
   }, [rolesResponse]);
 
-  const permissions = useMemo(() => {
+  const allPermissions = useMemo(() => {
     const payload = permissionsResponse?.data ?? [];
     return payload
       .map((item) => PermissionRowSchema.safeParse(item))
       .filter((item) => item.success)
       .map((item) => item.data);
   }, [permissionsResponse]);
+  const selectedRole = roles.find((role) => role.id === selectedRoleId);
+  const permissions = useMemo(
+    () => permissionsForRole(allPermissions, selectedRole?.reseller_role === true),
+    [allPermissions, selectedRole]
+  );
 
   useEffect(() => {
     // Always reset selections immediately on role changes.
