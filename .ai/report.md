@@ -1,3 +1,18 @@
+## Subscription guide on Company subscriptions — 2026-12-16
+
+Branch `feat/subscription-guide` (from `master`). Committed, not merged, not pushed. Web only.
+
+- **Information button** on `/company-subscriptions`, right before the ⚙ settings button. It opens a text-only dialog, "How subscriptions work", in 11 short sections: plans, client slabs, features, add-ons, free add-ons kept automatically, bills, payment, trial / grace / expiry, discounts and special prices, resellers, and what happens after a plan is changed.
+- **Both languages:** the dialog opens in the app's language and has an English / বাংলা switch inside it, which changes only the guide's text. Text is in `public/lang/en.json` and `bn.json` under `subscription.guide`.
+- New `components/subscription/subscription-guide.tsx`; one line in `company-subscription-table.tsx`.
+- Bangla wording: the guide and the two `reseller_billing` slab strings (added on 2026-12-15) now say "ধাপ", the word the subscription pages already use for a slab.
+
+**Checks run**
+- `tests/unit/subscription/subscription-guide.test.tsx`: 3 passed (opens with every section; Bangla switch leaves the app language alone; both languages have the same sections and point counts). `tests/unit/subscription`: all passed.
+- `scripts/ai/typecheck`: passed.
+- Browser on local app.isp.test: button sits before ⚙, dialog opens with 11 sections, the page does not scroll or shift, Bangla switch works. The dialog itself was not looked at on a phone width.
+- Full unit suite not rerun.
+
 ## Resellers' subscriptions: its own permission — 2026-12-15
 
 Branch `feat/reseller-subscription-billing-permission`, merged locally into backend `main` (4f9ebf9a) and frontend `master` (fa78df0e), not pushed. After the merge: backend permission/billing tests 75 passed, web typecheck + menu/help tests 71 passed. Mobile has no such page.
