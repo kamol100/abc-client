@@ -43,12 +43,21 @@ describe("My bills menu link", () => {
 });
 
 describe("Subscription billing menu links", () => {
-    // কোম্পানি তার রিসেলারদের সাবস্ক্রিপশন পেজের লিংক দেখে, রিসেলার দেখে না — তা যাচাই করি।
-    it("Resellers' subscriptions menu - Company staff with reseller access: shows the link, a reseller does not see it", () => {
-        const urls = (isReseller: boolean) => group(resellerGroupId, ["resellers.access"], isReseller)?.items?.map((sub) => sub.url) ?? [];
+    // কোম্পানির স্টাফ নিজের অনুমতি থাকলে রিসেলারদের সাবস্ক্রিপশন পেজের লিংক দেখে, রিসেলার দেখে না — তা যাচাই করি।
+    it("Resellers' subscriptions menu - Company staff with its own permission: shows the link, a reseller does not see it", () => {
+        const urls = (isReseller: boolean) =>
+            group(resellerGroupId, ["resellers.subscription-billing"], isReseller)?.items?.map((sub) => sub.url) ?? [];
 
-        expect(urls(false)).toContain("/reseller-subscription-billing");
+        expect(urls(false)).toEqual(["/reseller-subscription-billing"]);
         expect(urls(true)).not.toContain("/reseller-subscription-billing");
+    });
+
+    // শুধু রিসেলার তালিকার অনুমতি থাকলে রিসেলারদের সাবস্ক্রিপশনের লিংক দেখা যায় না, তালিকার লিংক দেখা যায় — তা যাচাই করি।
+    it("Resellers' subscriptions menu - Reseller list permission only: shows the reseller list, hides the subscriptions link", () => {
+        const urls = group(resellerGroupId, ["resellers.access"], false)?.items?.map((sub) => sub.url) ?? [];
+
+        expect(urls).toContain("/resellers");
+        expect(urls).not.toContain("/reseller-subscription-billing");
     });
 
     // প্ল্যাটফর্মের স্টাফ সাবস্ক্রিপশন মেনুতে ইনভয়েসের লিংক দেখে কিনা যাচাই করি।
