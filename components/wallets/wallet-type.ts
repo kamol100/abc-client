@@ -40,11 +40,10 @@ export const LinkedPaymentChainSchema = z
     fund_transaction: z.string().nullable().optional(),
     /** A wallet transaction goes too. False for an ordinary bill payment, which has none. */
     wallet: z.boolean().nullable().optional(),
-    /**
-     * A reseller's client recharge: the days it bought. Deleting it gives the money back to the
-     * reseller wallet, so the confirmation offers to switch the client off. Null for anything else.
-     */
-    client_extension_days: z.coerce.number().nullable().optional(),
+    /** Paid from a reseller's own wallet: the wallet charge stays and nothing is refunded. */
+    wallet_kept: z.boolean().nullable().optional(),
+    /** The signed-in user may not delete it (a reseller, for a payment from its own wallet): no delete action. */
+    delete_locked: z.boolean().nullable().optional(),
   })
   .passthrough();
 

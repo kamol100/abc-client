@@ -1,3 +1,23 @@
+## Reseller wallet payments are never refunded — 2026-12-15
+
+Branch `fix/reseller-wallet-payment-no-refund` in backend and frontend (main checkouts). Not committed, not merged, not pushed. Mobile not changed: it has no delete for payments, invoices, wallet or fund transactions.
+
+Why: Genfive complaint. Reseller jabed (reseller 20) deleted client recharges whose days were already used, got the buying price back (7 deletes, 46.69 BDT, 11 and 15 Dec) and recharged again. The undo could not take back past days but still refunded.
+
+- A payment taken from a reseller's own wallet (`source = reseller_wallet`: a client recharge, or a client bill paid with "Pay from wallet") cannot be deleted by the reseller's staff, or by company staff impersonating them. Every path gives 422: `DELETE /payments`, `/wallet-transactions`, `/invoices` (its bill).
+- Deleted from the company side: the payment goes and the bill is due again. The wallet charge stays, marked "payment … deleted, not refunded". The client keeps its days.
+- `Wallets::reverseTransaction` never undoes a deduction on a reseller wallet, so no delete path can refund one. This includes extension charges with no bill, and company bills ("My bills") paid from a reseller wallet.
+- Removed: the days-back / switch-off undo (`ClientExtensionUndo`, `ResellerClientDeactivateJob`), the `deactivate_client` parameter and the "Client will be inactive" tick box.
+- API `linked` adds `delete_locked` (Delete is hidden for that user) and `wallet_kept`, and drops `client_extension_days`. The web dialog shows "The reseller wallet charge stays. Nothing goes back to the wallet." (en/bn).
+- Doc: `isp-backend/docs/architecture/multi-tenancy.md`.
+
+**Checks run**
+- Backend full suite: 4,547 passed, 2 skipped. Pint on the changed files only.
+- Web: typecheck passes. Full vitest: 2,315 passed, 2 failed. The 2 (`invoice-print-settings.test.tsx`) fail the same way on unchanged master in a full run and pass alone.
+- Not browser-checked.
+
+**Open:** company staff cannot reach reseller rows (the reseller scope hides them), so in practice nobody can delete these payments from the panel. The company-side delete exists only in code. The 46.69 BDT is left for Genfive to deduct by hand. A queued `ResellerClientDeactivateJob` at deploy time would fail, because the class is gone.
+
 ## Invoices on both ends, segment 7: the web screens — 2026-12-15
 
 Branch `feat/account-invoicing-web` in worktree `shadcn-client.worktrees/account-invoicing`. Committed, not merged, not pushed. Needs the backend branch `feat/invoice-backfill` (segments 1 to 6).

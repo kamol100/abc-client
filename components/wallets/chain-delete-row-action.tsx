@@ -9,7 +9,10 @@ type ChainDeleteRowActionOptions = Omit<ChainDeleteModalProps, "open" | "onOpenC
   visible?: boolean;
 };
 
-/** The "Delete" row action of a record that belongs to a payment chain (see ChainDeleteModal). */
+/**
+ * The "Delete" row action of a record that belongs to a payment chain (see ChainDeleteModal).
+ * Hidden when the API says the signed-in user may not delete it (`linked.delete_locked`).
+ */
 export function chainDeleteRowAction({ permitted, visible, ...modal }: ChainDeleteRowActionOptions): RowAction {
   return {
     key: "delete",
@@ -17,7 +20,7 @@ export function chainDeleteRowAction({ permitted, visible, ...modal }: ChainDele
     icon: Trash2,
     danger: true,
     permitted,
-    visible,
+    visible: (visible ?? true) && !modal.linked.delete_locked,
     dialog: (state) => <ChainDeleteModal {...modal} {...state} />,
   };
 }
