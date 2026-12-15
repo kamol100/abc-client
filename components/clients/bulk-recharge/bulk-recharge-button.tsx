@@ -5,26 +5,20 @@ import dynamic from "next/dynamic";
 import { Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import MyButton from "@/components/my-button";
-import { usePermissions, useProfile } from "@/context/app-provider";
+import { usePermissions } from "@/context/app-provider";
 
 // Loaded on the first click; the button is in the toolbar from the first render.
 const BulkRechargeDialog = dynamic(() => import("@/components/clients/bulk-recharge/bulk-recharge-dialog"), {
     ssr: false,
 });
 
-/** Who may recharge a client: the same permissions as the row action, and the API accepts each. */
-export const RECHARGE_PERMISSIONS = [
-    "clients.wallet-recharge",
-    "clients.advanced-payment",
-    "client-wallet.recharge",
-    "wallets.access",
-] as const;
-
-/** A reseller's staff who may recharge its clients. */
+/**
+ * A reseller's staff who may recharge its clients at once. The permission belongs to a reseller
+ * only: the API never counts the company's staff as holding it.
+ */
 export function useCanBulkRecharge(): boolean {
     const { hasPermission } = usePermissions();
-    const { profile } = useProfile();
-    return Boolean(profile?.reseller) && RECHARGE_PERMISSIONS.some((permission) => hasPermission(permission));
+    return hasPermission("clients.bulk-recharge");
 }
 
 /** Client list toolbar: opens the reseller's bulk recharge. */

@@ -134,4 +134,26 @@ describe("PermissionEntityForm", () => {
     // The hidden card the role still holds is not counted: 1 of the 3 listed permissions.
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
   });
+
+  // রিসেলারের নিজস্ব পারমিশন (বাল্ক রিচার্জ) শুধু রিসেলারের পেজে দেখা যায়, কোম্পানির ইউজারের পেজে দেখা যায় না।
+  it("Permission entity form: list a reseller's own permission on a reseller's page only, never on a company user's page", async () => {
+    const base = useFetch.getMockImplementation();
+    useFetch.mockImplementation(async (call: Call) => {
+      if (call.url === "/permissions") {
+        return {
+          success: true,
+          data: [{ name: "clients.access" }, { name: "clients.create" }, { name: "clients.bulk-recharge", reseller_only: true }],
+        };
+      }
+      return base?.(call);
+    });
+
+    const companyUser = renderForm("u-1", "user");
+    expect(await screen.findByRole("checkbox", { name: /clients\.create/ })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /clients\.bulk-recharge/ })).not.toBeInTheDocument();
+    companyUser.unmount();
+
+    renderForm("r-1", "reseller");
+    expect(await screen.findByRole("checkbox", { name: /clients\.bulk-recharge/ })).toBeInTheDocument();
+  });
 });

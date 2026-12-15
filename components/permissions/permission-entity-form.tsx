@@ -25,7 +25,8 @@ import {
   PermissionRow,
   PermissionRowSchema,
   PermissionSelectionSchema,
-} from "./permission-type";
+  permissionsForRole,
+} from "@/components/permissions/permission-type";
 
 type UserType = "reseller" | "user";
 
@@ -102,11 +103,13 @@ const PermissionEntityForm: FC<Props> = ({ entityId, userType }) => {
   // The API also names permissions that are never listed for this reseller (its dashboard cards).
   const planPermissions = entityPermissionsResponse?.data?.plan_permissions;
   const hiddenPermissions = entityPermissionsResponse?.data?.hidden_permissions;
+  // A company Admin user's role is the company's: a reseller's own permissions are not listed for it.
   const listedPermissions = useMemo(() => {
-    if (!Array.isArray(hiddenPermissions)) return allPermissions;
+    const forRole = permissionsForRole(allPermissions, userType === "reseller");
+    if (!Array.isArray(hiddenPermissions)) return forRole;
     const hidden = new Set(hiddenPermissions);
-    return allPermissions.filter((permission) => !hidden.has(permission.name));
-  }, [allPermissions, hiddenPermissions]);
+    return forRole.filter((permission) => !hidden.has(permission.name));
+  }, [allPermissions, hiddenPermissions, userType]);
   const permissions = useMemo(() => {
     if (!Array.isArray(planPermissions)) return listedPermissions;
     const allowed = new Set([...planPermissions, ...(entityPermissionsResponse?.data?.permissions ?? [])]);

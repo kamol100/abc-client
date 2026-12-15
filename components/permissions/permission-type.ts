@@ -5,6 +5,8 @@ export const RoleRefSchema = z
     id: z.coerce.number(),
     name: z.string(),
     guard_name: z.string().nullable().optional(),
+    /** A reseller's role: only these may hold a reseller's own permissions. */
+    reseller_role: z.boolean().optional(),
   })
   .passthrough();
 
@@ -12,6 +14,8 @@ export const PermissionRowSchema = z
   .object({
     id: z.coerce.number().optional(),
     name: z.string(),
+    /** Only a reseller's roles may hold it (the API's ResellerOnlyPermissions). */
+    reseller_only: z.boolean().optional(),
   })
   .passthrough();
 
@@ -32,4 +36,9 @@ export type RoleRef = z.infer<typeof RoleRefSchema>;
 export type PermissionRow = z.infer<typeof PermissionRowSchema>;
 export type PermissionFormInput = z.input<typeof PermissionFormSchema>;
 export type PermissionPayload = z.output<typeof PermissionFormSchema>;
+
+/** The permissions a role can be given: a reseller's own permissions are listed only for a reseller's role. */
+export function permissionsForRole(permissions: PermissionRow[], resellerRole: boolean): PermissionRow[] {
+  return resellerRole ? permissions : permissions.filter((permission) => !permission.reseller_only);
+}
 
