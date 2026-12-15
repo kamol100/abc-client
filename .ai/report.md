@@ -1,3 +1,19 @@
+## OLT default view setting — 2026-12-15
+
+Branch `feat/olt-default-view` in worktrees `shadcn-client.worktrees/olt-default-view` and `isp-backend.worktrees/olt-default-view`. Not committed, not merged, not pushed.
+
+- New company setting **OLT default view** (List / Grid (cards)) under OLT settings (`/settings/olt` and the ⚙ on `/olts`). Default List. Saved in the database as company meta `olt_default_view`.
+- `/olts` opens in the saved view for every staff member. The page's grid/list button switches only for that visit; a reload or a new visit opens the saved view again. Saving a new default shows it at once and drops the visit's choice.
+- The per-browser memory of the button (localStorage, from the grid view change) is removed: the setting is now the one source.
+- API: `settings.olt_default_view` must be `list` or `grid` (null allowed = list), needs `company-settings.olt` like the other OLT settings, and is company-only (a reseller cannot save it).
+- Section description (en/bn) now mentions the default view.
+
+**Checks run**
+- Backend: `tests/Feature/Olt` 224 passed (3 new cases in `OltSettingsTest`: invalid value refused, stored list/grid, refused without the OLT settings permission). Settings-related files (`SettingPermissionsTest` and every test that uses company-settings.edit or the reseller rules): 416 passed. Pint passed.
+- Web: typecheck passes. Full unit suite 2,323 passed, 1 failed (`invoice-print-settings.test.tsx`, the known full-run flake; passes alone). Settings fixtures updated for the new key (sections order, value conversion fixture generated from the real conversion code).
+- Browser (worktree servers on :3100/:8101, company 5): picking Grid saved `grid` in `meta`; `/olts` opened as grid; the button switched to the table; reload opened grid again; picking List saved `list` and `/olts` opened as the table. The test row was removed afterwards (company 5 had no value before).
+- Not checked: Bangla rendering.
+
 ## OLT list: grid view (cards with an ONU signal ring) — 2026-12-15
 
 Branch `feat/olt-grid-view`, merged locally into backend `main` and frontend `master`, not pushed.

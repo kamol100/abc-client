@@ -33,7 +33,7 @@ const LIST_EXTRA: Record<string, string[]> = {
   fund_transactions: ["tns_id_prefix"],
   products: ["product_code_prefix"],
   tickets: ["ticket_code_prefix"],
-  olts: ["olt_poll_interval", "onu_rx_power_low_dbm"],
+  olts: ["olt_poll_interval", "onu_rx_power_low_dbm", "olt_default_view"],
   telegram: ["telegram_bot_token"],
   notifications: ["notification_bell_limit"],
 };
@@ -81,7 +81,7 @@ const EXPECTED = {
   ],
   map: ["gmap_api", "lat", "lon"],
   monitoring: ["device_monitor_interval", "device_monitor_fail_threshold"],
-  olt: ["olt_poll_interval", "onu_rx_power_low_dbm"],
+  olt: ["olt_poll_interval", "onu_rx_power_low_dbm", "olt_default_view"],
   telegram: ["telegram_bot_token"],
   my_settings: ["reseller_recharge_creates_invoice"],
 } as Record<SectionName, string[]>;

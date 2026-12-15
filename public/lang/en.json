@@ -6554,7 +6554,7 @@
             },
             "olt": {
                 "title": "OLT Polling Settings",
-                "description": "Read PON ports and ONUs from OLTs with saved SNMP access. Polling is off by default; the low-power threshold colours ONU signal levels and triggers the Telegram alert."
+                "description": "Read PON ports and ONUs from OLTs with saved SNMP access. Polling is off by default; the low-power threshold colours ONU signal levels and triggers the Telegram alert. The default view sets how the OLT list opens for all staff."
             },
             "general": {
                 "title": "General Settings",
@@ -6603,6 +6603,8 @@
             "client_view_open_mode_drawer": "Drawer (side panel)",
             "client_view_open_mode_page": "Same page",
             "client_view_open_mode_new_tab": "New tab",
+            "olt_default_view_list": "List",
+            "olt_default_view_grid": "Grid (cards)",
             "olt_poll_interval_0": "Off",
             "olt_poll_interval_5": "Every 5 minutes",
             "olt_poll_interval_15": "Every 15 minutes",
@@ -6688,6 +6690,10 @@
             },
             "filter_position": {
                 "label": "Filter position"
+            },
+            "olt_default_view": {
+                "label": "OLT default view",
+                "placeholder": "Select a view"
             },
             "olt_poll_interval": {
                 "label": "Poll OLTs automatically",

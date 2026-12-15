@@ -109,7 +109,7 @@ const OLT_SECTION: SettingsSection = {
   title: "settings.sections.olt.title",
   description: "settings.sections.olt.description",
   permission: SETTINGS_PERMISSIONS.olt,
-  groups: [{ keys: ["olt_poll_interval", "onu_rx_power_low_dbm"], permission: SETTINGS_PERMISSIONS.olt }],
+  groups: [{ keys: ["olt_poll_interval", "onu_rx_power_low_dbm", "olt_default_view"], permission: SETTINGS_PERMISSIONS.olt }],
 };
 
 const TELEGRAM_SECTION: SettingsSection = {
