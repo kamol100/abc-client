@@ -1,3 +1,12 @@
+## Support ticket: multiple assignees: investigation — 2026-12-16
+
+Investigation only. No code changed.
+
+- Today a ticket has one `tickets.assigned_to` (staff id). Visibility rule (2026-12-08): unassigned = every staff member, assigned = only that staff member, Admins and `tickets.view-all` = all. It lives in `App\Services\Tickets\TicketVisibility` (global scope, ticket messages, bell recipients).
+- Code that reads the single assignee: TicketController (store/update/updateAssignee), TicketResource (`staff`), the `assigned_to` filter, NotificationService, Telegram TicketNotice, DemoDay and the demo/plain seeders, the web list picker/form/filter/view, the client portal view, and the mobile desk API, "My tickets" (`?assigned_to=me`) and ticket screens.
+- Gaps found: staff create/edit accept any `assigned_to` without a check (2 local tickets point to missing or other-company staff). The client portal ticket create passes `assigned_to` through too. Staff get no "assigned to you" notification.
+- Proposed: a `ticket_assignees` table (ticket, staff, company, assigned_by), backfilled from `assigned_to`. Visibility becomes "no assignees, or I am one". The API sends `assignees[]` and keeps `staff` / `assigned_to` working for older apps. Decisions are listed in the reply.
+
 ## History: real values and names, wallet balance no longer tracked — 2026-12-16
 
 Backend only. Branch `fix/history-values` (e54441ab), merged locally into isp-backend `main` (df302067), not pushed. No frontend change.
