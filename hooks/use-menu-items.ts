@@ -50,7 +50,7 @@ import { useTranslation } from "react-i18next";
 interface MenuSubItemConfig {
   title: string;
   url: string;
-  /** Left out for a link that needs no permission (a reseller's "My settings"). */
+  /** Left out for a link that needs no permission. */
   permission?: string;
   /** Child stays hidden unless the user also has one of these. Keeps a link from opening just because it now shares a parent with another group. */
   requiresAny?: string[];
@@ -501,7 +501,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.settings.title"),
       url: "#",
       icon: Settings,
-      permissions: SETTINGS_PAGES.map((page) => page.permission),
+      permissions: [...SETTINGS_PAGES.map((page) => page.permission), MY_SETTINGS_PAGE.permission],
       feature: "core",
       // One permission per settings page. Every page but the menu layout also reads the company settings.
       items: [
@@ -511,8 +511,8 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
           permission: page.permission,
           ...(page.permission === SETTINGS_PERMISSIONS.menuLayout ? {} : { requiresAny: [SETTINGS_ACCESS_PERMISSION] }),
         })),
-        // A reseller's own settings: any staff of the reseller, no permission.
-        { title: t(MY_SETTINGS_PAGE.title), url: MY_SETTINGS_PAGE.url, resellerOnly: true },
+        // A reseller's own settings: reseller staff holding its permission, an add-on the platform controls.
+        { title: t(MY_SETTINGS_PAGE.title), url: MY_SETTINGS_PAGE.url, permission: MY_SETTINGS_PAGE.permission, resellerOnly: true },
       ],
     },
     {

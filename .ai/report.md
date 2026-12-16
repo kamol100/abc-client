@@ -1,3 +1,23 @@
+## Reseller "My settings" behind a permission the platform controls — 2026-12-16
+
+Branch `feat/my-settings-permission` (web and backend). Not merged, not pushed.
+
+**Why:** the platform wants to control the reseller "My settings" page (today one switch: create an invoice when recharging a client) through the reseller subscription or add-ons. The page had no permission, so no plan or add-on could hold it.
+
+**Web**
+- `SETTINGS_PERMISSIONS.mySettings` = `my-settings.edit`, the backend route permission. `MY_SETTINGS_PAGE` carries it.
+- Menu: the "My settings" link needs the permission (still reseller only). The Settings group also opens for a reseller holding only this permission.
+- Page: opened by its address without the permission, it shows the "no permission" notice; the switch is hidden.
+- `canOpenSettingsPage` knows the page. It does not ask for `company-settings.access`, since the page saves through its own API.
+- No new text: permission names are shown as they are on the role screen.
+
+**Checks**
+- Typecheck passed.
+- `tests/unit/settings/my-settings.test.tsx`: tests updated for the permission, plus 2 new ones (link hidden without the permission; notice when opened by address). 15 passed together with the invoice print file.
+- `scripts/ai/test-related`: 62 files; 436 passed, 1 failed: the invoice print settings preview test, which timed out (5 s) under load. It passes alone, as it did on master earlier today.
+
+**Production needs:** the backend deploy and `update:permission`. Until the platform gives a reseller the "My settings" add-on, the link is hidden and the setting is off.
+
 ## Support ticket: multiple assignees — 2026-12-16
 
 Branch `feat/ticket-multiple-assignees` in all 3 repos: backend 73201ec2, web 8f879589, mobile 737ac96. Not pushed.

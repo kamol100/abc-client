@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildMenuConfig, selectMenuItems } from "@/hooks/use-menu-items";
-import { SETTINGS_PAGES } from "@/components/settings/registry/permissions";
+import { MY_SETTINGS_PAGE, SETTINGS_PAGES } from "@/components/settings/registry/permissions";
 import { SettingsPanel } from "@/components/settings/ui/settings-panel";
 
 const state = vi.hoisted(() => ({
@@ -49,13 +49,18 @@ const settingsMenuUrls = (isReseller: boolean, permissions: string[] | true): st
 describe("reseller my settings page", () => {
     beforeEach(() => {
         state.reseller = true;
-        state.allowed = new Set();
+        state.allowed = new Set([MY_SETTINGS_PAGE.permission]);
         state.saved = [];
     });
 
-    // রিসেলারের স্টাফ কোনো পারমিশন ছাড়াই মেনুতে "My settings" দেখে কি না দেখি।
-    it("My settings: show the menu link to a reseller staff who has no permission at all", () => {
-        expect(settingsMenuUrls(true, [])).toEqual(["/settings/my-settings"]);
+    // শুধু My settings-এর পারমিশন থাকা রিসেলার স্টাফ মেনুতে "My settings" দেখে কি না দেখি।
+    it("My settings: show the menu link to a reseller staff who holds only its permission", () => {
+        expect(settingsMenuUrls(true, [MY_SETTINGS_PAGE.permission])).toEqual(["/settings/my-settings"]);
+    });
+
+    // পারমিশন (add-on) না থাকলে রিসেলার স্টাফ মেনুতে "My settings" দেখে না—এটা দেখি।
+    it("My settings: hide the menu link from a reseller staff without its permission", () => {
+        expect(settingsMenuUrls(true, [])).toEqual([]);
     });
 
     // কোম্পানির স্টাফ সব পারমিশন থাকলেও "My settings" দেখে না—এটা দেখি।
@@ -69,13 +74,22 @@ describe("reseller my settings page", () => {
         expect(settingsMenuUrls(true, true)).toEqual([...SETTINGS_PAGES.map((page) => page.url), "/settings/my-settings"]);
     });
 
-    // রিসেলারের স্টাফ পারমিশন ছাড়াই পেজে "রিচার্জে ইনভয়েস তৈরি" সুইচ দেখে কি না দেখি।
-    it("My settings: show the recharge invoice switch to a reseller staff without any permission", () => {
+    // শুধু My settings-এর পারমিশন থাকা রিসেলার স্টাফ পেজে "রিচার্জে ইনভয়েস তৈরি" সুইচ দেখে কি না দেখি।
+    it("My settings: show the recharge invoice switch to a reseller staff who holds only its permission", () => {
         render(<SettingsPanel section="my_settings" />);
 
         expect(screen.getByText("settings.sections.my_settings.title")).toBeInTheDocument();
         expect(screen.getByText("settings.fields.reseller_recharge_creates_invoice.label")).toBeInTheDocument();
         expect(screen.getByRole("switch")).not.toBeChecked();
+    });
+
+    // পারমিশন ছাড়া রিসেলার স্টাফ পেজটি ঠিকানা দিয়ে খুললে "অনুমতি নেই" দেখে, সুইচ দেখে না—এটা দেখি।
+    it("My settings: show the no-permission notice to a reseller staff without its permission who opens the page by its address", () => {
+        state.allowed = new Set(["company-settings.access", "company-settings.edit"]);
+        render(<SettingsPanel section="my_settings" />);
+
+        expect(screen.getByText("settings.common.no_permission")).toBeInTheDocument();
+        expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     });
 
     // কোম্পানির স্টাফ পেজটি ঠিকানা দিয়ে খুললে "অনুমতি নেই" দেখে কি না দেখি।
