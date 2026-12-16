@@ -16,6 +16,13 @@ Branch `feat/my-settings-permission` (web and backend). Not merged, not pushed.
 - `tests/unit/settings/my-settings.test.tsx`: tests updated for the permission, plus 2 new ones (link hidden without the permission; notice when opened by address). 15 passed together with the invoice print file.
 - `scripts/ai/test-related`: 62 files; 436 passed, 1 failed: the invoice print settings preview test, which timed out (5 s) under load. It passes alone, as it did on master earlier today.
 
+- **Local run (2026-12-16):** `update:permission` on `isp` created the permission and the add-on feature (id 16: add-on, not offered, price 0, in no plan, 0 role grants).
+- **Browser (cp, company admin switched to demo reseller Ashulia Link (reseller 22), 1440 px and 390 px):**
+  - Without the add-on: no My settings link; the page opened by its address shows "You do not have permission to open this settings page."
+  - Add-on given to its subscription (the platform's give path): the link shows; the switch shows the saved value (on); off and back on saved through `/reseller/my-settings`, the switch did not move; no horizontal overflow.
+  - Add-on removed: the link is hidden again, the setting reads as off, the saved value (on) is kept, and no role holds the permission.
+  - Left as found: reseller 22 without the add-on. Note: the local demo reseller stops showing recharge bills until the next `demo:reset`, which gives it the add-on.
+
 **Production needs:** the backend deploy and `update:permission`. Until the platform gives a reseller the "My settings" add-on, the link is hidden and the setting is off.
 
 ## Support ticket: multiple assignees — 2026-12-16
