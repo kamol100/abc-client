@@ -14,7 +14,7 @@ type TicketFieldName =
     | "client_id"
     | "subject_id"
     | "tag_id"
-    | "assigned_to"
+    | "assigned_to_ids"
     | "priority"
     | "status"
     | "message";
@@ -39,7 +39,7 @@ const TWO_COLUMN_FIELD_NAMES: readonly TicketFieldName[] = [
     "client_id",
     "subject_id",
     "tag_id",
-    "assigned_to",
+    "assigned_to_ids",
     "priority",
     "status",
 ];
@@ -93,6 +93,7 @@ const TicketForm: FC<Props> = ({
                 status: "open",
                 message: "",
                 tag_id: [],
+                assigned_to_ids: [],
                 ...defaultValues,
             }) as Record<string, unknown>,
         [clientId, defaultValues]

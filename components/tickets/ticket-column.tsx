@@ -5,13 +5,24 @@ import ClientViewLink from "@/components/clients/view-mode/client-view-link";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import MyBadge from "@/components/my-badge";
 import TicketRowActions from "@/components/tickets/ticket-row-actions";
+import { assigneeLabel, type StaffChoice, ticketAssignees, toStaffChoice } from "@/components/tickets/ticket-assignees";
 import { STATUS_OPTIONS, TicketRow } from "@/components/tickets/ticket-type";
 import { Badge } from "@/components/ui/badge";
+import {
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { usePermissions } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery from "@/hooks/use-api-query";
 import { ColumnDef } from "@tanstack/react-table";
-import { User } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ChevronDown, User } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -96,38 +107,35 @@ export function TicketStatusSelect({ ticket }: { ticket: TicketRow }) {
     );
 }
 
-const UNASSIGNED_VALUE = "";
-
-type StaffChoice = {
-    id: number;
-    name: string;
-};
-
-function toStaffChoice(value: { id?: unknown; name?: unknown } | null | undefined): StaffChoice | null {
-    if (!value || typeof value.name !== "string") return null;
-    const id = Number(value.id);
-    if (!Number.isInteger(id)) return null;
-    return { id, name: value.name };
+function sameIds(a: number[], b: number[]): boolean {
+    return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
 function WithUserIcon({ children }: { children: ReactNode }) {
     return (
-        <span className="inline-flex items-center gap-2">
+        <span className="inline-flex min-w-0 items-center gap-2">
             <User aria-hidden className="h-3.5 w-3.5 shrink-0" />
-            <span>{children}</span>
+            <span className="truncate">{children}</span>
         </span>
     );
 }
 
+/**
+ * The ticket's assignees, and for staff who may change them a menu of checkboxes. Ticking
+ * keeps the menu open; the new list is saved once, when the menu closes.
+ */
 export function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
     const { t } = useTranslation();
     const { hasPermission } = usePermissions();
     const canAssign = hasPermission("tickets.assignee.update");
-    const [assignee, setAssignee] = useState<StaffChoice | null>(toStaffChoice(ticket.staff));
+    const saved = useMemo(() => ticketAssignees(ticket), [ticket]);
+    const savedIds = useMemo(() => saved.map((staff) => staff.id), [saved]);
+    const [selectedIds, setSelectedIds] = useState<number[]>(savedIds);
+    const [open, setOpen] = useState(false);
 
     useEffect(() => {
-        setAssignee(toStaffChoice(ticket.staff));
-    }, [ticket.staff]);
+        setSelectedIds(savedIds);
+    }, [savedIds]);
 
     const { data: staffResponse } = useApiQuery<{ data?: Array<{ id?: unknown; name?: unknown }> }>({
         queryKey: ["dropdown-staffs"],
@@ -136,63 +144,102 @@ export function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
         enabled: canAssign,
     });
 
-    const { mutate, isPending } = useApiMutation<unknown, { assigned_to: number | null }>({
+    const { mutate, isPending } = useApiMutation<unknown, { assigned_to_ids: number[] }>({
         url: `/ticket-assignee/${ticket.id}`,
         method: "PUT",
         // The list and an open ticket page both show it.
         invalidateKeys: "tickets,ticket",
         successMessage: "ticket.assigned_to.updated",
-        onError: () => setAssignee(toStaffChoice(ticket.staff)),
+        onError: () => setSelectedIds(savedIds),
     });
 
-    const label = assignee?.name ?? t("ticket.not_assigned");
     const staffRows = useMemo(() => {
         const rows = Array.isArray(staffResponse?.data) ? staffResponse.data : [];
         const choices = new Map<number, StaffChoice>();
-        const current = toStaffChoice(ticket.staff);
-        if (current) choices.set(current.id, current);
+        for (const staff of saved) choices.set(staff.id, staff);
         for (const row of rows) {
             const choice = toStaffChoice(row);
             if (choice) choices.set(choice.id, choice);
         }
         return [...choices.values()];
-    }, [staffResponse?.data, ticket.staff]);
+    }, [staffResponse?.data, saved]);
 
-    const applyAssignee = (value: string) => {
-        const next = value === UNASSIGNED_VALUE
-            ? null
-            : staffRows.find((staff) => String(staff.id) === value) ?? null;
-        if ((next?.id ?? null) === (assignee?.id ?? null)) return;
-        setAssignee(next);
-        mutate({ assigned_to: next?.id ?? null });
-    };
+    const selected = useMemo(() => {
+        const byId = new Map(staffRows.map((staff) => [staff.id, staff]));
+        return selectedIds.map((id) => byId.get(id)).filter((staff): staff is StaffChoice => staff !== undefined);
+    }, [selectedIds, staffRows]);
+    const label = assigneeLabel(selected, t("ticket.not_assigned"));
+    const fullNames = selected.map((staff) => staff.name).join(", ") || t("ticket.not_assigned");
 
     if (!canAssign) {
         return (
-            <span className="inline-flex h-8 items-center text-sm">
+            <span className="inline-flex h-8 max-w-56 items-center text-sm" title={fullNames}>
                 <WithUserIcon>{label}</WithUserIcon>
             </span>
         );
     }
 
+    const toggle = (id: number, checked: boolean) => {
+        // Newly ticked staff go to the end: the first assignee stays first.
+        setSelectedIds((current) => (checked ? [...current.filter((value) => value !== id), id] : current.filter((value) => value !== id)));
+    };
+
+    const onOpenChange = (next: boolean) => {
+        setOpen(next);
+        if (!next && !sameIds(selectedIds, savedIds)) {
+            mutate({ assigned_to_ids: selectedIds });
+        }
+    };
+
     return (
-        <ChoiceMenu
-            ariaLabel={`${t("ticket.assigned_to.change")}: ${label}`}
-            value={assignee ? String(assignee.id) : UNASSIGNED_VALUE}
-            disabled={isPending}
-            trigger={<WithUserIcon>{label}</WithUserIcon>}
-            options={[
-                {
-                    value: UNASSIGNED_VALUE,
-                    content: <WithUserIcon>{t("ticket.not_assigned")}</WithUserIcon>,
-                },
-                ...staffRows.map((staff) => ({
-                    value: String(staff.id),
-                    content: <WithUserIcon>{staff.name}</WithUserIcon>,
-                })),
-            ]}
-            onSelect={applyAssignee}
-        />
+        <DropdownMenu open={open} onOpenChange={onOpenChange}>
+            <DropdownMenuTrigger asChild>
+                <button
+                    type="button"
+                    aria-label={`${t("ticket.assigned_to.change")}: ${fullNames}`}
+                    title={fullNames}
+                    disabled={isPending}
+                    className={cn(
+                        "inline-flex h-8 max-w-56 items-center gap-1 whitespace-nowrap rounded-md text-sm",
+                        "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                        "disabled:cursor-not-allowed disabled:opacity-50",
+                    )}
+                >
+                    <WithUserIcon>{label}</WithUserIcon>
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="max-h-72 w-max min-w-48 overflow-y-auto">
+                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    {t("ticket.assigned_to.choose_many")}
+                </DropdownMenuLabel>
+                {staffRows.map((staff) => (
+                    <DropdownMenuCheckboxItem
+                        key={staff.id}
+                        checked={selectedIds.includes(staff.id)}
+                        onCheckedChange={(checked) => toggle(staff.id, checked === true)}
+                        onSelect={(event) => event.preventDefault()}
+                        className="cursor-pointer whitespace-nowrap"
+                    >
+                        {staff.name}
+                    </DropdownMenuCheckboxItem>
+                ))}
+                {selectedIds.length > 0 && (
+                    <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                            className="cursor-pointer text-muted-foreground"
+                            onSelect={(event) => {
+                                event.preventDefault();
+                                setSelectedIds([]);
+                            }}
+                        >
+                            {t("ticket.assigned_to.clear")}
+                        </DropdownMenuItem>
+                    </>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -270,6 +317,7 @@ export const TicketColumns: ColumnDef<TicketRow>[] = [
         enableSorting: false,
     },
     {
+        // Kept as "staff" so saved column layouts still find it; the cell shows every assignee.
         accessorKey: "staff",
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="ticket.assigned_to.label" />

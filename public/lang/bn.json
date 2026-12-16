@@ -3047,9 +3047,11 @@
         },
         "assigned_to": {
             "label": "স্টাফ (অ্যাসাইন করা)",
-            "placeholder": "স্টাফ",
+            "placeholder": "এক বা একাধিক স্টাফ",
             "change": "অ্যাসাইনি বদলান",
-            "updated": "টিকেট অ্যাসাইনি আপডেট হয়েছে"
+            "updated": "টিকেট অ্যাসাইনি আপডেট হয়েছে",
+            "choose_many": "এক বা একাধিক স্টাফ বেছে নিন",
+            "clear": "সব অ্যাসাইনি সরান"
         },
         "message": {
             "label": "মেসেজ",
@@ -10434,6 +10436,10 @@
             "ticket_closed": {
                 "title": "টিকিট বন্ধ",
                 "message": "টিকিট {{ticket_no}} বন্ধ হয়েছে"
+            },
+            "ticket_assigned": {
+                "title": "আপনাকে টিকিট দেওয়া হয়েছে",
+                "message": "টিকিট {{ticket_no}} ({{client_name}}) আপনাকে দেওয়া হয়েছে"
             },
             "invoice_created": {
                 "title": "ইনভয়েস তৈরি",
