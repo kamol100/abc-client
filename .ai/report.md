@@ -1,3 +1,20 @@
+## History: real values and names, wallet balance no longer tracked — 2026-12-16
+
+Backend only. Branch `fix/history-values` (e54441ab), merged locally into isp-backend `main` (df302067), not pushed. No frontend change.
+
+- **Null new value fixed.** `ActivityHistory::transformData()` returned nothing for fields other than status/package_id/client_id, and the new value had no fallback (every wallet balance and package name row was null). It is replaced by `historyValue()`: each model maps its own fields, and any other field is stored as it is.
+- **Package ID instead of name fixed.** The name lookup ran under the reseller scope, so company staff changing a reseller client's package saved the ID. `HistoryText::name()` now looks names up without global scopes, inside the row's own company. A package that no longer exists still shows its ID.
+- **Wallet balance no longer tracked.** Most balance changes are direct database increments that skip history, so balance history was incomplete. Wallets track only the owner (`client_id`, shown as the client's name). The wallet transaction ledger is the balance history.
+- **`php artisan histories:repair`** (saves nothing without `--apply`; `--company=` optional) fixes old rows. It fills null values from the matching activity_log entry (same subject, within 5 s), replaces stored package/client IDs with names, and rebuilds the description, keeping "(by …)". Rows it can't resolve are left as they are and counted.
+
+Checks:
+- New `HistoryRecordingTest` (9 tests) passes. On the old code, 3 fail: reseller package name, package rename, wallet balance. `HistoryControllerTest` passes.
+- Full backend suite: 4,558 passed. Pint run on the changed files only. PHPStan on changed files: 18 errors, the same 18 as before the change; the new files are clean.
+- `histories:repair` dry run on local `isp`: 4,001 rows looked at, 310 would be fixed (all null balance/name rows matched the activity log), 0 nulls without a match. 5,009 IDs not found, expected on the Genfive copy because its IDs are shifted by 1,000,000. `--apply` not run locally.
+- Not done: browser check of the History page.
+
+**Production needs:** pull, then `php artisan histories:repair` (read the counts), then `php artisan histories:repair --apply`. No migration.
+
 ## Faster test runs: targeted unit tests — 2026-12-16
 
 - `scripts/ai/test` passes its arguments to `vitest run`. Before, it ran `npm test` and ignored them, so "run the test for that file" ran all 2,337 tests.
