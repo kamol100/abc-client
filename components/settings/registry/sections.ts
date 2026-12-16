@@ -194,12 +194,13 @@ export const SECTIONS = {
   },
   olt: OLT_SECTION,
   telegram: TELEGRAM_SECTION,
-  // A reseller's own settings (/settings/my-settings). No permission: any staff of the reseller.
+  // A reseller's own settings (/settings/my-settings): reseller staff holding its permission (an add-on).
   my_settings: {
     title: "settings.sections.my_settings.title",
     description: "settings.sections.my_settings.description",
+    permission: SETTINGS_PERMISSIONS.mySettings,
     resellerOnly: true,
-    groups: [{ keys: ["reseller_recharge_creates_invoice"] }],
+    groups: [{ keys: ["reseller_recharge_creates_invoice"], permission: SETTINGS_PERMISSIONS.mySettings }],
   },
 
   // ── ⚙ dialogs on list pages (one per LIST_PAGES id) ─────────────────

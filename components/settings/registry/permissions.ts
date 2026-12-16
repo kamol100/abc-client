@@ -28,10 +28,22 @@ export const SETTINGS_PERMISSIONS = {
   invoicePrint: "company-settings.invoice-print",
   /** The sidebar menu page keeps the permission of its own API route. */
   menuLayout: "menu-layout.edit",
+  /**
+   * A reseller's "My settings" page keeps the permission of its own API route. It is an add-on the
+   * platform gives or sells; without it the page is closed and its settings count as off.
+   */
+  mySettings: "my-settings.edit",
 } as const;
 
-/** A reseller's own settings page. Open to any staff of a reseller, hidden from company staff; it is not in SETTINGS_PAGES because no permission opens it. */
-export const MY_SETTINGS_PAGE = { url: "/settings/my-settings", title: "menu.settings.my_settings.title" } as const;
+/**
+ * A reseller's own settings page: reseller staff holding its permission, never company staff. Not in
+ * SETTINGS_PAGES: it saves through its own API and does not read the company settings.
+ */
+export const MY_SETTINGS_PAGE = {
+  url: "/settings/my-settings",
+  title: "menu.settings.my_settings.title",
+  permission: SETTINGS_PERMISSIONS.mySettings,
+} as const;
 
 /** Needed to read the settings at all; every settings page asks for it too. */
 export const SETTINGS_ACCESS_PERMISSION = "company-settings.access";
@@ -62,6 +74,7 @@ function pageIsOpen(page: (typeof SETTINGS_PAGES)[number], hasPermission: HasPer
 
 /** May the user open this settings page? */
 export function canOpenSettingsPage(permission: string, hasPermission: HasPermission): boolean {
+  if (permission === MY_SETTINGS_PAGE.permission) return hasPermission(permission);
   const page = SETTINGS_PAGES.find((candidate) => candidate.permission === permission);
   return page ? pageIsOpen(page, hasPermission) : false;
 }
