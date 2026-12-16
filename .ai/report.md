@@ -1,3 +1,58 @@
+## Support ticket: multiple assignees — 2026-12-16
+
+Branch `feat/ticket-multiple-assignees` in all 3 repos: backend 73201ec2, web 8f879589, mobile 737ac96. Not pushed.
+
+**Backend**
+- New table `ticket_assignees` (company, ticket, staff, assigned_by). Migration `2026_12_29_100000` copies every `tickets.assigned_to` into it. An assignee that is deleted or belongs to another company is cleared; locally 2 such tickets exist.
+- `tickets.assigned_to` stays as the **first** assignee, for app versions that know one.
+- `App\Services\Tickets\TicketAssignees` is the only way assignees change:
+  - Checks that each staff member belongs to the ticket's company and side (company staff, or that reseller's staff).
+  - Locks the ticket row while saving.
+  - Writes one activity log line with the names before and after.
+  - A deleted staff member leaves every ticket it was on.
+  - `assigned_to` is no longer fillable on Ticket.
+- Visibility (`TicketVisibility`): an assigned ticket is seen by **every** one of its assignees. Admins and `tickets.view-all` are unchanged. Bell recipients follow.
+- API:
+  - `assigned_to_ids[]` on create, edit and `PUT /ticket-assignee`. The response has `assignees[]`.
+  - `staff`, a single `assigned_to` and `assigned_to_uuid` still work. An older app's single assignee **replaces** all assignees (user decision).
+  - The `assigned_to` filter matches any assignee, so the app's "My tickets" keeps working.
+- New `ticket_assigned` notification (bell + push, en/bn) to the staff **just added**, not to the person who assigned them. Its setting key and push switch come from the enum.
+- Fixed:
+  - Staff create/edit accepted any `assigned_to` without a check.
+  - The client portal could set an assignee; it now ignores all assignee fields.
+- Telegram lists every assignee. Seeders and demo code assign through the service. New demo invariant checks assignee scope and the mirrored first assignee.
+
+**Web**
+- List and ticket page: an assignee menu with a checkbox per staff member, plus "Remove all assignees".
+  - The new list is saved **once, when the menu closes**.
+  - The label reads "Rasel, Karim +1", with every name on hover. The width is capped (`max-w-56`) so the column doesn't grow. Only the names are cut short; "+1" sits apart and stays visible (found in the browser check).
+  - The column ID stays `staff`, so saved column layouts keep working.
+- Create/edit form: multi-select `assigned_to_ids` (prefilled from `assignees`).
+- Client portal ticket view lists every assignee.
+- New notification in the catalog. en + bn text.
+
+**Mobile**
+- Reassign opens a sheet of checkboxes with Done and Remove all; nothing is sent until Done. The new-ticket form uses the same sheet.
+- `Ticket.staff` now holds every name, so all "Assigned to …" lines show everyone.
+- Requests send `assigned_to_ids` plus `assigned_to` (the first one), so a server that hasn't been updated still gets one assignee.
+- Notification text and the staff push switch.
+
+**Checks run**
+- Backend: new `TicketMultipleAssigneesTest` has 17 tests, including the migration backfill. All ticket test files pass. Full suite (parallel, without the slow group): 4,576 passed. Slow demo group (rebuilds the demo company through the new assignee path): 34 passed. Pint run on changed files only. PHPStan on changed app files: 14 errors, all pre-existing (16 before).
+- Web: typecheck passed. Related unit tests (`scripts/ai/test-related`): 47 files, 285 passed. Assignee column tests rewritten for checkboxes and save-on-close.
+- Mobile: `flutter test` all 658 passed. `flutter analyze` 129 info, the same count as on `main` (an SDK deprecation), none from this change.
+- Local migration: only `2026_12_29_100000` was run. Result: 325 assignee rows; 325 tickets keep `assigned_to` (327 before; the 2 bad ones were cleared); first assignee mirrored on every ticket. The 2 pending referral migrations from 2026-12-23 were left alone.
+- Browser (Playwright, cp tenant, ticket TKT286, 1440 px and 390 px):
+  - Menu: 10 checkboxes; it stays open while ticking; nothing is saved until it closes; then one save with `[191, 182, 183]`, first assignee first; server stored all three.
+  - Layout: the row doesn't move when the menu opens; row height stays 57 px after saving; scroll unchanged.
+  - Label and hover title correct; ticket page and edit form show all three.
+  - Phone: the menu fits the screen; the ticket page control fits.
+  - Found and fixed: a long first name truncated the "+1" away. It is now a separate span that doesn't shrink. Unit tests updated; ticket tests 23 passed; typecheck passed.
+  - TKT286 was set back to its one assignee (Shakil Ahmed) afterwards.
+- Not done: phone app check on a device.
+
+**Production needs:** `php artisan migrate`, then an app release. No new permission.
+
 ## Support ticket: multiple assignees: investigation — 2026-12-16
 
 Investigation only. No code changed.

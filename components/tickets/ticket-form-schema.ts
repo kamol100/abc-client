@@ -44,13 +44,14 @@ export const TicketCreateFormFieldSchema = (): FormFieldConfig[] => {
         },
         {
             type: "dropdown",
-            name: "assigned_to",
+            name: "assigned_to_ids",
             label: {
                 labelText: t("ticket.assigned_to.label"),
             },
             api: "/dropdown-staffs",
+            isMulti: true,
             placeholder: t("ticket.assigned_to.placeholder"),
-            valueKey: "staff",
+            valueKey: "assignees",
             valueMapping: { idKey: "id", labelKey: "name" },
         },
         {

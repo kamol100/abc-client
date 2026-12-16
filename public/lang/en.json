@@ -3047,9 +3047,11 @@
         },
         "assigned_to": {
             "label": "Assigned To",
-            "placeholder": "Select staff",
-            "change": "Change assignee",
-            "updated": "Ticket assignee updated"
+            "placeholder": "Select one or more staff",
+            "change": "Change assignees",
+            "updated": "Ticket assignees updated",
+            "choose_many": "Tick one or more staff",
+            "clear": "Remove all assignees"
         },
         "message": {
             "label": "Message",
@@ -10434,6 +10436,10 @@
             "ticket_closed": {
                 "title": "Ticket closed",
                 "message": "Ticket {{ticket_no}} was closed"
+            },
+            "ticket_assigned": {
+                "title": "Ticket assigned to you",
+                "message": "Ticket {{ticket_no}} ({{client_name}}) was assigned to you"
             },
             "invoice_created": {
                 "title": "Invoice created",

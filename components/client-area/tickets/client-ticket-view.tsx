@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import MyBadge from "@/components/my-badge";
 import { STATUS_OPTIONS, TicketRow } from "@/components/tickets/ticket-type";
+import { ticketAssignees } from "@/components/tickets/ticket-assignees";
 import { formatTicketTime } from "@/components/tickets/ticket-date";
 import TicketMessageThread from "@/components/tickets/ticket-message-thread";
 import ClientTicketReplyForm from "./client-ticket-reply-form";
@@ -134,7 +135,7 @@ const ClientTicketView: FC<Props> = ({ ticketId }) => {
             </Field>
             <Field label={t("ticket.subject.label")}>{ticket.subject?.name ?? "—"}</Field>
             <Field label={t("ticket.assigned_to.label")}>
-              {ticket.staff?.name ?? t("ticket.not_assigned")}
+              {ticketAssignees(ticket).map((staff) => staff.name).join(", ") || t("ticket.not_assigned")}
             </Field>
             <Field label={t("ticket.created_at")}>{formatTicketTime(ticket.created_at) || "—"}</Field>
             <Field label={t("ticket.updated_at")}>{formatTicketTime(ticket.updated_at) || "—"}</Field>

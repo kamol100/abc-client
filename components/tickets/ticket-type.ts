@@ -28,6 +28,9 @@ export const TicketRowSchema = z.object({
     }).nullable().optional(),
     subject: RefSchema.nullable().optional(),
     tag: z.array(RefSchema).nullable().optional(),
+    /** Every assignee, first assigned first. Older API versions send only `staff`. */
+    assignees: z.array(RefSchema).nullable().optional(),
+    /** The first assignee. */
     staff: RefSchema.nullable().optional(),
     /** Who opened the ticket (a staff account), when the API sends it. */
     user: RefSchema.nullable().optional(),
@@ -66,8 +69,8 @@ export const TicketCreateSchema = z.object({
         required_error: "ticket.subject.errors.required",
     }),
     tag_id: z.array(z.coerce.number()).optional(),
-    assigned_to: optionalNumber,
-    assigned_to_uuid: optionalUuid,
+    /** Every assignee (staff ids); an empty list leaves the ticket unassigned. */
+    assigned_to_ids: z.array(z.coerce.number()).optional(),
     message: z.string({
         required_error: "ticket.message.errors.required",
     }).min(2, { message: "ticket.message.errors.min" }),

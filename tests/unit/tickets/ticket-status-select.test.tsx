@@ -42,19 +42,42 @@ vi.mock("@/components/tickets/ticket-row-actions", () => ({
 }));
 
 vi.mock("@/components/ui/dropdown-menu", () => ({
-    DropdownMenu: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+    // A "close menu" button stands in for clicking outside the menu.
+    DropdownMenu: ({ children, onOpenChange }: { children: ReactNode; onOpenChange?: (open: boolean) => void }) => (
+        <div>
+            {children}
+            {onOpenChange && (
+                <button type="button" onClick={() => onOpenChange(false)}>close menu</button>
+            )}
+        </div>
+    ),
     DropdownMenuTrigger: ({ children }: { children: ReactNode }) => <div>{children}</div>,
     DropdownMenuContent: ({ children }: { children: ReactNode }) => <div role="menu">{children}</div>,
+    DropdownMenuLabel: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+    DropdownMenuSeparator: () => <hr />,
     DropdownMenuItem: ({
         children,
         onSelect,
         "aria-checked": checked,
     }: {
         children: ReactNode;
-        onSelect?: () => void;
+        onSelect?: (event: { preventDefault: () => void }) => void;
         "aria-checked"?: boolean;
     }) => (
-        <button type="button" role="menuitem" aria-checked={checked} onClick={() => onSelect?.()}>
+        <button type="button" role="menuitem" aria-checked={checked} onClick={() => onSelect?.({ preventDefault: () => {} })}>
+            {children}
+        </button>
+    ),
+    DropdownMenuCheckboxItem: ({
+        children,
+        checked,
+        onCheckedChange,
+    }: {
+        children: ReactNode;
+        checked?: boolean;
+        onCheckedChange?: (checked: boolean) => void;
+    }) => (
+        <button type="button" role="menuitemcheckbox" aria-checked={checked} onClick={() => onCheckedChange?.(!checked)}>
             {children}
         </button>
     ),
@@ -69,12 +92,12 @@ const ticket = {
     staff: { id: 4, name: "Nila" },
 } as unknown as TicketRow;
 
-const renderCell = (accessorKey: string) => {
+const renderCell = (accessorKey: string, row: TicketRow = ticket) => {
     const column = TicketColumns.find((item) => "accessorKey" in item && item.accessorKey === accessorKey);
     const cell = column?.cell;
     if (typeof cell !== "function") throw new Error(`${accessorKey} cell missing`);
 
-    return render(cell({ row: { original: ticket } } as never) as ReactElement);
+    return render(cell({ row: { original: row } } as never) as ReactElement);
 };
 
 describe("ticket status column", () => {
@@ -143,22 +166,21 @@ describe("ticket assignee column", () => {
         useApiMutationMock.mockClear();
     });
 
-    // টিকিটের স্ট্যাটাস ও দায়িত্ব যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows a user icon and lists the current staff, other staff, and clear»।
-    it("Ticket status select: shows a user icon and lists the current staff, other staff, and clear", () => {
+    // অ্যাসাইনি কলামে বর্তমান অ্যাসাইনি টিক দেওয়া অবস্থায় এবং বাকি স্টাফ টিক ছাড়া চেকবক্স হিসেবে দেখা যায় কিনা যাচাই করি।
+    it("Ticket assignee select: shows the assignee with a user icon and every staff member as a checkbox", () => {
         const view = renderCell("staff");
         const button = view.getByRole("button", { name: "ticket.assigned_to.change: Nila" });
 
         expect(button).toHaveTextContent("Nila");
         expect(button.querySelector("svg")).toBeInTheDocument();
-        expect(view.getByRole("menuitem", { name: "Nila" })).toHaveAttribute("aria-checked", "true");
-        expect(view.getByRole("menuitem", { name: "Mina" })).toHaveAttribute("aria-checked", "false");
-        expect(view.getByRole("menuitem", { name: "Mina" })).toBeInTheDocument();
-        expect(view.getByRole("menuitem", { name: "Rafi" })).toBeInTheDocument();
-        expect(view.getByRole("menuitem", { name: "ticket.not_assigned" })).toBeInTheDocument();
+        expect(view.getByRole("menuitemcheckbox", { name: "Nila" })).toHaveAttribute("aria-checked", "true");
+        expect(view.getByRole("menuitemcheckbox", { name: "Mina" })).toHaveAttribute("aria-checked", "false");
+        expect(view.getByRole("menuitemcheckbox", { name: "Rafi" })).toHaveAttribute("aria-checked", "false");
+        expect(view.getByRole("menuitem", { name: "ticket.assigned_to.clear" })).toBeInTheDocument();
     });
 
-    // টিকিটের স্ট্যাটাস ও দায়িত্ব যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «saves the staff chosen from the menu and can clear the assignee»।
-    it("Ticket status select: saves the staff chosen from the menu and can clear the assignee", () => {
+    // একাধিক স্টাফ টিক দিয়ে মেনু বন্ধ করলে একবারেই সবার তালিকা (প্রথমজন আগে) সেভ হয় কিনা যাচাই করি।
+    it("Ticket assignee select: saves every ticked staff member once, when the menu closes", () => {
         const view = renderCell("staff");
 
         expect(useApiMutationMock).toHaveBeenCalledWith(expect.objectContaining({
@@ -168,27 +190,52 @@ describe("ticket assignee column", () => {
             successMessage: "ticket.assigned_to.updated",
         }));
 
-        fireEvent.click(view.getByRole("menuitem", { name: "Rafi" }));
+        fireEvent.click(view.getByRole("menuitemcheckbox", { name: "Rafi" }));
+        fireEvent.click(view.getByRole("menuitemcheckbox", { name: "Mina" }));
+        expect(mutate).not.toHaveBeenCalled();
 
-        expect(mutate).toHaveBeenCalledWith({ assigned_to: 9 });
-        expect(view.getByRole("button", { name: "ticket.assigned_to.change: Rafi" })).toBeInTheDocument();
+        fireEvent.click(view.getByRole("button", { name: "close menu" }));
 
-        fireEvent.click(view.getByRole("menuitem", { name: "ticket.not_assigned" }));
+        expect(mutate).toHaveBeenCalledTimes(1);
+        expect(mutate).toHaveBeenCalledWith({ assigned_to_ids: [4, 9, 7] });
+        expect(view.getByRole("button", { name: "ticket.assigned_to.change: Nila, Rafi, Mina" })).toHaveTextContent("Nila, Rafi+1");
+    });
 
-        expect(mutate).toHaveBeenCalledWith({ assigned_to: null });
+    // কিছু না বদলে মেনু বন্ধ করলে কোনো রিকোয়েস্ট যায় না কিনা যাচাই করি।
+    it("Ticket assignee select: saves nothing when the menu closes unchanged", () => {
+        const view = renderCell("staff");
+
+        fireEvent.click(view.getByRole("button", { name: "close menu" }));
+
+        expect(mutate).not.toHaveBeenCalled();
+    });
+
+    // "সব অ্যাসাইনি সরান" চাপলে খালি তালিকা সেভ হয় এবং টিকিট অ্যাসাইন-না-করা দেখায় কিনা যাচাই করি।
+    it("Ticket assignee select: removing all assignees saves an empty list and shows Not assigned", () => {
+        const view = renderCell("staff");
+
+        fireEvent.click(view.getByRole("menuitem", { name: "ticket.assigned_to.clear" }));
+        fireEvent.click(view.getByRole("button", { name: "close menu" }));
+
+        expect(mutate).toHaveBeenCalledWith({ assigned_to_ids: [] });
         expect(view.getByRole("button", { name: "ticket.assigned_to.change: ticket.not_assigned" })).toBeInTheDocument();
     });
 
-    // টিকিটের স্ট্যাটাস ও দায়িত্ব যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows the user icon and name without a menu when the user cannot assign»।
-    it("Ticket status select: shows the user icon and name without a menu when the user cannot assign", () => {
+    // অনুমতি না থাকলে মেনু ছাড়া সব অ্যাসাইনির নাম (দুইজন, তারপর +সংখ্যা) দেখা যায় কিনা যাচাই করি।
+    it("Ticket assignee select: shows the assignee names without a menu when the user cannot assign", () => {
         permissions.names = [];
 
-        const view = renderCell("staff");
+        const view = renderCell("staff", {
+            ...ticket,
+            assignees: [{ id: 4, name: "Nila" }, { id: 7, name: "Mina" }, { id: 9, name: "Rafi" }],
+        } as TicketRow);
 
         expect(view.container.querySelector("svg")).toBeInTheDocument();
-        expect(view.getByText("Nila")).toBeInTheDocument();
+        expect(view.getByText("Nila, Mina")).toBeInTheDocument();
+        expect(view.getByText("+1")).toBeInTheDocument();
+        expect(view.getByTitle("Nila, Mina, Rafi")).toBeInTheDocument();
         expect(view.queryByRole("button")).not.toBeInTheDocument();
-        expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
+        expect(screen.queryByRole("menuitemcheckbox")).not.toBeInTheDocument();
         expect(mutate).not.toHaveBeenCalled();
     });
 });

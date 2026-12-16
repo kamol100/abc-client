@@ -26,6 +26,7 @@ export const NOTIFICATION_EVENTS = [
     { value: "ticket_status_changed", category: "support" },
     { value: "ticket_resolved", category: "support" },
     { value: "ticket_closed", category: "support" },
+    { value: "ticket_assigned", category: "support" },
     { value: "invoice_created", category: "invoice" },
     { value: "invoice_updated", category: "invoice" },
     { value: "invoice_paid", category: "invoice" },
