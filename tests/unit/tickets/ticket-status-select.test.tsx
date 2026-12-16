@@ -198,7 +198,7 @@ describe("ticket assignee column", () => {
 
         expect(mutate).toHaveBeenCalledTimes(1);
         expect(mutate).toHaveBeenCalledWith({ assigned_to_ids: [4, 9, 7] });
-        expect(view.getByRole("button", { name: "ticket.assigned_to.change: Nila, Rafi, Mina" })).toHaveTextContent("Nila, Rafi +1");
+        expect(view.getByRole("button", { name: "ticket.assigned_to.change: Nila, Rafi, Mina" })).toHaveTextContent("Nila, Rafi+1");
     });
 
     // কিছু না বদলে মেনু বন্ধ করলে কোনো রিকোয়েস্ট যায় না কিনা যাচাই করি।
@@ -231,7 +231,8 @@ describe("ticket assignee column", () => {
         } as TicketRow);
 
         expect(view.container.querySelector("svg")).toBeInTheDocument();
-        expect(view.getByText("Nila, Mina +1")).toBeInTheDocument();
+        expect(view.getByText("Nila, Mina")).toBeInTheDocument();
+        expect(view.getByText("+1")).toBeInTheDocument();
         expect(view.getByTitle("Nila, Mina, Rafi")).toBeInTheDocument();
         expect(view.queryByRole("button")).not.toBeInTheDocument();
         expect(screen.queryByRole("menuitemcheckbox")).not.toBeInTheDocument();

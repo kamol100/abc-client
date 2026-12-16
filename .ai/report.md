@@ -25,7 +25,7 @@ Branch `feat/ticket-multiple-assignees` in all 3 repos: backend 73201ec2, web 8f
 **Web**
 - List and ticket page: an assignee menu with a checkbox per staff member, plus "Remove all assignees".
   - The new list is saved **once, when the menu closes**.
-  - The label reads "Rasel, Karim +1", with every name on hover. The width is capped (`max-w-56`, truncated) so the column doesn't grow.
+  - The label reads "Rasel, Karim +1", with every name on hover. The width is capped (`max-w-56`) so the column doesn't grow. Only the names are cut short; "+1" sits apart and stays visible (found in the browser check).
   - The column ID stays `staff`, so saved column layouts keep working.
 - Create/edit form: multi-select `assigned_to_ids` (prefilled from `assignees`).
 - Client portal ticket view lists every assignee.
@@ -41,7 +41,15 @@ Branch `feat/ticket-multiple-assignees` in all 3 repos: backend 73201ec2, web 8f
 - Backend: new `TicketMultipleAssigneesTest` has 17 tests, including the migration backfill. All ticket test files pass. Full suite (parallel, without the slow group): 4,576 passed. Slow demo group (rebuilds the demo company through the new assignee path): 34 passed. Pint run on changed files only. PHPStan on changed app files: 14 errors, all pre-existing (16 before).
 - Web: typecheck passed. Related unit tests (`scripts/ai/test-related`): 47 files, 285 passed. Assignee column tests rewritten for checkboxes and save-on-close.
 - Mobile: `flutter test` all 658 passed. `flutter analyze` 129 info, the same count as on `main` (an SDK deprecation), none from this change.
-- Not done: local migration (needs approval), browser check at mobile and desktop widths, phone check.
+- Local migration: only `2026_12_29_100000` was run. Result: 325 assignee rows; 325 tickets keep `assigned_to` (327 before; the 2 bad ones were cleared); first assignee mirrored on every ticket. The 2 pending referral migrations from 2026-12-23 were left alone.
+- Browser (Playwright, cp tenant, ticket TKT286, 1440 px and 390 px):
+  - Menu: 10 checkboxes; it stays open while ticking; nothing is saved until it closes; then one save with `[191, 182, 183]`, first assignee first; server stored all three.
+  - Layout: the row doesn't move when the menu opens; row height stays 57 px after saving; scroll unchanged.
+  - Label and hover title correct; ticket page and edit form show all three.
+  - Phone: the menu fits the screen; the ticket page control fits.
+  - Found and fixed: a long first name truncated the "+1" away. It is now a separate span that doesn't shrink. Unit tests updated; ticket tests 23 passed; typecheck passed.
+  - TKT286 was set back to its one assignee (Shakil Ahmed) afterwards.
+- Not done: phone app check on a device.
 
 **Production needs:** `php artisan migrate`, then an app release. No new permission.
 

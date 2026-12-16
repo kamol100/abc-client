@@ -18,9 +18,14 @@ export function ticketAssignees(ticket: Pick<TicketRow, "assignees" | "staff">):
     return rows.map(toStaffChoice).filter((choice): choice is StaffChoice => choice !== null);
 }
 
-/** "Rasel, Karim +1": the first two names, then how many more. */
-export function assigneeLabel(assignees: StaffChoice[], emptyLabel: string): string {
-    if (assignees.length === 0) return emptyLabel;
-    const shown = assignees.slice(0, 2).map((staff) => staff.name).join(", ");
-    return assignees.length > 2 ? `${shown} +${assignees.length - 2}` : shown;
+/**
+ * "Rasel, Karim" and 1 more: the first two names, then how many more. The count is apart
+ * from the names so a narrow cell can cut the names short and still show "+1".
+ */
+export function assigneeLabel(assignees: StaffChoice[], emptyLabel: string): { names: string; more: number } {
+    if (assignees.length === 0) return { names: emptyLabel, more: 0 };
+    return {
+        names: assignees.slice(0, 2).map((staff) => staff.name).join(", "),
+        more: Math.max(assignees.length - 2, 0),
+    };
 }

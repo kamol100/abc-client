@@ -111,11 +111,12 @@ function sameIds(a: number[], b: number[]): boolean {
     return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
-function WithUserIcon({ children }: { children: ReactNode }) {
+function WithUserIcon({ children, more = 0 }: { children: ReactNode; more?: number }) {
     return (
         <span className="inline-flex min-w-0 items-center gap-2">
             <User aria-hidden className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{children}</span>
+            {more > 0 && <span className="shrink-0 text-muted-foreground">+{more}</span>}
         </span>
     );
 }
@@ -174,7 +175,7 @@ export function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
     if (!canAssign) {
         return (
             <span className="inline-flex h-8 max-w-56 items-center text-sm" title={fullNames}>
-                <WithUserIcon>{label}</WithUserIcon>
+                <WithUserIcon more={label.more}>{label.names}</WithUserIcon>
             </span>
         );
     }
@@ -205,7 +206,7 @@ export function TicketAssigneeSelect({ ticket }: { ticket: TicketRow }) {
                         "disabled:cursor-not-allowed disabled:opacity-50",
                     )}
                 >
-                    <WithUserIcon>{label}</WithUserIcon>
+                    <WithUserIcon more={label.more}>{label.names}</WithUserIcon>
                     <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 </button>
             </DropdownMenuTrigger>
