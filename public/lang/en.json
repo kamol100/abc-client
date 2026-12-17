@@ -6335,7 +6335,8 @@
             "features": "Features",
             "companies": "Company subscriptions",
             "resellers": "Reseller subscriptions",
-            "rollout": "Rollout"
+            "rollout": "Rollout",
+            "pricing_page": "Pricing page"
         },
         "company_profile": {
             "title": "Company Profile"
@@ -7888,7 +7889,69 @@
         "note_tax": "{{percent}}% VAT applies to all fees and charges.",
         "note_next_range": "Your plan moves to the next range by itself when your clients grow.",
         "note_custom": "More clients than the top range? Contact us for a custom price.",
-        "empty": "Prices are not available right now. Request a demo and we will send you a quote."
+        "empty": "Prices are not available right now. Request a demo and we will send you a quote.",
+        "addon_tag": "add-on, charge applies",
+        "compare_label": "Compare",
+        "compare_title": "What <hl>each plan</hl> includes",
+        "table": {
+            "feature_column": "Software features",
+            "addons": "Add-ons (charge applicable)"
+        },
+        "cell": {
+            "yes": "Included",
+            "no": "Not included"
+        }
+    },
+    "pricing_rows": {
+        "title": "Pricing page",
+        "subtitle": "The comparison table on the marketing site. Columns are the public company plans; tick what each plan includes. This list is only what the website shows: it never changes a subscriber's access.",
+        "open_pricing": "Open /pricing",
+        "add_row": "Add row",
+        "group": {
+            "feature": "Features",
+            "addon": "Add-ons (charge applicable)"
+        },
+        "hint": {
+            "feature": "✓ included in the plan · ✗ not included",
+            "addon": "✓ can be added to that plan for a charge · ✗ not offered"
+        },
+        "row_count_one": "{{count}} row",
+        "row_count_other": "{{count}} rows",
+        "order": "Order",
+        "row": "Row",
+        "shown": "Shown",
+        "shown_label": "Show \"{{label}}\" on the pricing page",
+        "actions": "Actions",
+        "drag": "Drag to move \"{{label}}\"",
+        "cell_on": "{{plan}}: {{label}} included. Press to remove the tick.",
+        "cell_off": "{{plan}}: {{label}} not included. Press to tick.",
+        "edit": "Edit row",
+        "delete": "Delete row",
+        "empty_group": "No rows yet.",
+        "no_plans": "No public company plan yet: rows can be written now, columns appear when a plan is public and active.",
+        "unsaved_one": "{{count}} row changed — not saved yet",
+        "unsaved_other": "{{count}} rows changed — not saved yet",
+        "no_changes": "No unsaved changes",
+        "saved_note": "Saved. The pricing page shows it within a minute.",
+        "saved": "Pricing page saved",
+        "discard": "Discard",
+        "save": "Save changes",
+        "load_failed": "The pricing page rows could not be loaded.",
+        "form": {
+            "add_title": "Add row",
+            "edit_title": "Edit row",
+            "description": "Ticks are set in the table. Nothing is sent until you press Save changes.",
+            "label_en": "Label (English)",
+            "label_bn": "Label (বাংলা)",
+            "label_en_placeholder": "e.g. Network diagram",
+            "label_bn_placeholder": "যেমন: নেটওয়ার্ক ডায়াগ্রাম",
+            "group": "Group",
+            "label_en_required": "Write the English label.",
+            "label_bn_required": "Write the Bangla label.",
+            "label_too_long": "At most 150 characters.",
+            "add_row": "Add row",
+            "save_row": "Save row"
+        }
     },
     "demo_request": {
         "meta": {

@@ -46,6 +46,21 @@
 .mkt-plan__none { margin: var(--space-md) 0 var(--space-xs); padding: 0 var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
 .mkt-plan .mkt-btn { width: 100%; min-height: 44px; }
 
+.mkt-plan__tag { color: var(--color-muted); }
+
+/* Comparison: the spec-table style. Rows and ticks come from the platform (GET /v1/public/plans → rows). The popular plan's column on paper-2. */
+.mkt-page .mkt-price-h2 { max-width: 55rem; }
+.mkt-price-scroll { overflow-x: auto; margin-top: var(--space-2xl); }
+.mkt-price-table { width: 100%; min-width: 36rem; border-collapse: collapse; table-layout: fixed; }
+.mkt-price-table th, .mkt-price-table td { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--skin-rule, var(--color-rule)); text-align: center; vertical-align: middle; }
+.mkt-price-table th { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; }
+.mkt-price-table thead th { border-bottom-color: var(--color-ink); }
+.mkt-price-table th:first-child { width: 46%; text-align: left; padding-left: 0; }
+.mkt-price-table .is-hl { background: var(--color-paper-2); }
+.mkt-price-table__group th { padding-top: var(--space-2xl); border-bottom-color: var(--color-ink); }
+.mkt-price-mark { display: inline-block; width: 22px; height: 22px; color: var(--skin-accent, var(--color-ink)); vertical-align: middle; }
+.mkt-price-mark--no { color: var(--color-muted); }
+
 .mkt-price-notes { display: grid; gap: var(--space-2xs); margin: var(--space-xl) 0 0; padding: 0; list-style: none; font-size: var(--text-xs); font-weight: 700; color: var(--color-ink-2); }
 .mkt-price-notes li::before { content: "* "; }
 
@@ -55,5 +70,8 @@
 @media (max-width: 40rem) {
   .mkt-price-top { padding-top: var(--space-2xl); }
   .mkt-plan__head, .mkt-plan__ranges, .mkt-plan__actions { padding-inline: var(--space-md); }
+  .mkt-price-table th, .mkt-price-table td { padding: var(--space-sm) var(--space-2xs); }
+  .mkt-price-table th:first-child { width: 40%; }
+  .mkt-price-table th { overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { .mkt-plan__option label, .mkt-plan__dot { transition: none; } }

@@ -1,3 +1,28 @@
+## Pricing page comparison table managed from the platform — 2026-12-17
+
+Branch `feat/pricing-page-rows` (web and backend), built on `feat/public-pricing-plans`. Not merged, not pushed.
+
+**Why:** the user wants to control from the platform which rows the marketing comparison table shows (English and Bangla labels) and which plan has each one. Prototype approved: https://claude.ai/artifact/Tf3aKidApxd8TiCPPDKAA8 (artboard "Platform — Subscription › Pricing page").
+
+**User decisions:** start with the old site's 14 rows and their old ticks (add-ons: ✓ on every plan); cells ✓/✗ only; own menu item; warning against the plan's real features later.
+
+**Backend**
+- Migration `2026_12_30_100000_create_pricing_features_tables`: `pricing_features` (label_en, label_bn, group feature|addon, sort_order, is_visible) and `pricing_feature_plan` (a row = a tick). Fills the 14 rows; ticks go to production's Basic, Standard, Premium found by uuid (none if a plan is missing).
+- Display only: never touches `plan_feature` or access.
+- `GET/PUT /pricing-features` (`pricing-features.access`, `pricing-features.edit`), platform only (`PlatformPermissionRules` prefix), in `update:permission` and `PermissionSeeder`. PUT saves the whole table in order: adds, edits, deletes. Ticks change only for the plans shown now; a tick for a plan that is private today is kept.
+- `PricingPagePlans` is the one definition of the page's plans (cards and columns). `GET /v1/public/plans` now returns `{ plans, rows }`: visible rows, ticks for shown plans only. Access feature names are no longer sent.
+- Tests: `PricingFeatureControllerTest` (6), `PublicPlanControllerTest` (5). Permission-related suites: 576 passed.
+
+**Web**
+- Subscription › Pricing page (`/subscription-pricing-page`): ✓/✗ cells, Shown switch, drag to reorder inside a group (keyboard too, dnd-kit), add/edit row dialog (FormBuilder, both labels required), delete; changes stay in a draft until Save; Discard; "Open /pricing" goes to the marketing domain. Read only without `pricing-features.edit`.
+- Marketing `/pricing`: the comparison table is back under the cards, built from the rows (features, then add-ons), Premium column highlighted, labels in the site's language. Each card's "Software features" lists the rows ticked for it (add-ons marked).
+- Not done from the prototype: up/down buttons (dnd-kit's keyboard dragging covers keyboard users); an English/বাংলা switch on the editor (each row shows both labels, the page's language first).
+- Checks: typecheck passed; new/updated tests 33 passed; `scripts/ai/test-related` 72 files, 420 passed.
+
+**Not yet run:** the migration and `update:permission` on local `isp`, and the browser check (waiting for the user's OK).
+
+**Production needs:** `migrate`, `update:permission`, then the web deploy.
+
 ## Marketing /pricing reads the plans from the backend — 2026-12-17
 
 Branch `feat/public-pricing-plans` (web and backend). Not merged, not pushed.

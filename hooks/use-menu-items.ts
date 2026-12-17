@@ -442,7 +442,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.subscription.title"),
       url: "#",
       icon: CreditCard,
-      permissions: ["subscription-plans.access", "features.access", "company-subscriptions.access"],
+      permissions: ["subscription-plans.access", "features.access", "company-subscriptions.access", "pricing-features.access"],
       items: [
         { title: t("menu.subscription.companies"), url: "/company-subscriptions", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.resellers"), url: "/reseller-subscriptions", permission: "company-subscriptions.access" },
@@ -450,6 +450,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         { title: t("menu.subscription.rollout"), url: "/subscription-rollout", permission: "company-subscriptions.access" },
         { title: t("menu.subscription.plans"), url: "/subscription-plans", permission: "subscription-plans.access" },
         { title: t("menu.subscription.features"), url: "/subscription-features", permission: "features.access" },
+        { title: t("menu.subscription.pricing_page"), url: "/subscription-pricing-page", permission: "pricing-features.access" },
       ],
     },
     {

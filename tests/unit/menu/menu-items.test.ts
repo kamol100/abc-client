@@ -146,6 +146,7 @@ describe("admin menu order", () => {
       "/subscription-rollout",
       "/subscription-plans",
       "/subscription-features",
+      "/subscription-pricing-page",
       "/platform-notices",
       "/platform-notices/rules",
       "/my-notices",
