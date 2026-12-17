@@ -1,3 +1,16 @@
+## Communication logs refresh silently — 2026-12-17
+
+Branch `fix/communication-logs-silent-refresh`, merged locally into master 2026-12-17, not pushed. Web only.
+
+**Why:** `/communication-logs` refetches every 60 s. The table passed `isLoading || isFetching`, so each refresh swapped the rows for the skeleton and the page jumped. Rows were also kept by their position, so when a new log arrived at the top an open "Show more" would have moved to the log below it.
+
+**Web**
+- `communication-log-table.tsx`: skeleton only on the first load and while a new filter or page is loading (`isLoading || isPlaceholderData`). The timed refresh keeps the rows on screen and swaps them in place.
+- `DataTable`: new optional `getRowId` prop (passed to TanStack). The logs table passes the log id, so an expanded body stays open on the same log after a refresh, even when new logs push it down.
+- Test: "Rows keyed by id, refresh adds a row above an open one: it stays open on the same record" in `cell-state-survives-rerender.test.tsx`. `tests/unit/data-table/` 16 files, 77 passed; typecheck passed.
+
+**Not run:** the full unit suite; browser check of the page (wait 60 s with a body expanded).
+
 ## Demo company keeps some bills due for visitors — 2026-12-17
 
 Branch `fix/demo-keep-due-bills` in isp-backend, merged into main and pushed 2026-12-17 (commit 3fddbcde, merge db3ba7ba). Web and mobile unchanged.
