@@ -6,6 +6,7 @@ import { usePermissions, useProfile } from "@/context/app-provider";
 export const CLIENT_VIEW_MAIN_ACTIONS = ["pay", "invoice", "ticket", "sms"] as const;
 /** Icon buttons: in the row after the main ones. Labelled buttons: in the "more" menu. */
 export const CLIENT_VIEW_OTHER_ACTIONS = [
+    "pay_link",
     "edit",
     "package",
     "reset",
@@ -44,6 +45,8 @@ export function useClientViewActionKeys(): {
         invoice: hasPermission("invoices.create"),
         ticket: hasPermission("tickets.create"),
         sms: hasPermission("sms-send.access"),
+        // The client's payment link to copy and send by any messenger (off while nothing is due).
+        pay_link: hasPermission("clients.payment-link"),
         edit: hasPermission("clients.edit"),
         package: hasPermission("clients.change.package"),
         reset: hasPermission("clients.reset.session"),

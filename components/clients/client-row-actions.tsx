@@ -18,6 +18,7 @@ import {
     Eye,
     FilePlus,
     FileText,
+    Link,
     Lock,
     MapPin,
     MessageSquare,
@@ -48,6 +49,7 @@ import { clientTotalDue } from "@/components/clients/client-due";
 import { RowActions, type RowAction, type RowDialogState } from "@/components/data-table/row-actions/row-actions";
 
 const ClientTicketDialog = dynamic(() => import("@/components/clients/client-ticket"), { ssr: false });
+const ClientPaymentLinkDialog = dynamic(() => import("@/components/clients/client-payment-link-dialog"), { ssr: false });
 const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
 const ClientAddMapDialog = dynamic(() => import("@/components/clients/client-add-map-dialog"), { ssr: false });
 const ClientInvoiceCreateDialog = dynamic(() => import("@/components/clients/client-invoice-create-dialog"), { ssr: false });
@@ -71,6 +73,7 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
     const client = row.original;
     const clientId = getClientId(client) ?? "";
     const isLocked = client.is_locked === true;
+    const dueAmount = clientTotalDue(client.invoiceDue);
     // Modal / drawer: the eye shows a spinner from the click until the view is on screen.
     const viewOpening = useClientViewOpening(clientId);
 
@@ -150,6 +153,17 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
             dialog: (state) => <ClientTicketDialog client={client} clientUuid={clientId} {...state} />,
         },
         {
+            key: "payment_link",
+            label: "client.actions.payment_link",
+            icon: Link,
+            permitted: hasPermission("clients.payment-link"),
+            // Only a client who owes something has a reason to get the link.
+            visible: dueAmount > 0,
+            dialog: (state) => (
+                <ClientPaymentLinkDialog client={client} clientUuid={clientId} dueAmount={dueAmount} {...state} />
+            ),
+        },
+        {
             key: "bind-onu",
             label: "client.actions.bind_onu",
             icon: Router,
@@ -168,7 +182,7 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
                 <ClientWalletRechargeDialog
                     clientUuid={clientId}
                     client={client}
-                    dueAmount={clientTotalDue(client.invoiceDue)}
+                    dueAmount={dueAmount}
                     {...state}
                 />
             ),
