@@ -1,3 +1,32 @@
+## Staff name and login name kept in sync; apps show the staff name — 2026-12-17
+
+Branch `fix/staff-name-sync` in all 3 repos (backend, web, mobile). Not committed, not merged, not pushed.
+
+**Why:** the profile menu read `users.name`. A staff rename on the staff form changed only `staffs.name`, so the menu kept the old name. The user wants the staff name shown everywhere (company and reseller staff, web and mobile), with the login name kept the same.
+
+**Backend**
+- `App\Services\Staff\StaffUserName`, called from `StaffObserver` (created; updated when name or user_id changes) and `UserObserver` (updated when name changes). It copies the name to the other side only when they differ, so it cannot loop. Matched by `user_id` + `company_id`, bypassing the reseller scope, so reseller staff are included and no other company is touched.
+- `StaffAccountController::update` no longer copies the name by hand (the observer does).
+- Reseller create: the owner's staff record now gets the typed `name`, not the username.
+- `User::displayName()` (loaded staff name, else `users.name`), used for `name` in `AuthResource` (login, impersonation) and `UserProfileResource` (`/user-settings`).
+- Migration `2026_12_31_100000_sync_user_names_from_staff`: copies each staff name onto its login where they differ (plain SQL, MariaDB + SQLite). On `isptik_copy` (prod platform + Genfive): 0 of 33 differ. On local `isp`: 3 test rows differ.
+- Tests: `StaffUserNameSyncTest` (9). With the staff, staff-account, auth, username, impersonation, reseller, user and demo suites: 223 passed. Pint clean. PHPStan: the 5 errors reported are older lines of `User.php`.
+
+**Web**
+- `profileDisplayName()` in `profile-helpers.ts`, used by the company menu, the sidebar user (`nav-user`) and the reseller menu.
+- Reseller menu: the staff name is the main line and the reseller's name is the subtitle (previously the reseller's name was the main line). The avatar is the staff photo, else the reseller logo.
+- Tests: `profile-display-name.test.tsx` (3). Profiles folder 19 passed; typecheck passed; `test-related` 8 passed.
+
+**Mobile**
+- `StaffAccess.name` from `/user-settings` (`profile.staff.name`, else `profile.name`). `SignedIn.name` prefers it, so a rename reaches the app on the 30-second access refresh without signing in again (used for the collector on receipts).
+- Tests: 2 added in `permissions_follow_web_test.dart`; full suite 660 passed; analyze shows only the 2 existing deprecation notes.
+
+**Checked on the local API (branch code):** login and `/user-settings` for `cp` return "Rafiqul Islam" (the staff name), while `users.name` is still "cp" (migration not run).
+
+**Not run:** the migration on local `isp` (needs approval), the full backend/web suites, a browser or phone check, and a reseller-create test (no existing test covers that endpoint).
+
+**Production needs:** `migrate`, the web deploy and an app release.
+
 ## Pricing page comparison table managed from the platform — 2026-12-17
 
 Branch `feat/pricing-page-rows` (web and backend), built on `feat/public-pricing-plans`. Not merged, not pushed.

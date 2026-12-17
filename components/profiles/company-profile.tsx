@@ -10,6 +10,7 @@ import { ThemeSettingsDialog } from "@/components/theme-customizer";
 import { staffProfileAvatarSrc } from "@/components/profiles/profile-avatar";
 import {
   getProfileInitials,
+  profileDisplayName,
   runAdminProfileLogout,
 } from "@/components/profiles/profile-helpers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -48,7 +49,7 @@ export function CompanyProfile({ profile }: CompanyProfileProps) {
   const { hasPermission } = usePermissions();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
-  const name = profile.name ?? "";
+  const name = profileDisplayName(profile);
   const email = profile.email ?? "";
   const avatar = staffProfileAvatarSrc(profile.staff);
   const canAccessSettings = hasPermission("company-settings.access");

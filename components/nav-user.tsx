@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import Logout from "@/components/logout";
 import MyTooltip from "@/components/my-tooltip";
 import { ChangePasswordDialog } from "@/components/profiles/change-password-dialog";
+import { profileDisplayName } from "@/components/profiles/profile-helpers";
 import { ThemeSettingsDialog } from "@/components/theme-customizer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -58,7 +59,7 @@ export function NavUser() {
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
 
-  const name = profile?.name ?? "";
+  const name = profileDisplayName(profile);
   const email = profile?.email ?? "";
   const phone = profile?.phone ?? "";
   const avatar = profile?.avatar ?? undefined;
