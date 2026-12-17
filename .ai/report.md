@@ -1,6 +1,6 @@
 ## Staff name and login name kept in sync; apps show the staff name — 2026-12-17
 
-Branch `fix/staff-name-sync` in all 3 repos (backend, web, mobile). Not committed, not merged, not pushed.
+Branch `fix/staff-name-sync` in all 3 repos, committed and merged locally 2026-12-17 (backend main 864240ab, web master f8d11637, mobile main 171582d). Not pushed.
 
 **Why:** the profile menu read `users.name`. A staff rename on the staff form changed only `staffs.name`, so the menu kept the old name. The user wants the staff name shown everywhere (company and reseller staff, web and mobile), with the login name kept the same.
 
@@ -23,7 +23,9 @@ Branch `fix/staff-name-sync` in all 3 repos (backend, web, mobile). Not committe
 
 **Checked on the local API (branch code):** login and `/user-settings` for `cp` return "Rafiqul Islam" (the staff name), while `users.name` is still "cp" (migration not run).
 
-**Not run:** the migration on local `isp` (needs approval), the full backend/web suites, a browser or phone check, and a reseller-create test (no existing test covers that endpoint).
+**Local migrate (user approved, 2026-12-17):** only this migration (`--path`) on `isp`; the 3 drifted logins now carry their staff names (cp → Rafiqul Islam, vp-staff → vp-manager, vp-staff2 → vp-bill); 0 left differing.
+
+**Not run:** the full backend/web suites, a browser or phone check, and a reseller-create test (no existing test covers that endpoint).
 
 **Production needs:** `migrate`, the web deploy and an app release.
 
