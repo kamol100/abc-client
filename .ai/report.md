@@ -1,3 +1,20 @@
+## Demo company keeps some bills due for visitors — 2026-12-17
+
+Branch `fix/demo-keep-due-bills` in isp-backend, merged into main and pushed 2026-12-17 (commit 3fddbcde, merge db3ba7ba). Web and mobile unchanged.
+
+**Why:** on production every demo (company 5) bill showed paid, so a visitor had nothing to pay. The reset leaves recent bills due (local copy after the 2026-12-10 reset: 48 company clients owing). The every-minute `demo:tick` cleared them: billing collectors visit the clients who owe first and pay all their bills, and a random owing client pays online by bKash.
+
+**Backend**
+- `config/demo.php`: `keep_due_clients` (`DEMO_KEEP_DUE_CLIENTS`, default 40).
+- `DemoDay::fewLeftOwing()`: counts active company clients with a `due`/`partial` bill. The tick's door collection and online payment skip while that count is at or below the floor. The visitor's own payments are never blocked.
+- `DemoClientPlanner`: about 1 in 5 company clients (`keeps_due`, not the churned ones) leave their latest bill unpaid. A reset on any day of the month starts with dues.
+- `docs/demo-tenant.md` updated.
+- Test: "keeps some company bills due after the reset and through the tick for visitors to pay" (reset on the 25th → more than 25 clients owing; a full day of ticks at the floor takes no bill). With the reset, tick and weekly-days tests: 4 passed. Pint clean on the changed files.
+
+**Not run:** the full backend suite.
+
+**Production needs:** pull, then `php artisan demo:reset --force` (or wait for Friday 03:00). Dues also return with each monthly `invoice:generate`.
+
 ## Staff name and login name kept in sync; apps show the staff name — 2026-12-17
 
 Branch `fix/staff-name-sync` in all 3 repos, committed and merged locally 2026-12-17 (backend main 864240ab, web master f8d11637, mobile main 171582d). Not pushed.
