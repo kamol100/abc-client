@@ -94,7 +94,9 @@ function GroupTable({
   const { t, i18n } = useTranslation();
 
   return (
-    <Card className="overflow-hidden">
+    // shrink-0: in the fixed table layout PageContainer makes the page a flex column that scrolls, and a
+    // card with overflow-hidden would otherwise shrink to fit and cut off its last rows.
+    <Card className="shrink-0 overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
         <h2 className="text-sm font-semibold">
           {t(`pricing_rows.group.${group}`)} <span className="font-normal text-muted-foreground">· {t("pricing_rows.row_count", { count: rows.length })}</span>
@@ -193,7 +195,12 @@ export default function PricingRowsEditor() {
   const canEdit = hasPermission("pricing-features.edit");
   const queryClient = useQueryClient();
   const dndId = useId();
-  const { data, isLoading, isError, refetch } = useApiQuery<ApiResponse<PricingTablePayload>>({ queryKey: QUERY_KEY, url: "pricing-features" });
+  const { data, isLoading, isError, refetch } = useApiQuery<ApiResponse<PricingTablePayload>>({
+    queryKey: QUERY_KEY,
+    url: "pricing-features",
+    // Not a list. With pagination the cache key gains { page }, and the save below writes to QUERY_KEY.
+    pagination: false,
+  });
   const plans = useMemo(() => data?.data?.plans ?? [], [data]);
   const saved = useMemo(() => orderedRows(data?.data?.rows ?? []), [data]);
 

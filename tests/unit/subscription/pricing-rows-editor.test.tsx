@@ -15,6 +15,7 @@ import {
 
 const mutate = vi.hoisted(() => vi.fn());
 const access = vi.hoisted(() => ({ edit: true }));
+const queryOptions = vi.hoisted(() => ({ last: null as null | Record<string, unknown> }));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -36,7 +37,7 @@ const ROWS: PricingRow[] = [
 ];
 
 vi.mock("@/hooks/use-api-query", () => ({
-  default: () => ({
+  default: (options: Record<string, unknown>) => (queryOptions.last = options) && ({
     data: { data: { plans: [{ id: "basic", name: "Basic" }, { id: "premium", name: "Premium" }], rows: ROWS } },
     isLoading: false,
     isError: false,
@@ -59,6 +60,12 @@ describe("Pricing page rows", () => {
   beforeEach(() => {
     mutate.mockReset();
     access.edit = true;
+  });
+
+  // সেভের পরে নতুন ডেটা যে কী-তে লেখা হয়, টেবিল সেই কী থেকেই পড়ে কিনা (পেজ নম্বর ছাড়া) যাচাই করি।
+  it("Save: the table reads the cache key the save writes to", () => {
+    renderEditor();
+    expect(queryOptions.last).toMatchObject({ queryKey: ["pricing-features"], pagination: false });
   });
 
   // একটি সারি শুধু নিজের গ্রুপের ভেতরে সরে, অন্য গ্রুপের সারির জায়গায় সরানো যায় না কিনা যাচাই করি।

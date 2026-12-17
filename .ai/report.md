@@ -19,7 +19,14 @@ Branch `feat/pricing-page-rows` (web and backend), built on `feat/public-pricing
 - Not done from the prototype: up/down buttons (dnd-kit's keyboard dragging covers keyboard users); an English/বাংলা switch on the editor (each row shows both labels, the page's language first).
 - Checks: typecheck passed; new/updated tests 33 passed; `scripts/ai/test-related` 72 files, 420 passed.
 
-**Not yet run:** the migration and `update:permission` on local `isp`, and the browser check (waiting for the user's OK).
+**Local run (2026-12-17, user approved):** pricing migration only (`--path`; the two referral migrations stay pending) and `update:permission` (2 permissions created) on `isp`. `GET /v1/public/plans` returns 200: Basic, Standard, Premium and 14 rows.
+
+**Browser check:** marketing `/pricing` table in light, dark and phone (scrolls sideways), ticks match the old site. Platform editor on app.isp.test as Super Admin: untick, tick, untick on HR & payroll / Basic, checked in the database after each save; ends at the starting state (Standard, Premium). Add row dialog opens; dark mode and the amber pending state look right.
+
+**Two bugs found in the browser and fixed:**
+- After Save the editor showed the old ticks. `useApiQuery` paginates by default, so its cache key was `["pricing-features", {page: 1}]` while the save wrote to `["pricing-features"]`. Now `pagination: false`; regression test added (7 editor tests pass).
+- The Features card cut off its last 3 rows. In the fixed table layout `PageContainer` makes the page a flex column that scrolls, and a card with `overflow-hidden` shrinks there. Cards are `shrink-0` now.
+- After the fixes: typecheck passed; pricing, marketing and menu tests 34 passed.
 
 **Production needs:** `migrate`, `update:permission`, then the web deploy.
 
