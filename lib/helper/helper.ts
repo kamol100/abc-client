@@ -2,6 +2,11 @@ import { formatDistanceToNow } from "date-fns";
 import { bn, enUS } from "date-fns/locale";
 import { isBdMobile, normalizeBdMobile } from "@/lib/phone";
 
+/**
+ * Copies through a hidden text field: for pages without the Clipboard API (plain http).
+ * An open dialog or drawer keeps focus inside itself, so the field goes inside it: a field
+ * outside would lose focus at once and the browser would copy nothing.
+ */
 export function copyWithCommand(value: string): boolean {
     const previousFocus = document.activeElement;
     const field = document.createElement("textarea");
@@ -10,11 +15,17 @@ export function copyWithCommand(value: string): boolean {
     field.tabIndex = -1;
     field.setAttribute("aria-hidden", "true");
     field.className = "fixed left-0 top-0 opacity-0 pointer-events-none";
-    document.body.appendChild(field);
+    const host =
+        previousFocus instanceof HTMLElement
+            ? previousFocus.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]')
+            : null;
+    (host ?? document.body).appendChild(field);
 
     try {
         field.focus({ preventScroll: true });
         field.select();
+        // Focus pulled away: the copy would take nothing, so do not claim it worked.
+        if (document.activeElement !== field) return false;
         return document.execCommand("copy");
     } catch {
         return false;
