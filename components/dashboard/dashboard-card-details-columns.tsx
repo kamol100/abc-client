@@ -95,6 +95,25 @@ export const DashboardInvoiceDetailColumns: ColumnDef<DashboardInvoiceDetail>[] 
   },
 ];
 
+/**
+ * The invoice due card list: the invoice columns, plus what is still to collect on each bill.
+ * A part paid bill counts with what is left, so this column adds up to the list total.
+ */
+export const DashboardInvoiceDueDetailColumns: ColumnDef<DashboardInvoiceDetail>[] = [
+  ...DashboardInvoiceDetailColumns,
+  {
+    accessorKey: "due",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="invoice.reports.due" />,
+    cell: ({ row }) => (
+      <span className="font-semibold text-destructive">
+        <DisplayCount amount={toNumber(row.original.due ?? row.original.amount)} formatCurrency />
+      </span>
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
+];
+
 const collectedBy: ColumnDef<DashboardStaffCollectionDetail> = {
   id: "collected_by",
   accessorFn: (row) => row.collected_by?.name ?? "",
