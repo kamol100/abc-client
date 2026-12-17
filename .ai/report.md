@@ -1,3 +1,33 @@
+## Marketing /pricing reads the plans from the backend — 2026-12-17
+
+Branch `feat/public-pricing-plans` (web and backend). Not merged, not pushed.
+
+**Why:** the pricing page had prices typed into `pricing-data.ts`. The user wants the page to show the backend's subscription plans (Basic, Standard, Premium), so editing a plan changes the page. Layout chosen by the user from a reference image: one card per plan, each listing its own client ranges with the monthly price; the big price is the picked range's; "Most popular" on Premium; "Order now" goes to the demo request page. Prototype: https://claude.ai/artifact/Tf3aKidApxd8TiCPPDKAA8
+
+**Backend**
+- `GET /v1/public/plans` (`public.plans`, no sign-in, 60 a minute per IP), `PublicPlanController`. Returns company plans that are public and active, by `sort_order`, with slabs (min, max, monthly price; null = not sold monthly), included features and `tax_percent`. Private, reseller and the demo tenant's plan never appear.
+- `tests/Feature/PublicPlanControllerTest.php`: 4 passed.
+
+**Web**
+- `lib/api/public-plans.ts`: server fetch, cached 60 seconds; an unreachable API gives no plans and the page shows an "ask for a price" note.
+- `pricing-page.tsx` rewritten to the cards; `pricing-plans.ts` helpers (range text, popular plan by name, highest tax). VAT note only when a plan has tax.
+- Range bar, comparison table and custom band removed, with their strings. New `pricing_page` strings in en and bn.
+- Theme: colours from the marketing tokens and the skin (panel, night header, accent, button), so light (Mint) and dark (Glow) follow. Dead skin rules for the old cards removed; the scroll-in animation targets the new card.
+- Not changed: the home page price strip and the FAQ figures still read `pricing-data.ts` (follow-up).
+
+**Local data (`isp`)**
+- Production's Basic, Standard, Premium imported with their production uuids (local ids 12, 13, 14), with slabs, features (by key) and limits.
+- Made private so the page matches production: Test sub (1), old Basic (2, renamed "Basic (old local)"), Full (3), Demo (4, 5).
+- Backup and script: `isp-backend/storage/app/local-db-backups/pricing-plans-2026-12-17/` (`before.sql`, `import.sql`).
+
+**Checks**
+- Typecheck passed. `tests/unit/marketing/pricing-page.test.tsx`: 5 passed. `scripts/ai/test-related`: 21 files, 126 passed.
+- Browser, http://isp.test/pricing: light and dark at 1440 px, dark at 390 px; picking a range changes the big price; features open under their bar. A slab price changed in the DB showed on the page after the 60-second cache, then was put back.
+
+**Production data to fix in the plan editor:** Basic 8,001–12,000 is ৳90,000 (probably ৳9,000); Standard and Premium have no features; tax is 0 on every plan (no VAT line).
+
+**Production needs:** the backend deploy (no migration, no permission). Then the web deploy.
+
 ## Reseller "My settings" behind a permission the platform controls — 2026-12-16
 
 Branch `feat/my-settings-permission` (web and backend). Not merged, not pushed.

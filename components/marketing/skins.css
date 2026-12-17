@@ -80,8 +80,8 @@
 .mkt[data-skin] .mkt-mod-cap--cells li:nth-child(3n + 2) { background: var(--skin-card-2); }
 .mkt[data-skin] .mkt-mod-cap--cells li:nth-child(3n + 3) { background: var(--skin-card-3); }
 .mkt[data-skin] .mkt-mod-card .mkt-mod-card__pic { border-radius: 20px; background: var(--skin-slot); }
-.mkt[data-skin] :is(.mkt-night:not(.mkt-hero), .mkt-page .mkt-price-plan__name, .mkt-home-grey) { background: var(--skin-night); }
-.mkt[data-skin] .mkt-price-plan, .mkt[data-skin] .mkt-home-grey { border-radius: 20px; overflow: hidden; }
+.mkt[data-skin] :is(.mkt-night:not(.mkt-hero), .mkt-home-grey) { background: var(--skin-night); }
+.mkt[data-skin] .mkt-home-grey { border-radius: 20px; overflow: hidden; }
 
 /* Buttons: soft pills instead of brackets. A second button beside the first is an outline pill. */
 .mkt[data-skin] .mkt-btn { border: 0; border-radius: 999px; padding: var(--space-sm) var(--space-lg); background: var(--skin-btn); color: var(--skin-btn-ink); box-shadow: var(--skin-shadow); transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
