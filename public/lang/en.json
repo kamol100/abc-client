@@ -2281,6 +2281,15 @@
             "placeholder": "Phone number check",
             "not_linked": "Same number, not linked"
         },
+        "payment_link": {
+            "title": "Payment link",
+            "help": "Send this link to {{name}} by WhatsApp or any messenger. It opens their bills and lets them pay.",
+            "due": "Total due",
+            "copy": "Copy link",
+            "copied": "Link copied",
+            "failed": "The payment link could not be made. Try again.",
+            "open_until": "The link works until {{date}}."
+        },
         "bind_onu": {
             "title": "Bind ONU to {{name}}",
             "onu": "ONU",
@@ -2302,6 +2311,7 @@
             "sms": "Send SMS",
             "tickets": "Create Ticket",
             "bind_onu": "Bind ONU",
+            "payment_link": "Payment link",
             "link": "Link connection",
             "wallet_recharge": "Recharge Wallet",
             "advance_payment": "Advance Payment",

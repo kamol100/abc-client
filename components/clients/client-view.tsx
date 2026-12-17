@@ -10,6 +10,7 @@ import {
     CreditCard,
     Edit,
     FilePlus,
+    Link,
     Link2,
     Lock,
     MapPin,
@@ -75,6 +76,9 @@ const ClientChangePackageDialog = dynamic(() => import("@/components/clients/cli
     ssr: false,
 });
 const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
+const ClientPaymentLinkDialog = dynamic(() => import("@/components/clients/client-payment-link-dialog"), {
+    ssr: false,
+});
 const ClientLinkDialog = dynamic(() => import("@/components/clients/linked/client-link-dialog"), { ssr: false });
 const ClientUnlinkDialog = dynamic(() => import("@/components/clients/linked/client-unlink-dialog"), { ssr: false });
 const ClientSwitchDialog = dynamic(() => import("@/components/clients/client-switch-dialog"), { ssr: false });
@@ -156,6 +160,7 @@ type DialogName =
     | "invoice"
     | "ticket"
     | "sms"
+    | "pay_link"
     | "edit"
     | "wallet"
     | "product"
@@ -309,6 +314,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
     const walletBalance = client?.wallet?.balance ?? 0;
     const isActive = client?.status === 1;
     const isLocked = client?.is_locked === true;
+    const dueAmount = clientTotalDue(client?.invoiceDue);
     const busy = !client || isSummary;
     // The list row carries only the number of ONUs; the ONUs themselves come with the full record.
     const onuCount =
@@ -356,6 +362,13 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
             // Always in the row (off without a phone), so the other buttons keep their place.
             disabled: !client?.phone,
             onClick: () => open("sms"),
+        },
+        pay_link: {
+            label: "client.actions.payment_link",
+            icon: Link,
+            // Always in the row (off while nothing is due), so the other buttons keep their place.
+            disabled: dueAmount <= 0,
+            onClick: () => open("pay_link"),
         },
         edit: {
             label: "client.actions.edit",
@@ -794,7 +807,7 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 <ClientWalletRechargeDialog
                                     clientUuid={viewId}
                                     client={client}
-                                    dueAmount={clientTotalDue(client.invoiceDue)}
+                                    dueAmount={dueAmount}
                                     open={dialog === "wallet"}
                                     onOpenChange={onOpenChange("wallet")}
                                 />
@@ -834,6 +847,15 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 clientId={viewId}
                                 open={dialog === "map"}
                                 onOpenChange={onOpenChange("map")}
+                            />
+                        )}
+                        {opened.has("pay_link") && (
+                            <ClientPaymentLinkDialog
+                                client={client}
+                                clientUuid={viewId}
+                                dueAmount={dueAmount}
+                                open={dialog === "pay_link"}
+                                onOpenChange={onOpenChange("pay_link")}
                             />
                         )}
                         {opened.has("onu") && (

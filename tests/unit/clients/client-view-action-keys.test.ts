@@ -45,4 +45,13 @@ describe("client view actions: change package and reset session", () => {
         granted.names = ["clients.edit", "clients.create"];
         expect(renderHook(() => useClientViewActionKeys()).result.current.others).toEqual(["edit", "link"]);
     });
+
+    // পেমেন্ট লিংকের অনুমতি থাকলে ক্লায়েন্ট ভিউতে অন্য কাজগুলোর প্রথমে "পেমেন্ট লিংক" দেখা যায়, না থাকলে দেখা যায় না কি না যাচাই করি।
+    it("Client view with the Payment link permission: Payment link comes first among the other actions, and is hidden without it", () => {
+        granted.names = ["clients.edit"];
+        expect(renderHook(() => useClientViewActionKeys()).result.current.others).not.toContain("pay_link");
+
+        granted.names = ["clients.edit", "clients.payment-link"];
+        expect(renderHook(() => useClientViewActionKeys()).result.current.others).toEqual(["pay_link", "edit"]);
+    });
 });

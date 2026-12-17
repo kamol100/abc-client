@@ -1,3 +1,25 @@
+## Client payment link to copy and send by any messenger — 2026-12-17
+
+Branch `feat/client-payment-link` in worktrees (backend `isp-backend.worktrees/client-payment-link` af72720d, web `shadcn-client.worktrees/client-payment-link` 51e60390). Not merged, not pushed.
+
+**Why:** staff want to send a client the pay link (the one the invoice-due SMS carries, e.g. `https://genfive.isptik.com/pay/vFhpaw`) by WhatsApp or another messenger, from the client list (after Tickets) and the client view, only when the client owes something.
+
+**Backend**
+- `ClientPaymentLink` is the one definition of the link: a short link on the company domain to `/pay/{client uuid}`. The SMS (`BuildSms::paymentLink`) now calls it and still makes one link per message.
+- `GET /clients/{client}/payment-link` (`clients.payment-link`): the client's open link again when it still has 7+ days, else a new one open to the end of the month and at least 7 days (an SMS link closes at month end). Tenant/reseller scope by route binding; assigned-zone check like the other client actions; 422 when the company has no domain.
+- Permission: in `update:permission`, granted once to roles holding `invoices.pay` or `sms-send.access`; Admin roles (company and reseller) keep it; new reseller roles get it (`ResellerConfigJob`).
+- Tests: `ClientPaymentLinkTest` (6). With every test that mentions BuildSms, payment_link, update:permission, ResellerConfigJob or ClientController: 768 passed. One existing assertion updated (`ResellerAuditFixesTest`: a collector that sends SMS now also gets the link permission).
+
+**Web**
+- Client row: "Payment link" right after Tickets, only while the total due > 0.
+- Client view: `pay_link`, first of the other actions; disabled while nothing is due (like SMS without a phone), so the buttons keep their place and the skeleton count stays right.
+- Dialog: help text, total due, the link with a copy button (tick for 2 s + toast), and the last day the link works. One fixed-height box for loading / link / error.
+- en + bn texts. Tests: dialog (3), row menu (2), action keys (+1). Typecheck passed; `test-related` 46 files, 281 passed.
+
+**Not done:** browser check (the local API runs the main checkout, which does not have the route yet), `update:permission` locally, mobile app. The pay page always offers bKash; a company without a working gateway gets a link its customer cannot pay through (same as the SMS link today).
+
+**Production needs:** `update:permission`, the web deploy.
+
 ## Communication logs refresh silently — 2026-12-17
 
 Branch `fix/communication-logs-silent-refresh`, merged locally into master 2026-12-17, not pushed. Web only.
