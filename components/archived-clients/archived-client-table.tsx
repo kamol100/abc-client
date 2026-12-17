@@ -9,11 +9,13 @@ import { useArchivedClientColumns } from "@/components/archived-clients/archived
 import { ArchivedClientRow } from "@/components/archived-clients/archived-client-type";
 import ClientFilterSchema from "@/components/clients/client-filter-schema";
 import { useHasManyNetworks } from "@/components/clients/use-has-many-networks";
+import { useCanLockClients } from "@/components/clients/client-lock-permission";
 
 const ArchivedClientTable: FC = () => {
     const { t } = useTranslation();
     const columns = useArchivedClientColumns();
     const showNetwork = useHasManyNetworks();
+    const showLocked = useCanLockClients();
     const [filterValue, setFilter] = useState<string | null>(null);
     const params = useMemo(
         () =>
@@ -41,7 +43,7 @@ const ArchivedClientTable: FC = () => {
         page: "archived_clients",
         features: {
             columns: true,
-            filter: { filter: ClientFilterSchema({ showNetwork }) },
+            filter: { filter: ClientFilterSchema({ showNetwork, showLocked }) },
         },
     };
 

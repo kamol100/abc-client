@@ -39,6 +39,7 @@ vi.mock("@/components/clients/client-online-status-cell", () => ({
 vi.mock("@/context/app-provider", () => ({
     // Company staff: the reseller's bulk recharge icon stays hidden.
     useProfile: () => ({ profile: {} }),
+    useSettings: () => ({ settings: {} }),
     usePermissions: () => ({
         hasPermission: (name: string) =>
             (name === "clients.access" && clientAccess.list) || (name === "clients.create" && clientAccess.create),
@@ -102,7 +103,7 @@ describe("ClientTable reseller report", () => {
         });
         expect(screen.getByText("menu.reports.reseller_clients.title (3)")).toBeInTheDocument();
         expect(screen.getByText("report-only")).toBeInTheDocument();
-        expect(screen.getByText("any,network_id,package_id,zone_id,billing_type,status,reseller_id")).toBeInTheDocument();
+        expect(screen.getByText("any,network_id,package_id,zone_id,quick_filter,status,reseller_id")).toBeInTheDocument();
         expect(screen.getByText("simple-search-off")).toBeInTheDocument();
         expect(queryCalls[0]?.params).toBeUndefined();
     });
@@ -169,7 +170,7 @@ describe("ClientTable reseller report", () => {
         });
         expect(screen.getByText("client.title_plural (3)")).toBeInTheDocument();
         expect(screen.getByText("has-create")).toBeInTheDocument();
-        expect(screen.getByText("any,network_id,package_id,zone_id,billing_type,status,shared_phone")).toBeInTheDocument();
+        expect(screen.getByText("any,network_id,package_id,zone_id,quick_filter,status")).toBeInTheDocument();
         expect(screen.getByText("simple-search-on")).toBeInTheDocument();
     });
 

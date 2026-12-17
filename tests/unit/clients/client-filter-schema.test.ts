@@ -1,21 +1,45 @@
 import { describe, expect, it } from "vitest";
-import ClientFilterSchema from "@/components/clients/client-filter-schema";
+import ClientFilterSchema, { type ClientFilterOptions } from "@/components/clients/client-filter-schema";
+
+/** The quick filter's choices for these options. */
+const quickOptions = (options: ClientFilterOptions = {}) => {
+    const field = ClientFilterSchema(options).find((candidate) => candidate.name === "quick_filter");
+    return field && "options" in field ? field.options : undefined;
+};
+const quickValues = (options: ClientFilterOptions = {}) => quickOptions(options)?.map((option) => option.value);
 
 describe("ClientFilterSchema", () => {
-    // ক্লায়েন্টের তথ্য ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «filters by the billing_type query the API expects»।
-    it("Client filter schema: filters by the billing_type query the API expects", () => {
-        const billingType = ClientFilterSchema().find((field) => field.name.trim() === "billing_type");
+    // বিলিং ধরন আর একই নম্বরের ফিল্টার এখন একটি "দ্রুত ফিল্টার"-এর ভেতরে: একবারে একটি বাছাই, API-র quick_filter মান পাঠায় কি না যাচাই করি।
+    it("Client filter schema: one quick filter replaces billing type and sends the quick_filter key the API expects", () => {
+        const fields = ClientFilterSchema();
+        const quick = fields.find((field) => field.name === "quick_filter");
 
-        expect(billingType).toMatchObject({
+        expect(fields.some((field) => field.name === "billing_type" || field.name === "shared_phone")).toBe(false);
+        expect(quick).toMatchObject({
             type: "dropdown",
-            name: "billing_type",
-            placeholder: "client.billing_type.placeholder",
-            options: [
-                { value: "auto", label: "common.auto" },
-                { value: "manual", label: "common.manual" },
-                { value: "no_invoice_this_month", label: "common.no_invoice_this_month" },
-            ],
+            placeholder: "client.quick_filter.placeholder",
+            isClearable: true,
         });
+        expect(quickOptions()).toEqual([
+            { value: "billing_auto", label: "client.quick_filter.options.billing_auto" },
+            { value: "billing_manual", label: "client.quick_filter.options.billing_manual" },
+            { value: "no_invoice_this_month", label: "client.quick_filter.options.no_invoice_this_month" },
+            { value: "invoice_due", label: "client.quick_filter.options.invoice_due" },
+            { value: "invoice_paid", label: "client.quick_filter.options.invoice_paid" },
+            { value: "expired_active", label: "client.quick_filter.options.expired_active" },
+            { value: "wallet_advance", label: "client.quick_filter.options.wallet_advance" },
+            { value: "due_sms_sent", label: "client.quick_filter.options.due_sms_sent" },
+            { value: "no_onu", label: "client.quick_filter.options.no_onu" },
+            { value: "linked", label: "client.quick_filter.options.linked" },
+        ]);
+    });
+
+    // লক করা ক্লায়েন্ট শুধু অ্যাডমিন দেখে, তাই "লক করা" বাছাই শুধু চাওয়া হলে আসে।
+    it("Client filter schema: Locked is offered only where asked for", () => {
+        const values = (showLocked: boolean) => quickValues({ showLocked });
+
+        expect(values(false)).not.toContain("locked");
+        expect(values(true)).toContain("locked");
     });
 });
 
@@ -38,14 +62,11 @@ describe("ClientFilterSchema network and package filters", () => {
         });
     });
 
-    // একই নম্বর অথচ লিংক করা নেই এমন ক্লায়েন্টের পর্যালোচনা ফিল্টার শুধু চাওয়া হলে দেখায়, আর API-র shared_phone=1 পাঠায় কি না যাচাই করি।
-    it("Client filter schema: the Same number, not linked filter is offered only where asked for and sends shared_phone 1", () => {
-        expect(ClientFilterSchema().some((field) => field.name === "shared_phone")).toBe(false);
+    // একই নম্বর অথচ লিংক করা নেই এমন ক্লায়েন্টের পর্যালোচনা বাছাই শুধু চাওয়া হলে দ্রুত ফিল্টারে আসে, আর API-র shared_phone_unlinked পাঠায় কি না যাচাই করি।
+    it("Client filter schema: the Same number, not linked choice is offered only where asked for and sends shared_phone_unlinked", () => {
+        const values = (showSharedPhone: boolean) => quickValues({ showSharedPhone });
 
-        const review = ClientFilterSchema({ showSharedPhone: true }).find((field) => field.name === "shared_phone");
-        expect(review).toMatchObject({
-            type: "dropdown",
-            options: [{ value: 1, label: "client.shared_phone.not_linked" }],
-        });
+        expect(values(false)).not.toContain("shared_phone_unlinked");
+        expect(values(true)?.at(-1)).toBe("shared_phone_unlinked");
     });
 });

@@ -2,7 +2,7 @@ import ClientFilterSchema, { CLIENT_PACKAGE_FILTER_API, type ClientFilterOptions
 import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
 export const ResellerClientFilterSchema = (
-    options: Pick<ClientFilterOptions, "showNetwork"> = {},
+    options: Pick<ClientFilterOptions, "showNetwork" | "showLocked"> = {},
 ): FieldConfig[] => {
     return [
         // Packages of the resellers' clients, not the company's own.

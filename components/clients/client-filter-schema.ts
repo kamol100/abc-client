@@ -6,11 +6,39 @@ export type ClientFilterOptions = {
     /** Packages of the listed clients; the reseller clients report passes its own list. */
     packageApi?: string;
     /**
-     * The review filter of the client list: clients whose phone number another client has too,
-     * without the two being linked. Not for the archived list or a report.
+     * Adds "Same number, not linked" to the quick filter: clients whose phone number another
+     * client has too, without the two being linked. Not for the archived list or a report.
      */
     showSharedPhone?: boolean;
+    /** Adds "Locked" to the quick filter. Only Admins see locked clients, so only they get it. */
+    showLocked?: boolean;
 };
+
+/**
+ * The quick filter's choices, in the order shown. Each value is a key the API's
+ * QuickFilter knows; the label is client.quick_filter.options.<key>.
+ */
+export const QUICK_FILTER_KEYS = [
+    "billing_auto",
+    "billing_manual",
+    "no_invoice_this_month",
+    "invoice_due",
+    "invoice_paid",
+    "expired_active",
+    "wallet_advance",
+    "due_sms_sent",
+    "no_onu",
+    "linked",
+    "locked",
+    "shared_phone_unlinked",
+] as const;
+
+export type QuickFilterKey = (typeof QUICK_FILTER_KEYS)[number];
+
+const quickFilterOptions = ({ showSharedPhone, showLocked }: Pick<ClientFilterOptions, "showSharedPhone" | "showLocked">) =>
+    QUICK_FILTER_KEYS.filter(
+        (key) => (key !== "shared_phone_unlinked" || showSharedPhone) && (key !== "locked" || showLocked),
+    ).map((key) => ({ value: key, label: `client.quick_filter.options.${key}` }));
 
 export const CLIENT_PACKAGE_FILTER_API = "/dropdown-client-packages";
 
@@ -18,6 +46,7 @@ export const ClientFilterSchema = ({
     showNetwork = true,
     packageApi = CLIENT_PACKAGE_FILTER_API,
     showSharedPhone = false,
+    showLocked = false,
 }: ClientFilterOptions = {}): FieldConfig[] => {
     return [
         {
@@ -54,15 +83,14 @@ export const ClientFilterSchema = ({
             api: "/dropdown-zones",
         },
         {
+            // One ready-made question at a time ("show only the clients who …"); it replaced the
+            // billing type and shared phone filters, which are now two of its choices.
             type: "dropdown",
-            name: "billing_type",
-            placeholder: "client.billing_type.placeholder",
+            name: "quick_filter",
+            placeholder: "client.quick_filter.placeholder",
             permission: true,
-            options: [
-                { value: "auto", label: "common.auto" },
-                { value: "manual", label: "common.manual" },
-                { value: "no_invoice_this_month", label: "common.no_invoice_this_month" },
-            ],
+            isClearable: true,
+            options: quickFilterOptions({ showSharedPhone, showLocked }),
         },
         {
             type: "dropdown",
@@ -74,19 +102,6 @@ export const ClientFilterSchema = ({
                 { value: 0, label: "common.inactive" },
             ],
         },
-        ...(showSharedPhone
-            ? [
-                {
-                    type: "dropdown",
-                    name: "shared_phone",
-                    placeholder: "client.shared_phone.placeholder",
-                    permission: true,
-                    isClearable: true,
-                    // One choice: the list then shows the clients to review, same numbers together.
-                    options: [{ value: 1, label: "client.shared_phone.not_linked" }],
-                } satisfies FieldConfig,
-            ]
-            : []),
     ];
 };
 
