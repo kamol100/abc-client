@@ -254,6 +254,8 @@ export type DashboardInvoiceDetail = {
   status?: string | null;
   amount: number | string;
   amount_paid?: number | string | null;
+  /** What is still to collect on it. The invoice due card list adds these up. */
+  due?: number | string | null;
   client?: DashboardStaffCollectionDetail["client"];
   invoice_type?: { id: number; name: string } | null;
 };

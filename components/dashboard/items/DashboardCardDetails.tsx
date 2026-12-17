@@ -2,6 +2,7 @@
 
 import {
   DashboardInvoiceDetailColumns,
+  DashboardInvoiceDueDetailColumns,
   DashboardInvoicePaidDetailColumns,
   DashboardResellerCollectionDetailColumns,
 } from "@/components/dashboard/dashboard-card-details-columns";
@@ -17,14 +18,14 @@ const INVOICE_FILTERS = DashboardInvoiceDetailFilterSchema();
 const PAID_FILTERS = DashboardStaffCollectionFilterSchema();
 const RESELLER_FILTERS = DashboardResellerCollectionDetailFilterSchema();
 
-/** The invoices behind a line of the invoice card, or of the invoice due card with `due`. */
+/** The invoices behind a line of the invoice card, or of the invoice due card with `due` (unpaid and part paid, with what is left). */
 export function DashboardInvoiceDetails({ period, due = false }: { period: DashboardMonthPeriod; due?: boolean }) {
   return (
     <DashboardDetailsList
       url={due ? "dashboard-invoice-due-details" : "dashboard-invoice-details"}
       queryKey={due ? "dashboard-invoice-due-details" : "dashboard-invoice-details"}
       period={period}
-      columns={DashboardInvoiceDetailColumns}
+      columns={due ? DashboardInvoiceDueDetailColumns : DashboardInvoiceDetailColumns}
       filterSchema={INVOICE_FILTERS}
       totalLabel={due ? "dashboard.card_details.total_due" : "dashboard.card_details.total_invoiced"}
     />

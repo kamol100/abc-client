@@ -4,7 +4,7 @@ import type { AnchorHTMLAttributes } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardStaffCollectionColumns } from "@/components/dashboard/dashboard-staff-collection-columns";
 import DashboardStaffCollectionFilterSchema from "@/components/dashboard/dashboard-staff-collection-filter-schema";
-import type { DashboardStaffCollectionDetail } from "@/components/dashboard/dashboard-type";
+import type { DashboardInvoiceDetail, DashboardStaffCollectionDetail } from "@/components/dashboard/dashboard-type";
 
 const permissions = vi.hoisted(() => ({ list: ["clients.show"] as string[] }));
 
@@ -84,5 +84,26 @@ describe("Dashboard invoice paid columns", () => {
 
     expect(ids.slice(-2)).toEqual(["collected_by", "amount"]);
     expect(ids).toContain("invoice_id");
+  });
+});
+
+describe("Dashboard invoice due columns", () => {
+  // বাকি ইনভয়েসের তালিকায় বিলের পুরো অঙ্কের পরে "বাকি" কলাম থাকে, আংশিক পরিশোধিত বিলে শুধু বাকি অংশ দেখায়।
+  it("Dashboard invoice due columns - part paid bill: shows what is left in a Due column after the amount", async () => {
+    const { DashboardInvoiceDueDetailColumns } = await import("@/components/dashboard/dashboard-card-details-columns");
+    const ids = DashboardInvoiceDueDetailColumns.map((column) => column.id ?? ("accessorKey" in column ? column.accessorKey : ""));
+    expect(ids.slice(-2)).toEqual(["amount", "due"]);
+
+    const dueColumn = DashboardInvoiceDueDetailColumns.filter((column) => "accessorKey" in column && column.accessorKey === "due");
+    const data: DashboardInvoiceDetail = { id: "inv-1", trackID: "INV-1", status: "partial", amount: 300, amount_paid: 120, due: 180 };
+    function DueCell() {
+      const table = useReactTable({ data: [data], columns: dueColumn, getCoreRowModel: getCoreRowModel() });
+      const cell = table.getRowModel().rows[0].getVisibleCells()[0];
+      return <div data-testid="due">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>;
+    }
+    render(<DueCell />);
+
+    expect(screen.getByTestId("due").textContent).toContain("180");
+    expect(screen.getByTestId("due").textContent).not.toContain("300");
   });
 });
