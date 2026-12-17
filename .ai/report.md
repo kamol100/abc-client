@@ -1,6 +1,6 @@
 ## Client list quick filter — 2026-12-17
 
-Branch `feat/client-quick-filter` in backend (05be629a) and web (bd5930e4), committed, not merged, not pushed.
+Branch `feat/client-quick-filter`, merged locally 2026-12-17 into backend main (61ac3ee6) and web master (1197d4b6). Not pushed.
 
 **Why:** the user wanted the billing type and shared phone filters merged into one filter with more ready-made client questions. Name chosen: "Quick filter" / "দ্রুত ফিল্টার"; one choice at a time.
 
@@ -16,7 +16,13 @@ Branch `feat/client-quick-filter` in backend (05be629a) and web (bd5930e4), comm
 - en + bn: `client.quick_filter.*`; old `client.shared_phone` filter block removed.
 - Tests: schema (3 new/changed), reseller client table field list. Typecheck passed; `test-related` 24 files, 138 passed.
 
-**Not done:** browser check of the dropdown; mobile app filter (still billing type); the full suites.
+**API check (local MariaDB):** every key answers 200. On cp (company 5) and Genfive (company 7, temporary Admin token, deleted afterwards) each count matches direct SQL: Genfive all 2339, auto 2329, manual 8, no bill this month 2, due 1393, paid 761, expired active 1, advance 9, due SMS 1946, no ONU 2312, linked 0, locked 0. `quick_filter=shared_phone_unlinked` = old `shared_phone=1` (139, same rows).
+
+**Browser check (cp Admin, Playwright):** filter row shows "Quick filter" with all 12 choices (Locked included for Admin); choosing "Has due bill" sends `quick_filter=invoice_due`, count 50, every row has a due amount; clear (×) shown. Bengali labels and dark mode right; long labels wrap inside the menu.
+
+**After merge:** backend 32 passed (quick filter, linked connections, empty filters); web `tests/unit/clients` 250 passed; typecheck passed.
+
+**Not done:** mobile app filter (still billing type); archived list and reseller report not opened in the browser (same schema, covered by tests); the full suites; no data locally for linked or locked clients.
 
 ## Client payment link to copy and send by any messenger — 2026-12-17
 
