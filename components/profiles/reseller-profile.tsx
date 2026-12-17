@@ -6,8 +6,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChangePasswordDialog } from "@/components/profiles/change-password-dialog";
 import { ThemeSettingsDialog } from "@/components/theme-customizer";
+import { staffProfileAvatarSrc } from "@/components/profiles/profile-avatar";
 import {
   getProfileInitials,
+  profileDisplayName,
   runAdminProfileLogout,
 } from "@/components/profiles/profile-helpers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -35,15 +37,20 @@ export function ResellerProfile({ profile, reseller }: ResellerProfileProps) {
   const { hasPermission } = usePermissions();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
-  const displayName = reseller.name || profile.name || "";
+  // The signed-in person (their staff name), then the reseller they work for.
+  const displayName = profileDisplayName(profile) || reseller.name || "";
   const subtitle =
-    reseller.email ||
-    reseller.company ||
-    profile.email ||
-    reseller.company_phone ||
-    "";
-  const logoUrl = resolveApiAssetUrl(reseller.avatar);
-  const avatarSrc = logoUrl ?? undefined;
+    [
+      reseller.name,
+      reseller.company,
+      reseller.email,
+      profile.email,
+      reseller.company_phone,
+    ].find((value) => value && value.trim() !== displayName) ?? "";
+  const avatarSrc =
+    staffProfileAvatarSrc(profile.staff) ??
+    resolveApiAssetUrl(reseller.avatar) ??
+    undefined;
   const canAccessSettings = hasPermission("company-settings.access");
   // The first settings page this user may open; no link when there is none.
   const settingsHref = firstSettingsPath(hasPermission);
