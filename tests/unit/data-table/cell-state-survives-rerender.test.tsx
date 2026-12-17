@@ -65,7 +65,52 @@ function ListPage({ swapActions = false }: { swapActions?: boolean }) {
   );
 }
 
+type IdRow = { id: number; name: string };
+
+/** A refreshing list: the refresh puts a new record at the top. */
+function RefreshingList() {
+  const [rows, setRows] = useState<IdRow[]>([{ id: 1, name: "Ada" }]);
+  const columns: ColumnDef<IdRow>[] = [
+    { accessorKey: "name", header: "Name", cell: ({ row }) => <span>{row.original.name}</span> },
+    { id: "actions", header: "Actions", cell: ({ row }) => <RowDialogFor name={row.original.name} /> },
+  ];
+
+  return (
+    <TableLayoutProvider>
+      <button type="button" onClick={() => setRows((value) => [{ id: 2, name: "Bob" }, ...value])}>Refresh</button>
+      <DataTable
+        columns={columns}
+        data={rows}
+        toolbar={false}
+        getRowId={(row) => String(row.id)}
+      />
+    </TableLayoutProvider>
+  );
+}
+
+function RowDialogFor({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>Open {name}</button>
+      {open && <div role="dialog">Dialog {name}</div>}
+    </>
+  );
+}
+
 describe("DataTable cell state", () => {
+  // রিফ্রেশে উপরে নতুন row এলেও খোলা জিনিসটি (যেমন "আরও দেখুন") একই record-এ থাকে কি না যাচাই করি।
+  it("Rows keyed by id, refresh adds a row above an open one: it stays open on the same record", async () => {
+    const user = userEvent.setup();
+    render(<RefreshingList />);
+
+    await user.click(screen.getByRole("button", { name: "Open Ada" }));
+    await user.click(screen.getByRole("button", { name: "Refresh" }));
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Dialog Ada");
+    expect(screen.queryByText("Dialog Bob")).toBeNull();
+  });
+
   // পেজ নিজে থেকে আবার render হলেও (যেমন পেছনে ডেটা রিফ্রেশ) row-র খোলা modal বন্ধ না হয় কি না যাচাই করি।
   it("Row dialog open, page re-renders with new column objects: the dialog stays open", async () => {
     const user = userEvent.setup();

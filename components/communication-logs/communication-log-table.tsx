@@ -21,12 +21,13 @@ const CommunicationLogTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, isPlaceholderData, setCurrentPage } =
     useApiQuery<PaginatedApiResponse<CommunicationLogRow>>({
       queryKey: ["communicationLogs"],
       url: "communication-logs",
       params,
-      // New sends and status changes show up without a reload.
+      // New sends and status changes show up without a reload. The timed refresh is
+      // silent: the rows stay on screen (no skeleton) and are swapped when it returns.
       refetchInterval: 60_000,
     });
 
@@ -79,9 +80,12 @@ const CommunicationLogTable: FC = () => {
       toolbar={toolbar}
       pagination={pagination}
       setCurrentPage={setCurrentPage}
-      isLoading={isLoading || isFetching}
+      // Skeleton only while the rows on screen are not this filter/page yet
+      // (first load, or the previous page kept as placeholder), never on the timed refresh.
+      isLoading={isLoading || isPlaceholderData}
       isFetching={isFetching}
       queryKey="communicationLogs"
+      getRowId={(log) => String(log.id)}
     />
   );
 };
