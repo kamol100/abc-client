@@ -83,6 +83,12 @@ interface DataTableProps<TData, TValue> {
     render: (rows: TData[]) => React.ReactNode;
     skeleton: React.ReactNode;
   };
+  /**
+   * A stable id per row (for example the record id). Rows are then kept by that id, not by
+   * their place in the list, so what is open in a row (an expanded text, a dialog) stays on
+   * the same record when a refresh adds or removes rows above it.
+   */
+  getRowId?: (row: TData, index: number) => string;
 }
 
 type CellRenderer<TData> = ColumnDef<TData, unknown>["cell"];
@@ -135,6 +141,7 @@ export function DataTable<TData, TValue>({
   emptyMessage,
   rowActionsPage,
   cards,
+  getRowId,
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({});
   const { t } = useTranslation();
@@ -182,6 +189,7 @@ export function DataTable<TData, TValue>({
       pagination,
     },
     enableRowSelection: true,
+    ...(getRowId ? { getRowId } : {}),
     manualPagination: serverPaginated,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
