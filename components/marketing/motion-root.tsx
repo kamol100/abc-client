@@ -9,7 +9,7 @@ const VARIANTS: [string, string][] = [
   [".mkt-label", "left"],
   ["h1, h2", "wipe"],
   ["figure, [data-slot], .mkt-panel", "zoom"],
-  ["li, tr, dl > *, details, form > *, .mkt-price-plan, .mkt-btn", "item"],
+  ["li, tr, dl > *, details, form > *, .mkt-plan, .mkt-btn", "item"],
   ["h3, p, aside, fieldset, img", "up"],
 ];
 const SKIP = ".mkt-hero, .mkt-nav, [data-rv]";

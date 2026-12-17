@@ -1,3 +1,65 @@
+## Pricing page comparison table managed from the platform — 2026-12-17
+
+Branch `feat/pricing-page-rows` (web and backend), built on `feat/public-pricing-plans`. Not merged, not pushed.
+
+**Why:** the user wants to control from the platform which rows the marketing comparison table shows (English and Bangla labels) and which plan has each one. Prototype approved: https://claude.ai/artifact/Tf3aKidApxd8TiCPPDKAA8 (artboard "Platform — Subscription › Pricing page").
+
+**User decisions:** start with the old site's 14 rows and their old ticks (add-ons: ✓ on every plan); cells ✓/✗ only; own menu item; warning against the plan's real features later.
+
+**Backend**
+- Migration `2026_12_30_100000_create_pricing_features_tables`: `pricing_features` (label_en, label_bn, group feature|addon, sort_order, is_visible) and `pricing_feature_plan` (a row = a tick). Fills the 14 rows; ticks go to production's Basic, Standard, Premium found by uuid (none if a plan is missing).
+- Display only: never touches `plan_feature` or access.
+- `GET/PUT /pricing-features` (`pricing-features.access`, `pricing-features.edit`), platform only (`PlatformPermissionRules` prefix), in `update:permission` and `PermissionSeeder`. PUT saves the whole table in order: adds, edits, deletes. Ticks change only for the plans shown now; a tick for a plan that is private today is kept.
+- `PricingPagePlans` is the one definition of the page's plans (cards and columns). `GET /v1/public/plans` now returns `{ plans, rows }`: visible rows, ticks for shown plans only. Access feature names are no longer sent.
+- Tests: `PricingFeatureControllerTest` (6), `PublicPlanControllerTest` (5). Permission-related suites: 576 passed.
+
+**Web**
+- Subscription › Pricing page (`/subscription-pricing-page`): ✓/✗ cells, Shown switch, drag to reorder inside a group (keyboard too, dnd-kit), add/edit row dialog (FormBuilder, both labels required), delete; changes stay in a draft until Save; Discard; "Open /pricing" goes to the marketing domain. Read only without `pricing-features.edit`.
+- Marketing `/pricing`: the comparison table is back under the cards, built from the rows (features, then add-ons), Premium column highlighted, labels in the site's language. Each card's "Software features" lists the rows ticked for it (add-ons marked).
+- Not done from the prototype: up/down buttons (dnd-kit's keyboard dragging covers keyboard users); an English/বাংলা switch on the editor (each row shows both labels, the page's language first).
+- Checks: typecheck passed; new/updated tests 33 passed; `scripts/ai/test-related` 72 files, 420 passed.
+
+**Local run (2026-12-17, user approved):** pricing migration only (`--path`; the two referral migrations stay pending) and `update:permission` (2 permissions created) on `isp`. `GET /v1/public/plans` returns 200: Basic, Standard, Premium and 14 rows.
+
+**Browser check:** marketing `/pricing` table in light, dark and phone (scrolls sideways), ticks match the old site. Platform editor on app.isp.test as Super Admin: untick, tick, untick on HR & payroll / Basic, checked in the database after each save; ends at the starting state (Standard, Premium). Add row dialog opens; dark mode and the amber pending state look right.
+
+**Two bugs found in the browser and fixed:**
+- After Save the editor showed the old ticks. `useApiQuery` paginates by default, so its cache key was `["pricing-features", {page: 1}]` while the save wrote to `["pricing-features"]`. Now `pagination: false`; regression test added (7 editor tests pass).
+- The Features card cut off its last 3 rows. In the fixed table layout `PageContainer` makes the page a flex column that scrolls, and a card with `overflow-hidden` shrinks there. Cards are `shrink-0` now.
+- After the fixes: typecheck passed; pricing, marketing and menu tests 34 passed.
+
+**Production needs:** `migrate`, `update:permission`, then the web deploy.
+
+## Marketing /pricing reads the plans from the backend — 2026-12-17
+
+Branch `feat/public-pricing-plans` (web and backend). Not merged, not pushed.
+
+**Why:** the pricing page had prices typed into `pricing-data.ts`. The user wants the page to show the backend's subscription plans (Basic, Standard, Premium), so editing a plan changes the page. Layout chosen by the user from a reference image: one card per plan, each listing its own client ranges with the monthly price; the big price is the picked range's; "Most popular" on Premium; "Order now" goes to the demo request page. Prototype: https://claude.ai/artifact/Tf3aKidApxd8TiCPPDKAA8
+
+**Backend**
+- `GET /v1/public/plans` (`public.plans`, no sign-in, 60 a minute per IP), `PublicPlanController`. Returns company plans that are public and active, by `sort_order`, with slabs (min, max, monthly price; null = not sold monthly), included features and `tax_percent`. Private, reseller and the demo tenant's plan never appear.
+- `tests/Feature/PublicPlanControllerTest.php`: 4 passed.
+
+**Web**
+- `lib/api/public-plans.ts`: server fetch, cached 60 seconds; an unreachable API gives no plans and the page shows an "ask for a price" note.
+- `pricing-page.tsx` rewritten to the cards; `pricing-plans.ts` helpers (range text, popular plan by name, highest tax). VAT note only when a plan has tax.
+- Range bar, comparison table and custom band removed, with their strings. New `pricing_page` strings in en and bn.
+- Theme: colours from the marketing tokens and the skin (panel, night header, accent, button), so light (Mint) and dark (Glow) follow. Dead skin rules for the old cards removed; the scroll-in animation targets the new card.
+- Not changed: the home page price strip and the FAQ figures still read `pricing-data.ts` (follow-up).
+
+**Local data (`isp`)**
+- Production's Basic, Standard, Premium imported with their production uuids (local ids 12, 13, 14), with slabs, features (by key) and limits.
+- Made private so the page matches production: Test sub (1), old Basic (2, renamed "Basic (old local)"), Full (3), Demo (4, 5).
+- Backup and script: `isp-backend/storage/app/local-db-backups/pricing-plans-2026-12-17/` (`before.sql`, `import.sql`).
+
+**Checks**
+- Typecheck passed. `tests/unit/marketing/pricing-page.test.tsx`: 5 passed. `scripts/ai/test-related`: 21 files, 126 passed.
+- Browser, http://isp.test/pricing: light and dark at 1440 px, dark at 390 px; picking a range changes the big price; features open under their bar. A slab price changed in the DB showed on the page after the 60-second cache, then was put back.
+
+**Production data to fix in the plan editor:** Basic 8,001–12,000 is ৳90,000 (probably ৳9,000); Standard and Premium have no features; tax is 0 on every plan (no VAT line).
+
+**Production needs:** the backend deploy (no migration, no permission). Then the web deploy.
+
 ## Reseller "My settings" behind a permission the platform controls — 2026-12-16
 
 Branch `feat/my-settings-permission` (web and backend). Not merged, not pushed.

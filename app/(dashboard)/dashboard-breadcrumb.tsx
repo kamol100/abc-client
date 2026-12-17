@@ -93,6 +93,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/reseller-subscriptions": "menu.subscription.resellers",
   "/subscription-plans": "menu.subscription.plans",
   "/subscription-features": "menu.subscription.features",
+  "/subscription-pricing-page": "menu.subscription.pricing_page",
   "/subscription-rollout": "menu.subscription.rollout",
   "/subscription-invoices": "menu.subscription.invoices",
   "/reseller-subscription-billing": "menu.resellers.subscription_billing",

@@ -6335,7 +6335,8 @@
             "features": "Features",
             "companies": "Company subscriptions",
             "resellers": "Reseller subscriptions",
-            "rollout": "Rollout"
+            "rollout": "Rollout",
+            "pricing_page": "Pricing page"
         },
         "company_profile": {
             "title": "Company Profile"
@@ -7867,104 +7868,90 @@
     },
     "pricing_page": {
         "meta": {
-            "title": "Pricing: Basic, Standard and Premium plans for ISPs",
-            "description": "Compare Basic, Standard and Premium plans. Monthly rates follow your subscriber range, from ৳1,000 to ৳20,000 a month."
+            "title": "Pricing: ISP billing plans by client range",
+            "description": "Compare our ISP billing software plans. Each plan's monthly price follows how many clients you run."
         },
         "hero": {
-            "title": "Three plans, priced by <hl>subscriber range</hl>",
-            "subtitle": "Rates follow your subscriber range, so you pay only for the scale you run.",
-            "image_alt": "Abstract illustration of software pricing tiers",
-            "label": "Pricing"
+            "label": "Pricing",
+            "title": "Plans priced by your <hl>client range</hl>",
+            "subtitle": "Pick a plan, then choose how many clients you run to see the monthly price."
         },
-        "tier_label": "Subscriber range (users)",
-        "monthly_for_tier": "Monthly for this range",
-        "per_month_suffix": "/ month",
         "popular": "Most popular",
-        "cta": "Request a demo",
-        "compare_title": "What <hl>each package</hl> includes",
-        "compare_subtitle": "Add-ons can be enabled on any package for an additional fee.",
+        "contact_price": "Contact us",
+        "per_month_for": "per month · {{range}} clients",
+        "choose_range": "Choose your range",
+        "range_clients": "{{range}} clients",
+        "per_month_short": "/month",
+        "ask": "Ask us",
+        "software_features": "Software features",
+        "no_features": "Features for this plan will be listed soon. Ask us for the details.",
+        "order_now": "Order now",
+        "note_tax": "{{percent}}% VAT applies to all fees and charges.",
+        "note_next_range": "Your plan moves to the next range by itself when your clients grow.",
+        "note_custom": "More clients than the top range? Contact us for a custom price.",
+        "empty": "Prices are not available right now. Request a demo and we will send you a quote.",
+        "addon_tag": "add-on, charge applies",
+        "compare_label": "Compare",
+        "compare_title": "What <hl>each plan</hl> includes",
         "table": {
-            "feature_column": "Feature",
+            "feature_column": "Software features",
             "addons": "Add-ons (charge applicable)"
         },
-        "footnote_1": "Each branch is billed as a separate subscription.",
-        "footnote_2": "5% VAT applies to all fees and charges where applicable.",
-        "footnote_3": "Add-on modules are billed separately when enabled.",
         "cell": {
             "yes": "Included",
-            "no": "Not included",
-            "addon": "Add-on"
+            "no": "Not included"
+        }
+    },
+    "pricing_rows": {
+        "title": "Pricing page",
+        "subtitle": "The comparison table on the marketing site. Columns are the public company plans; tick what each plan includes. This list is only what the website shows: it never changes a subscriber's access.",
+        "open_pricing": "Open /pricing",
+        "add_row": "Add row",
+        "group": {
+            "feature": "Features",
+            "addon": "Add-ons (charge applicable)"
         },
-        "row_labels": {
-            "multi_branch": "Multiple branch management",
-            "client": "Client management",
-            "billing": "Billing management",
-            "hr": "HR & payroll",
-            "ticketing": "Support and ticketing",
-            "mac_reseller_portal": "MAC reseller portal",
-            "mac_reseller_app": "MAC reseller app",
-            "task": "Task management",
-            "product_purchase": "Product purchase management",
-            "inventory": "Inventory management",
-            "network_diagram": "Network diagram",
-            "accounts": "Accounts management",
-            "asset": "Asset management",
-            "bw_purchase": "Bandwidth purchase",
-            "bw_sale": "Bandwidth sale",
-            "bw_reseller": "Bandwidth reseller portal",
-            "reports": "Reports",
-            "sms_mailing": "Bulk SMS and mailing",
-            "client_portal": "Client portal (web, installable app)",
-            "addon_admin": "Admin and employee app",
-            "addon_gateway": "Payment gateway (bKash)",
-            "addon_olt": "OLT integration for ONU"
+        "hint": {
+            "feature": "✓ included in the plan · ✗ not included",
+            "addon": "✓ can be added to that plan for a charge · ✗ not offered"
         },
-        "plans": {
-            "basic": {
-                "name": "Basic",
-                "from_price": "From ৳2,000",
-                "description": "Core billing and operations for growing ISPs."
-            },
-            "standard": {
-                "name": "Standard",
-                "from_price": "From ৳3,000",
-                "description": "More modules and higher limits for busy teams."
-            },
-            "premium": {
-                "name": "Premium",
-                "from_price": "From ৳5,000",
-                "description": "Full feature set with premium positioning for large ISPs."
-            },
-            "from": "From {{price}} a month"
-        },
-        "tiers": {
-            "0": "1 to 300",
-            "1": "301 to 500",
-            "2": "501 to 1,000",
-            "3": "1,001 to 2,000",
-            "4": "2,001 to 3,000",
-            "5": "3,001 to 5,000",
-            "6": "5,001 to 8,000",
-            "7": "8,001 to 12,000"
-        },
-        "custom": {
-            "title": "Need a <hl>custom</hl> ISP solution?",
-            "subtitle": "From reseller workflows to OLT checks, we can shape the platform around how you operate.",
-            "c1": "Advanced module customization",
-            "c1_desc": "Tailor billing, OLT, CRM, or HR modules to your exact process.",
-            "c2": "Unlimited users & access",
-            "c2_desc": "Onboard admins, resellers, and field staff without artificial caps on the right plan.",
-            "c3": "Industry-specific features",
-            "c3_desc": "Compliance, reseller billing, and ISP-focused options you can turn on as you grow.",
-            "c4": "Priority support",
-            "c4_desc": "Dedicated follow-up for larger deployments and custom agreements.",
-            "primary_cta": "Request a demo",
-            "secondary_cta": "Contact sales",
-            "label": "Custom",
-            "sub": "Tell us how you operate"
-        },
-        "compare_label": "Compare",
-        "compare_sub": "Basic, Standard and Premium"
+        "row_count_one": "{{count}} row",
+        "row_count_other": "{{count}} rows",
+        "order": "Order",
+        "row": "Row",
+        "shown": "Shown",
+        "shown_label": "Show \"{{label}}\" on the pricing page",
+        "actions": "Actions",
+        "drag": "Drag to move \"{{label}}\"",
+        "cell_on": "{{plan}}: {{label}} included. Press to remove the tick.",
+        "cell_off": "{{plan}}: {{label}} not included. Press to tick.",
+        "edit": "Edit row",
+        "delete": "Delete row",
+        "empty_group": "No rows yet.",
+        "no_plans": "No public company plan yet: rows can be written now, columns appear when a plan is public and active.",
+        "unsaved_one": "{{count}} row changed — not saved yet",
+        "unsaved_other": "{{count}} rows changed — not saved yet",
+        "no_changes": "No unsaved changes",
+        "saved_note": "Saved. The pricing page shows it within a minute.",
+        "saved": "Pricing page saved",
+        "discard": "Discard",
+        "save": "Save changes",
+        "load_failed": "The pricing page rows could not be loaded.",
+        "form": {
+            "add_title": "Add row",
+            "edit_title": "Edit row",
+            "description": "Ticks are set in the table. Nothing is sent until you press Save changes.",
+            "label_en": "Label (English)",
+            "label_bn": "Label (বাংলা)",
+            "label_en_placeholder": "e.g. Network diagram",
+            "label_bn_placeholder": "যেমন: নেটওয়ার্ক ডায়াগ্রাম",
+            "group": "Group",
+            "label_en_required": "Write the English label.",
+            "label_bn_required": "Write the Bangla label.",
+            "label_too_long": "At most 150 characters.",
+            "add_row": "Add row",
+            "save_row": "Save row"
+        }
     },
     "demo_request": {
         "meta": {
