@@ -22,7 +22,7 @@ Branch `feat/client-quick-filter`, merged locally 2026-12-17 into backend main (
 
 **After merge:** backend 32 passed (quick filter, linked connections, empty filters); web `tests/unit/clients` 250 passed; typecheck passed.
 
-**Mobile (2026-12-17):** isptik-mobile branch `feat/client-quick-filter` (c30d461), committed, not merged, not pushed. `clientFilters` has one `quick_filter` field in place of billing type, with the web's keys and order (searchable picker, as it has more than 6 choices). Locked only for Admins (`canDo('clients.lock')`) on the clients and archived lists; "Same number, not linked" on the clients list. The reseller clients report (back-office catalog, built without a session) shows the quick filter without Locked. en + bn strings. `flutter analyze`: no errors or warnings; `flutter test`: 663 passed, 26 skipped. Not device-checked.
+**Mobile (2026-12-17):** isptik-mobile branch `feat/client-quick-filter` (c30d461), merged locally into main 2026-12-17 (97fedef), not pushed. `clientFilters` has one `quick_filter` field in place of billing type, with the web's keys and order (searchable picker, as it has more than 6 choices). Locked only for Admins (`canDo('clients.lock')`) on the clients and archived lists; "Same number, not linked" on the clients list. The reseller clients report (back-office catalog, built without a session) shows the quick filter without Locked. en + bn strings. `flutter analyze`: no errors or warnings; `flutter test`: 663 passed, 26 skipped. Not device-checked.
 
 **Not done:** archived list and reseller report not opened in the browser (same schema, covered by tests); the full suites; no data locally for linked or locked clients.
 
