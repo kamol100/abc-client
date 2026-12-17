@@ -12,6 +12,7 @@ import MyButton from "@/components/my-button";
 import { useClientColumns } from "@/components/clients/client-column";
 import ClientFilterSchema from "@/components/clients/client-filter-schema";
 import ResellerClientFilterSchema from "@/components/clients/reseller-client-filter-schema";
+import { useCanLockClients } from "@/components/clients/client-lock-permission";
 import { useHasManyNetworks } from "@/components/clients/use-has-many-networks";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
 import MissingInvoiceButton from "@/components/invoices/missing-invoice-button";
@@ -52,6 +53,8 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
     const columns = useClientColumns();
     const isResellerReport = variant === "reseller-clients";
     const showNetwork = useHasManyNetworks();
+    // Only Admins see locked clients, so only they get the "Locked" quick filter.
+    const showLocked = useCanLockClients();
     const canListClients = isResellerReport || hasPermission("clients.access");
     const canCreateClient = !isResellerReport && hasPermission("clients.create");
     // Company staff bill the company's own clients, reseller staff their reseller's clients.
@@ -132,7 +135,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
         features: {
             columns: true,
             filter: {
-                filter: isResellerReport ? ResellerClientFilterSchema({ showNetwork }) : ClientFilterSchema({ showNetwork, showSharedPhone: true }),
+                filter: isResellerReport ? ResellerClientFilterSchema({ showNetwork, showLocked }) : ClientFilterSchema({ showNetwork, showSharedPhone: true, showLocked }),
                 simpleSearch: variant === "default",
             },
             add: canCreateClient ? FormLink : undefined,

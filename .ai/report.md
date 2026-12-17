@@ -1,3 +1,23 @@
+## Client list quick filter — 2026-12-17
+
+Branch `feat/client-quick-filter` in backend (05be629a) and web (bd5930e4), committed, not merged, not pushed.
+
+**Why:** the user wanted the billing type and shared phone filters merged into one filter with more ready-made client questions. Name chosen: "Quick filter" / "দ্রুত ফিল্টার"; one choice at a time.
+
+**Backend**
+- `QuickFilter` (`?quick_filter=<key>`), added to the client filter pipeline (client list and archived list). Keys: `billing_auto`, `billing_manual`, `no_invoice_this_month`, `invoice_due` (due or part paid), `invoice_paid` (at least one paid bill, nothing owed), `expired_active` (status on, termination date today or earlier: the same rule auto-inactive uses), `wallet_advance` (wallet balance > 0), `locked`, `due_sms_sent` (same month window as the list's SMS mark), `no_onu`, `linked` (another live connection in the same group, listed together), `shared_phone_unlinked` (reuses `ClientLinks::sharingPhoneUnlinked`). Unknown key: list unchanged.
+- `billing_type` and `shared_phone` parameters kept: the mobile app still sends `billing_type`.
+- Locked clients stay hidden from non-Admins (`HideLockedClients`), so `locked` returns nothing for them.
+- Tests: `ClientQuickFilterTest` (10). With ClientLinkedConnections, FiltersEmptyValue, ClientController, ArchivedClientController: 175 passed. Pint + PHPStan clean on the new class.
+
+**Web**
+- `client-filter-schema.ts`: one `quick_filter` dropdown (clearable) replaces `billing_type` and `shared_phone`. "Same number, not linked" only on the client list (as before); "Locked" only for Admin / Super Admin (`useCanLockClients`), on client list, reseller clients report and archived list.
+- The shared dropdown has no option groups, so the list is flat in a fixed order.
+- en + bn: `client.quick_filter.*`; old `client.shared_phone` filter block removed.
+- Tests: schema (3 new/changed), reseller client table field list. Typecheck passed; `test-related` 24 files, 138 passed.
+
+**Not done:** browser check of the dropdown; mobile app filter (still billing type); the full suites.
+
 ## Client payment link to copy and send by any messenger — 2026-12-17
 
 Branch `feat/client-payment-link`, merged locally 2026-12-17 into backend main (c872e6f4) and web master (21c53469). Not pushed.

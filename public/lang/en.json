@@ -2277,9 +2277,22 @@
                 "shared_phone": "This connection shares its phone number with the linked connection {{name}} ({{username}}). Change one of the two numbers first."
             }
         },
-        "shared_phone": {
-            "placeholder": "Phone number check",
-            "not_linked": "Same number, not linked"
+        "quick_filter": {
+            "placeholder": "Quick filter",
+            "options": {
+                "billing_auto": "Auto billing",
+                "billing_manual": "Manual billing",
+                "no_invoice_this_month": "No bill this month",
+                "invoice_due": "Has due bill",
+                "invoice_paid": "All bills paid",
+                "expired_active": "Expired but still active",
+                "wallet_advance": "Has advance balance",
+                "due_sms_sent": "Due SMS sent this month",
+                "no_onu": "No ONU bound",
+                "linked": "Linked connections",
+                "locked": "Locked",
+                "shared_phone_unlinked": "Same number, not linked"
+            }
         },
         "payment_link": {
             "title": "Payment link",
