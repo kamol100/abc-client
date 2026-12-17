@@ -1,6 +1,6 @@
 ## Client payment link to copy and send by any messenger — 2026-12-17
 
-Branch `feat/client-payment-link` in worktrees (backend `isp-backend.worktrees/client-payment-link` af72720d, web `shadcn-client.worktrees/client-payment-link` 51e60390). Not merged, not pushed.
+Branch `feat/client-payment-link`, merged locally 2026-12-17 into backend main (c872e6f4) and web master (21c53469). Not pushed.
 
 **Why:** staff want to send a client the pay link (the one the invoice-due SMS carries, e.g. `https://genfive.isptik.com/pay/vFhpaw`) by WhatsApp or another messenger, from the client list (after Tickets) and the client view, only when the client owes something.
 
@@ -16,7 +16,11 @@ Branch `feat/client-payment-link` in worktrees (backend `isp-backend.worktrees/c
 - Dialog: help text, total due, the link with a copy button (tick for 2 s + toast), and the last day the link works. One fixed-height box for loading / link / error.
 - en + bn texts. Tests: dialog (3), row menu (2), action keys (+1). Typecheck passed; `test-related` 46 files, 281 passed.
 
-**Not done:** browser check (the local API runs the main checkout, which does not have the route yet), `update:permission` locally, mobile app. The pay page always offers bKash; a company without a working gateway gets a link its customer cannot pay through (same as the SMS link today).
+**Local (user approved, 2026-12-17):** `update:permission` on `isp`: 1 permission created, given to 23 roles holding `invoices.pay` or `sms-send.access`.
+
+**Browser check (cp, Playwright):** client view of a client with 2,500 due: button on, dialog shows 2,500 and `https://cp.isp.test/pay/…`; copy shows the tick and "Link copied" (http, so the execCommand fallback); the same link on a second open; light and dark look right; the box and dialog keep one height (50 / 276 px) from loading to loaded. A fully paid client: button off in the view, no "Payment link" in its row menu. Client list: "Payment link" right after Create Ticket for the due client, same link. The short link answers 307 to `https://cp.isp.test/pay/{uuid}` (no https locally, so opened over http): the client's pay page with 2,500 due.
+
+**Not done:** mobile app. The expiry reads "1 Jan 2027" locally because the app timezone is UTC (link ends 31 Dec 23:59 UTC = 1 Jan 05:59 Dhaka); see the today-clock note. The pay page always offers bKash; a company without a working gateway gets a link its customer cannot pay through (same as the SMS link today).
 
 **Production needs:** `update:permission`, the web deploy.
 
