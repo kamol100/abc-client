@@ -1,3 +1,7 @@
+## Fund statement bKash holder dots aligned — 2026-12-17
+
+On master, uncommitted. `components/fund-statement/fund-statement-bkash.tsx`: the dots beside "Online / company's own" and each "· to hand over" row sat on a fixed `mt-1`, which did not match the 13 px text's line height, so they were off centre. New `LineSwatch` puts the dot in a box one text line tall (`h-[1lh]`) and centres it, so it lines up with the first line whatever the font size or wrapping. Typecheck passed. No tests touch this markup. Browser-checked on cp (light + dark, Playwright): every dot centre is within 0.5 px of its text line centre.
+
 ## Client list quick filter — 2026-12-17
 
 Branch `feat/client-quick-filter`, merged locally 2026-12-17 into backend main (61ac3ee6) and web master (1197d4b6). Not pushed.

@@ -25,6 +25,13 @@ export const Swatch: FC<{ tone: number; striped?: boolean; className?: string }>
   <span className={cn("size-2.5 shrink-0 rounded-sm", fundBg(tone), striped && "fund-stripes", className)} aria-hidden="true" />
 );
 
+/** A swatch centred on the first line of the text beside it: the box is one line tall. */
+const LineSwatch: FC<{ tone: number; striped?: boolean }> = ({ tone, striped }) => (
+  <span className="flex h-[1lh] shrink-0 items-center" aria-hidden="true">
+    <Swatch tone={tone} striped={striped} />
+  </span>
+);
+
 /** Percent of `base`, for a bar width. */
 const percent = (amount: number, base: number): number => (base > 0 ? Math.max(0, (amount / base) * 100) : 0);
 
@@ -71,7 +78,7 @@ export const BkashHolders: FC<{ split: BkashSplit; tone: number; showCollected?:
     <ul className={cn("space-y-1.5 text-[13px]", className)}>
       <li className="flex justify-between gap-3">
         <span className="flex min-w-0 items-start gap-1.5">
-          <Swatch tone={tone} className="mt-1" />
+          <LineSwatch tone={tone} />
           <span className="min-w-0 break-words">
             {t("fund_statement.bkash.online")}
             {collectedNote(split.online_collected)}
@@ -84,7 +91,7 @@ export const BkashHolders: FC<{ split: BkashSplit; tone: number; showCollected?:
         .map((collector) => (
           <li key={collector.id} className="flex justify-between gap-3">
             <span className="flex min-w-0 items-start gap-1.5">
-              <Swatch tone={tone} striped className="mt-1" />
+              <LineSwatch tone={tone} striped />
               <span className="min-w-0 break-words">
                 {collector.name}
                 <span className="text-muted-foreground"> · {t("fund_statement.bkash.to_hand_over")}</span>
