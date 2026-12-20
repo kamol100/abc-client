@@ -7,6 +7,7 @@ import {
   HandCoins,
   Landmark,
   LifeBuoy,
+  Network,
   PackageOpen,
   Receipt,
   UserCheck,
@@ -27,6 +28,7 @@ export const DASHBOARD_CARD_PERMISSIONS = {
   productStock: "dashboard-card.product-stock",
   resellerCollection: "dashboard-card.reseller-collection",
   invoiceExpenseGraph: "dashboard-card.invoice-expense-graph",
+  devices: "dashboard-card.devices",
 } as const;
 
 /** Which of the theme's 5 card colors a card uses (chart colors, or the primary color in Brand only). */
@@ -53,6 +55,7 @@ export const DASHBOARD_CARD_ACCENTS = {
   ticket: { icon: LifeBuoy, tone: 4 },
   productStock: { icon: PackageOpen, tone: 5 },
   resellerCollection: { icon: WalletCards, tone: 3 },
+  devices: { icon: Network, tone: 2 },
 } as const satisfies Record<string, DashboardCardAccent>;
 
 export const CLIENT_DATE_FILTER_OPTIONS: ReadonlyArray<{ value: DashboardDateFilter; labelKey: string }> = [

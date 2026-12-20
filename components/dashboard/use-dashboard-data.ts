@@ -19,6 +19,7 @@ import {
   DashboardInvoicePaidSummarySchema,
   DashboardStaffInvoiceCollectionSchema,
   DashboardResellerCollectionSchema,
+  DashboardDeviceSummarySchema,
   hasStaffInvoiceCollection,
   DashboardTicketSummarySchema,
   DashboardTopDueInvoiceResponseSchema,
@@ -165,6 +166,19 @@ export function useDashboardData() {
     enabled: canSee.resellerCollection,
   });
 
+  // Refreshed every minute without a skeleton: the card keeps its figures while the next ones load.
+  const {
+    data: deviceSummaryResponse,
+    isLoading: isDeviceSummaryLoading,
+    isError: isDeviceSummaryError,
+  } = useApiQuery<ApiResponse<unknown>>({
+    queryKey: ["dashboard-device-summary"],
+    url: "dashboard-device-summary",
+    pagination: false,
+    enabled: canSee.devices,
+    refetchInterval: 60_000,
+  });
+
   const {
     data: expenseSummaryResponse,
     isLoading: isExpenseSummaryLoading,
@@ -302,6 +316,11 @@ export function useDashboardData() {
       : { total_amount: 0, today_amount: 0, this_month_amount: 0, last_month_amount: 0 };
   }, [resellerCollectionResponse?.data]);
 
+  const deviceSummary = useMemo(() => {
+    const parsed = DashboardDeviceSummarySchema.safeParse(deviceSummaryResponse?.data ?? {});
+    return parsed.success ? parsed.data : DashboardDeviceSummarySchema.parse({});
+  }, [deviceSummaryResponse?.data]);
+
   const expenseSummary = useMemo(() => {
     const parsed = DashboardExpenseSummarySchema.safeParse(expenseSummaryResponse?.data);
     return parsed.success
@@ -372,6 +391,10 @@ export function useDashboardData() {
     isStaffCollectionLoading,
     isStaffCollectionFetching,
     isStaffCollectionError,
+
+    deviceSummary,
+    isDeviceSummaryLoading,
+    isDeviceSummaryError,
 
     resellerCollection,
     isResellerCollectionLoading,

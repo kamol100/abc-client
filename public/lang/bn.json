@@ -5919,6 +5919,7 @@
             "invoices_due": "ক্লায়েন্টের ডিউ ইনভয়েস",
             "invoice_paid": "ক্লায়েন্টের পেইড ইনভয়েস",
             "reseller_collection": "রিসেলার কালেকশন",
+            "devices": "নেটওয়ার্ক ডিভাইস",
             "total_resellers": "রিসেলার",
             "total_invoice": "টোটাল ইনভয়েস",
             "total_expense": "টোটাল এক্সপেন্স",
@@ -5983,6 +5984,36 @@
                 "amount": "অ্যামাউন্ট",
                 "due_date": "ডিউ ডেট",
                 "status": "স্ট্যাটাস"
+            }
+        },
+        "devices": {
+            "onus_online": "ONU অনলাইন ({{percent}}%)",
+            "as_of": "{{time}} পর্যন্ত",
+            "never_polled": "এখনো কোনো OLT পোল হয়নি",
+            "not_polled": "{{total}}টি OLT-এর {{count}}টি সম্প্রতি পোল হয়নি",
+            "bar_label": "সিগন্যাল ও অবস্থা অনুযায়ী ONU",
+            "groups": {
+                "olts": "OLT",
+                "down": "বন্ধ ONU",
+                "signal": "সিগন্যাল (অনলাইন ONU)",
+                "outages": "চলমান আউটেজ"
+            },
+            "rows": {
+                "up": "চালু",
+                "down": "বন্ধ",
+                "unreachable": "পৌঁছানো যাচ্ছে না",
+                "not_monitored": "মনিটর করা হয় না",
+                "los": "ফাইবার কাটা (LOS)",
+                "dying_gasp": "বিদ্যুৎ নেই",
+                "offline": "অফলাইন",
+                "unknown": "অবস্থা অজানা",
+                "good": "ভালো",
+                "near_limit": "সীমার কাছাকাছি",
+                "low": "কম",
+                "too_strong": "অতিরিক্ত বেশি",
+                "open_outages": "ডিভাইস আউটেজ",
+                "pon_ports_down": "PON পোর্ট বন্ধ",
+                "uplinks_down": "আপলিংক বন্ধ"
             }
         },
         "card_details": {
@@ -7063,6 +7094,9 @@
             },
             "dashboard_show_invoice_paid": {
                 "label": "ক্লায়েন্টের ইনভয়েস পেইড কার্ড"
+            },
+            "dashboard_show_devices": {
+                "label": "নেটওয়ার্ক ডিভাইস কার্ড"
             },
             "dashboard_show_reseller_collection": {
                 "label": "রিসেলার কালেকশন কার্ড"
@@ -10301,6 +10335,7 @@
             "olt": "ওএলটি",
             "status": "স্ট্যাটাস",
             "low_power": "অপটিক্যাল পাওয়ার কম",
+            "near_limit": "অপটিক্যাল পাওয়ার সীমার কাছাকাছি",
             "unbound": "কোনো ক্লায়েন্টের সাথে যুক্ত নয়",
             "yes": "হ্যাঁ"
         },

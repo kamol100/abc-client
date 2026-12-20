@@ -21,6 +21,13 @@ export const OnuFilterSchema = (): FieldConfig[] => [
     },
     {
         type: "dropdown",
+        name: "near_limit",
+        placeholder: "onu.filters.near_limit",
+        permission: true,
+        options: [{ value: 1, label: "onu.filters.yes" }],
+    },
+    {
+        type: "dropdown",
         name: "unbound",
         placeholder: "onu.filters.unbound",
         permission: true,
