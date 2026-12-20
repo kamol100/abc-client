@@ -1,3 +1,14 @@
+## Refused list message: subscription invoices and help management — 2026-12-20
+
+Branch `fix/list-error-subscription-help`. Uncommitted, not merged.
+
+Follow-up to the entry below. Of the five files left unwired, three (referrals table, both platform-support homes) already show their own error with Retry and were left alone, as the user decided.
+
+- `subscription/my-subscription.tsx`: the invoice list passes its request error to `DataTable`, so a refused or failed list no longer reads as "no invoices".
+- `help/admin/help-management.tsx`: both tables pass their error. The separate `help.error` line now shows only for what the table cannot say (rows still on screen, or categories failing under a working article list), so an empty failed table shows one message, not an error line above "No results".
+
+Typecheck passed. No test imports these two files; `tests/unit/subscription`, `tests/unit/help` and the list-error test pass. Not browser-checked.
+
 ## A refused list says so, not "No results" — 2026-12-20
 
 Branch `fix/list-refused-message`, merged locally 2026-12-20 into master (14eef553). Not pushed.

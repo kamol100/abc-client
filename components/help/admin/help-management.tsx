@@ -160,10 +160,13 @@ export function HelpArticlesTable() {
     features: { columns: true },
   };
 
+  const articleRows = articles.data?.data?.data ?? [];
+
   return (
     <>
-      {(articles.isError || categories.isError) && <p role="alert">{t("help.error")}</p>}
-      <DataTable columns={articleColumns} data={articles.data?.data?.data ?? []}
+      {/* An empty table says itself why its list failed. This line is for what it cannot say: rows still on screen, or the categories editing needs. */}
+      {((articles.isError && articleRows.length > 0) || (categories.isError && !articles.isError)) && <p role="alert">{t("help.error")}</p>}
+      <DataTable error={articles.error} columns={articleColumns} data={articleRows}
         pagination={pagination} setCurrentPage={articles.setCurrentPage}
         isLoading={articles.isLoading} isFetching={articles.isFetching}
         queryKey={ARTICLE_URL}
@@ -204,8 +207,8 @@ export function HelpCategoriesTable() {
 
   return (
     <>
-      {categories.isError && <p role="alert">{t("help.error")}</p>}
-      <DataTable columns={columns} data={rows} isLoading={categories.isLoading} isFetching={categories.isFetching}
+      {categories.isError && rows.length > 0 && <p role="alert">{t("help.error")}</p>}
+      <DataTable error={categories.error} columns={columns} data={rows} isLoading={categories.isLoading} isFetching={categories.isFetching}
         queryKey={CATEGORY_URL}
         toolbar={toolbar} />
     </>
