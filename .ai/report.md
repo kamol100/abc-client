@@ -1,6 +1,6 @@
 ## A refused list says so, not "No results" — 2026-12-20
 
-Branch `fix/list-refused-message`. Uncommitted, not merged.
+Branch `fix/list-refused-message`, merged locally 2026-12-20 into master (14eef553). Not pushed.
 
 **Symptom:** /resellers showed "No results" when the API refused the list (403, vp Admin role had lost its reseller permissions).
 
