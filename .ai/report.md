@@ -1,6 +1,6 @@
 ## Reseller restore of an archived client — 2026-12-20
 
-Branch `fix/reseller-restore-archived-client` in isp-backend and shadcn-client. Uncommitted, not merged, not pushed.
+Branch `fix/reseller-restore-archived-client`, merged locally 2026-12-20 into backend main (0733fbff) and web master (310904b4). Not pushed.
 
 **Why:** a reseller restoring an archived client was asked "Restore as own / reseller client", which means nothing for a reseller: the client is always its own. User's rules (2026-12-20): reseller sees only the package (current one selected; must choose when the client has none); the client comes back inactive in the app and on MikroTik; restore by company staff stays exactly as it is.
 
