@@ -1,3 +1,13 @@
+## Client form: extra charge and its reason in one column — 2026-12-20
+
+Branch `fix/client-extra-charge-same-column`, merged locally 2026-12-20 into master. Not pushed.
+
+User feedback: "Extra Monthly Charge" sat in the left column and "Charge Reason" in the right, which read as two unrelated fields. The form fills two columns row by row, so the fields were reordered: Send Welcome SMS | Extra Monthly Charge, then Payment Date | Charge Reason. The right column now reads Permanent Discount, Extra Monthly Charge, Charge Reason; both columns keep the same number of fields. Only `components/clients/client-form-schema.ts` changed (order only).
+
+On a phone-width screen (one column) the order is Extra Monthly Charge, Payment Date, Charge Reason, so one field sits between the pair there.
+
+**Checks:** typecheck passed; client form schema, payload and form payload tests pass (snapshot renumbered by the new field order). Browser (vp, edit form, 1440 px): layout as described.
+
 ## Client extra monthly charge — 2026-12-20
 
 Branch `feat/client-extra-charge` (backend + web), merged locally 2026-12-20 into master (59a2f520). Not pushed.
