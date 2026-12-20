@@ -21,7 +21,11 @@ Branch `fix/reseller-restore-archived-client`, merged locally 2026-12-20 into ba
 
 **Mobile:** no change. It sends `mode=own`, which a reseller's restore now accepts; it has no package picker, so a reseller's client with no package cannot be restored from the app (API answers "This client has no package. Choose a package.").
 
-**Not done:** not browser-checked; full suites not run; restore does not check that the chosen package is on the client's network (the web list is limited to that network).
+**Browser check (2026-12-20, vp reseller 3 on the MikroTik simulator, Playwright, light theme, English):** two throwaway reseller clients. A (active, secret enabled, online, own package 10MB): dialog has no "Restore as" choice, Package pre-selected, inactive note shown; after Restore: status 0, secret disabled, live session gone. B (secret removed on archive, package cleared): Package empty, Restore without it shows "Package is required" and sends nothing; after choosing 10MB: restored, status 0, secret created disabled. Both requests carried only `package_id`. Test clients, token and the temporary permissions removed afterwards.
+
+**Found during the check:** reseller role `Admin_3_3` (vp) has no `archived-clients.*` permission, so that reseller cannot open Archived clients at all (granted for the check, then revoked). As vp company user `vpc`, `/resellers` lists no resellers (not looked into).
+
+**Not done:** dark theme and Bengali not opened in the browser; company-side restore not re-checked in the browser (covered by backend tests); full suites not run; restore does not check that the chosen package is on the client's network (the web list is limited to that network).
 
 ## Fund statement bKash holder dots aligned — 2026-12-17
 
