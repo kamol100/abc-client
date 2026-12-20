@@ -277,3 +277,32 @@ describe("client phone", () => {
         expect(invalid.error?.issues.find((issue) => issue.path[0] === "phone")?.message).toBe("common.phone_bd_mobile_invalid");
     });
 });
+
+describe("extra monthly charge", () => {
+    const base = { name: "testuser02", phone: "01677217129", pppoe_username: "testuser02", pppoe_password: "dev-pass-02", network_id: 8, package_id: 19 };
+
+    // উদ্দেশ্য: অতিরিক্ত চার্জ ও কারণ ফর্ম থেকে সংখ্যা ও লেখা হিসেবে পাঠানো হয় কিনা যাচাই।
+    it("Client extra charge - amount and reason typed: both are sent to the API", () => {
+        const payload = clientPayload({ ...base, extra_charge: "100", charge_reason: "Static IP" });
+
+        expect(payload.extra_charge).toBe(100);
+        expect(payload.charge_reason).toBe("Static IP");
+    });
+
+    // উদ্দেশ্য: ঘর ফাঁকা রাখলে চার্জ ০ হিসেবে যায়, যাতে আগের চার্জ মুছে যায় কিনা যাচাই।
+    it("Client extra charge - fields left empty: the charge is sent as 0", () => {
+        const result = ClientFormSchema.parse({ ...base, extra_charge: "", charge_reason: "" });
+
+        expect(result.extra_charge).toBe(0);
+        expect(result.charge_reason).toBeNull();
+    });
+
+    // উদ্দেশ্য: শূন্যের নিচে, ভগ্নাংশ বা লেখা দিলে অনুবাদ কী সহ ভুল দেখায় কিনা যাচাই।
+    it.each(["-100", "10.5", "abc"])("Client extra charge - %s typed: the form shows the whole number error", (value) => {
+        const result = ClientFormSchema.safeParse({ ...base, extra_charge: value });
+
+        expect(result.success).toBe(false);
+        if (result.success) return;
+        expect(result.error.issues[0].message).toBe("client.extra_charge.errors.whole_number");
+    });
+});

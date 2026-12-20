@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  * How many rows each card of the client details shows. The cards render them for every client (an
  * empty value is a dash), and the loading skeleton draws the same number, so nothing moves on load.
  */
-export const CLIENT_INFO_ROWS = { basic: 8, billing: 8, server: 8 } as const;
+export const CLIENT_INFO_ROWS = { basic: 8, billing: 9, server: 8 } as const;
 
 type CardProps = {
     title: ReactNode;

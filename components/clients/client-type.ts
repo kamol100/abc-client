@@ -107,6 +107,10 @@ export const ClientRowSchema = z.object({
     connection_mode: z.string().nullable().optional(),
     billing_term: z.enum(["prepaid", "postpaid"]).nullable().optional(),
     discount: z.string().nullable().optional(),
+    /** Whole taka added to every automatic monthly bill; 0 when there is none. */
+    extra_charge: z.coerce.number().nullable().optional(),
+    /** Why the extra charge is billed; with it the charge is its own invoice line. */
+    charge_reason: z.string().nullable().optional(),
     payment_term: z.coerce.number().nullable().optional(),
     payment_deadline: z.string().nullable().optional(),
     current_address: z.string().nullable().optional(),
@@ -183,6 +187,17 @@ export const ClientFormSchema = z.object({
     ),
     payment_deadline: nullableInt,
     discount: nullableText,
+    extra_charge: z.preprocess(
+        (value) => (isBlankClientValue(value) || value === "null" ? 0 : value),
+        z.coerce
+            .number({ invalid_type_error: "client.extra_charge.errors.whole_number" })
+            .int({ message: "client.extra_charge.errors.whole_number" })
+            .min(0, { message: "client.extra_charge.errors.whole_number" }),
+    ),
+    charge_reason: z.preprocess(
+        (value) => (isBlankClientValue(value) || value === "null" ? null : value),
+        z.string().max(100, { message: "client.charge_reason.errors.max" }).nullable(),
+    ),
     billing_term: z.preprocess(
         (value) => (isBlankClientValue(value) ? null : value),
         z.enum(["prepaid", "postpaid"]).nullable(),
