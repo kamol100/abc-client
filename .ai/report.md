@@ -1,6 +1,19 @@
+## Reports: invoice due zone wise — 2026-12-20
+
+Branch `feat/invoice-due-zone-report` in backend and web, merged locally 2026-12-20 into backend main and web master. Not pushed. Mobile not part of it.
+
+User decisions: zone totals on top, the chosen zone's bills below with pages; every unpaid bill (any month) with an optional invoice-date filter; due = after-discount amount minus paid; own permission `reports.invoice-due-zone`, given once to roles holding `invoices.access`.
+
+- Backend: `GET /reports/invoice-due-zone` (zones: bills, clients, due; "No zone" row; totals) and `GET /reports/invoice-due-zone/invoices` (paged bills, `zone_id` = id or `none`, `create_date`, `any`), both under `reports.invoice-due-zone`. `App\Services\Reports\InvoiceDueByZone`. Client bills only (`bill_to_type` client); tenant, reseller and assigned-zone scopes apply. `update:permission` registers the permission and grants it once to `invoices.access` holders.
+- Web: Reports → "Invoice Due Zone Wise" (`/reports/invoice-due-zone`): zone table (All zones first, click a zone, date filter, fixed 8-row box so the list below does not move) and bill table (search, pages, client link, bill / paid / due). Breadcrumb and Reports page link added.
+
+**Checks:** backend 4,679 passed (7 report tests + 1 update:permission test); both queries run read-only on local MariaDB (company 5: 57 bills, 6 zones, ৳48,300). Web 2,398 passed (4 new), typecheck passed, help content check passed. Local `update:permission` run (gave the permission to 23 roles holding `invoices.access`). Browser (cp, 1440 px light + dark, Bengali, 390 px): figures match the database (57 bills, ৳48,300; Uttara ৳18,450), clicking a zone loads its bills without moving the list (top stays at 609 px), search finds the one Liton bill, pages work. From the check: the chosen zone now shows as a filled pill and the others have a dotted underline. On a phone the toolbar titles are hidden, as on other lists; the pill still shows the chosen zone.
+
+Noticed: the Reports menu group needs `reports.access`, so a role with the new permission but without `reports.access` will not see the menu entry (same as the other report links). Pint wants to reformat `UpdatePermission.php` lines from commit 4c1ede53 (not this change); left as is.
+
 ## Dashboard fund card: every fund for Admin, own money for others — 2026-12-20
 
-Branch `fix/dashboard-fund-card-scope` in backend, web and mobile, uncommitted. Not pushed.
+Branch `fix/dashboard-fund-card-scope` in backend, web and mobile, merged locally 2026-12-20 (backend c31d3cc2, web 37d33ca5, mobile fac42ca). Not pushed.
 
 User decisions: "admin" = whoever sees every fund on the fund statement (`FundAccess::seesAllFundsInStatement`: Admin roles, `fund-transactions.statement-all`, manage-all); admin cash = every fund except the bKash fund; a non-admin's card is hidden only when they have no fund and no bKash share.
 

@@ -28,6 +28,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/reports/income-expense": "menu.reports.income_expense.title",
   "/reports/funds": "menu.reports.funds.title",
   "/reports/invoices": "menu.reports.invoices.title",
+  "/reports/invoice-due-zone": "menu.reports.invoice_due_zone.title",
   "/reports/payments": "menu.reports.payments.title",
   "/reports/expenses": "menu.reports.expenses.title",
   "/reports/product-in": "menu.reports.product_in.title",

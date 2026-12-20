@@ -3482,6 +3482,29 @@
         "pay_success": "Payment completed successfully",
         "delete_confirmation": "Are you sure you want to delete this payment?"
     },
+    "invoice_due_zone": {
+        "zones_title": "Invoice due by zone",
+        "bills_title": "Due bills: {{zone}}",
+        "all_zones": "All zones",
+        "no_zone": "No zone",
+        "empty": "No unpaid client bills",
+        "filters": {
+            "create_date": "Invoice date",
+            "search": "Client name, phone or username"
+        },
+        "columns": {
+            "zone": "Zone",
+            "invoices": "Bills",
+            "clients": "Clients",
+            "due": "Due",
+            "client": "Client",
+            "create_date": "Invoice date",
+            "due_date": "Due date",
+            "amount": "Bill amount",
+            "paid": "Paid",
+            "status": "Status"
+        }
+    },
     "income_expense": {
         "title": "Income & Expense",
         "create_date": {
@@ -6212,6 +6235,9 @@
             },
             "btrc": {
                 "title": "BTRC"
+            },
+            "invoice_due_zone": {
+                "title": "Invoice Due Zone Wise"
             }
         },
         "tickets": {

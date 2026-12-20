@@ -9,6 +9,7 @@ const REPORT_LINKS = [
     { href: "/reports/income-expense", titleKey: "menu.reports.income_expense.title" },
     { href: "/reports/funds", titleKey: "menu.reports.funds.title" },
     { href: "/reports/invoices", titleKey: "menu.reports.invoices.title" },
+    { href: "/reports/invoice-due-zone", titleKey: "menu.reports.invoice_due_zone.title" },
     { href: "/reports/payments", titleKey: "menu.reports.payments.title" },
     { href: "/reports/expenses", titleKey: "menu.reports.expenses.title" },
     { href: "/reports/product-in", titleKey: "menu.reports.product_in.title" },
