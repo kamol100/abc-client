@@ -19,6 +19,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { ClientRow, ClientUsage, getClientId, RouterInfo } from "@/components/clients/client-type";
+import { isCorporateClient } from "@/components/clients/client-kind";
 import TruncatedText from "@/components/truncated-text";
 import {
     ClientInfoEmpty,
@@ -32,7 +33,7 @@ import { cn } from "@/lib/utils";
 import MyButton, { type ButtonProps } from "@/components/my-button";
 import { MyDialog, useMyDialogClose } from "@/components/my-dialog";
 
-type ClientWithRouter = Pick<ClientRow, "id" | "router_info" | "network">;
+type ClientWithRouter = Pick<ClientRow, "id" | "router_info" | "network" | "type">;
 
 interface Props {
     /** Missing while the client itself is still loading: every row shows a placeholder. */
@@ -603,7 +604,8 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
         isError: isRouterInfoError,
         isFetching: isRouterInfoFetching,
         refetch: refetchRouterInfo,
-    } = useClientRouterInfo(clientId);
+        // A corporate client has no PPPoE user: the router is not asked, the rows show a dash.
+    } = useClientRouterInfo(clientId, !isCorporateClient(client?.type));
 
     const routerData: RouterInfo = routerInfo?.data ?? {};
     // The rows stay in place while loading; only their values are placeholders.
@@ -650,9 +652,21 @@ const ClientRouterInfo: FC<Props> = ({ client }) => {
 export const ClientConnectionStatus: FC<Props> = ({ client }) => {
     const { t } = useTranslation();
     const clientId = (client && getClientId(client)) ?? "";
-    const { data, isLoading, isError } = useClientRouterInfo(clientId);
+    const corporate = isCorporateClient(client?.type);
+    const { data, isLoading, isError } = useClientRouterInfo(clientId, !corporate);
     const loading = clientId.length === 0 || (isLoading && !isError);
     const isOnline = data?.data?.is_online === true;
+
+    // No PPPoE user, so no online or offline: the badge names the kind of line.
+    if (corporate) {
+        return (
+            <div className="flex shrink-0 items-center gap-1.5" data-client-connection-status>
+                <Badge variant="outline" className="font-medium text-muted-foreground">
+                    {t("client.type.static_ip")}
+                </Badge>
+            </div>
+        );
+    }
 
     return (
         <div className="flex shrink-0 items-center gap-1.5" data-client-connection-status>

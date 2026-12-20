@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCorporateClient } from "@/components/clients/client-kind";
 import { InvoiceTypeRefSchema } from "@/components/invoices/invoice-type";
 import { normalizeDateOnlyInput } from "@/lib/helper/helper";
 import { requiredBdMobile } from "@/lib/phone";
@@ -104,6 +105,8 @@ export const ClientRowSchema = z.object({
     status: z.coerce.number().optional(),
     is_locked: z.boolean().optional(),
     connection_type: z.string().nullable().optional(),
+    /** "1" Home (PPPoE user), "2" Corporate (static IP, no PPPoE user): see client-kind.ts. */
+    type: z.string().nullable().optional(),
     connection_mode: z.string().nullable().optional(),
     billing_term: z.enum(["prepaid", "postpaid"]).nullable().optional(),
     discount: z.string().nullable().optional(),
@@ -152,7 +155,8 @@ export function getClientId(client: Pick<ClientRow, "id" | "uuid">): string | un
     return client.id ?? client.uuid;
 }
 
-export const ClientFormSchema = z.object({
+/** The form of a Home client: it has a PPPoE user, so a username and a password. */
+const HomeClientFormSchema = z.object({
     name: z.string({
         required_error: "client.name.errors.required",
     }).min(2, { message: "client.name.errors.min" }),
@@ -256,7 +260,27 @@ export const ClientFormSchema = z.object({
     }, z.coerce.number().int().optional()),
 });
 
-export type ClientFormInput = z.input<typeof ClientFormSchema>;
+/** The form of a corporate client: no PPPoE user, so its form has no username or password. */
+const CorporateClientFormSchema = HomeClientFormSchema.extend({
+    pppoe_username: nullableText,
+    pppoe_password: nullableText,
+});
+
+/**
+ * The client form. Which fields are required follows the chosen type, and every field is
+ * checked in one pass, so all the errors of the form show together.
+ */
+export const ClientFormSchema = z.unknown().transform((value, context) => {
+    const type = typeof value === "object" && value !== null ? (value as { type?: unknown }).type : undefined;
+    const result = (isCorporateClient(type) ? CorporateClientFormSchema : HomeClientFormSchema).safeParse(value);
+    if (!result.success) {
+        for (const issue of result.error.issues) context.addIssue(issue);
+        return z.NEVER;
+    }
+    return result.data;
+});
+
+export type ClientFormInput = z.input<typeof HomeClientFormSchema>;
 export type ClientPayload = z.output<typeof ClientFormSchema>;
 
 export const ClientHistoryRowSchema = z.object({

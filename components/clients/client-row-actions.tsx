@@ -40,6 +40,7 @@ import ClientLockDialog, { useCanLockClients } from "@/components/clients/client
 import ClientSessionResetDialog from "@/components/clients/client-session-reset-dialog";
 import ClientSmsDialog from "@/components/clients/client-sms";
 import { ClientRow, getClientId } from "@/components/clients/client-type";
+import { isCorporateClient } from "@/components/clients/client-kind";
 import ClientViewLink from "@/components/clients/view-mode/client-view-link";
 import { useClientViewOpening } from "@/components/clients/view-mode/use-client-view-opening";
 import dynamic from "next/dynamic";
@@ -122,6 +123,8 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
             label: "client.actions.reset_session",
             icon: RotateCcw,
             permitted: hasPermission("clients.reset.session"),
+            // A corporate client has no PPPoE session to reset.
+            visible: !isCorporateClient(client.type),
             dialog: (state) => <ClientSessionResetDialog clientId={clientId} {...state} />,
         },
         {

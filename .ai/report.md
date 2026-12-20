@@ -1,3 +1,15 @@
+## Corporate client type: no PPPoE user on MikroTik — 2026-12-20
+
+Branch `feat/corporate-client-type` (backend, web, mobile), merged locally 2026-12-20 into master. Not pushed. Rules and backend detail are in the backend report of the same date.
+
+- Client form: "Client Type" is now the first field of Basic Information, options "Home (PPPoE user)" and "Corporate (Static IP)", default Home, "Others" removed. With Corporate chosen, Client ID and Password are hidden and not required. All errors of the form still show in one pass (`ClientFormSchema` picks the Home or Corporate schema by the chosen type).
+- `components/clients/client-kind.ts`: the two type values and `isCorporateClient`.
+- Client list: the connection column shows "Static IP" for a corporate client (same cell size); "Reset session" is not in its row actions.
+- Client view: the server card badge reads "Static IP" in place of PPPOE + Online/Offline, and the router is not asked for its rows. The "Reset session" button stays in the view's action bar (the bar is counted by the loading skeleton); the API refuses it with a clear message.
+- en + bn: `client.type.home`, `client.type.corporate`, new `client.type.static_ip`; `client.type.others` removed.
+
+**Checks:** typecheck passed. 4 new cases in `tests/unit/clients/client-payload.test.ts`; `test-related`: 74 files, 488 passed (client form payload snapshot renumbered by the moved field). Browser (vp, simulator, English, 1440 px): create form hides and shows the two fields by type, corporate client saved, list and view show "Static IP", card heights unchanged, type changed both ways from the edit form. Bengali and dark theme not seen in the browser.
+
 ## Client form: extra charge and its reason in one column — 2026-12-20
 
 Branch `fix/client-extra-charge-same-column`, merged locally 2026-12-20 into master. Not pushed.
