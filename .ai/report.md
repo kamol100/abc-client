@@ -1,3 +1,28 @@
+## Reseller restore of an archived client — 2026-12-20
+
+Branch `fix/reseller-restore-archived-client` in isp-backend and shadcn-client. Uncommitted, not merged, not pushed.
+
+**Why:** a reseller restoring an archived client was asked "Restore as own / reseller client", which means nothing for a reseller: the client is always its own. User's rules (2026-12-20): reseller sees only the package (current one selected; must choose when the client has none); the client comes back inactive in the app and on MikroTik; restore by company staff stays exactly as it is.
+
+**Cause:** the dialog and the API had one flow for both. A reseller had to send `mode=reseller` plus its own reseller id; `mode=own` was refused (422), which is also what the mobile app sends.
+
+**Backend** (`ClientService::restoreArchivedClient`, `RestoreArchivedClientRequest`)
+- Reseller staff: owner is always their reseller; `mode` and `reseller_id` are optional and not read.
+- Reseller staff: the client must end on one of the reseller's packages. No package (or a deleted one) and none sent: 422 `package_required`.
+- Reseller staff: client saved with status 0 (`termination_option` auto), PPPoE secret disabled on the router (created disabled when it was removed on archive), live session dropped. No deactivation SMS. Router unreachable: 422 "Mikrotik connection failed!" and nothing is saved (the restore now rolls back on any refusal). A client with no network is restored inactive without a router call.
+- Company staff: unchanged (status kept, router not touched, package rules as before).
+- Tests: 5 new in `ClientPackageOwnerTest`; the reseller part of one `ArchivedClientControllerTest` test removed (it asserted the old refusals). Ran those two files plus `ClientLinkedConnectionsTest` and `ClientLimitTest`: 71 passed. Pint passed. PHPStan on the two changed app files: 6 errors before and after (none new).
+
+**Web**
+- `archived-client-column.tsx`: reseller staff (`profile.reseller`) get `ResellerRestoreBody`: one mandatory Package dropdown (own packages on the client's network), pre-selected when the client's package is still one of theirs, plus a line saying the client comes back inactive. Company staff get the old form untouched.
+- `archived-client-type.ts`: `ResellerRestoreSchema`, `ownPackagesApi`, `restorablePackageId`.
+- en + bn: `archived_client.restore_description_reseller`, `inactive_note`, `package.choose`, `package.errors.required`. Help pages `clients/restore.md` (en, bn): one paragraph for resellers.
+- Tests: `tests/unit/archived-clients/reseller-restore.test.ts` (4 passed). Typecheck passed. `test-related`: 21 files, 125 passed.
+
+**Mobile:** no change. It sends `mode=own`, which a reseller's restore now accepts; it has no package picker, so a reseller's client with no package cannot be restored from the app (API answers "This client has no package. Choose a package.").
+
+**Not done:** not browser-checked; full suites not run; restore does not check that the chosen package is on the client's network (the web list is limited to that network).
+
 ## Fund statement bKash holder dots aligned — 2026-12-17
 
 On master, uncommitted. `components/fund-statement/fund-statement-bkash.tsx`: the dots beside "Online / company's own" and each "· to hand over" row sat on a fixed `mt-1`, which did not match the 13 px text's line height, so they were off centre. New `LineSwatch` puts the dot in a box one text line tall (`h-[1lh]`) and centres it, so it lines up with the first line whatever the font size or wrapping. Typecheck passed. No tests touch this markup. Browser-checked on cp (light + dark, Playwright): every dot centre is within 0.5 px of its text line centre.
