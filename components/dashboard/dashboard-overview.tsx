@@ -107,7 +107,7 @@ export default function DashboardOverview() {
     canSee.resellerCollection ||
     canSee.invoiceDues ||
     canSee.expense ||
-    canSee.fund ||
+    (canSee.fund && fundSummary.has_fund) ||
     canSee.ticket ||
     canSee.productStock ||
     showStaffCollection;
@@ -194,7 +194,8 @@ export default function DashboardOverview() {
             />
           )}
 
-          {canSee.fund && (
+          {/* Left out once the API says this user holds no money of their own (no fund, no bKash share). */}
+          {canSee.fund && fundSummary.has_fund && (
             <DashboardFundSummaryCard
               data={fundSummary}
               isLoading={isFundSummaryLoading}

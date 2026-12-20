@@ -206,6 +206,10 @@ export const DashboardExpenseSummarySchema = z
 
 export const DashboardFundSummarySchema = z
   .object({
+    /** all: every fund (Admin, or whoever sees every fund); own: the user's own fund and bKash share. */
+    scope: z.enum(["all", "own"]).catch("all"),
+    /** False when the user sees only their own money and holds none: the card is hidden. */
+    has_fund: z.boolean().catch(true),
     total_fund_amount: NumberLikeSchema.optional().default(0),
     total_cash_amount: NumberLikeSchema.optional().default(0),
     total_bkash_amount: NumberLikeSchema.optional().default(0),
