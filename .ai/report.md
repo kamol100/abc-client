@@ -1,6 +1,6 @@
 ## Client extra monthly charge — 2026-12-20
 
-Branch `feat/client-extra-charge` (backend + web). Not committed, not merged.
+Branch `feat/client-extra-charge` (backend + web), merged locally 2026-12-20 into master (59a2f520). Not pushed.
 
 Backend rules and reasons are in the backend report of the same date.
 
