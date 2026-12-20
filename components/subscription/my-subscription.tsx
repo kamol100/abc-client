@@ -193,7 +193,7 @@ function SubscriptionInvoiceTable() {
     if (invoiceId !== "") setPayInvoiceId(invoiceId);
   }, []);
   const columns = useSubscriptionInvoiceColumns(onPay);
-  const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<InvoiceListApiResponse>({
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<InvoiceListApiResponse>({
     queryKey: ["my-subscription-invoices"],
     url: "my-subscription/invoices",
   });
@@ -214,6 +214,7 @@ function SubscriptionInvoiceTable() {
   return (
     <>
       <DataTable
+        error={listError}
         data={invoices}
         columns={columns}
         pagination={pagination}
