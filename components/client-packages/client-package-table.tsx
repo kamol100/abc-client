@@ -27,7 +27,7 @@ const ClientPackageTable: FC = () => {
     return Object.keys(queryParams).length > 0 ? queryParams : undefined;
   }, [filterValue]);
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<ClientPackageRow>>({
       queryKey: ["packages", "client"],
       url: "packages",
@@ -55,6 +55,7 @@ const ClientPackageTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={packages}
       setFilter={setFilter}
       columns={columns}

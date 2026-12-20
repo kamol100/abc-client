@@ -35,7 +35,7 @@ export default function OnuTable({ filterValue, tableToolBar = true, showOlt = t
         () => (filter ? (Object.fromEntries(new URLSearchParams(filter)) as Record<string, string>) : undefined),
         [filter]
     );
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<OnuRow>>({
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<OnuRow>>({
         queryKey: ["onus"],
         url: "onus",
         params,
@@ -57,6 +57,7 @@ export default function OnuTable({ filterValue, tableToolBar = true, showOlt = t
 
     return (
         <DataTable
+            error={listError}
             data={onus}
             setFilter={setFilter}
             columns={columns}

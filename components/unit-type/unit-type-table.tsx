@@ -20,7 +20,7 @@ const UnitTypeTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<UnitTypeRow>>({
             queryKey: ["unit-types"],
             url: "unit-types",
@@ -45,6 +45,7 @@ const UnitTypeTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={unitTypes}
             setFilter={setFilter}
             columns={UnitTypeColumns}

@@ -21,7 +21,7 @@ const HistoryTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<HistoryRow>>({
             queryKey: ["histories"],
             url: "histories",
@@ -62,6 +62,7 @@ const HistoryTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={histories}
             columns={columns}
             setFilter={setFilter}

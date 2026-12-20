@@ -38,7 +38,7 @@ export function NoticeTable({ author }: { author: NoticeAuthorConfig }) {
     [tab, filterValue],
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<ApiResponse<NoticeListData>>({
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<ApiResponse<NoticeListData>>({
     queryKey: [NOTICE_LIST_QUERY_KEY, author.api],
     url: author.api,
     params,
@@ -120,6 +120,7 @@ export function NoticeTable({ author }: { author: NoticeAuthorConfig }) {
     <div className="flex flex-col gap-3">
       <StatChips items={chips} isLoading={isLoading} />
       <DataTable
+        error={listError}
         data={rows}
         columns={columns}
         setFilter={setFilter}

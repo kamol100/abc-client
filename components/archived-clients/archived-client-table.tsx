@@ -25,7 +25,7 @@ const ArchivedClientTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ArchivedClientRow>>({
             queryKey: ["archived-clients"],
             url: "archived-clients",
@@ -49,6 +49,7 @@ const ArchivedClientTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={clients}
             setFilter={setFilter}
             columns={columns}

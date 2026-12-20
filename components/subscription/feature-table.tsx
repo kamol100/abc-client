@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 export default function FeatureTable() {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<FeatureRow>>({
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<FeatureRow>>({
     queryKey: ["features"],
     url: "features",
   });
@@ -27,6 +27,7 @@ export default function FeatureTable() {
 
   return (
     <DataTable
+      error={listError}
       data={data?.data?.data ?? []}
       columns={FeatureColumns}
       pagination={data?.data?.pagination}

@@ -44,7 +44,7 @@ const ProductMovementTable: FC<ProductMovementTableProps> = ({
     const queryKeyRoot = mode === "in" ? "products-in" : "products-out";
     const url = `${queryKeyRoot}/${productId}`;
 
-    const { data, isLoading, isFetching, isError, refetch, setCurrentPage } =
+    const { data, isLoading, isFetching, isError, refetch, setCurrentPage, error: listError } =
         useApiQuery<ProductMovementListApiResponse>({
             queryKey: [queryKeyRoot, productId],
             url,
@@ -116,6 +116,7 @@ const ProductMovementTable: FC<ProductMovementTableProps> = ({
             <ProductBackgroundError failed={isError} retry={refetch} />
 
             <DataTable
+                error={listError}
                 data={rows}
                 setFilter={setFilter}
                 columns={columns}

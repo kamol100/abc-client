@@ -124,7 +124,7 @@ export const ClientWalletTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<ClientWalletRow>>({
       queryKey: ["client-wallets"],
       url: "client-wallet",
@@ -154,6 +154,7 @@ export const ClientWalletTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={rows}
       setFilter={setFilter}
       columns={ClientWalletColumns}

@@ -21,7 +21,7 @@ const VendorTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<VendorRow>>({
             queryKey: ["vendors"],
             url: "vendors",
@@ -50,6 +50,7 @@ const VendorTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={vendors}
             setFilter={setFilter}
             columns={VendorsColumns}

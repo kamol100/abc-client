@@ -21,7 +21,7 @@ const CompanyTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<CompanyRow>>({
             queryKey: ["companies"],
             url: "companies",
@@ -49,6 +49,7 @@ const CompanyTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={companies}
             setFilter={setFilter}
             columns={CompaniesColumns}

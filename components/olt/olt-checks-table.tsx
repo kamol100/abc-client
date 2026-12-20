@@ -33,7 +33,7 @@ export default function OltChecksTable({ deviceId, period }: Props) {
         }),
         [period, source, result]
     );
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<DeviceCheck>>({
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<DeviceCheck>>({
         queryKey: ["device-checks", deviceId],
         url: `devices/${deviceId}/checks`,
         params,
@@ -131,6 +131,7 @@ export default function OltChecksTable({ deviceId, period }: Props) {
                 ))}
             </div>
             <DataTable
+                error={listError}
                 data={data?.data?.data ?? []}
                 columns={columns}
                 toolbar={false}

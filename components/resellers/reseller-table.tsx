@@ -28,7 +28,7 @@ const ResellerTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ResellerRow>>({
             queryKey: ["resellers"],
             url: "resellers",
@@ -68,6 +68,7 @@ const ResellerTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={resellers}
             setFilter={setFilter}
             columns={columns}

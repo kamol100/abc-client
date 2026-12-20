@@ -64,7 +64,7 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
         [filter, reportsToolbar],
     );
 
-    const { data, isLoading: queryLoading, isFetching, setCurrentPage } = useApiQuery<InvoiceListApiResponse>({
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<InvoiceListApiResponse>({
         queryKey: ["invoices"],
         url: "invoices",
         params,
@@ -127,6 +127,7 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
             )}
 
             <DataTable
+                error={listError}
                 maxVisibleRows={maxVisibleRows}
                 data={invoices}
                 setFilter={setFilter}

@@ -566,7 +566,9 @@
         "too_many_attempts": "Too many attempts. Wait a minute and try again."
     },
     "data_table": {
-        "no_results": "No results"
+        "no_results": "No results",
+        "no_permission": "You do not have permission to see this list.",
+        "load_failed": "Could not load this list. Please try again."
     },
     "login": {
         "title": "Login",

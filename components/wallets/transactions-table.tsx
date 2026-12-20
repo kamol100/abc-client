@@ -49,7 +49,7 @@ export const TransactionsTable: FC<TransactionsTableProps> = ({ walletId, myWall
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<WalletTransactionRow>>({
       queryKey: ["wallet-transactions", resolvedWalletId],
       url: `wallets/${resolvedWalletId}/wallet-transactions`,
@@ -131,6 +131,7 @@ export const TransactionsTable: FC<TransactionsTableProps> = ({ walletId, myWall
 
   return (
     <DataTable
+      error={listError}
       data={rows}
       setFilter={setFilter}
       columns={columns}

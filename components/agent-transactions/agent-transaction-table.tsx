@@ -48,7 +48,7 @@ const AgentTransactionTable: FC<AgentTransactionTableProps> = ({
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<AgentTransactionListResponse>({
       queryKey: [queryKey],
       url: apiUrl,
@@ -120,6 +120,7 @@ const AgentTransactionTable: FC<AgentTransactionTableProps> = ({
 
   return (
     <DataTable
+      error={listError}
       data={transactions}
       columns={columns}
       setFilter={setFilter}

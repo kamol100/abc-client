@@ -20,7 +20,7 @@ const ExpenseTypeTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ExpenseTypeRow>>({
             queryKey: ["expense-types"],
             url: "expense-types",
@@ -45,6 +45,7 @@ const ExpenseTypeTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={expenseTypes}
             setFilter={setFilter}
             columns={ExpenseTypeColumns}

@@ -31,6 +31,7 @@ import {
 import { useTableLayoutMode } from "@/context/table-layout-provider";
 import { cn } from "@/lib/utils";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
+import { listErrorMessage } from "@/components/data-table/list-error";
 import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
 import { DataTableToolbar } from "@/components/data-table/toolbar/data-table-toolbar";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
@@ -70,6 +71,11 @@ interface DataTableProps<TData, TValue> {
   maxVisibleRows?: number;
   /** Translation key shown when there are no rows, in place of "No results" (for example "Choose a company"). */
   emptyMessage?: string;
+  /**
+   * The list request's error (`error` of useApiQuery). With no rows to show, the table says why
+   * (no permission, not in the plan, could not load) in place of "No results".
+   */
+  error?: unknown;
   /**
    * The list page whose "Row actions" setting this table follows when it has no
    * toolbar page of its own, e.g. the invoices tab in the client view follows "invoices".
@@ -139,6 +145,7 @@ export function DataTable<TData, TValue>({
   initialColumnVisibility,
   maxVisibleRows,
   emptyMessage,
+  error,
   rowActionsPage,
   cards,
   getRowId,
@@ -210,6 +217,8 @@ export function DataTable<TData, TValue>({
   const showSkeleton =
     !hasResolvedVisibility || isLoading || (isFetching && data.length === 0);
   const visibleColumnCount = table.getVisibleFlatColumns().length || columns.length;
+  const failure = listErrorMessage(error);
+  const emptyText = failure ? t(failure.key, failure.params) : t(emptyMessage ?? "data_table.no_results");
 
   return (
     <div className={cn("flex flex-col", isFixed && "flex-1 min-h-0")}>
@@ -253,7 +262,7 @@ export function DataTable<TData, TValue>({
                 cards.render(data)
               ) : (
                 <div className="flex h-24 items-center justify-center text-sm text-muted-foreground">
-                  {t(emptyMessage ?? "data_table.no_results")}
+                  {emptyText}
                 </div>
               )}
             </div>
@@ -317,7 +326,7 @@ export function DataTable<TData, TValue>({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      {t(emptyMessage ?? "data_table.no_results")}
+                      {emptyText}
                     </TableCell>
                   </TableRow>
                 )}

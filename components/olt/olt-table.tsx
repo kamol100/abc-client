@@ -36,7 +36,7 @@ const OltTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<OltRow>>({
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<OltRow>>({
         queryKey: ["olts"],
         url: "olts",
         params,
@@ -79,6 +79,7 @@ const OltTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={olts}
             setFilter={setFilter}
             columns={columns}

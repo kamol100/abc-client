@@ -30,3 +30,8 @@ export function apiRequestError(response: unknown): ApiRequestError {
     const params = body.error?.params && typeof body.error.params === "object" ? body.error.params as Record<string, unknown> : undefined;
     return new ApiRequestError(text, status, code, messageKey, params);
 }
+
+/** No permission (403). The answer is the same on the next try, so a query does not retry it. */
+export function isRefusal(error: unknown): boolean {
+    return error instanceof ApiRequestError && error.status === 403;
+}

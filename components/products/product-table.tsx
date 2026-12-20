@@ -25,7 +25,7 @@ const ProductTable: FC = () => {
         [filterValue],
     );
 
-    const { data, isLoading, isFetching, isError, refetch, setCurrentPage } =
+    const { data, isLoading, isFetching, isError, refetch, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ProductRow>>({
             queryKey: ["products"],
             url: "products",
@@ -68,6 +68,7 @@ const ProductTable: FC = () => {
         <>
             <ProductBackgroundError failed={isError} retry={refetch} />
             <DataTable
+                error={listError}
                 data={products}
                 columns={columns}
                 setFilter={setFilter}

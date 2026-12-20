@@ -22,7 +22,7 @@ const CommunicationQueueArchiveTable: FC = () => {
     [filterValue],
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<CommunicationQueueRow>>({
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<CommunicationQueueRow>>({
     queryKey: ["communicationQueueArchive"],
     url: "communication-queue/archive",
     params,
@@ -59,6 +59,7 @@ const CommunicationQueueArchiveTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={items}
       columns={columns}
       setFilter={setFilter}

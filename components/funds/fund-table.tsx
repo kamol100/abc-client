@@ -44,7 +44,7 @@ const FundTable: FC<FundTableProps> = ({
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, isError, refetch, setCurrentPage } =
+  const { data, isLoading, isFetching, isError, refetch, setCurrentPage, error: listError } =
     useApiQuery<ApiResponse<FundListPayload>>({
       queryKey: ["funds"],
       url: "funds",
@@ -123,6 +123,7 @@ const FundTable: FC<FundTableProps> = ({
         </div>
       )}
       <DataTable
+        error={listError}
         data={funds}
         columns={columns}
         setFilter={setFilter}

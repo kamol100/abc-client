@@ -1,7 +1,7 @@
 "use client";
 
 import { apiGet } from "@/lib/api/api-get";
-import { apiRequestError } from "@/lib/api/api-request-error";
+import { apiRequestError, isRefusal } from "@/lib/api/api-request-error";
 import { objectToQueryString, subscriptionDenialCode } from "@/lib/helper/helper";
 import {
   keepPreviousData,
@@ -94,6 +94,8 @@ export default function useApiQuery<TData = unknown>({
       ) {
         return false;
       }
+      // No permission: asking again gives the same answer and only keeps the skeleton up.
+      if (isRefusal(error)) return false;
       if (typeof callerRetry === "function") return callerRetry(failureCount, error) === true;
       if (typeof callerRetry === "number") return failureCount < callerRetry;
       if (callerRetry === false) return false;

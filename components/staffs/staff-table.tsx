@@ -22,7 +22,7 @@ const StaffTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<StaffRow>>({
       queryKey: ["staffs"],
       url: "staffs",
@@ -57,6 +57,7 @@ const StaffTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={staffs}
       setFilter={setFilter}
       columns={StaffColumns}

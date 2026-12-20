@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 export default function CompanySubscriptionTable() {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<CompanySubscriptionRow>>({
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<CompanySubscriptionRow>>({
     queryKey: ["company-subscriptions"],
     url: "company-subscriptions",
     // Resellers have their own page.
@@ -32,6 +32,7 @@ export default function CompanySubscriptionTable() {
 
   return (
     <DataTable
+      error={listError}
       data={data?.data?.data ?? []}
       columns={CompanySubscriptionColumns}
       pagination={data?.data?.pagination}

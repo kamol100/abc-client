@@ -144,7 +144,7 @@ const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibl
     const params = useMemo(() => ({ client_uuid: clientUuid }), [clientUuid]);
 
     // Same key root as the stock-out report, so deleting a row refreshes this table too.
-    const { data, isLoading: queryLoading, isFetching, setCurrentPage } = useApiQuery<ProductReportsApiResponse>({
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<ProductReportsApiResponse>({
         queryKey: ["products-out-reports", "client", clientUuid],
         url: "products-out/reports",
         params,
@@ -169,6 +169,7 @@ const ClientProductTable: FC<ClientProductTableProps> = ({ clientUuid, maxVisibl
                 isLoading={isLoading}
             />
             <DataTable
+                error={listError}
                 maxVisibleRows={maxVisibleRows}
                 data={rows}
                 setFilter={setFilter}

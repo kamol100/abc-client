@@ -22,7 +22,7 @@ const MikrotikPackagesTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching } = useApiQuery<
+  const { data, isLoading, isFetching, error: listError } = useApiQuery<
     ApiResponse<MikrotikPackageRow[]>
   >({
     queryKey: ["mikrotik-packages", params],
@@ -48,6 +48,7 @@ const MikrotikPackagesTable: FC = () => {
   return (
     <div className="space-y-3">
       <DataTable
+        error={listError}
         data={packages}
         setFilter={setFilter}
         columns={columns}

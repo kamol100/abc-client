@@ -45,7 +45,7 @@ const MikrotikSyncTable: FC = () => {
     () => (filterValue ? Object.fromEntries(new URLSearchParams(filterValue)) : undefined),
     [filterValue]
   );
-  const { data, isLoading, isFetching, setCurrentPage, refetch } = useApiQuery<
+  const { data, isLoading, isFetching, setCurrentPage, refetch, error: listError } = useApiQuery<
     ApiResponse<MikrotikSyncList>
   >({
     queryKey: ["mikrotik-sync"],
@@ -177,6 +177,7 @@ const MikrotikSyncTable: FC = () => {
       </Card>
 
       <DataTable
+        error={listError}
         data={rows}
         setFilter={handleFilterChange}
         columns={columns}

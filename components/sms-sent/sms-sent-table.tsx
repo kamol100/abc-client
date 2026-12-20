@@ -26,7 +26,7 @@ const SmsSentTable: FC<SmsSentTableProps> = ({
   onSelectAllCurrentPage,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isFetching, isError, error, setCurrentPage } =
+  const { data, isLoading, isFetching, isError, error, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<SmsSentClientRow>>({
       queryKey: ["sms-sent-clients", params ?? {}],
       url: "sms-clients",
@@ -60,6 +60,7 @@ const SmsSentTable: FC<SmsSentTableProps> = ({
 
   return (
     <DataTable
+      error={listError}
       data={clients}
       columns={columns}
       toolbar={false}

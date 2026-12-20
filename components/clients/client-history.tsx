@@ -39,7 +39,7 @@ interface Props {
 const ClientHistory: FC<Props> = ({ clientId, maxVisibleRows, enabled = true }) => {
     const { t } = useTranslation();
 
-    const { data, isLoading: queryLoading, isFetching, setCurrentPage } =
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ClientHistoryRow>>({
             queryKey: ["client-history", clientId],
             url: `clients-history/${clientId}`,
@@ -127,6 +127,7 @@ const ClientHistory: FC<Props> = ({ clientId, maxVisibleRows, enabled = true }) 
 
     return (
         <DataTable
+            error={listError}
             maxVisibleRows={maxVisibleRows}
             data={histories}
             columns={columns}

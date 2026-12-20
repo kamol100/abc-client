@@ -36,7 +36,7 @@ const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar
         return Object.keys(queryParams).length > 0 ? queryParams : undefined;
     }, [clientId, filter]);
 
-    const { data, isLoading: queryLoading, isFetching, setCurrentPage } =
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<TicketRow>>({
             queryKey: ["tickets"],
             url: "tickets",
@@ -66,6 +66,7 @@ const TicketTable: FC<TicketTableProps> = ({ clientId, filterValue, tableToolBar
 
     return (
         <DataTable
+            error={listError}
             maxVisibleRows={maxVisibleRows}
             data={tickets}
             setFilter={setFilter}

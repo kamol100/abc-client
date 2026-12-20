@@ -20,7 +20,7 @@ export default function ResellerSubscriptionTable() {
   const pathname = usePathname();
   const companyId = useSearchParams().get("company") ?? "";
 
-  const { data, isLoading, isFetching } = useApiQuery<ApiResponse<ResellerSubscriptionRow[]>>({
+  const { data, isLoading, isFetching, error: listError } = useApiQuery<ApiResponse<ResellerSubscriptionRow[]>>({
     // Under "company-subscriptions", so every subscription action refreshes this list too.
     queryKey: ["company-subscriptions", "resellers"],
     url: "company-subscriptions/resellers",
@@ -62,6 +62,7 @@ export default function ResellerSubscriptionTable() {
 
   return (
     <DataTable
+      error={listError}
       data={companyId ? data?.data ?? [] : []}
       columns={ResellerSubscriptionColumns}
       isLoading={companyId !== "" && isLoading}

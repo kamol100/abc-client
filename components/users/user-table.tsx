@@ -21,7 +21,7 @@ const UserTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<UserRow>>({
       queryKey: ["users"],
       url: "users",
@@ -51,6 +51,7 @@ const UserTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={users}
       setFilter={setFilter}
       columns={UsersColumns}

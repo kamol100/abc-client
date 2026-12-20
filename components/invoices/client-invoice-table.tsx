@@ -35,7 +35,7 @@ const ClientInvoiceTable: FC<Props> = ({ clientId }) => {
         [],
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<InvoiceListApiResponse>({
             queryKey: ["invoices", "client", clientId],
             url: "invoices",
@@ -83,6 +83,7 @@ const ClientInvoiceTable: FC<Props> = ({ clientId }) => {
     return (
         <div className="space-y-4">
             <DataTable
+                error={listError}
                 data={invoices}
                 columns={clientInvoiceColumns}
                 pagination={pagination}

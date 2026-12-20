@@ -25,7 +25,7 @@ const CommunicationQueueTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<CommunicationQueueRow>>({
       queryKey: ["communicationQueue"],
       url: "communication-queue",
@@ -89,6 +89,7 @@ const CommunicationQueueTable: FC = () => {
   return (
     <div className="flex flex-col gap-3">
       <DataTable
+        error={listError}
         data={items}
         columns={columns}
         setFilter={setFilter}

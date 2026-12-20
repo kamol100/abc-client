@@ -23,7 +23,7 @@ const PaymentGatewayTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<PaymentGatewayRow>>({
       queryKey: ["paymentGateways"],
       url: "payment-gateways",
@@ -50,6 +50,7 @@ const PaymentGatewayTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={gateways}
       columns={columns}
       setFilter={setFilter}

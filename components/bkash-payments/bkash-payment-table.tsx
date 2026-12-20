@@ -25,7 +25,7 @@ const BkashPaymentTable: FC = () => {
     [filterValue],
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<BkashPaymentRow>>({
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<BkashPaymentRow>>({
     queryKey: ["bkash-payments"],
     url: "bkash-payments",
     params,
@@ -65,6 +65,7 @@ const BkashPaymentTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={payments}
       setFilter={setFilter}
       columns={columns}

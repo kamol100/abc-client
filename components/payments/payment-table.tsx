@@ -49,7 +49,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
         [canViewAllPayments, filter, profile.staff?.id],
     );
 
-    const { data, isLoading: queryLoading, isFetching, setCurrentPage } =
+    const { data, isLoading: queryLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaymentApiResponse>({
             queryKey: ["payments"],
             url: "payments",
@@ -98,6 +98,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
             {!tableToolBar && <StatChips items={chips} isLoading={isLoading} />}
 
             <DataTable
+                error={listError}
                 maxVisibleRows={maxVisibleRows}
                 data={payments}
                 setFilter={setFilter}

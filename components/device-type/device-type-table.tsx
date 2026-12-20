@@ -22,7 +22,7 @@ const DeviceTypeTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<DeviceTypeRow>>({
       queryKey: ["device-types"],
       url: "device-types",
@@ -48,6 +48,7 @@ const DeviceTypeTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={deviceTypes}
       setFilter={setFilter}
       columns={DeviceTypeColumns}

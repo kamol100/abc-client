@@ -21,7 +21,7 @@ export function NotificationTable() {
     const params = useMemo(() => notificationListParams(filterValue), [filterValue]);
     const { markRead, markUnread, markAllRead, isMarking } = useNotificationActions();
 
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<NotificationRow>>({
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<NotificationRow>>({
         queryKey: [NOTIFICATIONS_QUERY_KEY, "list"],
         url: "notifications",
         params,
@@ -77,6 +77,7 @@ export function NotificationTable() {
 
     return (
         <DataTable
+            error={listError}
             data={rows}
             setFilter={setFilter}
             columns={columns}
