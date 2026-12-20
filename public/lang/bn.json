@@ -5916,8 +5916,8 @@
             "total_clients": "টোটাল ক্লায়েন্ট",
             "new_clients": "নতুন ক্লায়েন্ট",
             "invoices": "ইনভয়েস",
-            "invoices_due": "ডিউ ইনভয়েস",
-            "invoice_paid": "পেইড ইনভয়েস",
+            "invoices_due": "ক্লায়েন্টের ডিউ ইনভয়েস",
+            "invoice_paid": "ক্লায়েন্টের পেইড ইনভয়েস",
             "reseller_collection": "রিসেলার কালেকশন",
             "total_resellers": "রিসেলার",
             "total_invoice": "টোটাল ইনভয়েস",
@@ -5988,8 +5988,8 @@
         "card_details": {
             "view": "তালিকা দেখুন: {{period}}",
             "invoice_title": "ইনভয়েস: {{period}}",
-            "invoice_due_title": "বাকি ইনভয়েস: {{period}}",
-            "invoice_paid_title": "ইনভয়েস পরিশোধ: {{period}}",
+            "invoice_due_title": "ক্লায়েন্টের বাকি ইনভয়েস: {{period}}",
+            "invoice_paid_title": "ক্লায়েন্টের ইনভয়েস পরিশোধ: {{period}}",
             "reseller_collection_title": "রিসেলার কালেকশন: {{period}}",
             "total_invoiced": "মোট ইনভয়েস",
             "total_due": "মোট বাকি",
@@ -7062,13 +7062,13 @@
                 "label": "ইনভয়েস কার্ড"
             },
             "dashboard_show_invoice_paid": {
-                "label": "ইনভয়েস পেইড কার্ড"
+                "label": "ক্লায়েন্টের ইনভয়েস পেইড কার্ড"
             },
             "dashboard_show_reseller_collection": {
                 "label": "রিসেলার কালেকশন কার্ড"
             },
             "dashboard_show_invoice_dues": {
-                "label": "ইনভয়েস ডিউ কার্ড"
+                "label": "ক্লায়েন্টের ইনভয়েস ডিউ কার্ড"
             },
             "dashboard_show_expense": {
                 "label": "এক্সপেন্স কার্ড"
