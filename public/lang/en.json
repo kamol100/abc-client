@@ -6026,6 +6026,8 @@
         "deleted_at": "Archived",
         "restore_title": "Restore client",
         "restore_description": "Choose how this client should be restored.",
+        "restore_description_reseller": "Choose the package this client comes back on.",
+        "inactive_note": "The client comes back inactive, here and on the MikroTik. Activate it after restoring.",
         "permanent_delete_title": "Permanently delete client",
         "delete_confirmation": "This permanently removes the archived client. This cannot be undone.",
         "actions": {
@@ -6052,6 +6054,10 @@
         "package": {
             "label": "Package",
             "placeholder": "Keep the current package",
+            "choose": "Select package",
+            "errors": {
+                "required": "Package is required"
+            },
             "note": "Choose a package only when the client comes back under another owner than before. It must be one of the new owner's packages."
         },
         "messages": {

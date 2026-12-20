@@ -15,7 +15,7 @@ import { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 import { FormLoader } from "@/components/loader";
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
-import { usePermissions } from "@/context/app-provider";
+import { usePermissions, useProfile } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
 import ClientNamePhoneCell from "@/components/clients/client-name-phone-cell";
@@ -27,12 +27,17 @@ import { resellerPackagesApi } from "@/components/clients/reseller-package-api";
 import {
     ArchivedClientRestoreSchema,
     ArchivedClientRow,
+    ownPackagesApi,
+    ResellerRestoreSchema,
+    restorablePackageId,
 } from "@/components/archived-clients/archived-client-type";
 
 const ResellerOptionSchema = z.object({
     id: z.number(),
     name: z.string(),
 }).passthrough();
+
+const PackageOptionSchema = z.object({ id: z.coerce.number() }).passthrough();
 
 function archivedDate(value: string | null | undefined): string {
     if (!value) return "—";
@@ -258,17 +263,82 @@ function DeleteArchivedClientDialog({
     );
 }
 
-/** Restores an archived client to the company or a reseller. */
+/**
+ * The restore form of reseller staff. The client comes back as their reseller's own, so no
+ * owner is asked: only the package, filled with the client's own when it is still one of theirs.
+ */
+function ResellerRestoreBody({
+    client,
+    open,
+    onRestored,
+}: {
+    client: ArchivedClientRow;
+    open: boolean;
+    onRestored: () => void;
+}) {
+    const { t } = useTranslation();
+    const clientId = getClientId(client) ?? "";
+    const packagesApi = ownPackagesApi(client.network_id);
+    const { data, isLoading } = useApiQuery<ApiResponse<unknown>>({
+        queryKey: ["dropdown-network-packages", "archived-restore", clientId],
+        url: packagesApi.slice(1),
+        pagination: false,
+        enabled: open,
+    });
+
+    if (isLoading) return <FormLoader />;
+
+    const parsed = z.array(PackageOptionSchema).safeParse(data?.data);
+    const ownPackageIds = parsed.success ? parsed.data.map((option) => option.id) : [];
+    const field: FormFieldConfig = {
+        type: "dropdown",
+        name: "package_id",
+        label: { labelText: "archived_client.package.label", mandatory: true },
+        placeholder: "archived_client.package.choose",
+        api: packagesApi,
+        valueMapping: { idKey: "id", labelKey: "name", formatLabel: clientPackageOptionLabel },
+    };
+
+    return (
+        <FormBuilder
+            formSchema={[field]}
+            schema={ResellerRestoreSchema}
+            data={{ package_id: restorablePackageId(client, ownPackageIds) }}
+            api={`/archived-clients/${clientId}/restore`}
+            mode="create"
+            method="POST"
+            queryKey="archived-clients,clients"
+            successMessage="archived_client.messages.restored"
+            submitTitle="archived_client.actions.restore"
+            grids={1}
+            onClose={onRestored}
+            transformPayload={(values) => ({ package_id: values.package_id })}
+        >
+            {(renderField) => (
+                <div className="grid gap-4">
+                    {renderField(field)}
+                    <p className="text-xs text-muted-foreground">{t("archived_client.inactive_note")}</p>
+                </div>
+            )}
+        </FormBuilder>
+    );
+}
+
+/** Restores an archived client: company staff choose the owner, reseller staff restore their own. */
 function RestoreArchivedClientDialog({ client, open, onOpenChange }: { client: ArchivedClientRow } & RowDialogState) {
+    const { profile } = useProfile();
+    const isReseller = Boolean(profile?.reseller);
+    const Body = isReseller ? ResellerRestoreBody : RestoreArchivedClientBody;
+
     return (
         <MyDialog
             open={open}
             onOpenChange={onOpenChange}
             size="md"
             title="archived_client.restore_title"
-            description="archived_client.restore_description"
+            description={isReseller ? "archived_client.restore_description_reseller" : "archived_client.restore_description"}
         >
-            <RestoreArchivedClientBody
+            <Body
                 client={client}
                 open={open}
                 onRestored={() => onOpenChange(false)}
