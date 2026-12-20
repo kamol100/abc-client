@@ -115,6 +115,7 @@ describe("admin menu order", () => {
       "/reports/income-expense",
       "/reports/funds",
       "/reports/invoices",
+      "/reports/invoice-due-zone",
       "/reports/payments",
       "/reports/expenses",
       "/reports/product-in",

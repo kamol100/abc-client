@@ -3482,6 +3482,29 @@
         "pay_success": "পেমেন্ট সফলভাবে সম্পন্ন হয়েছে",
         "delete_confirmation": "আপনি কি নিশ্চিত এই পেমেন্টটি মুছে ফেলতে চান?"
     },
+    "invoice_due_zone": {
+        "zones_title": "জোন অনুযায়ী বকেয়া",
+        "bills_title": "বকেয়া বিল: {{zone}}",
+        "all_zones": "সব জোন",
+        "no_zone": "জোন নেই",
+        "empty": "ক্লায়েন্টের কোনো বকেয়া বিল নেই",
+        "filters": {
+            "create_date": "ইনভয়েসের তারিখ",
+            "search": "ক্লায়েন্টের নাম, ফোন বা ইউজারনেম"
+        },
+        "columns": {
+            "zone": "জোন",
+            "invoices": "বিল",
+            "clients": "ক্লায়েন্ট",
+            "due": "বকেয়া",
+            "client": "ক্লায়েন্ট",
+            "create_date": "ইনভয়েসের তারিখ",
+            "due_date": "শেষ তারিখ",
+            "amount": "বিলের পরিমাণ",
+            "paid": "পরিশোধ",
+            "status": "স্ট্যাটাস"
+        }
+    },
     "income_expense": {
         "title": "ইনকাম ও এক্সপেন্স",
         "create_date": {
@@ -6212,6 +6235,9 @@
             },
             "btrc": {
                 "title": "বিটিআরসি"
+            },
+            "invoice_due_zone": {
+                "title": "জোন অনুযায়ী বকেয়া ইনভয়েস"
             }
         },
         "tickets": {

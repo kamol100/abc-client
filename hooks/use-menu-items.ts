@@ -319,6 +319,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         { title: t("menu.reports.income_expense.title"), url: "/reports/income-expense", permission: "reports.access" },
         { title: t("menu.reports.funds.title"), url: "/reports/funds", permission: "funds.access" },
         { title: t("menu.reports.invoices.title"), url: "/reports/invoices", permission: "invoices.access" },
+        { title: t("menu.reports.invoice_due_zone.title"), url: "/reports/invoice-due-zone", permission: "reports.invoice-due-zone" },
         { title: t("menu.reports.payments.title"), url: "/reports/payments", permission: "payments.access" },
         { title: t("menu.reports.expenses.title"), url: "/reports/expenses", permission: "expenses.access" },
         { title: t("menu.reports.product_in.title"), url: "/reports/product-in", permission: "products-in.report" },
