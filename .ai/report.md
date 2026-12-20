@@ -1,3 +1,15 @@
+## Dashboard: network devices card — 2026-12-20
+
+Branch `feat/dashboard-device-card` in backend, web and mobile, merged locally 2026-12-20 into backend main, web master and mobile main. Not pushed.
+
+User decisions: down ONUs split by cause, both weak-signal levels shown, port outages included, web and mobile in one round, company only.
+
+- Backend: `GET /dashboard-device-summary` (`dashboard.device.summary`), permission `dashboard-card.devices` (OLT feature, company-only via `ResellerDashboardCards::COMPANY_CARDS`, gated by the `permissions` middleware). `App\Services\Dashboard\DeviceSummary` returns OLT states, ONUs by signal and down cause, open outages / PON ports / uplinks down, and how current the ONU data is (newest successful poll of any OLT). Counting rules are shared, not copied: `OltOverview::onuSlices()` (the OLT grid uses it too) and the NOC's port logic moved into `App\Services\Monitoring\OltPortStatus`. New ONU list filter `?near_limit=1`.
+- Web: full-width card under the summary cards: ONUs online / total with a bar of every ONU, "as of" + OLTs not polled, 4 groups × 4 fixed-height lines (OLTs, down ONUs, signal, outages). Each line opens `/olts`, `/onus?status=…`, `/onus?near_limit=1`, `/onus?low_power=1` or `/noc` when the user may open it. Refreshes every 60 s without a skeleton. Setting switch "Network Devices Card". ONU list: "near limit" filter + deep link.
+- Mobile: same card on the admin home after "Needs attention"; lines open the OLT list, the ONU list on that chip (new chips: fiber cut, power off, near limit) or the Network tab.
+
+**Checks:** backend suite 4,668 passed (5 new card tests + NOC agreement check). Web full suite 2,390: 3 failed, 2 from this change (ONU filter list, settings fixture) fixed and passing, 1 invoice print timeout that passes alone; typecheck passed. Mobile full suite 666 passed (2 new). Read-only run on local Genfive matches SQL counts. Local `update:permission` run (Admin roles of companies 1, 3, 5, 7). Browser (cp, 1440 px and 390 px, light, dark, Bengali): figures match, LOS line opens the 8 LOS ONUs, near limit opens an empty list (0), height stays 255 px across the 60 s refresh. Two fixes from the check: the card collapsed to its border in the page's flex column (now `shrink-0`), and red counts were too dark in dark mode. Phone not checked.
+
 ## Dashboard: invoice paid and invoice due cards show clients only — 2026-12-20
 
 Branch `fix/dashboard-client-only-paid-due` (backend + web), uncommitted. Not pushed.

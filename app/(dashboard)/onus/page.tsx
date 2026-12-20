@@ -6,8 +6,8 @@ type Props = {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// Deep links: /onus?olt=<uuid>&pon_port=<id> (OLT page), /onus?low_power=1, /onus?status=los.
-const FILTER_KEYS = ["olt", "pon_port", "status", "low_power", "rx_below", "unbound", "search", "client_uuid"];
+// Deep links: /onus?olt=<uuid>&pon_port=<id> (OLT page), /onus?low_power=1, /onus?near_limit=1, /onus?status=los (dashboard).
+const FILTER_KEYS = ["olt", "pon_port", "status", "low_power", "near_limit", "rx_below", "unbound", "search", "client_uuid"];
 
 export const metadata: Metadata = {
     title: t("onu.title_plural"),

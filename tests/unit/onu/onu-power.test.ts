@@ -47,10 +47,10 @@ describe("onu names", () => {
 });
 
 describe("ONU filters", () => {
-    // ONU-এর অবস্থা ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «offers search, OLT, status, low power and unbound»।
-    it("ONU power: offers search, OLT, status, low power and unbound", () => {
+    // ONU-এর অবস্থা ও নিয়ন্ত্রণ যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «offers search, OLT, status, low power, near limit and unbound»।
+    it("ONU power: offers search, OLT, status, low power, near limit and unbound", () => {
         const fields = OnuFilterSchema();
-        expect(fields.map((field) => field.name)).toEqual(["search", "olt", "status", "low_power", "unbound"]);
+        expect(fields.map((field) => field.name)).toEqual(["search", "olt", "status", "low_power", "near_limit", "unbound"]);
         expect(fields.find((field) => field.name === "olt")).toMatchObject({ type: "dropdown", api: "/dropdown-devices?category=olt" });
         expect(fields.find((field) => field.name === "status")).toMatchObject({
             options: expect.arrayContaining([{ value: "los", label: "onu.status.los" }]),

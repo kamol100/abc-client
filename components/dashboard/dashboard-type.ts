@@ -150,6 +150,51 @@ export const DashboardResellerCollectionSchema = z
   })
   .passthrough();
 
+const CountSchema = z.coerce.number().int().nonnegative().catch(0);
+
+/** GET /dashboard-device-summary: the network devices card. ONU and port figures are as of each OLT's last poll. */
+export const DashboardDeviceSummarySchema = z.object({
+  generated_at: z.string().nullable().catch(null),
+  olts: z
+    .object({
+      total: CountSchema,
+      up: CountSchema,
+      down: CountSchema,
+      unreachable: CountSchema,
+      unknown: CountSchema,
+      not_monitored: CountSchema,
+    })
+    .catch({ total: 0, up: 0, down: 0, unreachable: 0, unknown: 0, not_monitored: 0 }),
+  onus: z
+    .object({
+      total: CountSchema,
+      online: CountSchema,
+      good: CountSchema,
+      near_limit: CountSchema,
+      low: CountSchema,
+      too_strong: CountSchema,
+      no_reading: CountSchema,
+      los: CountSchema,
+      dying_gasp: CountSchema,
+      offline: CountSchema,
+      unknown: CountSchema,
+    })
+    .catch({ total: 0, online: 0, good: 0, near_limit: 0, low: 0, too_strong: 0, no_reading: 0, los: 0, dying_gasp: 0, offline: 0, unknown: 0 }),
+  threshold_dbm: z.coerce.number().catch(-27),
+  near_limit_dbm: z.coerce.number().catch(-25),
+  incidents: z
+    .object({ open_outages: CountSchema, pon_ports_down: CountSchema, uplinks_down: CountSchema })
+    .catch({ open_outages: 0, pon_ports_down: 0, uplinks_down: 0 }),
+  onu_data: z
+    .object({
+      olts_total: CountSchema,
+      olts_polled: CountSchema,
+      olts_not_polled: CountSchema,
+      last_poll_at: z.string().nullable().catch(null),
+    })
+    .catch({ olts_total: 0, olts_polled: 0, olts_not_polled: 0, last_poll_at: null }),
+});
+
 export const DashboardExpenseSummarySchema = z
   .object({
     total_expense_amount: NumberLikeSchema.optional().default(0),
@@ -214,6 +259,7 @@ export type DashboardInvoiceDueSummary = DashboardInvoiceSummary;
 export type DashboardInvoicePaidSummary = z.infer<typeof DashboardInvoicePaidSummarySchema>;
 export type DashboardStaffInvoiceCollection = z.infer<typeof DashboardStaffInvoiceCollectionSchema>;
 export type DashboardResellerCollection = z.infer<typeof DashboardResellerCollectionSchema>;
+export type DashboardDeviceSummary = z.infer<typeof DashboardDeviceSummarySchema>;
 
 export function hasStaffInvoiceCollection(
   data: Pick<DashboardStaffInvoiceCollection, "today_amount" | "this_month_amount" | "last_month_amount">,

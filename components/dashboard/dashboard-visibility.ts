@@ -52,6 +52,11 @@ export const DASHBOARD_VISIBILITY_ITEMS = [
     permission: DASHBOARD_CARD_PERMISSIONS.productStock,
   },
   {
+    id: "devices",
+    settingKey: "dashboard_show_devices",
+    permission: DASHBOARD_CARD_PERMISSIONS.devices,
+  },
+  {
     id: "topDueInvoices",
     settingKey: "dashboard_show_top_due_invoices",
     permission: DASHBOARD_CARD_PERMISSIONS.invoice,

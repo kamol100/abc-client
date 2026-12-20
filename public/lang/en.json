@@ -5919,6 +5919,7 @@
             "invoices_due": "Invoice Due from Clients",
             "invoice_paid": "Invoice Paid from Clients",
             "reseller_collection": "Reseller Collection",
+            "devices": "Network Devices",
             "total_resellers": "Resellers",
             "total_invoice": "Total Invoice",
             "total_expense": "Total Expense",
@@ -5983,6 +5984,36 @@
                 "amount": "Amount",
                 "due_date": "Due Date",
                 "status": "Status"
+            }
+        },
+        "devices": {
+            "onus_online": "ONUs online ({{percent}}%)",
+            "as_of": "As of {{time}}",
+            "never_polled": "No OLT polled yet",
+            "not_polled": "{{count}} of {{total}} OLTs not polled recently",
+            "bar_label": "ONUs by signal and status",
+            "groups": {
+                "olts": "OLTs",
+                "down": "Down ONUs",
+                "signal": "Signal (online ONUs)",
+                "outages": "Open outages"
+            },
+            "rows": {
+                "up": "Up",
+                "down": "Down",
+                "unreachable": "Unreachable",
+                "not_monitored": "Not monitored",
+                "los": "Fiber cut (LOS)",
+                "dying_gasp": "Power off",
+                "offline": "Offline",
+                "unknown": "Status unknown",
+                "good": "Good",
+                "near_limit": "Near limit",
+                "low": "Low",
+                "too_strong": "Too strong",
+                "open_outages": "Device outages",
+                "pon_ports_down": "PON ports down",
+                "uplinks_down": "Uplinks down"
             }
         },
         "card_details": {
@@ -7063,6 +7094,9 @@
             },
             "dashboard_show_invoice_paid": {
                 "label": "Invoice Paid from Clients Card"
+            },
+            "dashboard_show_devices": {
+                "label": "Network Devices Card"
             },
             "dashboard_show_reseller_collection": {
                 "label": "Reseller Collection Card"
@@ -10301,6 +10335,7 @@
             "olt": "OLT",
             "status": "Status",
             "low_power": "Low optical power",
+            "near_limit": "Optical power near the limit",
             "unbound": "Not bound to a client",
             "yes": "Yes"
         },

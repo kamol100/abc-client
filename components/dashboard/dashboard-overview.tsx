@@ -16,6 +16,7 @@ import DashboardTopDueInvoicesTable from "@/components/dashboard/items/Dashboard
 import DashboardZoneDueSummaryTable from "@/components/dashboard/items/DashboardZoneDueSummaryTable";
 import DashboardRevenueChart from "@/components/dashboard/items/DashboardRevenueChart";
 import DashboardProductStockCard from "@/components/dashboard/items/DashboardProductStockCard";
+import DashboardDeviceSummaryCard from "@/components/dashboard/items/DashboardDeviceSummaryCard";
 import SubscriptionBanner from "@/components/subscription/subscription-banner";
 import { NoticeBoardCard } from "@/components/notices/notice-board-card";
 
@@ -53,6 +54,10 @@ export default function DashboardOverview() {
     isInvoiceDueSummaryLoading,
     isInvoiceDueSummaryFetching,
     isInvoiceDueSummaryError,
+
+    deviceSummary,
+    isDeviceSummaryLoading,
+    isDeviceSummaryError,
 
     resellerCollection,
     isResellerCollectionLoading,
@@ -209,6 +214,10 @@ export default function DashboardOverview() {
 
           {canSee.productStock && <DashboardProductStockCard />}
         </div>
+      )}
+
+      {canSee.devices && (
+        <DashboardDeviceSummaryCard data={deviceSummary} isLoading={isDeviceSummaryLoading} isError={isDeviceSummaryError} />
       )}
 
       {(canSee.topDueInvoices || canSee.zoneDue) && (
