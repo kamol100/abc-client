@@ -1,6 +1,6 @@
 ## Refused list message: subscription invoices and help management — 2026-12-20
 
-Branch `fix/list-error-subscription-help`. Uncommitted, not merged.
+Branch `fix/list-error-subscription-help`, merged locally 2026-12-20 into master (8575fc2b). Not pushed.
 
 Follow-up to the entry below. Of the five files left unwired, three (referrals table, both platform-support homes) already show their own error with Retry and were left alone, as the user decided.
 
