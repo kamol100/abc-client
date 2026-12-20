@@ -23,7 +23,7 @@ const TelegramTable: FC = () => {
     [filterValue],
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<TelegramRow>>({
       queryKey: ["telegram"],
       url: "telegram",
@@ -48,6 +48,7 @@ const TelegramTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={rows}
       columns={columns}
       setFilter={setFilter}

@@ -26,7 +26,7 @@ const ActivityLogTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ActivityLogRow>>({
             queryKey: ["activities"],
             url: "activity-logs",
@@ -78,6 +78,7 @@ const ActivityLogTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={activities}
             setFilter={setFilter}
             columns={columns}

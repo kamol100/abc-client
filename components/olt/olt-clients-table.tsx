@@ -41,7 +41,7 @@ export default function OltClientsTable({ oltId, summary, ponPorts, thresholdDbm
     const canShowClient = hasPermission("clients.show");
 
     const params = useMemo(() => (ponPort === ALL_PORTS ? undefined : { pon_port: ponPort }), [ponPort]);
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<OltClientRow>>({
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<OltClientRow>>({
         queryKey: ["olt-clients", oltId],
         url: `olts/${oltId}/clients`,
         params,
@@ -215,6 +215,7 @@ export default function OltClientsTable({ oltId, summary, ponPorts, thresholdDbm
                 </div>
             </div>
             <DataTable
+                error={listError}
                 data={data?.data?.data ?? []}
                 columns={columns}
                 toolbar={false}

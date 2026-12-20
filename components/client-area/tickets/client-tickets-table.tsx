@@ -27,7 +27,7 @@ const ClientTicketsTable: FC = () => {
     [],
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<TicketRow>>({
       queryKey: ["client-tickets"],
       url: "client-tickets",
@@ -52,6 +52,7 @@ const ClientTicketsTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={tickets}
       columns={columns}
       toolbar={toolbar}

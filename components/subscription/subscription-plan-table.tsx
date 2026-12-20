@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 export default function SubscriptionPlanTable() {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
-  const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<PaginatedApiResponse<SubscriptionPlanRow>>({
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<PaginatedApiResponse<SubscriptionPlanRow>>({
     queryKey: ["subscription-plans"],
     url: "subscription-plans",
   });
@@ -29,6 +29,7 @@ export default function SubscriptionPlanTable() {
 
   return (
     <DataTable
+      error={listError}
       data={plans}
       columns={SubscriptionPlanColumns}
       pagination={pagination}

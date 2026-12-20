@@ -20,7 +20,7 @@ const RoleTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<RoleRow>>({
             queryKey: ["roles"],
             url: "roles",
@@ -47,6 +47,7 @@ const RoleTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={roles}
             setFilter={setFilter}
             columns={RoleColumns}

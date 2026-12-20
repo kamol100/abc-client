@@ -92,7 +92,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
         return Object.keys(queryParams).length > 0 ? queryParams : undefined;
     }, [filterValue, showNewClientsThisMonth, activityFilter, isResellerReport]);
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ClientRow>>({
             queryKey: isResellerReport ? ["reseller-clients"] : ["clients"],
             url: isResellerReport ? "resellers/clients" : "clients",
@@ -169,6 +169,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
             )}
             <ClientOnlineStatusProvider clientIds={onlineStatusIds}>
                 <DataTable
+                    error={listError}
                     toolbar={toolbar}
                     data={clients}
                     setFilter={setFilter}

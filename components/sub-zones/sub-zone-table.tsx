@@ -20,7 +20,7 @@ const SubZoneTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<SubZoneRow>>({
             queryKey: ["sub-zones"],
             url: "sub-zones",
@@ -45,6 +45,7 @@ const SubZoneTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={subZones}
             setFilter={setFilter}
             columns={SubZonesColumns}

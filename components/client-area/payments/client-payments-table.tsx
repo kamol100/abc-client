@@ -34,7 +34,7 @@ const ClientPaymentsTable: FC = () => {
     [],
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<ClientPaymentListApiResponse>({
       queryKey: ["client-payments"],
       url: "client-payments",
@@ -79,6 +79,7 @@ const ClientPaymentsTable: FC = () => {
         <BkashPaymentResultNotice />
       </Suspense>
       <DataTable
+        error={listError}
         data={payments}
         columns={columns}
         toolbar={toolbar}

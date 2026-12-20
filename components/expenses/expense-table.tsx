@@ -31,7 +31,7 @@ const ExpenseTable: FC<ExpenseTableProps> = ({
         [filterValue],
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<ExpenseListApiResponse>({
             queryKey: ["expenses"],
             url: "expenses",
@@ -71,6 +71,7 @@ const ExpenseTable: FC<ExpenseTableProps> = ({
     return (
         <div className="space-y-4 pl-0.5">
             <DataTable
+                error={listError}
                 data={expenses}
                 setFilter={setFilter}
                 columns={ExpenseColumns}

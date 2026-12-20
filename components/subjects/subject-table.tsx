@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 const SubjectTable: FC = () => {
     const { t } = useTranslation();
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<SubjectRow>>({
             queryKey: ["subjects"],
             url: "subjects",
@@ -35,6 +35,7 @@ const SubjectTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={subjects}
             columns={SubjectColumns}
             toolbar={toolbar}

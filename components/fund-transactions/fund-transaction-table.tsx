@@ -52,7 +52,7 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<ApiResponse<FundTransactionListPayload>>({
       queryKey: [queryKey],
       url: apiUrl,
@@ -126,6 +126,7 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
 
   return (
     <DataTable
+      error={listError}
       data={transactions}
       columns={columns}
       setFilter={setFilter}

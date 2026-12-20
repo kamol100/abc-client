@@ -24,7 +24,7 @@ const AgentTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<AgentRow>>({
             queryKey: ["agents"],
             url: "agents",
@@ -49,6 +49,7 @@ const AgentTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={agents}
             setFilter={setFilter}
             columns={columns}

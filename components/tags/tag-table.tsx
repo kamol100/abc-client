@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 const TagTable: FC = () => {
     const { t } = useTranslation();
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<TagRow>>({
             queryKey: ["tags"],
             url: "tags",
@@ -36,6 +36,7 @@ const TagTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={tags}
             columns={TagColumns}
             toolbar={toolbar}

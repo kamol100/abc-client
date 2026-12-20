@@ -42,7 +42,7 @@ export default function DashboardDetailsList<Row>({ url, queryKey, period, colum
     [filter, period],
   );
 
-  const { data, isLoading, isFetching, isError, setCurrentPage } = useApiQuery<ApiResponse<ListPayload<Row>>>({
+  const { data, isLoading, isFetching, isError, setCurrentPage, error: listError } = useApiQuery<ApiResponse<ListPayload<Row>>>({
     queryKey: [queryKey],
     url,
     params,
@@ -81,6 +81,7 @@ export default function DashboardDetailsList<Row>({ url, queryKey, period, colum
 
   return (
     <DataTable
+      error={listError}
       data={rows}
       columns={columns}
       setFilter={setFilter}

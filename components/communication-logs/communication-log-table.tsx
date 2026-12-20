@@ -21,7 +21,7 @@ const CommunicationLogTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, isPlaceholderData, setCurrentPage } =
+  const { data, isLoading, isFetching, isPlaceholderData, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<CommunicationLogRow>>({
       queryKey: ["communicationLogs"],
       url: "communication-logs",
@@ -74,6 +74,7 @@ const CommunicationLogTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={logs}
       columns={columns}
       setFilter={setFilter}

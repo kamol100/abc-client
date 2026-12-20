@@ -231,7 +231,7 @@ const ProductReportsTable: FC<ProductReportsTableProps> = ({
     const queryKeyRoot = mode === "in" ? "products-in-reports" : "products-out-reports";
     const endpoint = mode === "in" ? "products-in/reports" : "products-out/reports";
 
-    const { data, isLoading, isFetching, isError, refetch, setCurrentPage } =
+    const { data, isLoading, isFetching, isError, refetch, setCurrentPage, error: listError } =
         useApiQuery<ProductReportsApiResponse>({
             queryKey: [queryKeyRoot],
             url: endpoint,
@@ -302,6 +302,7 @@ const ProductReportsTable: FC<ProductReportsTableProps> = ({
             )}
 
             <DataTable
+                error={listError}
                 data={rows}
                 setFilter={setFilter}
                 columns={columns}

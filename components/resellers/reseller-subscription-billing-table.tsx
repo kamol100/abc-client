@@ -127,7 +127,7 @@ const columns: ColumnDef<ResellerBillingRow>[] = [
  */
 const ResellerSubscriptionBillingTable: FC = () => {
     const { t } = useTranslation();
-    const { data, isLoading, isFetching } = useApiQuery<ApiResponse<Payload>>({
+    const { data, isLoading, isFetching, error: listError } = useApiQuery<ApiResponse<Payload>>({
         queryKey: ["reseller-subscription-billing"],
         url: "reseller-subscription-billing",
         pagination: false,
@@ -148,6 +148,7 @@ const ResellerSubscriptionBillingTable: FC = () => {
             <p className="text-sm text-muted-foreground">{t("reseller_billing.intro")}</p>
             <StatChips items={chips} isLoading={isLoading} />
             <DataTable
+                error={listError}
                 data={data?.data?.rows ?? []}
                 columns={columns}
                 isLoading={isLoading}

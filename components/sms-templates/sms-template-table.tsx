@@ -28,7 +28,7 @@ const SmsTemplateTable: FC = () => {
     successMessage: "sms_template.import_success",
   });
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<SmsTemplateRow>>({
       queryKey: ["sms-templates"],
       url: "sms-templates",
@@ -68,6 +68,7 @@ const SmsTemplateTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={smsTemplates}
       columns={columns}
       toolbar={toolbar}

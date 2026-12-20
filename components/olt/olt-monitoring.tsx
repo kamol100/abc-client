@@ -67,7 +67,7 @@ export default function OltMonitoring({ deviceId }: Props) {
     const { t } = useTranslation();
     const { duration, relative, secondsSince } = useMonitoringFormat();
     const [period, setPeriod] = useState<MonitoringPeriod>("7d");
-    const { data, isLoading, isFetching, error, refetch } = useApiQuery<ApiResponse<DeviceMonitoring>>({
+    const { data, isLoading, isFetching, error, refetch, error: listError } = useApiQuery<ApiResponse<DeviceMonitoring>>({
         queryKey: ["device-monitoring", deviceId],
         url: `devices/${deviceId}/monitoring`,
         params: { period },
@@ -350,7 +350,7 @@ export default function OltMonitoring({ deviceId }: Props) {
                 <h2 className="text-base font-semibold">
                     {t("monitoring.outages.title", { count: monitoring.outages.length })}
                 </h2>
-                <DataTable data={monitoring.outages} columns={outageColumns} toolbar={false} />
+                <DataTable error={listError} data={monitoring.outages} columns={outageColumns} toolbar={false} />
             </section>
 
             <OltChecksTable deviceId={deviceId} period={period} />

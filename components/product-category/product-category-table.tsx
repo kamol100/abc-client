@@ -20,7 +20,7 @@ const ProductCategoryTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ProductCategoryRow>>({
             queryKey: ["product-categories"],
             url: "product-categories",
@@ -45,6 +45,7 @@ const ProductCategoryTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={productCategories}
             setFilter={setFilter}
             columns={ProductCategoryColumns}

@@ -1,3 +1,21 @@
+## A refused list says so, not "No results" — 2026-12-20
+
+Branch `fix/list-refused-message`. Uncommitted, not merged.
+
+**Symptom:** /resellers showed "No results" when the API refused the list (403, vp Admin role had lost its reseller permissions).
+
+**Cause:** `DataTable` never saw the request's error: a failed list and an empty list rendered the same cell. True for every list page, not only Resellers.
+
+**Fix**
+- `DataTable` takes `error` (the `error` of `useApiQuery`). With no rows on screen it shows, in the same empty cell: the API's own translation key when the refusal carries one, the subscription key ("not in your plan"), "You do not have permission to see this list." for a plain 403, otherwise "Could not load this list. Please try again." Rows already on screen stay. `components/data-table/list-error.ts`.
+- `useApiQuery` no longer retries a 403 (`isRefusal` in `lib/api/api-request-error.ts`): the message appears after one request instead of after three.
+- 74 list pages with one query and one table now pass the error (`error: listError` → `error={listError}`), Resellers included. Line endings kept.
+- en + bn: `data_table.no_permission`, `data_table.load_failed`.
+
+**Not wired (several queries or tables in one file):** `referrals/referral-table.tsx`, `subscription/my-subscription.tsx`, `platform-support/admin/inbox-home.tsx`, `platform-support/support-home.tsx`, `help/admin/help-management.tsx`; tables fed by a parent's data (dashboard tables, `resellers/reseller-package-table.tsx`).
+
+**Checks:** typecheck passed. New `tests/unit/data-table/list-error.test.tsx` (5 passed). `test-related`: 163 files, 1133 passed. Browser (vp, Playwright): /resellers lists both resellers again; with the list request answered 403 the table shows the no-permission message in the empty cell, one request, light and dark. Bengali text not seen in the browser (the script did not switch the language).
+
 ## Reseller restore of an archived client — 2026-12-20
 
 Branch `fix/reseller-restore-archived-client`, merged locally 2026-12-20 into backend main (0733fbff) and web master (310904b4). Not pushed.

@@ -25,7 +25,7 @@ const TjBoxTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<TjBoxRow>>({
             queryKey: ["tj-boxes"],
             url: "tj-boxes",
@@ -55,6 +55,7 @@ const TjBoxTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={tjBoxes}
             setFilter={setFilter}
             columns={columns}

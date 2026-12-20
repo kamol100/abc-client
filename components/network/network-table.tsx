@@ -24,7 +24,7 @@ const NetworkTable: FC = () => {
     [filterValue]
   );
 
-  const { data, isLoading, isFetching, setCurrentPage } =
+  const { data, isLoading, isFetching, setCurrentPage, error: listError } =
     useApiQuery<PaginatedApiResponse<NetworkRow>>({
       queryKey: ["networks"],
       url: "networks",
@@ -51,6 +51,7 @@ const NetworkTable: FC = () => {
 
   return (
     <DataTable
+      error={listError}
       data={networks}
       setFilter={setFilter}
       columns={NetworkColumns}

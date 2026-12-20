@@ -43,7 +43,7 @@ const SubscriptionInvoiceTable: FC = () => {
         () => (filterValue ? Object.fromEntries(new URLSearchParams(filterValue)) : undefined),
         [filterValue],
     );
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<ListResponse>({
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<ListResponse>({
         queryKey: ["company-subscriptions", "invoices"],
         url: "company-subscriptions/invoices",
         params,
@@ -80,6 +80,7 @@ const SubscriptionInvoiceTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={data?.data?.data ?? []}
             setFilter={setFilter}
             columns={subscriptionInvoiceColumns}

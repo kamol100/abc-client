@@ -15,7 +15,7 @@ const InvoiceTypeTable: FC = () => {
     const { hasPermission } = usePermissions();
     const columns = useInvoiceTypeColumns();
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<InvoiceTypeRow>>({
             queryKey: ["invoice-types"],
             url: "invoice-types",
@@ -39,6 +39,7 @@ const InvoiceTypeTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={invoiceTypes}
             columns={columns}
             toolbar={toolbar}

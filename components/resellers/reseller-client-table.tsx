@@ -21,7 +21,7 @@ const ResellerClientTable: FC<Props> = ({ resellerId }) => {
         isLoading,
         isFetching,
         isError,
-        setCurrentPage,
+        setCurrentPage, error: listError
     } = useApiQuery<PaginatedApiResponse<ResellerClientRow>>({
         queryKey: ["resellers", "clients", resellerId],
         url: `resellers/client/${resellerId}`,
@@ -42,6 +42,7 @@ const ResellerClientTable: FC<Props> = ({ resellerId }) => {
                     </div>
                 ) : (
                     <DataTable
+                        error={listError}
                         toolbar={false}
                         data={clients}
                         columns={columns}

@@ -41,7 +41,7 @@ export default function SubscriptionRolloutTable() {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { data, isLoading, isFetching } = useApiQuery<ApiResponse<RolloutPayload>>({
+  const { data, isLoading, isFetching, error: listError } = useApiQuery<ApiResponse<RolloutPayload>>({
     queryKey: ["company-subscriptions", "rollout"],
     url: "company-subscriptions/rollout",
   });
@@ -113,6 +113,7 @@ export default function SubscriptionRolloutTable() {
       <p className="text-sm text-muted-foreground">{t("subscription.rollout.intro")}</p>
       <StatChips items={chips} isLoading={isLoading} />
       <DataTable
+        error={listError}
         data={rows}
         columns={SubscriptionRolloutColumns}
         isLoading={isLoading}

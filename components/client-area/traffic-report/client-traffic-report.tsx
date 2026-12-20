@@ -322,7 +322,7 @@ export default function ClientTrafficReport() {
     [],
   );
 
-  const { data, isLoading, isFetching, isError, refetch, setCurrentPage } =
+  const { data, isLoading, isFetching, isError, refetch, setCurrentPage, error: listError } =
     useApiQuery<ApiResponse<TrafficReport>>({
       queryKey: ["client-traffic-report"],
       url: "client-traffic-report",
@@ -360,6 +360,7 @@ export default function ClientTrafficReport() {
       <SummaryCards report={report} isLoading={isLoading} />
       <PeriodChart report={report} isLoading={isLoading} language={i18n.language} />
       <DataTable
+        error={listError}
         data={rows}
         columns={columns}
         toolbar={toolbar}

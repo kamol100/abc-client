@@ -38,7 +38,7 @@ const MyBillTable: FC = () => {
         () => (filterValue ? Object.fromEntries(new URLSearchParams(filterValue)) : undefined),
         [filterValue],
     );
-    const { data, isLoading, isFetching, setCurrentPage } = useApiQuery<MyBillListResponse>({
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } = useApiQuery<MyBillListResponse>({
         queryKey: ["my-bills"],
         url: "my-bills",
         params,
@@ -74,6 +74,7 @@ const MyBillTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={data?.data?.data ?? []}
             setFilter={setFilter}
             columns={myBillColumns}

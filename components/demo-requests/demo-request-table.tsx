@@ -19,7 +19,7 @@ const DemoRequestTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<DemoRequestRow>>({
             queryKey: ["demo-requests"],
             url: "demo-requests",
@@ -43,6 +43,7 @@ const DemoRequestTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={rows}
             setFilter={setFilter}
             columns={demoRequestsColumns}

@@ -20,7 +20,7 @@ const ZoneTable: FC = () => {
         [filterValue]
     );
 
-    const { data, isLoading, isFetching, setCurrentPage } =
+    const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ZoneRow>>({
             queryKey: ["zones"],
             url: "zones",
@@ -45,6 +45,7 @@ const ZoneTable: FC = () => {
 
     return (
         <DataTable
+            error={listError}
             data={zones}
             setFilter={setFilter}
             columns={ZonesColumns}

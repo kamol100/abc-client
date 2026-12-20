@@ -21,7 +21,7 @@ const ClientSmsHistory: FC<{
         data,
         isLoading: queryLoading,
         isFetching,
-        setCurrentPage,
+        setCurrentPage, error: listError
     } = useApiQuery<PaginatedApiResponse<CommunicationLogRow>>({
         queryKey: ["communicationLogs", "client", clientUuid],
         url: "communication-logs",
@@ -34,6 +34,7 @@ const ClientSmsHistory: FC<{
 
     return (
         <DataTable
+            error={listError}
             maxVisibleRows={maxVisibleRows}
             data={data?.data?.data ?? []}
             columns={columns}
