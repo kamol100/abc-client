@@ -64,6 +64,8 @@ export function ClientOnlineStatusProvider({
 interface Props {
     clientId: string;
     inactive?: boolean;
+    /** A corporate (static IP) client: it has no PPPoE user for the router to report on. */
+    corporate?: boolean;
 }
 
 const onlineStatusCellClass = "flex w-60 min-w-60 flex-col gap-0.5";
@@ -84,11 +86,27 @@ function OnlineStatusSkeleton() {
     );
 }
 
-const ClientOnlineStatusCell: FC<Props> = ({ clientId, inactive }) => {
+const ClientOnlineStatusCell: FC<Props> = ({ clientId, inactive, corporate = false }) => {
     const { t } = useTranslation();
     const { statuses, isLoading } = useContext(ClientOnlineStatusContext);
     const status = statuses[clientId];
     const showSkeleton = isLoading && !status;
+
+    // No PPPoE user, so the router has nothing to report: the cell says so at once,
+    // in the same box as any other row.
+    if (corporate) {
+        return (
+            <div className={onlineStatusCellClass} data-client-static-ip>
+                <div className="flex h-9 items-center overflow-hidden">
+                    <span className={cn("truncate text-sm font-medium", inactive ? "text-destructive" : "text-foreground")}>
+                        {t("client.type.static_ip")}
+                    </span>
+                </div>
+                <div className="h-5" />
+                <div className="h-4" />
+            </div>
+        );
+    }
 
     if (showSkeleton) {
         return <OnlineStatusSkeleton />;

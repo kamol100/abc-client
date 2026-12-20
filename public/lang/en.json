@@ -2557,9 +2557,9 @@
         "type": {
             "label": "Client Type",
             "placeholder": "Select client type",
-            "home": "Home",
-            "corporate": "Corporate",
-            "others": "Others"
+            "home": "Home (PPPoE user)",
+            "corporate": "Corporate (Static IP)",
+            "static_ip": "Static IP"
         },
         "father_name": {
             "label": "Father's Name",

@@ -1,6 +1,10 @@
 import { AccordionSection } from "@/components/form-wrapper/form-builder-type";
 import { clientPackageOptionLabel } from "@/components/client-packages/client-package-option-label";
 import { paymentDeadlineSetting } from "@/components/settings/core/values";
+import { CLIENT_TYPE_CORPORATE, CLIENT_TYPE_HOME, isCorporateClient } from "@/components/clients/client-kind";
+
+/** The PPPoE username and password are shown only for a client that has a PPPoE user. */
+const hasPppoeUser = { field: "type", when: (value: unknown) => !isCorporateClient(value) };
 
 export const clientImageFields = [
   {
@@ -62,6 +66,20 @@ export const ClientFormFieldSchema = ({
     {
       name: "common.basic_information",
       form: [
+        // Home: a PPPoE user, created on the MikroTik. Corporate: a static IP line with no
+        // PPPoE user, so it has no username or password to type (the API generates its Client ID).
+        {
+          type: "dropdown",
+          name: "type",
+          label: { labelText: "client.type.label" },
+          placeholder: "client.type.placeholder",
+          options: [
+            { value: CLIENT_TYPE_HOME, label: "client.type.home" },
+            { value: CLIENT_TYPE_CORPORATE, label: "client.type.corporate" },
+          ],
+          defaultValue: CLIENT_TYPE_HOME,
+          isClearable: false,
+        },
         {
           type: "text",
           name: "name",
@@ -82,12 +100,14 @@ export const ClientFormFieldSchema = ({
               : {}),
           },
           placeholder: "client.pppoe_username.placeholder",
+          visibleWhen: hasPppoeUser,
         },
         {
           type: "text",
           name: "pppoe_password",
           label: { labelText: "client.pppoe_password.label", mandatory: true },
           placeholder: "client.pppoe_password.placeholder",
+          visibleWhen: hasPppoeUser,
         },
         {
           type: "tel",
@@ -294,18 +314,6 @@ export const ClientFormFieldSchema = ({
             { value: "1", label: "common.active" },
             { value: "0", label: "common.inactive" },
           ],
-        },
-        {
-          type: "dropdown",
-          name: "type",
-          label: { labelText: "client.type.label" },
-          placeholder: "client.type.placeholder",
-          options: [
-            { value: "1", label: "client.type.home" },
-            { value: "2", label: "client.type.corporate" },
-            { value: "3", label: "client.type.others" },
-          ],
-          defaultValue: "1",
         },
         {
           type: "dropdown",

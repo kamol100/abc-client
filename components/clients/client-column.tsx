@@ -8,6 +8,7 @@ import ClientZoneAddressCell from "./client-zone-address-cell";
 import ClientPackageCell from "./client-package-cell";
 import ClientBillingPaymentCell from "./client-billing-payment-cell";
 import ClientOnlineStatusCell from "@/components/clients/client-online-status-cell";
+import { isCorporateClient } from "@/components/clients/client-kind";
 import ClientStatusToggle from "./client-status-toggle";
 import ClientRowActions from "./client-row-actions";
 
@@ -71,6 +72,7 @@ export function useClientColumns(): ColumnDef<ClientRow>[] {
                 <ClientOnlineStatusCell
                     clientId={getClientId(row.original) ?? ""}
                     inactive={row.original.status === 0}
+                    corporate={isCorporateClient(row.original.type)}
                 />
             ),
             enableSorting: false,

@@ -306,3 +306,28 @@ describe("extra monthly charge", () => {
         expect(result.error.issues[0].message).toBe("client.extra_charge.errors.whole_number");
     });
 });
+
+describe("client type", () => {
+    const base = { name: "testuser02", phone: "01677217129", network_id: 8, package_id: 19 };
+
+    // উদ্দেশ্য: কর্পোরেট ক্লায়েন্টে ইউজারনেম ও পাসওয়ার্ড ছাড়াই ফর্ম সেভ করা যায় কিনা যাচাই।
+    it("Client type - Corporate chosen: the form saves without a PPPoE username and password", () => {
+        const result = ClientFormSchema.safeParse({ ...base, type: "2", pppoe_username: null, pppoe_password: null });
+
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        expect(result.data.type).toBe("2");
+        expect(result.data.pppoe_username).toBeNull();
+    });
+
+    // উদ্দেশ্য: হোম ক্লায়েন্টে (বা টাইপ ফাঁকা থাকলে) ইউজারনেম ও পাসওয়ার্ড আগের মতোই বাধ্যতামূলক কিনা যাচাই।
+    it.each(["1", null, undefined])("Client type - Home (%s): the PPPoE username and password are still required", (type) => {
+        const result = ClientFormSchema.safeParse({ ...base, type, pppoe_username: "", pppoe_password: "" });
+
+        expect(result.success).toBe(false);
+        if (result.success) return;
+        const messages = Object.fromEntries(result.error.issues.map((issue) => [issue.path[0], issue.message]));
+        expect(messages.pppoe_username).toBe("client.pppoe_username.errors.required");
+        expect(messages.pppoe_password).toBe("client.pppoe_password.errors.required");
+    });
+});
