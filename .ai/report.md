@@ -1,3 +1,17 @@
+## Client extra monthly charge — 2026-12-20
+
+Branch `feat/client-extra-charge` (backend + web). Not committed, not merged.
+
+Backend rules and reasons are in the backend report of the same date.
+
+- Client form: "Extra Monthly Charge" (number) and "Charge Reason" (text) after "Permanent Discount", each with a tooltip saying what it does. The form sends an empty amount as 0.
+- Client view, billing card: one new row "Extra Monthly Charge", shown as "100 (Static IP)", "100" without a reason, a dash when there is none. `CLIENT_INFO_ROWS.billing` 8 → 9 so the loading skeleton draws the same rows.
+- en + bn: `client.extra_charge.*`, `client.charge_reason.*`.
+
+**Checks:** typecheck passed. `tests/unit/clients/client-payload.test.ts` 5 new cases. `test-related`: 74 files, one snapshot (client form payload) updated for the two new fields, then passing.
+
+**Browser (vp, Playwright, English):** edit form shows both fields; "-5" is refused with the whole-number message; 100 + "Static IP" saves; the client view row reads "100 (Static IP)" in light and dark and the three cards keep the same height; the generated bill shows 5,100 on the client's invoice page and two lines on the invoice edit page; with the reason cleared the bill has one line of 5,100. Bengali text and the create form not seen in the browser.
+
 ## Refused list message: subscription invoices and help management — 2026-12-20
 
 Branch `fix/list-error-subscription-help`, merged locally 2026-12-20 into master (8575fc2b). Not pushed.

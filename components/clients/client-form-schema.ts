@@ -108,6 +108,18 @@ export const ClientFormFieldSchema = ({
           placeholder: "client.discount.placeholder",
         },
         {
+          type: "number",
+          name: "extra_charge",
+          label: { labelText: "client.extra_charge.label", tooltip: "client.extra_charge.description" },
+          placeholder: "client.extra_charge.placeholder",
+        },
+        {
+          type: "text",
+          name: "charge_reason",
+          label: { labelText: "client.charge_reason.label", tooltip: "client.charge_reason.description" },
+          placeholder: "client.charge_reason.placeholder",
+        },
+        {
           type: "radio",
           name: "welcome_notification",
           label: { labelText: "client.welcome_notification.label" },

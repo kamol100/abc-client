@@ -2074,6 +2074,22 @@
             "label": "Permanent Discount",
             "placeholder": "0.00"
         },
+        "extra_charge": {
+            "label": "Extra Monthly Charge",
+            "placeholder": "0",
+            "description": "Added to every automatic monthly bill, on top of the package price.",
+            "errors": {
+                "whole_number": "Extra charge must be a whole number, 0 or more"
+            }
+        },
+        "charge_reason": {
+            "label": "Charge Reason",
+            "placeholder": "For example: Static IP",
+            "description": "With a reason, the charge is a separate line on the bill. Without one, it is added to the internet bill line.",
+            "errors": {
+                "max": "Charge reason can be at most 100 characters"
+            }
+        },
         "sms_status": {
             "label": "SMS",
             "unknown": "SMS status unknown",

@@ -46,6 +46,13 @@ interface Props {
 }
 
 /** A text value: cut with a tooltip when too long, a dash when missing. */
+/** "100 (Static IP)", "100" without a reason, nothing when the client has no extra charge. */
+export const extraChargeText = (amount?: number | null, reason?: string | null): string | null => {
+    if (!amount || amount <= 0) return null;
+    const why = reason?.trim();
+    return why ? `${amount} (${why})` : String(amount);
+};
+
 const text = (value?: string | null) =>
     value != null && String(value).trim() !== "" ? <TruncatedText text={String(value)} /> : <ClientInfoEmpty />;
 
@@ -181,6 +188,9 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                 <ClientInfoRow label={t("client.basic_view.billing_type")}>{value(text(client?.billing_type))}</ClientInfoRow>
                 <ClientInfoRow label={t("client.discount.label")}>
                     {detailValue(text(client?.discount != null ? String(client.discount) : null))}
+                </ClientInfoRow>
+                <ClientInfoRow label={t("client.extra_charge.label")}>
+                    {detailValue(text(extraChargeText(client?.extra_charge, client?.charge_reason)))}
                 </ClientInfoRow>
                 <ClientInfoRow label={t("client.sms_status.label")}>
                     <ClientSmsStatus clientId={client ? getClientId(client) : undefined} />
