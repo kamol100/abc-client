@@ -107,18 +107,8 @@ export const ClientFormFieldSchema = ({
           label: { labelText: "client.discount.label" },
           placeholder: "client.discount.placeholder",
         },
-        {
-          type: "number",
-          name: "extra_charge",
-          label: { labelText: "client.extra_charge.label", tooltip: "client.extra_charge.description" },
-          placeholder: "client.extra_charge.placeholder",
-        },
-        {
-          type: "text",
-          name: "charge_reason",
-          label: { labelText: "client.charge_reason.label", tooltip: "client.charge_reason.description" },
-          placeholder: "client.charge_reason.placeholder",
-        },
+        // Two columns, filled row by row: the discount, the extra charge and its reason are kept
+        // one under another in the right column, so the charge and its reason read as a pair.
         {
           type: "radio",
           name: "welcome_notification",
@@ -131,12 +121,24 @@ export const ClientFormFieldSchema = ({
           ],
         },
         {
+          type: "number",
+          name: "extra_charge",
+          label: { labelText: "client.extra_charge.label", tooltip: "client.extra_charge.description" },
+          placeholder: "client.extra_charge.placeholder",
+        },
+        {
           type: "dropdown",
           name: "payment_deadline",
           label: { labelText: "client.payment_date.label" },
           placeholder: "client.payment_date.placeholder",
           options: paymentDeadlineOptions,
           defaultValue: String(paymentDeadlineSetting(paymentDeadline)),
+        },
+        {
+          type: "text",
+          name: "charge_reason",
+          label: { labelText: "client.charge_reason.label", tooltip: "client.charge_reason.description" },
+          placeholder: "client.charge_reason.placeholder",
         },
         {
           type: "dropdown",
