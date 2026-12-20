@@ -1,3 +1,17 @@
+## Dashboard fund card: every fund for Admin, own money for others — 2026-12-20
+
+Branch `fix/dashboard-fund-card-scope` in backend, web and mobile, uncommitted. Not pushed.
+
+User decisions: "admin" = whoever sees every fund on the fund statement (`FundAccess::seesAllFundsInStatement`: Admin roles, `fund-transactions.statement-all`, manage-all); admin cash = every fund except the bKash fund; a non-admin's card is hidden only when they have no fund and no bKash share.
+
+- Backend: `/dashboard-fund-summary` adds `scope` (all / own) and `has_fund`; `StaffMoneyOnHand::summaryFor()` + `allFunds()`. Existing keys unchanged.
+- Web: title "All Funds" / "My Fund"; card left out when `has_fund` is false; Cash and bKash rows unchanged.
+- Mobile: same title rule on the "Money on hand" card, left out when `has_fund` is false.
+
+**Checks:** backend 4,671 passed (fund card tests rewritten, 5 cases); web 2,394 passed (3 new), typecheck passed; mobile 668 passed (2 new). Browser (cp Admin): All Funds 763,675 = cash 735,975 + bKash 27,700, matching the database. Staff view checked read-only on company 5 logins (billing staff see own cash + bKash share; support/technicians have no fund → hidden).
+
+Noticed, not changed: on the demo company the billing staff's bKash shares add up to about 236,450 while the bKash fund holds 27,700.
+
 ## Dashboard: network devices card — 2026-12-20
 
 Branch `feat/dashboard-device-card` in backend, web and mobile, merged locally 2026-12-20 into backend main, web master and mobile main. Not pushed.

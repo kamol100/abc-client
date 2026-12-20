@@ -20,6 +20,10 @@ const METRICS: Array<{ labelKey: string; key: keyof DashboardFundSummary }> = [
   { labelKey: "dashboard.metrics.bkash_amount", key: "total_bkash_amount" },
 ];
 
+/**
+ * Admin (whoever sees every fund): the money of every fund, cash = all but the bKash fund. Anyone else: their own
+ * fund and their bKash share. The dashboard leaves the card out for a user who holds neither (has_fund false).
+ */
 export default function DashboardFundSummaryCard({
   data,
   isLoading,
@@ -32,7 +36,7 @@ export default function DashboardFundSummaryCard({
   return (
     <DashboardStatCard
       accent={accent}
-      label={t("dashboard.cards.fund")}
+      label={t(data.scope === "own" ? "dashboard.cards.fund_own" : "dashboard.cards.fund_all")}
       value={<DisplayCount amount={data.total_fund_amount} translation={false} formatCurrency />}
       isLoading={isLoading || isRefreshing}
       isError={isError}

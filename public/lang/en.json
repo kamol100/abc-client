@@ -5925,6 +5925,8 @@
             "total_expense": "Total Expense",
             "expense": "Expense",
             "fund": "Fund",
+            "fund_all": "All Funds",
+            "fund_own": "My Fund",
             "support_ticket": "Support Ticket",
             "invoice_collection_by": "Invoice collection by:"
         },

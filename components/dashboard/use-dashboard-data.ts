@@ -332,7 +332,7 @@ export function useDashboardData() {
     const parsed = DashboardFundSummarySchema.safeParse(fundSummaryResponse?.data);
     return parsed.success
       ? parsed.data
-      : { total_fund_amount: 0, total_cash_amount: 0, total_bkash_amount: 0 };
+      : { scope: "all" as const, has_fund: true, total_fund_amount: 0, total_cash_amount: 0, total_bkash_amount: 0 };
   }, [fundSummaryResponse?.data]);
 
   const ticketSummary = useMemo(() => {
