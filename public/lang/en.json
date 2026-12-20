@@ -5916,8 +5916,8 @@
             "total_clients": "Total Clients",
             "new_clients": "New Clients",
             "invoices": "Invoices",
-            "invoices_due": "Invoices Due",
-            "invoice_paid": "Invoice Paid",
+            "invoices_due": "Invoice Due from Clients",
+            "invoice_paid": "Invoice Paid from Clients",
             "reseller_collection": "Reseller Collection",
             "total_resellers": "Resellers",
             "total_invoice": "Total Invoice",
@@ -5988,8 +5988,8 @@
         "card_details": {
             "view": "View list: {{period}}",
             "invoice_title": "Invoices: {{period}}",
-            "invoice_due_title": "Invoices due: {{period}}",
-            "invoice_paid_title": "Invoice paid: {{period}}",
+            "invoice_due_title": "Invoices due from clients: {{period}}",
+            "invoice_paid_title": "Invoice paid from clients: {{period}}",
             "reseller_collection_title": "Reseller collection: {{period}}",
             "total_invoiced": "Total invoiced",
             "total_due": "Total due",
@@ -7062,13 +7062,13 @@
                 "label": "Invoice Card"
             },
             "dashboard_show_invoice_paid": {
-                "label": "Invoice Paid Card"
+                "label": "Invoice Paid from Clients Card"
             },
             "dashboard_show_reseller_collection": {
                 "label": "Reseller Collection Card"
             },
             "dashboard_show_invoice_dues": {
-                "label": "Invoice Due Card"
+                "label": "Invoice Due from Clients Card"
             },
             "dashboard_show_expense": {
                 "label": "Expense Card"

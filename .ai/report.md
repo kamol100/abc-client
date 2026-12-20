@@ -1,3 +1,15 @@
+## Dashboard: invoice paid and invoice due cards show clients only — 2026-12-20
+
+Branch `fix/dashboard-client-only-paid-due` (backend + web), uncommitted. Not pushed.
+
+The invoice paid card counted reseller wallet recharges too (each is booked as a paid "Reseller bill"), so that money showed on both the invoice paid card and the reseller collection card.
+
+- Backend `DashboardCardQueries`: `invoiceCollections()` keeps only payments with `bill_to_type = client`; `dueInvoices()` keeps only invoices billed to a client. The card figures and the lists they open use these, so both change together. The invoice card (total billed) is unchanged.
+- Web labels (en + bn): "Invoice Paid from Clients", "Invoice Due from Clients", the list titles and the dashboard setting switches.
+- Mobile reads the same endpoints, so its home figures now show clients only too; its labels were not changed.
+
+**Checks:** backend DashboardSummariesTest, DashboardCardDetailsTest, StaffZoneAssignmentTest: 56 passed (2 new). Web: dashboard unit tests 45 passed, typecheck passed. Not browser-checked.
+
 ## Corporate client type: no PPPoE user on MikroTik — 2026-12-20
 
 Branch `feat/corporate-client-type` (backend, web, mobile), merged locally 2026-12-20 into master. Not pushed. Rules and backend detail are in the backend report of the same date.
