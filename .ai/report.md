@@ -1,3 +1,14 @@
+## Client view: note row in the basic card — 2026-12-21
+
+Branch `feat/client-view-note-row`, committed 2026-12-21, not merged.
+
+- `components/clients/basic-view.tsx`: new row "Note" after Balance in the Basic Information card. One line; a long note is cut with an ellipsis and the whole note shows in a tooltip on hover (`TruncatedText`). No note shows a dash. Uses the existing key `client.note.label` (English and Bengali), no new strings.
+- `CLIENT_INFO_ROWS.basic` 8 → 9, so the loading skeleton draws the same number of rows and nothing moves on load.
+
+**Checks:** typecheck passed; `scripts/ai/test-related` passed (1 new test in `client-info-cards.test.tsx`). Full suite not run.
+
+**Not checked:** in a browser.
+
 ## Session expire time: idle logout setting (web part) — 2026-12-21
 
 Branch `feat/session-expire-time`, committed 2026-12-21, not merged. Needs the backend branch of the same name. The full entry is in `isp-backend/.ai/report.md`.

@@ -80,4 +80,22 @@ describe("Client details cards", () => {
         );
         expect(createdRow(<ClientBasicView client={{ name: "Rahim", created_by: null }} />)).toBe("client.basic_view.created_by—");
     });
+
+    // বেসিক তথ্য কার্ডে ক্লায়েন্টের নোট এক লাইনে (লম্বা হলে কাটা, পুরোটা টুলটিপে) দেখায়, আর নোট না থাকলে ড্যাশ দেখায় কি না যাচাই করি।
+    it("Client details cards: the basic card shows the client's note on one cut line, or a dash when there is none", () => {
+        const noteRow = (node: React.ReactElement) =>
+            [...renderWithQuery(node).container.querySelectorAll('[data-client-info-card="basic"] [data-client-info-row]')].find(
+                (item) => item.textContent?.includes("client.note.label"),
+            );
+
+        const long = "Call before visiting. The gate is locked after 9 pm and the router is on the second floor.";
+        const row = noteRow(<ClientBasicView client={{ name: "Rahim", note: long }} />);
+        const line = row?.querySelectorAll("[data-truncated-text]");
+        expect(line).toHaveLength(1);
+        expect(line?.[0]?.textContent).toBe(long);
+        expect(line?.[0]?.className).toContain("truncate");
+
+        expect(noteRow(<ClientBasicView client={{ name: "Rahim", note: null }} />)?.textContent).toBe("client.note.label—");
+        expect(noteRow(<ClientBasicView client={{ name: "Rahim", note: "   " }} />)?.textContent).toBe("client.note.label—");
+    });
 });
