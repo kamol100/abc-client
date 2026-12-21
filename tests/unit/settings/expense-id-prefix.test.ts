@@ -23,6 +23,7 @@ describe("expense id prefix setting", () => {
             "create_invoice_billing_type_auto",
             "books_closed_until",
             "logout_on_browser_close",
+            "session_expire_minutes",
             "top_bar_show_support",
             "top_bar_show_notifications",
             "top_bar_show_system_health",

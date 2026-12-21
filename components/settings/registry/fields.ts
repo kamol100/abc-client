@@ -32,6 +32,7 @@ import {
   SMS_CLIENT_NAME_LENGTH,
   SMS_LINKED_CONNECTIONS_OPTIONS,
   SMS_SCHEDULE_OPTIONS,
+  SESSION_EXPIRE_OPTIONS,
   FILTER_POSITION_OPTIONS,
   ROW_ACTIONS_OPTIONS,
   DEFAULT_NOTIFICATION_BELL_LIMIT,
@@ -122,6 +123,14 @@ export const SETTINGS = {
   // On: staff are logged out once every tab of the app has been closed
   // (components/login/browser-close-logout.tsx). The client portal is not affected.
   logout_on_browser_close: toggle({ description: "settings.fields.logout_on_browser_close.description" }),
+  // Staff who have not used the web app for this long are logged out (components/login/idle-logout.tsx,
+  // and the API refuses the session). Not set: no idle limit. Works on its own and together with the switch above.
+  session_expire_minutes: select({
+    options: SESSION_EXPIRE_OPTIONS,
+    default: 0,
+    strict: true,
+    description: "settings.fields.session_expire_minutes.description",
+  }),
   // Off by default: customers pay every unpaid bill the pay page lists (the API enforces it).
   pay_page_choose_bills: toggle({ description: "settings.fields.pay_page_choose_bills.description" }),
 

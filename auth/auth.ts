@@ -54,6 +54,8 @@ async function getLogin(
         const headers: Record<string, string> = {
             "Content-type": "application/json",
             "X-Requested-With": "XMLHttpRequest",
+            // Marks the API token as a web session: the "Session expire time" setting counts only for those.
+            "X-Client-App": "web",
             ...forwardHeaders,
         };
         if (userAgent !== "") {

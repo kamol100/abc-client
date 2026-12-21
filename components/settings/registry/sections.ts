@@ -165,7 +165,7 @@ export const SECTIONS = {
       { title: "settings.groups.clients", keys: CLIENT_KEYS, permission: SETTINGS_PERMISSIONS.generalClients },
       { title: "settings.groups.books", keys: ["books_closed_until"], permission: SETTINGS_PERMISSIONS.generalBooks },
       // No block permission of its own: whoever may open the page may set it.
-      { title: "settings.groups.security", keys: ["logout_on_browser_close"], permission: SETTINGS_PERMISSIONS.general },
+      { title: "settings.groups.security", keys: ["logout_on_browser_close", "session_expire_minutes"], permission: SETTINGS_PERMISSIONS.general },
       // Which header icons this company or reseller shows; the page permission sets them.
       { title: "settings.groups.top_bar", keys: [...TOP_BAR_SETTING_KEYS], permission: SETTINGS_PERMISSIONS.general },
     ],
