@@ -1,3 +1,16 @@
+## Session expire time: idle logout setting (web part) — 2026-12-21
+
+Branch `feat/session-expire-time`, committed 2026-12-21, not merged. Needs the backend branch of the same name. The full entry is in `isp-backend/.ai/report.md`.
+
+- General settings → Security: select "Session expire time" (`session_expire_minutes`), Not set first, then 5, 10, 15, 30 minutes, 1 hour, 5 hours, 1 day, 1 week. English and Bengali.
+- `components/login/idle-logout.tsx` + `lib/auth/session-idle.ts`: use of the app (click, key, wheel, touch, mouse move) is noted in `localStorage` for all tabs and reported to `POST /session/activity` at most every 30 seconds. The first use after the time is over logs out and opens `/admin`; a page opened after the time is over logs out at once.
+- The login sends `X-Client-App: web`; logout calls `POST /logout` so the API token is deleted.
+- `logOutStaffToLogin()` moved to `lib/auth/staff-sign-out.ts`, shared with the browser-close logout.
+
+**Checks:** typecheck passed; unit suite 2,432 passed, 1 failed (`invoice-print-settings.test.tsx` timed out while the backend suite ran at the same time; passed alone). 8 new tests.
+
+**Not done:** browser check (needs the backend migration on the local database); merge.
+
 ## Client routers (TR-069): health check text and help article (segment 6, web part) — 2026-12-21
 
 Branch `feat/client-router-acs`, committed 2026-12-21, not merged. The full entry is in `isp-backend/.ai/report.md`.
