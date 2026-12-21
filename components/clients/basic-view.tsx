@@ -161,6 +161,10 @@ const ClientBasicView: FC<Props> = ({ client, summaryOnly = false }) => {
                         </span>,
                     )}
                 </ClientInfoRow>
+                <ClientInfoRow label={t("client.note.label")}>
+                    {/* The list row carries the note when there is one; only the detail can say there is none. */}
+                    {client?.note?.trim() ? text(client.note) : detailValue(<ClientInfoEmpty />)}
+                </ClientInfoRow>
             </ClientInfoCard>
 
             <ClientInfoCard data-client-info-card="billing" title={t("client.basic_view.billing_information")}>
