@@ -65,6 +65,13 @@ export const OLT_DEFAULT_VIEW_OPTIONS: SettingOption[] = [
 export const MONITOR_INTERVAL_OPTIONS: SettingOption[] = [0, 1, 2, 5, 10, 15, 30, 60]
   .map((minutes) => ({ value: minutes, label: `settings.options.monitor_interval_${minutes === 0 ? "off" : minutes}` }));
 
+/**
+ * Minutes staff may leave the web app unused before they are logged out; 0 = not set (no limit).
+ * Same values as the API (SessionExpiry::OPTIONS).
+ */
+export const SESSION_EXPIRE_OPTIONS: SettingOption[] = [0, 5, 10, 15, 30, 60, 300, 1440, 10080]
+  .map((minutes) => ({ value: minutes, label: `settings.options.session_expire_${minutes === 0 ? "not_set" : minutes}` }));
+
 /** Failed checks in a row before a device is marked down. */
 export const MONITOR_FAIL_THRESHOLD_OPTIONS: SettingOption[] = range(1, 10)
   .map((count) => ({ value: count, label: `settings.options.monitor_fail_threshold_${count}` }));

@@ -14,6 +14,7 @@ import { SupportRuntime } from "@/components/platform-support/support-launcher";
 import { ThemeAccountSync } from "@/components/themes/theme-account-sync";
 import ClientViewOverlayHost from "@/components/clients/view-mode/client-view-overlay-host";
 import { BrowserCloseLogout } from "@/components/login/browser-close-logout";
+import { IdleLogout } from "@/components/login/idle-logout";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import ClientLimitDialog from "@/components/subscription/client-limit-dialog";
 import { NoticeFeedProvider } from "@/components/notices/notice-feed-provider";
@@ -36,6 +37,7 @@ export default async function DashboardLayout({ children }: PropsWithChildren) {
     <AppProvider initialData={initialData}>
       <ThemeAccountSync />
       <BrowserCloseLogout />
+      <IdleLogout />
       <TableLayoutProvider>
         <NoticeFeedProvider audience="staff" initialFeed={initialNotices}>
           <SidebarProvider>

@@ -6894,6 +6894,15 @@
             "monitor_interval_15": "Every 15 minutes",
             "monitor_interval_30": "Every 30 minutes",
             "monitor_interval_60": "Every 60 minutes",
+            "session_expire_not_set": "Not set",
+            "session_expire_5": "5 minutes",
+            "session_expire_10": "10 minutes",
+            "session_expire_15": "15 minutes",
+            "session_expire_30": "30 minutes",
+            "session_expire_60": "1 hour",
+            "session_expire_300": "5 hours",
+            "session_expire_1440": "1 day",
+            "session_expire_10080": "1 week",
             "monitor_fail_threshold_1": "1 failed check in a row",
             "monitor_fail_threshold_2": "2 failed checks in a row",
             "monitor_fail_threshold_3": "3 failed checks in a row",
@@ -6991,6 +7000,10 @@
             "logout_on_browser_close": {
                 "label": "Log out automatically when the browser is closed",
                 "description": "Staff are logged out once every tab and window of this application is closed."
+            },
+            "session_expire_minutes": {
+                "label": "Session expire time",
+                "description": "Staff who do not use the web application for this long are logged out. Not set: there is no time limit."
             },
             "client_edit_open_on_new_tab": {
                 "label": "Client edit open on new tab"

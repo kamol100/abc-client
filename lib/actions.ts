@@ -2,9 +2,15 @@
 import { signIn, signOut } from '@/auth/auth';
 import { Login } from '@/components/schema/login';
 import { AuthError } from 'next-auth';
+import { useFetch } from '@/app/actions';
 
-/** Clears the session on the server (avoids client fetch to /api/auth/signout). */
+/**
+ * Ends the staff session: the API deletes the token (so it is of no use to anyone who kept
+ * it), then the session cookie is cleared on the server (avoids client fetch to /api/auth/signout).
+ */
 export async function adminLogout() {
+    // A token the API already refused (expired, idle too long) answers 401: nothing left to delete.
+    await useFetch({ url: '/logout', method: 'POST' });
     await signOut({ redirect: false, redirectTo: '/admin' });
 }
 

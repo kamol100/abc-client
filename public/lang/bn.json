@@ -6894,6 +6894,15 @@
             "monitor_interval_15": "প্রতি ১৫ মিনিটে",
             "monitor_interval_30": "প্রতি ৩০ মিনিটে",
             "monitor_interval_60": "প্রতি ৬০ মিনিটে",
+            "session_expire_not_set": "সেট করা নেই",
+            "session_expire_5": "৫ মিনিট",
+            "session_expire_10": "১০ মিনিট",
+            "session_expire_15": "১৫ মিনিট",
+            "session_expire_30": "৩০ মিনিট",
+            "session_expire_60": "১ ঘণ্টা",
+            "session_expire_300": "৫ ঘণ্টা",
+            "session_expire_1440": "১ দিন",
+            "session_expire_10080": "১ সপ্তাহ",
             "monitor_fail_threshold_1": "পরপর ১টি ব্যর্থ চেক",
             "monitor_fail_threshold_2": "পরপর ২টি ব্যর্থ চেক",
             "monitor_fail_threshold_3": "পরপর ৩টি ব্যর্থ চেক",
@@ -6991,6 +7000,10 @@
             "logout_on_browser_close": {
                 "label": "ব্রাউজার বন্ধ করলে স্বয়ংক্রিয়ভাবে লগআউট",
                 "description": "এই অ্যাপ্লিকেশনের সব ট্যাব ও উইন্ডো বন্ধ করলে স্টাফ লগআউট হয়ে যাবে।"
+            },
+            "session_expire_minutes": {
+                "label": "সেশনের মেয়াদ",
+                "description": "এই সময় পর্যন্ত ওয়েব অ্যাপ্লিকেশন ব্যবহার না করলে স্টাফ লগআউট হয়ে যাবে। সেট করা না থাকলে কোনো সময়সীমা নেই।"
             },
             "client_edit_open_on_new_tab": {
                 "label": "ক্লায়েন্ট এডিট ওপেন নতুন ট্যাবে"

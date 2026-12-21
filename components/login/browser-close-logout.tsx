@@ -3,20 +3,8 @@
 import { useEffect, useState } from "react";
 import { readSetting } from "@/components/settings/core/values";
 import { useSetting } from "@/context/app-provider";
-import { signOutStaff } from "@/lib/auth/staff-sign-out";
-import { ADMIN_LOGIN_PATH } from "@/lib/auth/routes";
+import { logOutStaffToLogin } from "@/lib/auth/staff-sign-out";
 import { anotherStaffTabIsOpen, holdStaffTab, isStaffTabMarked } from "@/lib/auth/staff-tab-presence";
-
-/** Ends the staff session and opens the staff login. */
-async function logOut(): Promise<void> {
-  try {
-    await signOutStaff();
-    window.location.assign(new URL(ADMIN_LOGIN_PATH, window.location.origin).toString());
-  } catch {
-    // The server action did not answer: this route drops the session cookies with a plain request.
-    window.location.assign("/api/session-expired");
-  }
-}
 
 /**
  * The "log out when the browser is closed" setting (General settings), staff only.
@@ -38,7 +26,7 @@ export function BrowserCloseLogout() {
     setChecking(true);
     void anotherStaffTabIsOpen().then((open) => {
       if (cancelled) return;
-      if (!open) return logOut();
+      if (!open) return logOutStaffToLogin();
       release = holdStaffTab();
       setChecking(false);
     });
