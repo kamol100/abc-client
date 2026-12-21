@@ -151,6 +151,13 @@ export const SETTINGS = {
   }),
   client_edit_open_on_new_tab: toggle(),
   create_invoice_billing_type_auto: toggle(),
+  // Off by default. On: a client whose router is linked (TR-069) changes its own Wi-Fi name and
+  // password and reboots the router from the client portal. Each company and reseller has its own.
+  // Shown only to staff who hold the Client routers feature.
+  client_router_portal: toggle({
+    permission: "client-routers.view",
+    description: "settings.fields.client_router_portal.description",
+  }),
   // A reseller's own switch, on its "My settings" page. Off: "Client Recharge" charges the reseller wallet and moves the
   // client's end date. On: the client also gets a paid bill at the reseller's package price.
   reseller_recharge_creates_invoice: toggle({

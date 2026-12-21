@@ -244,7 +244,8 @@ const FieldArrayTableRows = ({
                     aria-label={t(table.removeLabel)}
                   />
                 </div>
-                <div className="min-h-[1.25rem] hidden md:block shrink-0" aria-hidden />
+                {/* As tall as the reserved error line under the row's fields (FieldError). */}
+                <div className="min-h-6 hidden md:block shrink-0" aria-hidden />
               </div>
             </div>
           </div>

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { useFetch } from "@/app/actions";
 import FormBuilder from "@/components/form-builder/form-builder";
 import type { FieldConfig } from "@/components/form-builder/types";
-import { CLIENT_ROUTER_QUERY_KEY, type RouterWifi } from "@/components/clients/router/client-router-type";
+import type { RouterWifi } from "@/components/clients/router/client-router-type";
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 
@@ -66,13 +66,18 @@ export function routerWifiPayload(
 }
 
 interface Props {
-    clientUuid: string;
+    /** Where the change is sent (PUT): the staff route of a client, or the client portal's own. */
+    url: string;
+    /** The router query to read again after the change. */
+    invalidateKey: readonly unknown[];
     networks: RouterWifi[];
     disabled?: boolean;
+    /** Help line under the title; the client portal has its own wording. */
+    description?: string;
 }
 
-/** "Change Wi-Fi" on the client's router (client-routers.wifi). */
-export default function ClientRouterWifiDialog({ clientUuid, networks, disabled }: Props) {
+/** "Change Wi-Fi" on a client's router: for staff (client-routers.wifi) and for the client in its portal. */
+export default function ClientRouterWifiDialog({ url, invalidateKey, networks, disabled, description = "client.router.wifi.help" }: Props) {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const schema = useMemo(() => routerWifiSchema(networks), [networks]);
@@ -111,7 +116,7 @@ export default function ClientRouterWifiDialog({ clientUuid, networks, disabled 
         <MyDialog
             size="md"
             title="client.router.wifi.title"
-            description="client.router.wifi.help"
+            description={description}
             trigger={
                 <MyButton action="edit" icon={false} variant="outline" size="sm" disabled={disabled || networks.length === 0}>
                     <Wifi className="h-4 w-4" />
@@ -129,12 +134,12 @@ export default function ClientRouterWifiDialog({ clientUuid, networks, disabled 
                 reserveErrorSpace
                 onSubmit={async (values) => {
                     const result = await useFetch({
-                        url: `/clients/${encodeURIComponent(clientUuid)}/router/wifi`,
+                        url,
                         method: "PUT",
                         data: routerWifiPayload(networks, values as { network?: string; ssid?: string; password?: string }),
                     });
                     if (!result?.success) throw result;
-                    void queryClient.invalidateQueries({ queryKey: [CLIENT_ROUTER_QUERY_KEY, clientUuid] });
+                    void queryClient.invalidateQueries({ queryKey: invalidateKey });
                     return result.data;
                 }}
             />

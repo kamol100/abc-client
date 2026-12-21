@@ -137,6 +137,22 @@ describe("ClientRouterDialog", () => {
         expect(api.queries.at(-1)).toMatchObject({ url: "clients/client-uuid/router", enabled: true });
     });
 
+    // ক্লায়েন্ট পোর্টাল থেকে ক্লায়েন্ট নিজে পাঠানো অনুরোধ স্টাফের তালিকায় ক্লায়েন্ট হিসেবে চিহ্নিত থাকে কি না যাচাই করি।
+    it("Router dialog request sent by the client from the portal: marks it as the client's, and a staff request by the staff name", () => {
+        show({
+            ...VIEW,
+            actions: [
+                { ...VIEW.actions![1], uuid: "c1", status: "applied", error: null, by: "Rahim", by_client: true },
+                { ...VIEW.actions![1], uuid: "s1", status: "applied", error: null, by: "Antor", by_client: false },
+            ],
+        });
+        renderDialog();
+
+        const requests = within(screen.getByTestId("client-router-requests"));
+        expect(requests.getByText('client.router.requests.by_client:{"name":"Rahim"} · 2 minutes ago')).toBeInTheDocument();
+        expect(requests.getByText("Antor · 2 minutes ago")).toBeInTheDocument();
+    });
+
     // ডায়ালগ বন্ধ থাকলে রাউটারের তথ্য আনার অনুরোধ যায় না কি না যাচাই করি।
     it("Router dialog while closed: does not ask the API", () => {
         renderDialog(false);

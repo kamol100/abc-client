@@ -2422,7 +2422,8 @@
                 "reboot": "Reboot",
                 "wifi": "Wi-Fi change",
                 "wifi_name": "Wi-Fi name → {{name}}",
-                "wifi_password": "Wi-Fi password"
+                "wifi_password": "Wi-Fi password",
+                "by_client": "{{name}} (client)"
             },
             "status": {
                 "pending": "Waiting",
@@ -6384,6 +6385,9 @@
                 }
             }
         },
+        "my_router": {
+            "title": "My router"
+        },
         "traffic_report": {
             "title": "Traffic Report"
         },
@@ -7024,6 +7028,10 @@
                         "text": "The invoice uses the price you set on the client's package. If you have not set a price, the recharge is refused until you set one."
                     }
                 }
+            },
+            "client_router_portal": {
+                "label": "Clients can control their router from the client portal",
+                "description": "On: a client whose router is linked can change its Wi-Fi name and password and reboot the router from the client portal, up to 5 Wi-Fi changes and 5 reboots in 24 hours."
             },
             "create_invoice_billing_type_auto": {
                 "label": "Create invoice for billing type auto"
@@ -13076,5 +13084,19 @@
             "last_bill": "Last bill",
             "due": "Due"
         }
+    },
+    "client_router": {
+        "title": "My router",
+        "unavailable": {
+            "title": "Router control is not available",
+            "help": "Your internet provider has not switched this on for your connection, or your router is not linked yet. Contact your provider for help."
+        },
+        "wifi_help": "Change the name, the password, or both. Every phone and device on this Wi-Fi must join again with the new password.",
+        "reboot_confirm": "Your internet stops for about a minute while the router restarts.",
+        "left_today": "Left in 24 hours: {{wifi}} of {{max}} Wi-Fi changes, {{reboot}} of {{max}} reboots.",
+        "unreachable": "The router service did not answer. The lists below may be out of date.",
+        "offline_help": "Your router has not been in touch lately. A request waits until it is back.",
+        "last_seen": "Last in touch {{time}}.",
+        "wifi_none": "Your router has not reported its Wi-Fi yet. Try again in a few minutes."
     }
 }

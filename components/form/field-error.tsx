@@ -21,7 +21,10 @@ export default function FieldError({
 }: {
     name: string;
     errorMessageEllipsis?: boolean;
-    /** When true, always reserves space for one line of error so layout (e.g. grid rows) does not shift when error appears */
+    /**
+     * When true, always reserves space for one line of error so layout (e.g. grid rows) does not shift when error appears.
+     * The room is the error line plus its top margin (20px + 4px); less, and the form grows when an error shows.
+     */
     reserveSpace?: boolean;
 }) {
     const { formState: { errors } } = useFormContext();
@@ -30,7 +33,7 @@ export default function FieldError({
     const message = error?.message;
     if (reserveSpace) {
         return (
-            <div className="min-h-[1.25rem]">
+            <div className="min-h-6">
                 {message ? (
                     <p
                         className={cn("text-sm text-destructive mt-1", errorMessageEllipsis && "line-clamp-1")}

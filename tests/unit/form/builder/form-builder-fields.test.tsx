@@ -288,11 +288,11 @@ describe("FormBuilder fields", () => {
         // ফর্মের ইনপুট ও অবস্থা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «reserveErrorSpace keeps a line free under each field before any error shows»।
         it("Form field rendering: reserveErrorSpace keeps a line free under each field before any error shows", () => {
             const plain = renderFields([{ type: "text", name: "name" }]);
-            expect(plain.container.querySelector(".min-h-\\[1\\.25rem\\]")).toBeNull();
+            expect(plain.container.querySelector(".min-h-6")).toBeNull();
             plain.unmount();
 
             const reserved = renderFields([{ type: "text", name: "name" }], { reserveErrorSpace: true });
-            expect(reserved.container.querySelector(".min-h-\\[1\\.25rem\\]")).toBeInTheDocument();
+            expect(reserved.container.querySelector(".min-h-6")).toBeInTheDocument();
         });
     });
 

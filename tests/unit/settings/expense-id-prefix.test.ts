@@ -21,6 +21,7 @@ describe("expense id prefix setting", () => {
             "auto_inactive_client_time",
             "client_edit_open_on_new_tab",
             "create_invoice_billing_type_auto",
+            "client_router_portal",
             "books_closed_until",
             "logout_on_browser_close",
             "session_expire_minutes",

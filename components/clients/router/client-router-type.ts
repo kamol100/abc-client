@@ -40,6 +40,8 @@ export interface RouterAction {
     detail: { network?: number; ssid?: string; password_changed?: boolean } | null;
     error: string | null;
     by: string | null;
+    /** The client sent it from the client portal; `by` is then the client's name. */
+    by_client?: boolean;
     created_at: string | null;
     applied_at: string | null;
 }
@@ -71,5 +73,37 @@ export const ROUTER_PENDING_REFRESH_MS = 15_000;
 export const routerName = (router: Pick<ClientRouter, "manufacturer" | "model">): string =>
     [router.manufacturer, router.model].filter(Boolean).join(" ");
 
-export const hasPendingAction = (view?: ClientRouterView | null): boolean =>
+export const hasPendingAction = (view?: Pick<ClientRouterView, "actions"> | Pick<MyRouterView, "actions"> | null): boolean =>
     (view?.actions ?? []).some((action) => action.status === "pending");
+
+/** The client portal's "My router" (`GET /client-router`): the signed-in client's own router. */
+export interface MyRouterView {
+    /** False while the client's ISP does not offer it or no router is linked: the page shows nothing else. */
+    available: boolean;
+    router?: Pick<ClientRouter, "manufacturer" | "model" | "online" | "last_inform_at">;
+    acs_reachable?: boolean;
+    wifi?: RouterWifi[];
+    devices?: RouterDevice[];
+    /** How many requests of each kind the client may still send in 24 hours. */
+    limits?: Record<"wifi" | "reboot", { max: number; left: number }>;
+    actions?: Array<Omit<RouterAction, "by">>;
+}
+
+export const MY_ROUTER_QUERY_KEY = "client-my-router";
+
+/** The portal permission the API adds to the client's profile while "My router" is offered. */
+export const MY_ROUTER_PERMISSION = "client.router";
+
+/** What one request did, in words: "Wi-Fi name → kamol, Wi-Fi password" or "Reboot". */
+export function routerActionText(
+    action: Pick<RouterAction, "action" | "detail">,
+    t: (key: string, values?: Record<string, unknown>) => string,
+): string {
+    if (action.action === "reboot") return t("client.router.requests.reboot");
+    const parts = [
+        action.detail?.ssid ? t("client.router.requests.wifi_name", { name: action.detail.ssid }) : null,
+        action.detail?.password_changed ? t("client.router.requests.wifi_password") : null,
+    ].filter(Boolean);
+
+    return parts.length > 0 ? parts.join(", ") : t("client.router.requests.wifi");
+}

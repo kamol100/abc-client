@@ -5,21 +5,28 @@ import { useTranslation } from "react-i18next";
 import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CLIENT_ROUTER_QUERY_KEY } from "@/components/clients/router/client-router-type";
 import useApiMutation from "@/hooks/use-api-mutation";
 
 interface Props {
-    clientUuid: string;
+    /** Where the request is sent (POST): the staff route of a client, or the client portal's own. */
+    url: string;
+    /** The router query to read again afterwards. */
+    invalidateKey: string;
     disabled?: boolean;
+    /** The question's second line; the client portal has its own wording. */
+    confirmText?: string;
 }
 
-/** "Reboot" on the client's router (client-routers.reboot): asks first, the client's internet drops for a minute. */
-export default function ClientRouterRebootDialog({ clientUuid, disabled }: Props) {
+/**
+ * "Reboot" on a client's router, for staff (client-routers.reboot) and for the client in its portal:
+ * asks first, the internet drops for a minute.
+ */
+export default function ClientRouterRebootDialog({ url, invalidateKey, disabled, confirmText = "client.router.reboot.confirm" }: Props) {
     const { t } = useTranslation();
     const { mutateAsync, isPending } = useApiMutation({
-        url: `/clients/${encodeURIComponent(clientUuid)}/router/reboot`,
+        url,
         method: "POST",
-        invalidateKeys: CLIENT_ROUTER_QUERY_KEY,
+        invalidateKeys: invalidateKey,
         successMessage: "client.router.sent",
     });
 
@@ -58,7 +65,7 @@ export default function ClientRouterRebootDialog({ clientUuid, disabled }: Props
                 </div>
                 <div className="space-y-2">
                     <DialogTitle className="text-center">{t("client.router.reboot.title")}</DialogTitle>
-                    <DialogDescription className="text-center">{t("client.router.reboot.confirm")}</DialogDescription>
+                    <DialogDescription className="text-center">{t(confirmText)}</DialogDescription>
                 </div>
             </div>
         </MyDialog>
