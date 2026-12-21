@@ -9,7 +9,9 @@ Branch `feat/session-expire-time`, committed 2026-12-21, not merged. Needs the b
 
 **Checks:** typecheck passed; unit suite 2,432 passed, 1 failed (`invoice-print-settings.test.tsx` timed out while the backend suite ran at the same time; passed alone). 8 new tests.
 
-**Not done:** browser check (needs the backend migration on the local database); merge.
+**Browser check:** done locally on the cp tenant after the migration; every scenario passed (setting, report of use, idle logout on first use, API refusal on the next page load, two tabs, Not set). Details in the backend report.
+
+**Not done:** merge.
 
 ## Client routers (TR-069): health check text and help article (segment 6, web part) — 2026-12-21
 
