@@ -14,9 +14,9 @@ import {
     CLIENT_ROUTER_QUERY_KEY,
     hasPendingAction,
     ROUTER_PENDING_REFRESH_MS,
+    routerActionText,
     routerName,
     type ClientRouterView,
-    type RouterAction,
     type RouterActionStatus,
 } from "@/components/clients/router/client-router-type";
 import ClientRouterWifiDialog from "@/components/clients/router/client-router-wifi-dialog";
@@ -73,17 +73,6 @@ function RouterSkeleton() {
             <Skeleton className="h-24 w-full rounded-lg" />
         </div>
     );
-}
-
-/** What one request did, in words: "Wi-Fi name → kamol, password" or "Reboot". */
-function actionText(action: RouterAction, t: (key: string, values?: Record<string, unknown>) => string): string {
-    if (action.action === "reboot") return t("client.router.requests.reboot");
-    const parts = [
-        action.detail?.ssid ? t("client.router.requests.wifi_name", { name: action.detail.ssid }) : null,
-        action.detail?.password_changed ? t("client.router.requests.wifi_password") : null,
-    ].filter(Boolean);
-
-    return parts.length > 0 ? parts.join(", ") : t("client.router.requests.wifi");
 }
 
 /**
@@ -182,13 +171,18 @@ export default function ClientRouterDialog({ client, clientUuid, open, onOpenCha
                         <div className="flex min-h-9 flex-wrap items-center gap-2" data-testid="client-router-actions">
                             {can.wifi && (
                                 <ClientRouterWifiDialog
-                                    clientUuid={clientUuid}
+                                    url={`/clients/${encodeURIComponent(clientUuid)}/router/wifi`}
+                                    invalidateKey={[CLIENT_ROUTER_QUERY_KEY, clientUuid]}
                                     networks={wifi}
                                     disabled={!view.enabled}
                                 />
                             )}
                             {can.reboot && (
-                                <ClientRouterRebootDialog clientUuid={clientUuid} disabled={!view.enabled} />
+                                <ClientRouterRebootDialog
+                                    url={`/clients/${encodeURIComponent(clientUuid)}/router/reboot`}
+                                    invalidateKey={CLIENT_ROUTER_QUERY_KEY}
+                                    disabled={!view.enabled}
+                                />
                             )}
                             <MyButton
                                 action="edit"
@@ -284,10 +278,14 @@ export default function ClientRouterDialog({ client, clientUuid, open, onOpenCha
                                         className="flex min-h-9 shrink-0 items-center justify-between gap-3 border-b text-sm last:border-b-0"
                                     >
                                         <span className="min-w-0">
-                                            <TruncatedText text={actionText(request, t)} />
+                                            <TruncatedText text={routerActionText(request, t)} />
                                             <span className="block truncate text-xs text-muted-foreground">
                                                 {[
-                                                    request.by,
+                                                    request.by_client
+                                                        ? t("client.router.requests.by_client", {
+                                                              name: request.by ?? "",
+                                                          }).trim()
+                                                        : request.by,
                                                     request.created_at
                                                         ? formatRelativeTime(request.created_at, i18n.language)
                                                         : null,

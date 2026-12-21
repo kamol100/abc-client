@@ -375,7 +375,7 @@ describe("field array as a table", () => {
         );
 
         // Two rows of two fields; the field outside the rows is not affected.
-        expect(container.querySelectorAll(".min-h-\\[1\\.25rem\\]:not([aria-hidden])")).toHaveLength(4);
+        expect(container.querySelectorAll(".min-h-6:not([aria-hidden])")).toHaveLength(4);
     });
 
     // ফর্মের ইনপুট ও অবস্থা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «leaves out a row field with permission false, from the header and the rows»।
@@ -636,7 +636,7 @@ describe("smaller field options", () => {
 
         expect(inputById("price")).toHaveAttribute("step", "any");
         expect(inputById("count")).not.toHaveAttribute("step");
-        expect(container.querySelectorAll(".min-h-\\[1\\.25rem\\]")).toHaveLength(1);
+        expect(container.querySelectorAll(".min-h-6")).toHaveLength(1);
     });
 
     // ফর্মের ইনপুট ও অবস্থা যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «a computed field with `display` draws that in place of the input, and still stores the value»।

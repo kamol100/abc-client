@@ -54,6 +54,7 @@ const CLIENT_KEYS: SettingKey[] = [
   "auto_inactive_client_time",
   "client_edit_open_on_new_tab",
   "create_invoice_billing_type_auto",
+  "client_router_portal",
 ];
 
 const PREFIX_KEYS = [

@@ -1,3 +1,44 @@
+## Client portal: clients change their own router's Wi-Fi and reboot it (web; backend in isp-backend) — 2026-12-21
+
+Branch `feat/client-router-portal` in isp-backend and in shadcn-client (worktree `shadcn-client.worktrees/client-router-portal`), not committed, not merged, not pushed. Mobile customer app: not built (agreed as a second step).
+
+**Decisions (user, 2026-12-21):** Wi-Fi name, Wi-Fi password and reboot; a setting that is off by default, per company and per reseller; web portal first; 5 Wi-Fi changes and 5 reboots a day per client.
+
+**Backend**
+- `App\Services\Acs\ClientRouterPortal`: the setting `client_router_portal` (General settings → Clients, `company-settings.general.clients`), read from the client's owner (a reseller's own for its clients). Offered when the ACS is on, the setting is on, the owner's subscription has the Client routers feature (or there is no subscription) and a router is linked.
+- `GET /client-router`, `PUT /client-router/wifi`, `POST /client-router/reboot` (`V1\Client\RouterController`, client login only). The router is the one linked to the signed-in client; the request names none. The answer leaves out the serial, WAN address and who sent a request.
+- Limits: `acs.portal_daily_limit` (5) Wi-Fi changes and 5 reboots in 24 hours, counted from the client's own requests; 6 requests a minute. A request the ACS did not take is not counted. An ACS error reaches the client as a plain message without server names.
+- Migration `2027_01_07_100000`: `client_router_actions.by_client`. `RouterActions` takes a staff user or a client; a client's request has `by_client` true, no `user_id`, and an activity entry caused by the client. The staff router screen shows it under the client's name with `by_client`.
+- `GET /client-profile` lists the permission `client.router` while "My router" is offered (the portal menu follows it).
+- `docs/client-router-acs.md` section 6.1.
+
+**Web** (shadcn-client)
+- `/client/router` ("My router"): model, online state, Change Wi-Fi, Reboot, what is left in 24 hours, Wi-Fi list, connected devices, last five requests. Menu item shown only with `client.router`.
+- The staff Wi-Fi and reboot dialogs are shared with the portal (they take the URL and query key).
+- General settings → Clients: the switch, shown to staff with `client-routers.view`.
+- Staff Router dialog: a client's request reads "name (client)".
+- Shared form fix: the room `reserveErrorSpace` keeps under a field was 20px while an error line takes 24px, so a form grew 4px when an error showed. Now 24px (`FieldError`, and the matching spacer in the field array). Two snapshots and three tests updated.
+- English and Bengali text.
+
+**Checks**
+- Backend: `tests/Feature/Acs/ClientPortalRouterTest.php` 12 new tests; `scripts/ai/test-full`: 4,798 + 35 slow tests passed; Pint and PHPStan clean on the changed files.
+- Web: `scripts/ai/check`: typecheck passed, 2,444 tests passed (10 new). The first run had 2 timeouts in `invoice-print-settings.test.tsx` while the backend suite ran beside it; alone and in the final run it passed. `npm run help:check` ok.
+
+**Local database (with the user's approval):** only `2027_01_07_100000` was run on `isp`, by path. The cp setting "Clients can control their router" was switched on in the browser and left on.
+
+**Browser check (local, cp tenant, headless Chromium, worktree dev server on port 3300, real backend and the GenieACS simulator; desktop 1440×900 light and phone 390×844 dark):**
+- Setting off: no "My router" in the client menu; `/client/router` shows the "not available" message.
+- General settings: the switch is there, saves, survives a reload; its row and card do not move (gap 51px, card 479px before and after).
+- Setting on: "My router" in the sidebar and in the phone menu; the header reads "My router".
+- The page is 828px (desktop) and 860px (phone) while loading (requests slowed by 1.5 s), loaded and after each request; the cards keep their heights; no horizontal overflow; no console errors on the client pages.
+- Wi-Fi: "nothing to change" error shown, dialog height 399px before and after; a new name was sent and showed in the list. Reboot: asks first with the client's wording, sent. The "left in 24 hours" line counted down after each.
+- Staff Router dialog lists the four requests as "Mehedi Hasan (client)".
+- Seen once on the staff side: two "ClientFetchError: Failed to fetch" console lines from the session check when the script left a page mid-request; not from this change.
+
+**Not checked:** Bengali in the browser; a reseller's client in the browser (tests cover it); the limit reached in the browser (tests cover it; the buttons are disabled at 0); a real router; the simulator showed as Offline during the check because it had stopped checking in, so the Online state was not seen on this page.
+
+**Production needs:** `php artisan migrate` (one column). No new permission, so no `update:permission`.
+
 ## Session expire time: idle logout setting (web part) — 2026-12-21
 
 Branch `feat/session-expire-time`, committed 2026-12-21, not merged. Needs the backend branch of the same name. The full entry is in `isp-backend/.ai/report.md`.

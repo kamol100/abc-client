@@ -7,10 +7,12 @@ import {
   History,
   LayoutDashboard,
   Receipt,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/context/app-provider";
+import { MY_ROUTER_PERMISSION } from "@/components/clients/router/client-router-type";
 import type { NavMenuItem } from "@/hooks/use-menu-items";
 
 interface ClientMenuItemConfig {
@@ -19,6 +21,8 @@ interface ClientMenuItemConfig {
   url: string;
   icon: LucideIcon;
   permissions: string[];
+  /** Shown only with the permission, even when the profile sent no permissions at all. */
+  strict?: boolean;
 }
 
 function buildClientMenuConfig(t: (key: string) => string): ClientMenuItemConfig[] {
@@ -52,6 +56,15 @@ function buildClientMenuConfig(t: (key: string) => string): ClientMenuItemConfig
       permissions: ["client.traffic-report"],
     },
     {
+      id: 7,
+      title: t("menu.my_router.title"),
+      url: "/client/router",
+      icon: Wifi,
+      // Only in the profile while the client's ISP offers it and a router is linked.
+      permissions: [MY_ROUTER_PERMISSION],
+      strict: true,
+    },
+    {
       id: 5,
       title: t("menu.tickets.title"),
       url: "/client/tickets",
@@ -70,7 +83,7 @@ export function useClientMenuItems(): NavMenuItem[] {
     const hasAny = permissions.length > 0;
 
     return config
-      .filter((item) => !hasAny || item.permissions.some((p) => hasPermission(p)))
+      .filter((item) => (!hasAny && !item.strict) || item.permissions.some((p) => hasPermission(p)))
       .map(({ id, title, url, icon }) => ({ id, title, url, icon }));
   }, [t, hasPermission, permissions]);
 }

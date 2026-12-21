@@ -254,7 +254,7 @@ exports[`stock forms > stock in > Stock movement forms: Fibre product: show cabl
               value=""
             />
             <div
-              class="min-h-[1.25rem]"
+              class="min-h-6"
             />
           </div>
         </div>
@@ -517,7 +517,7 @@ exports[`stock forms > stock in > Stock movement forms: Fibre product: show cabl
               value="0"
             />
             <div
-              class="min-h-[1.25rem]"
+              class="min-h-6"
             />
           </div>
         </div>
@@ -956,7 +956,7 @@ exports[`stock forms > stock in > Stock movement forms: a serial product: one se
               value=""
             />
             <div
-              class="min-h-[1.25rem]"
+              class="min-h-6"
             />
           </div>
         </div>
@@ -1219,7 +1219,7 @@ exports[`stock forms > stock in > Stock movement forms: a serial product: one se
               value="5"
             />
             <div
-              class="min-h-[1.25rem]"
+              class="min-h-6"
             />
           </div>
         </div>
@@ -1892,7 +1892,7 @@ exports[`stock forms > stock out > Stock movement forms: a serial product: loads
               value="0"
             />
             <div
-              class="min-h-[1.25rem]"
+              class="min-h-6"
             />
           </div>
         </div>
