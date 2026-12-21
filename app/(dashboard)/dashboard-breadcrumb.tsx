@@ -66,6 +66,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/device-types": "menu.networks.device_type.title",
   "/olts": "menu.networks.olts.title",
   "/onus": "menu.networks.onus.title",
+  "/client-routers": "menu.networks.client_routers.title",
   "/noc": "menu.noc.title",
   "/mikrotik-commands": "menu.mikrotik_commands.title",
   "/activity-logs": "menu.activity_logs.title",

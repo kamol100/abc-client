@@ -1866,6 +1866,26 @@ const HELP_FEATURE_ARTICLES: readonly HelpArticlePolicy[] = [
     "feature": "olts"
   },
   {
+    "id": "client-routers.setup",
+    "slug": "clientrouters/setup",
+    "kind": "guide",
+    "audience": "staff",
+    "requiredAll": [
+      "client-routers.setup"
+    ],
+    "requiredAny": [],
+    "baseline": false,
+    "routePatterns": [
+      "/client-routers"
+    ],
+    "relatedIds": [],
+    "sortOrder": 975,
+    "sourceRevision": "1",
+    "publication": "published",
+    "file": "clientrouters/setup.md",
+    "feature": "client-routers"
+  },
+  {
     "id": "noc.overview",
     "slug": "noc/overview",
     "kind": "guide",

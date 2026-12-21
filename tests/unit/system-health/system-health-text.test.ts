@@ -46,4 +46,22 @@ describe("System health text", () => {
       expect(statuses.active && statuses.inactive).toBeTruthy();
     }
   });
+
+  // ক্লায়েন্ট রাউটারের দুটি চেকের (কপি বন্ধ, নীরব রাউটার) লেখা, সংখ্যার জায়গা এবং Router ও Last check-in কলামের নাম আছে কি না যাচাই করি।
+  it("Client router checks: the stopped copy and the silent routers have their text, numbers and columns", () => {
+    for (const lang of [en, bn]) {
+      const stopped = checks(lang).router_sync_stopped;
+      const silent = checks(lang).client_routers_silent;
+      for (const part of ["title", "what", "why", "todo", "passed"]) {
+        expect(stopped[part], `stopped.${part}`).toBeTruthy();
+        expect(silent[part], `silent.${part}`).toBeTruthy();
+      }
+      expect(placeholders(stopped.title)).toEqual(["minutes"]);
+      expect(placeholders(stopped.what)).toEqual(["last_sync"]);
+      expect(stopped.todo.split("\n")).toHaveLength(3);
+      expect(placeholders(silent.title)).toEqual(["days", "routers"]);
+      const columns = lang.system_health.columns as Record<string, string>;
+      for (const column of ["client", "username", "router", "last_seen"]) expect(columns[column], column).toBeTruthy();
+    }
+  });
 });
