@@ -1302,6 +1302,24 @@
       "review": "Batch 3. Source-checked against the current menu, page, and permission snapshot."
     },
     {
+      "route": "/client-routers",
+      "permission": "client-routers.setup",
+      "entitlement": "client-routers",
+      "audience": "staff",
+      "article_ids": [
+        "client-routers.setup"
+      ],
+      "faq_ids": [],
+      "revisions": {
+        "client-routers.setup": {
+          "en": "1",
+          "bn": "1"
+        }
+      },
+      "video_status": "not_configured",
+      "review": "Written with the page on 2026-12-21, from the page, the menu entry and the backend routes. Checked against the local cp tenant."
+    },
+    {
       "route": "/noc",
       "permission": "monitoring.summary",
       "entitlement": "olts",

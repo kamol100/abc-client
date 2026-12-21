@@ -1,3 +1,14 @@
+## Client routers (TR-069): health check text and help article (segment 6, web part) — 2026-12-21
+
+Branch `feat/client-router-acs`, committed 2026-12-21, not merged. The full entry is in `isp-backend/.ai/report.md`.
+
+- Text of the two new system health checks (`router_sync_stopped`, `client_routers_silent`) and the columns "Router" and "Last check-in", English and Bengali.
+- Help article "Client routers" for `/client-routers` (`content/help/{en,bn}/clientrouters/setup.md`), with its catalog and coverage entries. The five `client-routers.*` names were added to `permission-catalog.json` by hand: the export script would also have dropped names that exist only in the backend's `update:permission`.
+
+**Checks:** `scripts/ai/check`: typecheck passed, 2,424 tests passed (1 new). `npm run help:check`: 183 articles ok.
+
+**Not done:** merge; the findings and the article seen in a browser.
+
 ## Client routers (TR-069): Router dialog and setup page (segment 4) — 2026-12-21
 
 Branch `feat/client-router-acs` (web), committed 2026-12-21, not merged. Needs the backend branch of the same name (segments 2 and 3 and the picker follow-up, committed there).

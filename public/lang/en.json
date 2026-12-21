@@ -12658,7 +12658,9 @@
             "action": "Action", "reseller_warnings": "Reseller warnings", "staff": "Staff", "phone": "Phone", "location_access": "Location access", "reported_at": "Reported at", "last_location": "Last location", "clients": "Clients", "limit": "Limit", "package": "Package",
             "channel": "Channel",
             "channel_id": "Channel ID",
-            "channel_status": "Status"
+            "channel_status": "Status",
+            "router": "Router",
+            "last_seen": "Last check-in"
         },
         "channel_status": { "active": "Active", "inactive": "Inactive" },
         "sms_steps": {
@@ -12761,6 +12763,20 @@
                 "todo": "Ask each staff member to open the ISPTIK app → More → Location access and fix what it shows: allow location, turn on Precise location, switch location on, and let ISPTIK run in the background. \"Not reported\" staff should install the latest ISPTIK app and sign in once.",
                 "passed": "Every tracked staff member's phone allows location",
                 "passed_reseller": "Every tracked staff member's phone allows location"
+            },
+            "router_sync_stopped": {
+                "title": "Client routers have not been read for {{minutes}} minutes",
+                "what": "The copy of client routers from the router server (ACS) last ran at {{last_sync}}. It should run every 5 minutes.",
+                "why": "Staff see old router details, new routers do not show on their clients, and waiting requests are not marked done.",
+                "todo": "1. Check that the router server (GenieACS) is running and that this server can reach it.\n2. Check that a queue worker runs for the \"acs\" queue.\n3. Check that the scheduler is running (acs:sync every 5 minutes).",
+                "passed": "Client routers are read from the router server on time"
+            },
+            "client_routers_silent": {
+                "title": "{{routers}} client router(s) have not checked in for {{days}} days",
+                "what": "These routers are linked to a client but have not contacted the router server for {{days}} days or more.",
+                "why": "You cannot change the Wi-Fi or reboot a router that does not check in. It may be switched off, replaced, or reset to factory settings.",
+                "todo": "Ask the client whether the router is on. If it was reset or replaced, enter the ACS URL, username and password again (Networks → Client routers). If the client has left, unlink the router or hide this notice.",
+                "passed": "Every linked client router has checked in lately"
             },
             "telegram_bot_missing": {
                 "title": "Telegram bot token is missing: {{channels}} channel(s) cannot send",
