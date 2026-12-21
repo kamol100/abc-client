@@ -97,6 +97,7 @@ describe("admin menu order", () => {
       "/device-types",
       "/olts",
       "/onus",
+      "/client-routers",
       "/zones",
       "/sub-zones",
       "/client-maps",
@@ -197,6 +198,12 @@ describe("admin menu permissions", () => {
     const items = selectMenuItems(menu, access(["networks.access", "mikrotik-packages.access"]));
 
     expect(urls(items)).toEqual(["/my-bills", "/networks", "/subscription"]);
+  });
+
+  // ক্লায়েন্ট রাউটারের সেটআপ পেজ নেটওয়ার্ক মেনুতে শুধু নিজের অনুমতি থাকলেই দেখা যায় কি না যাচাই করি।
+  it("Menu items: shows Client routers in the network menu only with its own permission", () => {
+    expect(urls(selectMenuItems(menu, access(["client-routers.setup"])))).toEqual(["/my-bills", "/client-routers", "/subscription"]);
+    expect(urls(selectMenuItems(menu, access(["onus.access"])))).not.toContain("/client-routers");
   });
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «keeps mikrotik package behind the old packages gate»।

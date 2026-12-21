@@ -1,4 +1,5 @@
 import { useCanLockClients } from "@/components/clients/client-lock-permission";
+import { CLIENT_ROUTER_PERMISSIONS } from "@/components/clients/router/client-router-type";
 import { CLIENT_LINK_PERMISSION } from "@/components/clients/linked/client-linked-type";
 import { usePermissions, useProfile } from "@/context/app-provider";
 
@@ -15,6 +16,7 @@ export const CLIENT_VIEW_OTHER_ACTIONS = [
     "lock",
     "map",
     "onu",
+    "router",
     "link",
     "switch",
     "delete",
@@ -56,6 +58,8 @@ export function useClientViewActionKeys(): {
         map: hasPermission("clients.map.add"),
         // Bind an ONU to the client: the ONU page's permission.
         onu: hasPermission("clients.onu-bind"),
+        // The client's own router (TR-069): Wi-Fi name and password, reboot.
+        router: hasPermission(CLIENT_ROUTER_PERMISSIONS.view),
         // Link the client to another connection of the same customer: allowed with clients.create.
         link: hasPermission(CLIENT_LINK_PERMISSION),
         switch: hasPermission("clients.switch.reseller") && !profile?.reseller,

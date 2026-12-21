@@ -1904,6 +1904,33 @@
             "recharge_successful": "Company wallet recharged successfully."
         }
     },
+    "client_routers": {
+        "setup": {
+            "title": "Client routers",
+            "subtitle": "What to enter in a client's router so you can change its Wi-Fi and reboot it from here.",
+            "acs_url": "ACS URL",
+            "username": "ACS username",
+            "password": "ACS password",
+            "copy": "Copy",
+            "copied": "Copied",
+            "create": "Create login",
+            "created": "The login is ready.",
+            "ready": "Enter these three values in every router.",
+            "no_login": "Your company has no router login yet. Create it once.",
+            "no_login_reseller": "Your company has not created its router login yet. Ask the company to create it.",
+            "off": "Router control is not switched on for this installation.",
+            "load_failed": "The setup details could not be loaded. Try again.",
+            "steps": {
+                "title": "In each router",
+                "open": "Open the router's page and find CWMP or TR-069 settings.",
+                "switch": "Switch CWMP and Inform on.",
+                "interval": "Set the inform interval to {{seconds}} seconds.",
+                "login": "Enter the ACS URL, ACS username and ACS password from above.",
+                "save": "Save, then reload the page and check that the values stayed.",
+                "note": "A password manager in the browser may replace the username and password. Check both before you save. The router shows up on its client within a few minutes."
+            }
+        }
+    },
     "client": {
         "view_search": {
             "placeholder": "Name, phone, SID, PPPoE, address",
@@ -2321,6 +2348,95 @@
             "failed": "The payment link could not be made. Try again.",
             "open_until": "The link works until {{date}}."
         },
+        "router": {
+            "title": "Router of {{name}}",
+            "unknown_model": "Router",
+            "online": "Online",
+            "offline": "Offline",
+            "serial": "Serial",
+            "firmware": "Firmware",
+            "pppoe": "PPPoE username",
+            "wan_ip": "WAN IP",
+            "wan_mac": "WAN MAC",
+            "last_seen": "Last check-in",
+            "sent": "Request sent to the router.",
+            "load_failed": "The router could not be loaded. Try again.",
+            "acs_unreachable": "The router server did not answer. The Wi-Fi and device lists may be out of date.",
+            "offline_help": "The router has not checked in lately. A request waits until it comes back.",
+            "none": {
+                "title": "No router is linked to this client",
+                "help": "A router is linked by itself when it checks in with this client's PPPoE username."
+            },
+            "off": {
+                "title": "Router control is not switched on",
+                "help": "Router control is not switched on for this installation."
+            },
+            "wifi": {
+                "section": "Wi-Fi",
+                "none": "The router has not reported its Wi-Fi yet. Press Refresh details.",
+                "off": "Off",
+                "change": "Change Wi-Fi",
+                "title": "Change Wi-Fi",
+                "help": "Change the name, the password, or both. Devices on this Wi-Fi must join again after the change.",
+                "network": "Wi-Fi network",
+                "name": "Wi-Fi name",
+                "name_placeholder": "Wi-Fi name",
+                "password": "New password",
+                "password_placeholder": "Leave empty to keep the password",
+                "save": "Send to router"
+            },
+            "reboot": {
+                "button": "Reboot",
+                "title": "Reboot the router?",
+                "confirm": "The client's internet stops for about a minute while the router restarts."
+            },
+            "refresh": {
+                "button": "Refresh details",
+                "sent": "The router was asked for its details. They show after its next check-in."
+            },
+            "link": {
+                "button": "Link router",
+                "title": "Link a router",
+                "help": "Pick the router that is at this client's place. Only routers with no client are listed.",
+                "router": "Router",
+                "router_placeholder": "Select a router",
+                "save": "Link",
+                "saved": "Router linked.",
+                "errors": {
+                    "router": "Select a router"
+                }
+            },
+            "unlink": {
+                "button": "Unlink",
+                "title": "Unlink this router?",
+                "confirm": "The router stays in the list of routers with no client, and is not linked to this client again by itself.",
+                "saved": "Router unlinked."
+            },
+            "devices": {
+                "section": "Connected devices ({{count}})",
+                "none": "No connected device reported."
+            },
+            "requests": {
+                "section": "Recent requests",
+                "none": "No request sent yet.",
+                "reboot": "Reboot",
+                "wifi": "Wi-Fi change",
+                "wifi_name": "Wi-Fi name → {{name}}",
+                "wifi_password": "Wi-Fi password"
+            },
+            "status": {
+                "pending": "Waiting",
+                "applied": "Done",
+                "failed": "Failed"
+            },
+            "errors": {
+                "ssid_length": "A Wi-Fi name has at most 32 characters.",
+                "plain_text": "Use English letters, digits and common symbols only.",
+                "password_length": "A Wi-Fi password has 8 to 63 characters.",
+                "nothing_to_change": "Enter a new name or a new password.",
+                "password_unsupported": "This router model does not let the password be changed remotely."
+            }
+        },
         "bind_onu": {
             "title": "Bind ONU to {{name}}",
             "onu": "ONU",
@@ -2342,6 +2458,7 @@
             "sms": "Send SMS",
             "tickets": "Create Ticket",
             "bind_onu": "Bind ONU",
+            "router": "Router",
             "payment_link": "Payment link",
             "link": "Link connection",
             "wallet_recharge": "Recharge Wallet",
@@ -6366,6 +6483,9 @@
             },
             "onus": {
                 "title": "ONUs"
+            },
+            "client_routers": {
+                "title": "Client routers"
             }
         },
         "mikrotik_commands": {

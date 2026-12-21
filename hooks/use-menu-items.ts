@@ -222,6 +222,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         ...networkGate,
         "monitoring.summary",
         "mikrotik-command.access",
+        "client-routers.setup",
         ...packageGate,
         ...syncGate,
       ],
@@ -237,6 +238,8 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         { title: t("menu.networks.device_type.title"), url: "/device-types", permission: "device-types.access", requiresAny: networkGate, feature: networkFeature },
         { title: t("menu.networks.olts.title"), url: "/olts", permission: "olts.access", requiresAny: networkGate, feature: networkFeature },
         { title: t("menu.networks.onus.title"), url: "/onus", permission: "onus.access", requiresAny: networkGate, feature: networkFeature },
+        // Remote control of client routers (TR-069): the setup page. An add-on with its own permission.
+        { title: t("menu.networks.client_routers.title"), url: "/client-routers", permission: "client-routers.setup", requiresAny: ["client-routers.setup"] },
       ],
     },
     {

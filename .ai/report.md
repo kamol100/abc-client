@@ -1,3 +1,41 @@
+## Client routers (TR-069): Router dialog and setup page (segment 4) — 2026-12-21
+
+Branch `feat/client-router-acs` (web), committed 2026-12-21, not merged. Needs the backend branch of the same name (segments 2 and 3 and the picker follow-up, committed there).
+
+**What it adds**
+- Client view: a new action "Router" (`client-routers.view`), after Bind ONU. It opens `ClientRouterDialog`: model, online / offline, serial, firmware, PPPoE username, WAN IP and MAC, last check-in; Wi-Fi networks; connected devices; the last 10 requests with their state (waiting / done / failed).
+- From that dialog, each behind its own permission: Change Wi-Fi (`client-routers.wifi`, name and / or password, only what changed is sent), Reboot (`client-routers.reboot`, asks first), Refresh details, Link router and Unlink (`client-routers.bind`).
+- While a request waits for the router's check-in the dialog asks the API again every 15 seconds.
+- New page `/client-routers` (`client-routers.setup`), in the Networks menu: ACS URL, username and password with copy buttons, "Create login" for company staff, and the steps to enter them in a router.
+- 86 new strings, the same keys in `en.json` and `bn.json`.
+
+**Backend change with it** (isp-backend, same branch): `GET /client-routers/unlinked` returns `{id, name}` rows, the shape the dropdown field reads.
+
+**Checks:** `scripts/ai/check`: typecheck passed, 365 files / 2,423 tests passed (36 new in 5 files). `npm run help:check` passed. ESLint not run (it does not work in this repo).
+
+**Browser check (local, cp tenant, headless Chromium, real backend + local GenieACS + simulated router):**
+- Local setup done with the user's approval: the three `2027_01_04_*` migrations (by path), `update:permission`, `ACS_*` in the backend `.env`, the add-on and its five permissions for cp's Admin role. `cache:clear` was also run.
+- Setup page: login created through the API, the three values and the menu entry show; desktop dark and phone light.
+- Router dialog, desktop light (1440×900) and phone dark (390×844), every server action slowed by 1.5 s: opened with no router, linked the simulated router through the picker, changed the Wi-Fi name (read back from the router, request "Done"), rebooted, refreshed details (6 connected devices appeared), unlinked, linked again. No console or page errors.
+- Layout: the dialog body is the same height while loading, with a router, without one and after every action (696 px desktop, 840 px phone), and the request list did not move. The setup page's steps card stays at the same position before and after the login loads (418 px desktop, 479 px phone).
+- Found and fixed in the browser: a placeholder `div` inside a `p` (hydration error) on the setup page; the dialog was 480 px while loading and 704 px with a router; on a phone a two-line URL made its row grow; the setup cards shrank and clipped their rows on a short screen, because the page layout lays the content out as a flex column.
+
+**Not checked:** a pending request seen in the browser (the simulator answers at once; covered by unit and backend tests); the Wi-Fi form's error states in the browser (unit tested); a reseller's staff; Bengali in the browser; scroll position of the client view behind the dialog; a real router through this UI.
+
+**Not done:** merge; the mobile app (segment 5); a help article for the new page.
+
+## Remote router control (TR-069): proof test — 2026-12-21
+
+No product code changed in any repo. Proof stack lives outside the repos in `/Users/kamol/Documents/www/acs-proof` (docker compose project `acs-proof`: GenieACS 1.2.16, MongoDB 6, router simulator; API 127.0.0.1:7557, UI 127.0.0.1:3100).
+
+Passed on a simulated router, through the GenieACS API: Wi-Fi name + password change, admin password change, reboot (simulator patched to answer it), a change sent while the router was offline applied when it returned, one ACS login per company (wrong password refused).
+
+Findings: the GenieACS login rule needs one clause per company (`AUTH("name", EXT(...)) OR …`), so the backend must regenerate it; GenieACS keeps the passwords it sets in its own database in clear text; the admin password setting is vendor-specific; HTTP 200 = applied, 202 = queued, failures sit under `/faults`.
+
+Real router (TP-Link TL-WR850N v3, home network, ACS on the Mac): connected only with the CWMP interface set to LAN; read settings, WAN MAC (= PPPoE session MAC, so matching a client by MAC is feasible) and connected devices; remote reboot passed (about 30 s outage, router reported the reboot); Wi-Fi name + password change passed (TP-Link-only password field `X_TP_PreSharedKey`). Every request was queued and ran at the next 30 s check-in. This model exposes no router-login field over TR-069, so the admin password cannot be changed on it.
+
+**Not tested:** admin password on real hardware, a router reaching a central ACS through its WAN side, any other router model.
+
 ## Reports: invoice due zone wise — 2026-12-20
 
 Branch `feat/invoice-due-zone-report` in backend and web, merged locally 2026-12-20 into backend main and web master. Not pushed. Mobile not part of it.

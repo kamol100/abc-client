@@ -54,4 +54,13 @@ describe("client view actions: change package and reset session", () => {
         granted.names = ["clients.edit", "clients.payment-link"];
         expect(renderHook(() => useClientViewActionKeys()).result.current.others).toEqual(["pay_link", "edit"]);
     });
+
+    // রাউটার দেখার অনুমতি থাকলেই কেবল ক্লায়েন্ট ভিউতে "রাউটার" কাজটি দেখা যায়, ONU-র পরে, তা যাচাই করি।
+    it("Client view with the client router permission: Router is shown after Bind ONU, and hidden without it", () => {
+        granted.names = ["clients.onu-bind", "clients.create"];
+        expect(renderHook(() => useClientViewActionKeys()).result.current.others).toEqual(["onu", "link"]);
+
+        granted.names = ["clients.onu-bind", "clients.create", "client-routers.view"];
+        expect(renderHook(() => useClientViewActionKeys()).result.current.others).toEqual(["onu", "router", "link"]);
+    });
 });

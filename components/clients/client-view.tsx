@@ -24,6 +24,7 @@ import {
     Trash2,
     Unlock,
     Wallet,
+    Wifi,
     type LucideIcon,
 } from "lucide-react";
 import { useClientDetail } from "@/components/clients/client-detail-query";
@@ -76,6 +77,7 @@ const ClientChangePackageDialog = dynamic(() => import("@/components/clients/cli
     ssr: false,
 });
 const ClientBindOnuDialog = dynamic(() => import("@/components/clients/client-bind-onu-dialog"), { ssr: false });
+const ClientRouterDialog = dynamic(() => import("@/components/clients/router/client-router-dialog"), { ssr: false });
 const ClientPaymentLinkDialog = dynamic(() => import("@/components/clients/client-payment-link-dialog"), {
     ssr: false,
 });
@@ -169,6 +171,7 @@ type DialogName =
     | "lock"
     | "map"
     | "onu"
+    | "router"
     | "link"
     | "unlink"
     | "switch"
@@ -405,6 +408,11 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
             label: "client.actions.bind_onu",
             icon: Router,
             onClick: () => open("onu"),
+        },
+        router: {
+            label: "client.actions.router",
+            icon: Wifi,
+            onClick: () => open("router"),
         },
         link: {
             label: "client.actions.link",
@@ -864,6 +872,14 @@ const ClientView: FC<Props> = ({ clientId, variant = "page", scrollRoot = null, 
                                 clientUuid={viewId}
                                 open={dialog === "onu"}
                                 onOpenChange={onOpenChange("onu")}
+                            />
+                        )}
+                        {opened.has("router") && (
+                            <ClientRouterDialog
+                                client={client}
+                                clientUuid={viewId}
+                                open={dialog === "router"}
+                                onOpenChange={onOpenChange("router")}
                             />
                         )}
                         {opened.has("link") && (
