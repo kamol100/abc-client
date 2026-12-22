@@ -133,10 +133,10 @@ const HotspotOwnerView: FC = () => {
                 {hasPermission("hotspot-vouchers.create") && <HotspotVoucherSellForm />}
             </div>
 
-            {/* The zones keep at least the height of one card while they load. */}
-            <div className="grid min-h-44 flex-none gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {/* The zones keep the height of a card with a few packages while they load, so the list under them stays put. */}
+            <div className="grid min-h-80 flex-none content-start gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {isLoading ? (
-                    <Skeleton className="h-44 rounded-xl" />
+                    <Skeleton className="h-80 rounded-xl" />
                 ) : overview && overview.zones.length > 0 ? (
                     overview.zones.map((zone) => <ZoneCard key={zone.id} zone={zone} showCost={isOwner} />)
                 ) : (
