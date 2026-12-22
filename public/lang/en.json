@@ -6421,6 +6421,141 @@
                 "dns_missing": "No DNS server is set on the router. Wi-Fi users will not open any page until one is set.",
                 "fasttrack": "The router has a FastTrack rule. Hotspot speed limits do not work for traffic it fast-tracks: leave the zone's range out of that rule."
             }
+        },
+        "package": {
+            "title": "Hotspot packages",
+            "create_title": "Add hotspot package",
+            "edit_title": "Edit hotspot package",
+            "delete_confirmation": "Delete this package? It is also removed from the routers.",
+            "router_warning": "The package is saved. These routers did not answer and will get it at their next sync: {{routers}}",
+            "name": {
+                "label": "Package name",
+                "placeholder": "Example: 1 day",
+                "errors": {
+                    "required": "Package name is required",
+                    "min": "Package name must be at least 2 characters",
+                    "max": "Package name is too long"
+                }
+            },
+            "download": {
+                "label": "Download speed (Mbps)",
+                "placeholder": "Example: 5",
+                "errors": {
+                    "required": "Enter the download speed",
+                    "max": "The download speed is too high"
+                }
+            },
+            "upload": {
+                "label": "Upload speed (Mbps)",
+                "placeholder": "Example: 2",
+                "errors": {
+                    "required": "Enter the upload speed",
+                    "max": "The upload speed is too high"
+                }
+            },
+            "validity": {
+                "label": "Valid for",
+                "placeholder": "Example: 1",
+                "tooltip": "The time starts when the customer first logs in, not when the voucher is made.",
+                "errors": {
+                    "required": "Enter how long a voucher is valid",
+                    "whole": "Enter a whole number",
+                    "max": "A voucher runs for one year at most"
+                },
+                "days_one": "{{count}} day",
+                "days_other": "{{count}} days",
+                "hours_one": "{{count}} hour",
+                "hours_other": "{{count}} hours",
+                "minutes_one": "{{count}} minute",
+                "minutes_other": "{{count}} minutes"
+            },
+            "validity_unit": {
+                "label": "Unit",
+                "days": "Days",
+                "hours": "Hours",
+                "minutes": "Minutes",
+                "errors": {
+                    "required": "Select a unit"
+                }
+            },
+            "data_limit": {
+                "label": "Data limit (GB)",
+                "placeholder": "Empty: no limit",
+                "none": "No limit",
+                "gb": "{{amount}} GB",
+                "errors": {
+                    "min": "Enter at least 0.1 GB, or leave it empty",
+                    "max": "The data limit is too high"
+                }
+            },
+            "devices": {
+                "label": "Devices at one time",
+                "errors": {
+                    "required": "Enter the number of devices",
+                    "range": "Enter a whole number from 1 to 20"
+                }
+            },
+            "price": {
+                "label": "Price (৳)",
+                "tooltip": "What the Wi-Fi customer pays.",
+                "errors": {
+                    "required": "Enter the price",
+                    "whole": "Enter whole taka"
+                }
+            },
+            "reseller_price": {
+                "label": "Reseller's cost (৳)",
+                "tooltip": "What a zone owner's wallet is charged for each voucher.",
+                "errors": {
+                    "required": "Enter the reseller's cost",
+                    "above_price": "The reseller's cost cannot be more than the price"
+                }
+            },
+            "all_zones": {
+                "label": "Sold in all zones"
+            },
+            "status": {
+                "label": "Package is on sale"
+            },
+            "zones": {
+                "label": "Zones where it is sold",
+                "placeholder": "Select zones",
+                "all": "All zones",
+                "none": "No zone",
+                "count_one": "{{count}} zone",
+                "count_other": "{{count}} zones",
+                "errors": {
+                    "required": "Select at least one zone"
+                }
+            },
+            "speed": {
+                "mbps": "{{speed}} Mbps",
+                "upload": "Upload {{speed}} Mbps"
+            },
+            "columns": {
+                "package": "Package",
+                "speed": "Speed",
+                "validity": "Valid for",
+                "data": "Data",
+                "devices": "Devices",
+                "price": "Price",
+                "reseller_price": "Reseller's cost",
+                "zones": "Sold in",
+                "status": "Status"
+            },
+            "state": {
+                "on_sale": "On sale",
+                "off": "Off"
+            },
+            "totals": {
+                "on_sale": "On sale",
+                "off": "Off"
+            },
+            "filter": {
+                "search": "Search package",
+                "zone": "Zone",
+                "status": "Status"
+            }
         }
     },
     "menu": {
@@ -6428,6 +6563,9 @@
             "title": "Hotspot",
             "zones": {
                 "title": "Zones"
+            },
+            "packages": {
+                "title": "Packages"
             }
         },
         "notices": {

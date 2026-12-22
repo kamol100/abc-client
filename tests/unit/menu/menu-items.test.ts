@@ -100,6 +100,7 @@ describe("admin menu order", () => {
       "/onus",
       "/client-routers",
       "/hotspot-zones",
+      "/hotspot-packages",
       "/zones",
       "/sub-zones",
       "/client-maps",

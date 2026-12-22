@@ -249,10 +249,11 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.hotspot.title"),
       url: "#",
       icon: Wifi,
-      permissions: ["hotspot-zones.access"],
+      permissions: ["hotspot-zones.access", "hotspot-packages.access"],
       feature: "hotspot",
       items: [
         { title: t("menu.hotspot.zones.title"), url: "/hotspot-zones", permission: "hotspot-zones.access" },
+        { title: t("menu.hotspot.packages.title"), url: "/hotspot-packages", permission: "hotspot-packages.access" },
       ],
     },
     {
