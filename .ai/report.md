@@ -16,12 +16,22 @@ Branch `feat/hotspot-login-page` (from `feat/hotspot-sessions`) in shadcn-client
 - Theme tokens only.
 
 **Layout stability**
-- Both inputs reserve their error line; the problem line under each form keeps its height; the dialog's address box has one height for loading, address and error. Not measured in a browser yet (see below).
+- Both inputs reserve their error line; the problem line under each form keeps its height; the dialog's address box has one height for loading, address and error. Measured in the browser check below.
 
 **Checks**
 - `scripts/ai/check`: typecheck passed; 2,568 tests passed (373 files). New: 27 in `tests/unit/hotspot-portal/hotspot-portal.test.tsx`.
 - Not run: lint (the config does not run), Playwright.
-- **Browser check not done:** the API of this branch needs the new migration `2027_01_08_100006` on the local `isp` database, which waits for the owner's approval. A real bKash payment cannot be tried locally without sandbox credentials.
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router), after the owner approved migration `2027_01_08_100006`**
+- Zones list, "Login page" of "City Hostel": the address, the three steps, the hosts (`cp.isp.test, localhost, *.bka.sh, *.bkash.com`); "Download login.html" saved a 1,550-byte file whose redirect points at the zone's page with the router's variables.
+- The page with nobody signed in, phone 390 px, light and dark: title, code box, the three packages with prices, mobile number, "Pay ৳ 5 with bKash" (follows the chosen package). Layout shift 0 on load and 0 after the errors showed; no sideways overflow.
+- Wrong code and cancelled code: the API's reason under the field. Wrong mobile number: the format message, and no payment started.
+- Right code with a router login address in the link: the page posted `username=CH-252206&password=&dst=…` to that address (a stand-in for the router) and the browser went there. Right code without one: "This code is right (1 day)…".
+- `?status=cancel`: "You cancelled the payment." Unknown zone: the "not available" card. A zone without online sale: the code box only.
+- Found and fixed during the check: the API's reason sat one empty line under the field, and the two main buttons were outlined. The reason now uses the field's own error line and the buttons are primary.
+- Not checked: paying (no bKash sandbox to pay in; the tests fake bKash), the page inside a phone's captive browser, Bengali on this page.
+- The only console messages were the browser's own notes of the two refused codes (HTTP 422).
+
+**Left in the local database (demo company CP):** online sale switched on for "City Hostel"; eight walled garden rows on the demo router.
 
 **Unrelated working-tree changes:** none.
 
