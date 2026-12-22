@@ -1,3 +1,37 @@
+## Wi-Fi hotspot zones, segment 3: Packages page, and the browser check of segments 2 and 3 (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-packages` (from `feat/hotspot-zones`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 3.
+
+**Built**
+- `/hotspot-packages`: list (package, speed, valid for, data, devices, price, reseller's cost, sold in, status), count chips (on sale, off), search, zone and status filters, add, edit, delete.
+- Add/edit dialog (`FormBuilder`, two columns): speeds in Mbps, time as a number and a unit (days, hours, minutes), data limit in GB (empty: no limit), devices, price, reseller's cost, "Sold in all zones" switch, and a zone list that shows only while that switch is off. The form refuses a reseller's cost above the price, a time over one year, and chosen zones with no zone.
+- After a save the API names the routers that did not answer; the form shows them in a warning toast.
+- Menu item "Packages" in the Hotspot group; list page `hotspot_packages` registered; breadcrumb titles for both hotspot pages; English and Bengali text (`hotspot.package.*`).
+- Zone form: shorter labels with the explanation in a tooltip (they wrapped to two lines), no required mark on the router while editing.
+
+**A shared component was changed: `components/form-builder/layout/visible-field.tsx`**
+- Defect found in the browser: on edit, a field that is hidden until the record arrives (the zone list, hidden until "Sold in all zones" is known to be off) lost its saved value. The hide effect cleared the field from a stale render when React ran it again after the form was filled (strict mode, so development only; the ordering was fragile everywhere).
+- Fix: before clearing, the effect asks the form itself whether the rule still hides the field. Nothing else changes: a hidden field is still set to its reset value.
+- Tests: two new cases in `tests/unit/form/builder/form-builder-conditions.test.tsx` (one fails without the fix); all 333 form tests pass.
+
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router)**
+- Zones: empty list, add dialog, interface list from the router, router check lines, save → "Running"; edit dialog; a second zone made by API.
+- Packages: empty list, required-field messages, add (all zones), add (hours, data limit, two chosen zones), edit with the zones loaded, the cost-above-price message, save.
+- Desktop 1440 px: layout shift 0 on both pages, also with the list delayed by 1.5 s. Dark theme and Bengali: read correctly, no fixed colour.
+- Phone 390 px: no sideways overflow; dialogs fit. A layout shift of 0.03 (packages) and 0.08 (zones) on load, when the chips row takes its phone layout. The existing Funds page does the same (0.03): it comes from the shared chips toolbar, not from these pages, and is **not fixed here**.
+- Delete: the confirmation opens; the demo company refuses the delete itself ("This action is turned off in the demo"), so deleting was proven only by the API tests.
+- No console error from these pages.
+
+**Left in the local database (demo company CP only)**
+- The add-on "Wi-Fi hotspot" given to CP's subscription (through the platform API), two zones on the demo router "Mirpur Core" (City Hostel, Bus Stand) and three packages (1 day, Night pack, 30 minutes). They cannot be deleted as the demo user.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,484 tests passed (370 files). New: 17 in `tests/unit/hotspot-packages/hotspot-package.test.tsx`, 2 in the form-builder conditions file, 1 breadcrumb case.
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the two new list settings).
+- Not run: lint (broken config, as before), Playwright suite.
+
+**Unrelated working-tree changes:** none. During the browser check the main `shadcn-client` and `isp-backend` checkouts were pointed at this branch (detached) so the running dev server and container served it; both are back on `master` / `main`.
+
 ## Wi-Fi hotspot zones, segment 2: Zones page (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-zones` in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md` (approved 2026-12-22). Prototype: https://claude.ai/artifact/EcfcBcqLvxrMWyRy6PyKLQ (boards 1 and 2).
