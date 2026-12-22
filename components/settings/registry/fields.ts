@@ -149,6 +149,13 @@ export const SETTINGS = {
     strict: true,
     visibleWhen: { key: ["auto_inactive_client_invoice_due", "auto_inactive_client_termination_date"], equals: true },
   }),
+  // Off by default. On: an inactive client that pays its overdue internet bills (cash, wallet or
+  // online) is switched back on by the API. The company's switch, for the clients it serves itself:
+  // a reseller's client is activated by a recharge.
+  auto_active_client_after_payment: toggle({
+    companyOnly: true,
+    description: "settings.fields.auto_active_client_after_payment.description",
+  }),
   client_edit_open_on_new_tab: toggle(),
   create_invoice_billing_type_auto: toggle(),
   // Off by default. On: a client whose router is linked (TR-069) changes its own Wi-Fi name and

@@ -19,6 +19,7 @@ describe("expense id prefix setting", () => {
             "auto_inactive_client_invoice_due",
             "auto_inactive_client_termination_date",
             "auto_inactive_client_time",
+            "auto_active_client_after_payment",
             "client_edit_open_on_new_tab",
             "create_invoice_billing_type_auto",
             "client_router_portal",

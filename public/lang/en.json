@@ -7252,6 +7252,10 @@
             "auto_inactive_client_termination_date": {
                 "label": "Auto Inactive Client On Termination Date"
             },
+            "auto_active_client_after_payment": {
+                "label": "Activate Client After Payment",
+                "description": "An inactive client is activated when all its overdue internet bills are paid, in cash or online."
+            },
             "dashboard_show_client": {
                 "label": "Client Card"
             },
