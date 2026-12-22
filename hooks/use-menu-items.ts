@@ -252,6 +252,8 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       permissions: ["hotspot-zones.access", "hotspot-packages.access", "hotspot-vouchers.access", "hotspot-sessions.access", "hotspot-sales.access"],
       feature: "hotspot",
       items: [
+        // The zone owner's own screen: a reseller's staff, who have no Zones or Packages page.
+        { title: t("menu.hotspot.owner.title"), url: "/my-hotspot", permission: "hotspot-vouchers.access", resellerOnly: true },
         { title: t("menu.hotspot.zones.title"), url: "/hotspot-zones", permission: "hotspot-zones.access" },
         { title: t("menu.hotspot.packages.title"), url: "/hotspot-packages", permission: "hotspot-packages.access" },
         { title: t("menu.hotspot.vouchers.title"), url: "/hotspot-vouchers", permission: "hotspot-vouchers.access" },

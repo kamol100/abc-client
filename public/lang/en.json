@@ -6305,6 +6305,27 @@
         "delete_success": "Expired bKash payment deleted."
     },
     "hotspot": {
+        "owner": {
+            "title": "My hotspot",
+            "totals": {
+                "wallet": "Wallet balance",
+                "unused": "Unused vouchers",
+                "online": "Online now",
+                "sold_today": "Sold today",
+                "amount_today": "Sales today",
+                "profit_today": "Profit today"
+            },
+            "package": {
+                "name": "Package",
+                "price": "Sell at",
+                "cost": "Your cost",
+                "profit": "Your profit"
+            },
+            "no_packages": "No package is on sale in this zone yet. The company sets the packages.",
+            "no_zones": "You have no hotspot zone yet. The company sets up a zone and gives it to you.",
+            "note_owner": "The zone, its router and the packages are set by the company. You make, print and sell vouchers; each one is paid from your wallet when it is made. A customer who pays by bKash on the login page gets a voucher by itself, and your profit is added to your wallet.",
+            "note_company": "These are the zones the company sells in itself. Zones given to a reseller are on the Zones page."
+        },
         "portal": {
             "title": "Wi-Fi login",
             "not_found": {
@@ -6514,6 +6535,8 @@
                 "placeholder": "Example: City Hostel WiFi"
             },
             "owner": {
+                "no_access": "Cannot open the hotspot screens yet",
+                "no_access_tooltip": "This reseller does not have the Wi-Fi hotspot add-on on its subscription, so its staff cannot make or sell vouchers in this zone yet.",
                 "label": "Reseller who sells in this zone",
                 "placeholder": "The company sells here",
                 "company": "Company",
@@ -6835,6 +6858,9 @@
     "menu": {
         "hotspot": {
             "title": "Hotspot",
+            "owner": {
+                "title": "My hotspot"
+            },
             "sales": {
                 "title": "Sales"
             },

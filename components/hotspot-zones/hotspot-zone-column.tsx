@@ -47,7 +47,13 @@ const ZoneOwner: FC<{ zone: HotspotZoneRow }> = ({ zone }) => {
     return zone.reseller ? (
         <div className="flex flex-col">
             <span>{zone.reseller.name}</span>
-            <span className="text-xs text-muted-foreground">{t("hotspot.zone.owner.reseller")}</span>
+            {zone.owner_has_access === false ? (
+                <MyTooltip content="hotspot.zone.owner.no_access_tooltip">
+                    <span className="theme-tone-warning whitespace-nowrap text-xs">{t("hotspot.zone.owner.no_access")}</span>
+                </MyTooltip>
+            ) : (
+                <span className="text-xs text-muted-foreground">{t("hotspot.zone.owner.reseller")}</span>
+            )}
         </div>
     ) : (
         <span>{t("hotspot.zone.owner.company")}</span>

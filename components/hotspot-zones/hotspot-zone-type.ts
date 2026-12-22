@@ -29,6 +29,8 @@ export const HotspotZoneRowSchema = z.object({
     /** The sessions job's last answer from the router; router_error says why it got none. */
     router_read_at: z.string().nullable().optional(),
     router_error: z.string().nullable().optional(),
+    /** false: the owner's Admin role lacks the hotspot permissions, so it cannot sell here yet. null in a company zone. */
+    owner_has_access: z.boolean().nullable().optional(),
     /** The reseller who sells in the zone; null when the company sells there itself. */
     owner_reseller_id: z.coerce.number().nullable().optional(),
     reseller: NamedRefSchema.nullable().optional(),

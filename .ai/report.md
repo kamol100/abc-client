@@ -1,3 +1,28 @@
+## Wi-Fi hotspot zones, segment 8: "My hotspot" for the zone owner (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-zone-owner` (from `feat/hotspot-sales`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 8.
+
+**Built**
+- `/my-hotspot`: five figures (wallet balance, unused vouchers, online now, sales today, profit today), "Sell one voucher", a card per zone (state, router warning, unused, online, sold today, and its packages with "Sell at", "Your cost", "Your profit"), a note on who does what, and the batches list with "Make vouchers" under it.
+- Menu item "My hotspot", first in the Hotspot group, for a reseller's staff only. The company's staff do not see it: their zones are on the Zones page.
+- Zones list: "Cannot open the hotspot screens yet" under the owner's name when the reseller has no hotspot add-on, with what that means in a tooltip.
+- Breadcrumb title; English and Bengali text (`hotspot.owner.*`, `hotspot.zone.owner.no_access*`).
+
+**How it follows the owner's instructions**
+- Built-in components: `StatChips`, `Card`, `MyBadge`, `MyTooltip`, `Skeleton`, and the existing batches table and sell form as they are. No shared component was changed.
+- Theme tokens only.
+
+**Layout stability**
+- The figures are always rendered. The zones area keeps the height of one card while it loads. Not measured in a browser yet.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,597 tests passed (375 files). New: 7 in `tests/unit/hotspot-owner/hotspot-owner.test.tsx`, 1 in `tests/unit/menu/menu-items.test.ts`.
+- Not run: lint (the config does not run), Playwright.
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 9 (finish).
+
 ## Wi-Fi hotspot zones, segment 7: Sales page and "Sell one voucher" (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-sales` (from `feat/hotspot-login-page`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 6.
