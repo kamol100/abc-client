@@ -17,7 +17,7 @@ const PackageSpeed: FC<{ row: HotspotPackageRow }> = ({ row }) => {
     const { t } = useTranslation();
 
     return (
-        <div className="flex flex-col tabular-nums">
+        <div className="flex flex-col whitespace-nowrap tabular-nums">
             <span>{t("hotspot.package.speed.mbps", { speed: row.download_mbps })}</span>
             <span className="text-xs text-muted-foreground">{t("hotspot.package.speed.upload", { speed: row.upload_mbps })}</span>
         </div>
@@ -27,16 +27,16 @@ const PackageSpeed: FC<{ row: HotspotPackageRow }> = ({ row }) => {
 const PackageValidity: FC<{ row: HotspotPackageRow }> = ({ row }) => {
     const { t } = useTranslation();
 
-    return <span className="tabular-nums">{t(`hotspot.package.validity.${row.validity_unit}`, { count: row.validity_value })}</span>;
+    return <span className="whitespace-nowrap tabular-nums">{t(`hotspot.package.validity.${row.validity_unit}`, { count: row.validity_value })}</span>;
 };
 
 const PackageData: FC<{ row: HotspotPackageRow }> = ({ row }) => {
     const { t } = useTranslation();
 
     return row.data_limit_gb == null ? (
-        <span className="text-muted-foreground">{t("hotspot.package.data_limit.none")}</span>
+        <span className="whitespace-nowrap text-muted-foreground">{t("hotspot.package.data_limit.none")}</span>
     ) : (
-        <span className="tabular-nums">{t("hotspot.package.data_limit.gb", { amount: row.data_limit_gb })}</span>
+        <span className="whitespace-nowrap tabular-nums">{t("hotspot.package.data_limit.gb", { amount: row.data_limit_gb })}</span>
     );
 };
 
@@ -99,7 +99,7 @@ export const HotspotPackageColumns: ColumnDef<HotspotPackageRow>[] = [
     {
         accessorKey: "name",
         header: ({ column }) => <DataTableColumnHeader column={column} title="hotspot.package.columns.package" />,
-        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+        cell: ({ row }) => <span className="whitespace-nowrap font-medium">{row.original.name}</span>,
         enableSorting: false,
         enableHiding: false,
     },

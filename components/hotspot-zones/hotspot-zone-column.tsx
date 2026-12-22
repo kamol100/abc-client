@@ -95,7 +95,7 @@ export const HotspotZoneColumns: ColumnDef<HotspotZoneRow>[] = [
         accessorKey: "name",
         header: ({ column }) => <DataTableColumnHeader column={column} title="hotspot.zone.columns.zone" />,
         cell: ({ row }) => (
-            <div className="flex flex-col">
+            <div className="flex flex-col whitespace-nowrap">
                 <span className="font-medium">{row.original.name}</span>
                 {row.original.wifi_name && (
                     <span className="text-xs text-muted-foreground">{row.original.wifi_name}</span>

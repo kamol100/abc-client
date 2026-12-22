@@ -26,7 +26,7 @@ export const HotspotZoneFormFieldSchema = (mode: "create" | "edit", t: TFunction
         {
             type: "dropdown",
             name: "network_id",
-            label: { labelText: "hotspot.zone.network.label", mandatory: true },
+            label: { labelText: "hotspot.zone.network.label", mandatory: !editing },
             placeholder: "hotspot.zone.network.placeholder",
             api: "/dropdown-networks",
             valueMapping: { idKey: "id", labelKey: "name" },
