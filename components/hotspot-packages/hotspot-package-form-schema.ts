@@ -39,6 +39,7 @@ export const HotspotPackageFormFieldSchema = (): FieldConfig[] => [
         label: { labelText: "hotspot.package.validity_unit.label", mandatory: true },
         options: VALIDITY_UNITS.map((unit) => ({ value: unit, label: `hotspot.package.validity_unit.${unit}` })),
         isSearchable: false,
+        isClearable: false,
     },
     {
         type: "number",
