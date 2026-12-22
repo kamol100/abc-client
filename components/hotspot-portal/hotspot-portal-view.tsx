@@ -62,6 +62,7 @@ const BoughtCode: FC<{ voucher: HotspotPortalVoucher; handOff: RouterHandOff; sm
                 </p>
                 {canConnect ? (
                     <MyButton
+                        variant="default"
                         icon={false}
                         size="lg"
                         className="w-full"
@@ -111,16 +112,15 @@ const PaymentNoticeBox: FC<{ notice: PaymentNotice; handOff: RouterHandOff; zone
 
 const CodeForm: FC<{ zone: HotspotPortalZone; handOff: RouterHandOff }> = ({ zone, handOff }) => {
     const { t } = useTranslation();
-    const [problem, setProblem] = useState<string | null>(null);
     const [accepted, setAccepted] = useState<HotspotPortalVoucher | null>(null);
     const form = useForm<HotspotCodeFormInput>({ resolver: zodResolver(HotspotCodeFormSchema), defaultValues: { code: "" } });
 
     const onSubmit = async ({ code }: HotspotCodeFormInput) => {
-        setProblem(null);
         setAccepted(null);
         const result = await checkHotspotCode(zone.id, code);
         if (!result.ok) {
-            setProblem(result.message ?? t("hotspot.portal.code.errors.failed"));
+            // Under the field, in the line it keeps for its own errors: nothing moves.
+            form.setError("code", { message: result.message ?? "hotspot.portal.code.errors.failed" });
             return;
         }
         if (handOff.login) {
@@ -144,13 +144,12 @@ const CodeForm: FC<{ zone: HotspotPortalZone; handOff: RouterHandOff }> = ({ zon
                             autoComplete="off"
                             reserveErrorSpace
                         />
-                        <Problem text={accepted ? null : problem} />
                         {accepted && (
                             <p role="status" className="theme-tone-success text-sm">
                                 {t("hotspot.portal.code.accepted", { package: accepted.package ?? "" })}
                             </p>
                         )}
-                        <MyButton type="submit" icon={false} size="lg" className="w-full" loading={form.formState.isSubmitting} disabled={form.formState.isSubmitting}>
+                        <MyButton type="submit" variant="default" icon={false} size="lg" className="w-full" loading={form.formState.isSubmitting} disabled={form.formState.isSubmitting}>
                             {t("hotspot.portal.code.connect")}
                         </MyButton>
                     </form>
@@ -164,12 +163,10 @@ const BuyForm: FC<{ zone: HotspotPortalZone; handOff: RouterHandOff }> = ({ zone
     const { t } = useTranslation();
     const packageLine = usePackageLine();
     const [chosen, setChosen] = useState<string>(zone.packages[0]?.id ?? "");
-    const [problem, setProblem] = useState<string | null>(null);
     const form = useForm<HotspotBuyFormInput>({ resolver: zodResolver(HotspotBuyFormSchema), defaultValues: { phone: "" } });
     const selected = zone.packages.find((item) => item.id === chosen);
 
     const onSubmit = async ({ phone }: HotspotBuyFormInput) => {
-        setProblem(null);
         const result = await buyHotspotPackage(zone.id, {
             package_id: chosen,
             phone,
@@ -180,7 +177,7 @@ const BuyForm: FC<{ zone: HotspotPortalZone; handOff: RouterHandOff }> = ({ zone
             window.location.href = result.data.bkashURL;
             return;
         }
-        setProblem((result.ok ? null : result.message) ?? t("pay.bkash.create_failed"));
+        form.setError("phone", { message: (result.ok ? null : result.message) ?? "pay.bkash.create_failed" });
     };
 
     return (
@@ -223,9 +220,9 @@ const BuyForm: FC<{ zone: HotspotPortalZone; handOff: RouterHandOff }> = ({ zone
                         <p className="text-xs text-muted-foreground">
                             {t(zone.sms_code ? "hotspot.portal.buy.phone.help_sms" : "hotspot.portal.buy.phone.help")}
                         </p>
-                        <Problem text={problem} />
                         <MyButton
                             type="submit"
+                            variant="default"
                             icon={false}
                             size="lg"
                             className="w-full"
