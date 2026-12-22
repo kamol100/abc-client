@@ -32,6 +32,7 @@ import {
   UserCog,
   Users,
   Wallet,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import { usePermissions, useProfile, useSetting, useSubscription } from "@/context/app-provider";
@@ -240,6 +241,18 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         { title: t("menu.networks.onus.title"), url: "/onus", permission: "onus.access", requiresAny: networkGate, feature: networkFeature },
         // Remote control of client routers (TR-069): the setup page. An add-on with its own permission.
         { title: t("menu.networks.client_routers.title"), url: "/client-routers", permission: "client-routers.setup", requiresAny: ["client-routers.setup"] },
+      ],
+    },
+    {
+      // Wi-Fi hotspot zones: an add-on with its own permissions (HotspotAccess on the API).
+      id: 48,
+      title: t("menu.hotspot.title"),
+      url: "#",
+      icon: Wifi,
+      permissions: ["hotspot-zones.access"],
+      feature: "hotspot",
+      items: [
+        { title: t("menu.hotspot.zones.title"), url: "/hotspot-zones", permission: "hotspot-zones.access" },
       ],
     },
     {

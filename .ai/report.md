@@ -1,3 +1,30 @@
+## Wi-Fi hotspot zones, segment 2: Zones page (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-zones` in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md` (approved 2026-12-22). Prototype: https://claude.ai/artifact/EcfcBcqLvxrMWyRy6PyKLQ (boards 1 and 2).
+
+**Built**
+- `/hotspot-zones`: list (zone and Wi-Fi name, router, interface, address range, sold by, status), count chips in the toolbar (running, switched off, not set up), search and router filter, add, edit, delete, and "Set up on the router" on a zone that is not set up.
+- Add/edit dialog (`FormBuilder`, two columns): on create the interface dropdown loads from the chosen router and marks an interface that PPPoE, another hotspot or another zone uses; a "Router check" box under the fields reads the router again when the router, interface or a complete range changes. On edit the router, interface and range are shown and cannot be changed.
+- Menu group "Hotspot" (id 48, Wi-Fi icon, feature `hotspot`) with "Zones", shown with `hotspot-zones.access`.
+- List page `hotspot_zones` registered, so the page has the filter position and row actions settings.
+- English and Bengali text (`hotspot.zone.*`, `menu.hotspot.*`).
+
+**How it follows the owner's instructions (2026-12-22)**
+- Built-in components only: `DataTable`, `StatChips`, `FormBuilder` field types (text, tel, dropdown, switch, custom), `MyDialog`, `FormTrigger`, `RowActions`, `deleteRowAction`, `MyBadge`, `Skeleton`. No shared component was changed.
+- Theme tokens only (`border-border`, `bg-muted`, `text-muted-foreground`, `theme-tone-*`); no fixed colour.
+- Different from the prototype: the form is the usual dialog, not a full page with a side panel, and the status is shown with the existing badge.
+
+**Layout stability**
+- The chips are always rendered (0 while loading). The router check box keeps a fixed minimum height for its five possible lines and keeps the last answer, dimmed, while the next one loads.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,461 tests passed (369 files), 11 new in `tests/unit/hotspot-zones/hotspot-zone.test.tsx`.
+- Updated expectations: `tests/unit/menu/menu-items.test.ts` (one more group and link), `tests/unit/settings/fixtures/setting-values.json` (the two new list settings, copied from an existing page of the same kind).
+- **Not checked in a browser** (light, dark, phone width, slow load): the page needs the new tables and permissions in a local database, and migrating one needs the owner's approval. This is still owed before the segment counts as complete.
+- Not run: lint (broken config, as before), Playwright.
+
+**Unrelated working-tree changes:** none.
+
 ## Client portal: clients change their own router's Wi-Fi and reboot it (web; backend in isp-backend) — 2026-12-21
 
 Branch `feat/client-router-portal` in isp-backend and in shadcn-client (worktree `shadcn-client.worktrees/client-router-portal`), not committed, not merged, not pushed. Mobile customer app: not built (agreed as a second step).

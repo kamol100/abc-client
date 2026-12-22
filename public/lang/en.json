@@ -6303,7 +6303,133 @@
         "delete_confirmation": "Delete this expired bKash payment? No money was received for it.",
         "delete_success": "Expired bKash payment deleted."
     },
+    "hotspot": {
+        "zone": {
+            "title": "Hotspot zones",
+            "create_title": "Add hotspot zone",
+            "edit_title": "Edit hotspot zone",
+            "delete_confirmation": "Delete this zone? Its hotspot is also removed from the router.",
+            "name": {
+                "label": "Zone name",
+                "placeholder": "Example: City Hostel",
+                "errors": {
+                    "required": "Zone name is required",
+                    "min": "Zone name must be at least 2 characters"
+                }
+            },
+            "address": {
+                "label": "Address",
+                "placeholder": "Where the zone is"
+            },
+            "network": {
+                "label": "MikroTik router",
+                "placeholder": "Select a router",
+                "errors": {
+                    "required": "Select a router"
+                }
+            },
+            "interface": {
+                "label": "Interface of the Wi-Fi access points",
+                "placeholder": "Select an interface",
+                "option_taken": "{{name}} (used by {{by}})",
+                "taken": {
+                    "zone": "another zone",
+                    "pppoe": "PPPoE clients",
+                    "hotspot": "another hotspot"
+                },
+                "errors": {
+                    "required": "Select an interface"
+                }
+            },
+            "address_range": {
+                "label": "Address range for Wi-Fi users",
+                "placeholder": "10.30.0.0/22",
+                "errors": {
+                    "required": "Address range is required",
+                    "format": "Write the range as a network and prefix, for example 10.30.0.0/22"
+                }
+            },
+            "wifi_name": {
+                "label": "Wi-Fi name (printed on voucher cards)",
+                "placeholder": "Example: City Hostel WiFi"
+            },
+            "owner": {
+                "label": "Reseller who sells in this zone",
+                "placeholder": "The company sells here",
+                "company": "Company",
+                "reseller": "Reseller"
+            },
+            "login_title": {
+                "label": "Title on the login page",
+                "placeholder": "Example: City Hostel WiFi"
+            },
+            "help_phone": {
+                "label": "Help phone number",
+                "placeholder": "Shown to Wi-Fi customers"
+            },
+            "status": {
+                "label": "Zone is switched on"
+            },
+            "online_sale": {
+                "label": "Customers can buy on the login page"
+            },
+            "sms_code": {
+                "label": "Send the code by SMS after an online payment"
+            },
+            "errors": {
+                "too_long": "This text is too long"
+            },
+            "columns": {
+                "zone": "Zone",
+                "router": "Router",
+                "interface": "Interface",
+                "address_range": "Address range",
+                "owner": "Sold by",
+                "status": "Status"
+            },
+            "state": {
+                "running": "Running",
+                "off": "Switched off",
+                "not_set_up": "Not set up"
+            },
+            "totals": {
+                "running": "Running",
+                "off": "Switched off",
+                "not_set_up": "Not set up"
+            },
+            "filter": {
+                "search": "Search zone, Wi-Fi name or interface"
+            },
+            "setup": {
+                "action": "Set up on the router"
+            },
+            "check": {
+                "title": "Router check",
+                "choose_router": "Choose a router to see whether it is ready for a zone.",
+                "failed": "The router check could not be read. Try again.",
+                "reachable": "The router is reachable, RouterOS {{version}}.",
+                "reachable_no_version": "The router is reachable.",
+                "unreachable": "The router cannot be reached. The zone can be saved now and set up later.",
+                "interface_free": "{{interface}} is free.",
+                "interface_zone": "Another zone is already on {{interface}}.",
+                "interface_pppoe": "{{interface}} carries PPPoE clients. A zone needs an interface of its own.",
+                "interface_hotspot": "{{interface}} already has a hotspot server that was not made here.",
+                "interface_missing": "The router has no interface named {{interface}}.",
+                "range_free": "{{range}} overlaps nothing on the router.",
+                "range_in_use": "The range overlaps {{range}}, which the router already uses on {{interface}}.",
+                "dns_set": "DNS is set on the router.",
+                "dns_missing": "No DNS server is set on the router. Wi-Fi users will not open any page until one is set.",
+                "fasttrack": "The router has a FastTrack rule. Hotspot speed limits do not work for traffic it fast-tracks: leave the zone's range out of that rule."
+            }
+        }
+    },
     "menu": {
+        "hotspot": {
+            "title": "Hotspot",
+            "zones": {
+                "title": "Zones"
+            }
+        },
         "notices": {
             "platform": "Notice board",
             "platform_list": "Notices",
