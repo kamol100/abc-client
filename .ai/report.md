@@ -15,13 +15,22 @@ Branch `feat/hotspot-sessions` (from `feat/hotspot-vouchers`) in shadcn-client (
 - Theme tokens only (`theme-tone-warning`, `text-muted-foreground`).
 
 **Layout stability**
-- Chips are always rendered. The reading line keeps a fixed minimum width and height while the zones load and when its text changes. Not measured in a browser yet (see below).
+- Chips are always rendered. The reading line keeps a fixed minimum width and height while the zones load and when its text changes. Measured in the browser check below.
 
 **Checks**
 - `scripts/ai/check`: typecheck passed; 2,541 tests passed (372 files). New: 25 in `tests/unit/hotspot-sessions/hotspot-session.test.tsx` (two of them for the zones list's router state).
 - Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the new list's two settings).
 - Not run: lint (the config does not run), Playwright.
-- **Browser check not done:** the API of this branch needs the new migration `2027_01_08_100005` on the local `isp` database, which waits for the owner's approval.
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router), after the owner approved migration `2027_01_08_100005`**
+- Four test devices logged in on the demo router (one logged out again) and the router read: the list showed three online and one ended, with device, IP, online for, time left and data used; chips 3 and 1; "Read from the routers 23 seconds ago".
+- "Read the routers now": toast "The routers were read.", the line moved to "1 second ago".
+- Disconnect of one session: confirmation text, toast, the row turned to "Ended" and lost its button.
+- Desktop layout shift 0.0003 on load and 0.0006 after the refresh. Dark mode and Bengali looked right; no raw translation key. No console error.
+- Phone 390 px: no sideways overflow; the reading line sits on its own row. The load shift of the shared chips toolbar is there as on the other chip pages (0.05); not fixed here.
+- Zones list: both zones "Running", no router warning.
+- Not checked in the browser: the "router does not answer" texts (the demo router always answers; unit and API tests cover them), a reseller's side.
+
+**Left in the local database (demo company CP):** four sessions of "City Hostel" (two online, two ended) and four vouchers in use. The scheduler is stopped, so nothing reads the router again by itself.
 
 **Unrelated working-tree changes:** none.
 
