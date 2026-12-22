@@ -6304,7 +6304,48 @@
         "delete_success": "Expired bKash payment deleted."
     },
     "hotspot": {
+        "session": {
+            "title": "Online users",
+            "columns": {
+                "code": "Code",
+                "zone": "Zone",
+                "package": "Package",
+                "device": "Device",
+                "ip": "IP address",
+                "state": "State",
+                "duration": "Online for",
+                "time_left": "Time left",
+                "data": "Data used"
+            },
+            "state": {
+                "online": "Online",
+                "ended": "Ended"
+            },
+            "filter": {
+                "search": "Search code, phone, device or IP",
+                "zone": "Zone",
+                "status": "State"
+            },
+            "time_over": "Time is over",
+            "data_of_limit": "{{used}} of {{limit}} GB",
+            "reading": {
+                "read": "Read from the routers {{when}}",
+                "never": "Not read from the routers yet",
+                "no_answer_one": "{{count}} zone: router does not answer",
+                "no_answer_other": "{{count}} zones: router does not answer",
+                "refresh": "Read the routers now",
+                "refresh_done": "The routers were read.",
+                "refresh_warning": "These routers did not answer: {{routers}}"
+            },
+            "disconnect": {
+                "action": "Disconnect",
+                "title": "Disconnect {{code}}?",
+                "confirmation": "The session ends now. The voucher keeps its remaining time, so the customer can log in again with the same code.",
+                "done": "The session was ended."
+            }
+        },
         "zone": {
+            "router_no_answer": "Router does not answer",
             "title": "Hotspot zones",
             "create_title": "Add hotspot zone",
             "edit_title": "Edit hotspot zone",
@@ -6678,6 +6719,9 @@
     "menu": {
         "hotspot": {
             "title": "Hotspot",
+            "sessions": {
+                "title": "Online users"
+            },
             "zones": {
                 "title": "Zones"
             },

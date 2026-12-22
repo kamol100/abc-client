@@ -10,6 +10,7 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import { RowActions } from "@/components/data-table/row-actions/row-actions";
 import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-action";
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
+import MyTooltip from "@/components/my-tooltip";
 import HotspotZoneForm from "@/components/hotspot-zones/hotspot-zone-form";
 import type { HotspotZoneRow, HotspotZoneState } from "@/components/hotspot-zones/hotspot-zone-type";
 
@@ -29,6 +30,11 @@ const ZoneState: FC<{ zone: HotspotZoneRow }> = ({ zone }) => {
             </MyBadge>
             {zone.state === "not_set_up" && zone.setup_error && (
                 <span className="text-xs text-muted-foreground">{zone.setup_error}</span>
+            )}
+            {zone.state !== "not_set_up" && zone.router_error && (
+                <MyTooltip content={<span>{zone.router_error}</span>}>
+                    <span className="theme-tone-warning whitespace-nowrap text-xs">{t("hotspot.zone.router_no_answer")}</span>
+                </MyTooltip>
             )}
         </div>
     );

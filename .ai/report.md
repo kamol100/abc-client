@@ -1,3 +1,32 @@
+## Wi-Fi hotspot zones, segment 5: Online users page (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-sessions` (from `feat/hotspot-vouchers`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 5.
+
+**Built**
+- `/hotspot-sessions` "Online users": list (code, zone, package, device, IP address, state, online for, time left, data used), chips (online, ended), search by code, phone, device or IP, zone and state filters. Who is online comes first.
+- The list and the zone readings refresh by themselves every minute, without a skeleton over rows that are already there.
+- Toolbar: one line saying when the routers were last read, or how many zones have a router that does not answer (the reasons in a tooltip), and "Read the routers now".
+- "Disconnect" on an online session of a zone the signed-in side sells in, with a confirmation that says the voucher keeps its time.
+- Zones list: "Router does not answer" under the state of a zone that is set up, with the reason in a tooltip.
+- Menu item "Online users"; list page `hotspot_sessions`; breadcrumb title; English and Bengali text (`hotspot.session.*`, `hotspot.zone.router_no_answer`).
+
+**How it follows the owner's instructions**
+- Built-in components only: `DataTable`, `StatChips`, `RowActions`, `MyDialog` (confirm footer), `MyBadge`, `MyButton` (`action="sync"`), `MyTooltip`; `useMonitoringFormat` for durations and "x ago", `formatDataUsage` for data. No shared component was changed.
+- Theme tokens only (`theme-tone-warning`, `text-muted-foreground`).
+
+**Layout stability**
+- Chips are always rendered. The reading line keeps a fixed minimum width and height while the zones load and when its text changes. Not measured in a browser yet (see below).
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,541 tests passed (372 files). New: 25 in `tests/unit/hotspot-sessions/hotspot-session.test.tsx` (two of them for the zones list's router state).
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the new list's two settings).
+- Not run: lint (the config does not run), Playwright.
+- **Browser check not done:** the API of this branch needs the new migration `2027_01_08_100005` on the local `isp` database, which waits for the owner's approval.
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 6 (customer login page).
+
 ## Wi-Fi hotspot zones, segment 4: Vouchers and Voucher batches pages (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-vouchers` (from `feat/hotspot-packages`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype boards 4 and 7.

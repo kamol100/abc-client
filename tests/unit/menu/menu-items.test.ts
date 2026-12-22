@@ -103,6 +103,7 @@ describe("admin menu order", () => {
       "/hotspot-packages",
       "/hotspot-vouchers",
       "/hotspot-voucher-batches",
+      "/hotspot-sessions",
       "/zones",
       "/sub-zones",
       "/client-maps",

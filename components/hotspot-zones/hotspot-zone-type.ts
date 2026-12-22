@@ -26,6 +26,9 @@ export const HotspotZoneRowSchema = z.object({
     status: z.boolean(),
     state: z.enum(HOTSPOT_ZONE_STATES),
     setup_error: z.string().nullable().optional(),
+    /** The sessions job's last answer from the router; router_error says why it got none. */
+    router_read_at: z.string().nullable().optional(),
+    router_error: z.string().nullable().optional(),
     /** The reseller who sells in the zone; null when the company sells there itself. */
     owner_reseller_id: z.coerce.number().nullable().optional(),
     reseller: NamedRefSchema.nullable().optional(),

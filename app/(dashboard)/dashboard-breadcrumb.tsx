@@ -72,6 +72,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/hotspot-packages": "hotspot.package.title",
   "/hotspot-vouchers": "hotspot.voucher.title",
   "/hotspot-voucher-batches": "hotspot.voucher.batch.title",
+  "/hotspot-sessions": "hotspot.session.title",
   "/noc": "menu.noc.title",
   "/mikrotik-commands": "menu.mikrotik_commands.title",
   "/activity-logs": "menu.activity_logs.title",

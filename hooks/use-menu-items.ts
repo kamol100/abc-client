@@ -249,13 +249,14 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("menu.hotspot.title"),
       url: "#",
       icon: Wifi,
-      permissions: ["hotspot-zones.access", "hotspot-packages.access", "hotspot-vouchers.access"],
+      permissions: ["hotspot-zones.access", "hotspot-packages.access", "hotspot-vouchers.access", "hotspot-sessions.access"],
       feature: "hotspot",
       items: [
         { title: t("menu.hotspot.zones.title"), url: "/hotspot-zones", permission: "hotspot-zones.access" },
         { title: t("menu.hotspot.packages.title"), url: "/hotspot-packages", permission: "hotspot-packages.access" },
         { title: t("menu.hotspot.vouchers.title"), url: "/hotspot-vouchers", permission: "hotspot-vouchers.access" },
         { title: t("menu.hotspot.batches.title"), url: "/hotspot-voucher-batches", permission: "hotspot-vouchers.access" },
+        { title: t("menu.hotspot.sessions.title"), url: "/hotspot-sessions", permission: "hotspot-sessions.access" },
       ],
     },
     {
