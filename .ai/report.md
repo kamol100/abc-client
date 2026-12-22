@@ -14,13 +14,24 @@ Branch `feat/hotspot-sales` (from `feat/hotspot-login-page`) in shadcn-client (w
 - Theme tokens only.
 
 **Layout stability**
-- The four sums and the four view buttons are always rendered. The "in hand" line keeps its height while loading and when there is nothing in hand. Not measured in a browser yet (see below).
+- The four sums and the four view buttons are always rendered. The view switch and the "in hand" line share one line of one height above the list. Measured in the browser check below.
 
 **Checks**
-- `scripts/ai/check`: typecheck passed; 2,589 tests passed (374 files). New: 21 in `tests/unit/hotspot-sales/hotspot-sale.test.tsx`.
+- `scripts/ai/check`: typecheck passed; 2,589 tests passed (374 files). New: 18 in `tests/unit/hotspot-sales/hotspot-sale.test.tsx` (21 with the parameterised cases counted one by one).
 - Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the new list's two settings).
 - Not run: lint (the config does not run), Playwright.
-- **Browser check not done:** the API of this branch needs migration `2027_01_08_100007` and `update:permission` on the local `isp` database, which wait for the owner's approval.
+**Browser check (headless Chromium, local `isp` database, demo company CP), after the owner approved migration `2027_01_08_100007` and `update:permission`**
+- Sales page: the four sums; "By zone", "By package", "By day" and "Each sale" each showed the four used cards (৳ 80). Desktop layout shift 0.004 on load and through the view changes; no console error.
+- Money in hand: "Rafiqul Islam: ৳ 80 (4 cards)" with "Record my ৳ 80"; the confirmation; after "Record" the toast, the line gone, and every sale "In the books".
+- "Sell one voucher": zone and package chosen, the code shown large; the Sales list and its sums followed without a reload; the button is also on the Vouchers page (shift 0.003).
+- Dark looked right. Phone 390 px: no sideways overflow; the load shift of the shared chips toolbar is there as on the other chip pages (0.07).
+- Found and fixed during the check:
+  - the "money in hand" line stretched to half the page, because the page gives its children the full height: the list and the line now sit in their own column and the line has one height;
+  - with the view switch in the toolbar the toolbar wrapped on load (shift 0.16 to 0.23): the switch moved to the line above the list;
+  - the Sales list did not follow a voucher sold by hand: the sell form now refreshes the sales as well.
+- Not checked in the browser: an online sale (no bKash sandbox), a reseller's side, deleting a hotspot payment (the demo company refuses deletes; the API tests cover it), Bengali on this page.
+
+**Left in the local database (demo company CP):** three hotspot receipts in the "cash" fund of the signed-in admin (৳ 80 for four cards, ৳ 15 and ৳ 5 for two vouchers sold by hand), the invoice type "Hotspot voucher", two more vouchers. The demo company's Admin role was given the new permission `hotspot-sales.record` by hand (see the backend report).
 
 **Unrelated working-tree changes:** none.
 
