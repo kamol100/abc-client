@@ -26,4 +26,10 @@ describe("dashboard breadcrumb title", () => {
     expect(getPageTitleKey("/company-subscriptions")).toBe("menu.subscription.companies");
     expect(getPageTitleKey("/subscription")).toBe("menu.subscription.title");
   });
+
+  // হটস্পটের জোন ও প্যাকেজ পেজে "Dashboard" না দেখিয়ে পেজের নিজের নাম দেখায় কিনা যাচাই করা
+  it("names the hotspot pages after their own titles", () => {
+    expect(getPageTitleKey("/hotspot-zones")).toBe("hotspot.zone.title");
+    expect(getPageTitleKey("/hotspot-packages")).toBe("hotspot.package.title");
+  });
 });

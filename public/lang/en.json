@@ -6329,7 +6329,8 @@
                 }
             },
             "interface": {
-                "label": "Interface of the Wi-Fi access points",
+                "label": "Wi-Fi interface",
+                "tooltip": "The router interface the Wi-Fi access points are connected to.",
                 "placeholder": "Select an interface",
                 "option_taken": "{{name}} (used by {{by}})",
                 "taken": {
@@ -6342,7 +6343,8 @@
                 }
             },
             "address_range": {
-                "label": "Address range for Wi-Fi users",
+                "label": "Address range",
+                "tooltip": "The addresses the Wi-Fi users of this zone get.",
                 "placeholder": "10.30.0.0/22",
                 "errors": {
                     "required": "Address range is required",
@@ -6350,7 +6352,8 @@
                 }
             },
             "wifi_name": {
-                "label": "Wi-Fi name (printed on voucher cards)",
+                "label": "Wi-Fi name",
+                "tooltip": "Printed on the voucher cards.",
                 "placeholder": "Example: City Hostel WiFi"
             },
             "owner": {
@@ -6371,10 +6374,12 @@
                 "label": "Zone is switched on"
             },
             "online_sale": {
-                "label": "Customers can buy on the login page"
+                "label": "Sell on the login page",
+                "tooltip": "Customers can buy a package on the login page and pay online."
             },
             "sms_code": {
-                "label": "Send the code by SMS after an online payment"
+                "label": "Send the code by SMS",
+                "tooltip": "After an online payment the code is sent to the buyer by SMS."
             },
             "errors": {
                 "too_long": "This text is too long"

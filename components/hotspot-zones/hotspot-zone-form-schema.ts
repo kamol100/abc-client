@@ -36,13 +36,13 @@ export const HotspotZoneFormFieldSchema = (mode: "create" | "edit", t: TFunction
             ? {
                 type: "text",
                 name: "interface",
-                label: { labelText: "hotspot.zone.interface.label" },
+                label: { labelText: "hotspot.zone.interface.label", tooltip: "hotspot.zone.interface.tooltip" },
                 disabled: true,
             }
             : {
                 type: "dropdown",
                 name: "interface",
-                label: { labelText: "hotspot.zone.interface.label", mandatory: true },
+                label: { labelText: "hotspot.zone.interface.label", tooltip: "hotspot.zone.interface.tooltip", mandatory: true },
                 placeholder: "hotspot.zone.interface.placeholder",
                 dependsOn: {
                     field: "network_id",
@@ -64,14 +64,14 @@ export const HotspotZoneFormFieldSchema = (mode: "create" | "edit", t: TFunction
         {
             type: "text",
             name: "address_range",
-            label: { labelText: "hotspot.zone.address_range.label", mandatory: !editing },
+            label: { labelText: "hotspot.zone.address_range.label", tooltip: "hotspot.zone.address_range.tooltip", mandatory: !editing },
             placeholder: "hotspot.zone.address_range.placeholder",
             disabled: editing,
         },
         {
             type: "text",
             name: "wifi_name",
-            label: { labelText: "hotspot.zone.wifi_name.label" },
+            label: { labelText: "hotspot.zone.wifi_name.label", tooltip: "hotspot.zone.wifi_name.tooltip" },
             placeholder: "hotspot.zone.wifi_name.placeholder",
         },
         {
@@ -109,12 +109,12 @@ export const HotspotZoneFormFieldSchema = (mode: "create" | "edit", t: TFunction
         {
             type: "switch",
             name: "online_sale",
-            label: { labelText: "hotspot.zone.online_sale.label" },
+            label: { labelText: "hotspot.zone.online_sale.label", tooltip: "hotspot.zone.online_sale.tooltip" },
         },
         {
             type: "switch",
             name: "sms_code",
-            label: { labelText: "hotspot.zone.sms_code.label" },
+            label: { labelText: "hotspot.zone.sms_code.label", tooltip: "hotspot.zone.sms_code.tooltip" },
         },
     ];
 };
