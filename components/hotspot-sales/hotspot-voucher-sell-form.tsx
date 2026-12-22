@@ -1,6 +1,7 @@
 "use client";
 
 import { FC, ReactNode, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { MyDialog } from "@/components/my-dialog";
@@ -52,10 +53,13 @@ type Sold = { code: string; zone: string; package: string; price: number };
 const HotspotVoucherSellForm: FC<{ trigger?: ReactNode }> = ({ trigger }) => {
     const { t } = useTranslation();
     const fields = useMemo(() => HotspotSellFormFieldSchema(t), [t]);
+    const queryClient = useQueryClient();
     const [open, setOpen] = useState(false);
     const [sold, setSold] = useState<Sold | null>(null);
 
     const showCode = (response: Record<string, unknown> | undefined) => {
+        // The form refreshes the vouchers; a sale is also a line of the Sales page.
+        void queryClient.invalidateQueries({ queryKey: ["hotspot-sales"] });
         if (typeof response?.code !== "string") return;
         const named = (value: unknown) => (value && typeof value === "object" && "name" in value ? String((value as { name: unknown }).name) : "");
         setSold({ code: response.code, zone: named(response.zone), package: named(response.package), price: Number(response.price ?? 0) });

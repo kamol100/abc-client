@@ -28,6 +28,10 @@ vi.mock("react-i18next", () => ({
         i18n: { language: "en" },
     }),
 }));
+const queries = vi.hoisted(() => ({ invalidated: [] as unknown[] }));
+vi.mock("@tanstack/react-query", () => ({
+    useQueryClient: () => ({ invalidateQueries: (filter: unknown) => queries.invalidated.push(filter) }),
+}));
 vi.mock("@/context/app-provider", () => ({
     usePermissions: () => ({ hasPermission: (name: string) => !permissions.denied.includes(name) }),
 }));
@@ -112,6 +116,7 @@ beforeEach(() => {
     permissions.denied = [];
     dialogs.last = [];
     forms.last = null;
+    queries.invalidated = [];
 });
 
 describe("hotspot sales summary", () => {
@@ -264,6 +269,8 @@ describe("sell one hotspot voucher", () => {
         forms.last?.onSuccess?.({ code: "CH-482135", price: 20, zone: { name: "City Hostel" }, package: { name: "1 day" } });
 
         expect(await screen.findByTestId("sold-code")).toHaveTextContent("CH-482135");
+        // The Sales page shows the new sale without a reload.
+        expect(queries.invalidated).toEqual([{ queryKey: ["hotspot-sales"] }]);
         expect(screen.getByText('hotspot.sale.sell.sold_for:{"package":"1 day","zone":"City Hostel","price":20}')).toBeInTheDocument();
     });
 });
