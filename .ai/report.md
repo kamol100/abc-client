@@ -1,3 +1,23 @@
+## Wi-Fi hotspot zones, segment 9: finish (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-finish` (from `feat/hotspot-zone-owner`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan and rollout list: `isp-backend/docs/hotspot-zones-plan.md` (sections 9 and 10).
+
+**Built**
+- System health: the texts of the four hotspot checks (`hotspot_router_silent`, `hotspot_zone_without_package`, `hotspot_online_sale_closed`, `hotspot_owner_without_access`) in English and Bengali, their columns ("Zone", "Last read", "Reason", "What is missing", "Detail"), and two cells in `system-health-finding.tsx`: "Last read" as a date (or "Never"), and what blocks an online sale in words.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,598 tests passed (375 files). New: 1 in `tests/unit/system-health/system-health-text.test.ts`.
+- Not run: lint (the config does not run), Playwright.
+
+**Last browser pass (headless Chromium, local `isp` database, demo company CP)**
+- Bengali: Zones, Packages, Vouchers, Voucher batches, Online users and Sales showed Bengali headings and no raw translation key. The public login page showed Bengali for a visitor whose language is Bengali.
+- Phone 390 px: none of the six pages overflows sideways. The load shift of the shared chips toolbar is 0.03 to 0.08 on the pages with chips (0.01 on Voucher batches, which has none); not fixed here, as on every other chip page.
+- System health: after "Run now" the report showed "2 hotspot zone(s) were not read from the router lately" with its explanation, which is true on this machine: the scheduler is stopped. No raw key, no console error.
+
+**Unrelated working-tree changes:** none.
+
+**Open after this work** (also in the plan, section 10): the phone-width chips shift; the mobile app (its health strings need regenerating, its hotspot screens are not built).
+
 ## Wi-Fi hotspot zones, segment 8: "My hotspot" for the zone owner (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-zone-owner` (from `feat/hotspot-sales`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 8.
