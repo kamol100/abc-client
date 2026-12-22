@@ -6561,6 +6561,118 @@
                 "zone": "Zone",
                 "status": "Status"
             }
+        },
+        "voucher": {
+            "title": "Hotspot vouchers",
+            "not_on_router": "Not on the router",
+            "not_yet": "Not yet",
+            "not_started": "Not started",
+            "status": {
+                "unused": "Unused",
+                "in_use": "In use",
+                "finished": "Finished",
+                "cancelled": "Cancelled"
+            },
+            "channel": {
+                "card": "Printed card",
+                "online": "Online",
+                "staff": "Staff sale",
+                "card_batch": "Printed card, batch {{number}}"
+            },
+            "columns": {
+                "code": "Code",
+                "package": "Package",
+                "zone": "Zone",
+                "status": "Status",
+                "sold_by": "Sold by",
+                "first_login": "First login",
+                "ends": "Ends",
+                "device": "Device"
+            },
+            "filter": {
+                "search": "Search code or phone",
+                "zone": "Zone",
+                "status": "Status"
+            },
+            "cancel": {
+                "title": "Cancel voucher {{code}}",
+                "confirmation": "The code stops working and cannot be sold. A reseller's wallet is not paid back.",
+                "action": "Cancel voucher",
+                "done": "Voucher cancelled"
+            },
+            "card": {
+                "title": "Print cards",
+                "print": "Print",
+                "failed": "The cards could not be loaded. Try again.",
+                "heading": "{{zone}}, batch {{number}}",
+                "summary": "{{heading}}: {{count}} cards to print.",
+                "used_left_out_one": "{{count}} voucher is used or cancelled and is left out.",
+                "used_left_out_other": "{{count}} vouchers are used or cancelled and are left out.",
+                "price": "৳ {{price}}",
+                "devices_one": "{{count}} device",
+                "devices_other": "{{count}} devices",
+                "how_to": "Join the Wi-Fi, open any web page and type this code. The time starts at your first login.",
+                "help": "Help: {{phone}}"
+            },
+            "batch": {
+                "title": "Voucher batches",
+                "create_title": "Make vouchers",
+                "submit": "Make and print",
+                "name": "Batch {{number}}",
+                "left": "{{unused}} of {{quantity}} unused",
+                "not_on_router_one": "{{count}} not on the router",
+                "not_on_router_other": "{{count}} not on the router",
+                "push": "Send to the router",
+                "push_done": "The vouchers are on the router",
+                "push_warning": "Some vouchers are not on the router yet: {{error}} Send them again from Voucher batches.",
+                "zone": {
+                    "label": "Zone",
+                    "placeholder": "Select a zone",
+                    "errors": {
+                        "required": "Select a zone"
+                    }
+                },
+                "package": {
+                    "label": "Package",
+                    "placeholder": "Select a package",
+                    "option": "{{name}}, ৳ {{price}}",
+                    "errors": {
+                        "required": "Select a package"
+                    }
+                },
+                "quantity": {
+                    "label": "How many",
+                    "errors": {
+                        "range": "Enter a whole number from 1 to 500"
+                    }
+                },
+                "code_style": {
+                    "label": "Code",
+                    "digits": "Zone letters and 6 digits (CH-482135)",
+                    "mixed": "8 letters and digits (K7M2XQ9R)"
+                },
+                "holder": {
+                    "label": "Who holds the cards",
+                    "tooltip": "The staff member who keeps the cards and answers for the money. Empty: you.",
+                    "placeholder": "You",
+                    "staff": "Holds the cards"
+                },
+                "summary": {
+                    "total_one": "{{count}} voucher at ৳ {{price}}: ৳ {{total}} to collect",
+                    "total_other": "{{count}} vouchers at ৳ {{price}}: ৳ {{total}} to collect",
+                    "wallet": "Your wallet is charged ৳ {{amount}} now. A cancelled voucher is not paid back.",
+                    "company": "Company zone: nothing is charged now.",
+                    "empty": "Choose a zone, a package and how many to see the amount."
+                },
+                "columns": {
+                    "batch": "Batch",
+                    "left": "Unused",
+                    "total": "Card value",
+                    "wallet_charge": "Wallet charge",
+                    "holder": "Held by",
+                    "made": "Made"
+                }
+            }
         }
     },
     "menu": {
@@ -6571,6 +6683,12 @@
             },
             "packages": {
                 "title": "Packages"
+            },
+            "vouchers": {
+                "title": "Vouchers"
+            },
+            "batches": {
+                "title": "Voucher batches"
             }
         },
         "notices": {

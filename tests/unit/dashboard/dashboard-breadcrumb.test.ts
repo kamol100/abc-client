@@ -31,5 +31,7 @@ describe("dashboard breadcrumb title", () => {
   it("names the hotspot pages after their own titles", () => {
     expect(getPageTitleKey("/hotspot-zones")).toBe("hotspot.zone.title");
     expect(getPageTitleKey("/hotspot-packages")).toBe("hotspot.package.title");
+    expect(getPageTitleKey("/hotspot-vouchers")).toBe("hotspot.voucher.title");
+    expect(getPageTitleKey("/hotspot-voucher-batches")).toBe("hotspot.voucher.batch.title");
   });
 });
