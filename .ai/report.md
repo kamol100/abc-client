@@ -19,7 +19,14 @@ Branch `feat/activate-client-after-payment` in isp-backend (worktree `isp-backen
 - Backend: `tests/Feature/ActivateClientAfterPaymentTest.php` 15 new tests passed; `scripts/ai/test`: 4,813 passed; Pint and PHPStan clean on the changed files, except 6 PHPStan errors in `ClientService.php` that were there before the change.
 - Web: `scripts/ai/check`: typecheck passed, 2,447 tests passed.
 
-**Not checked:** the browser (the new switch row), a real bKash payment, a real router. The backend main checkout was on a detached commit of the hotspot work, so the worktree was made from `main` and the main checkout left as found.
+**Browser check (2026-12-22, local, cp demo tenant, headless Chromium, dev server on port 3000, merged `main` and `master`; desktop 1440×900 light and phone 390×844 dark):**
+- General settings → Clients: the switch and its description are there. It saves on click and survives a reload, on and off. Row 63px and card 542px (desktop), row 107px and card 810px (phone) before, while saving (save slowed by 1.5 s), after and after reload; no horizontal overflow; no console errors.
+- Clients list ⚙ dialog: the switch is there, after "Auto Inactive Client On Termination Date", and shows the saved value.
+- Bengali label and description show.
+- Real payment: with the switch on, the inactive client demo.mizanur91 (switched off by hand, one overdue internet bill of 500) was paid in cash from the clients list Pay dialog. The bill became paid and `ClientActivateAfterPaymentJob` (client, company 5, the paying staff) was on the redis queue. No queue worker runs locally and 24 older jobs were waiting, so only this job was run by hand with tinker and its queued copy removed. The client became active (termination option cleared), left the Disabled list (8 → 7).
+- Left as is on cp: the switch on, that client active, the 500 payment.
+
+**Not checked:** a real bKash payment, a real router (the demo router simulator was used), the job run by a real queue worker, a reseller login (tests cover that the switch is hidden and refused).
 
 **Production needs:** no migration and no new permission. Switch the setting on per company. The activation job runs on the queue.
 
