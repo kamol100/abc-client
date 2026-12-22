@@ -6282,7 +6282,8 @@
             "label": "For",
             "client_invoice": "Client bill",
             "wallet_recharge": "Wallet recharge",
-            "subscription": "Subscription"
+            "subscription": "Subscription",
+            "hotspot_voucher": "Hotspot voucher"
         },
         "amount": "Amount",
         "status": {
@@ -6303,7 +6304,582 @@
         "delete_confirmation": "Delete this expired bKash payment? No money was received for it.",
         "delete_success": "Expired bKash payment deleted."
     },
+    "hotspot": {
+        "owner": {
+            "title": "My hotspot",
+            "totals": {
+                "wallet": "Wallet balance",
+                "unused": "Unused vouchers",
+                "online": "Online now",
+                "sold_today": "Sold today",
+                "amount_today": "Sales today",
+                "profit_today": "Profit today"
+            },
+            "package": {
+                "name": "Package",
+                "price": "Sell at",
+                "cost": "Your cost",
+                "profit": "Your profit"
+            },
+            "no_packages": "No package is on sale in this zone yet. The company sets the packages.",
+            "no_zones": "You have no hotspot zone yet. The company sets up a zone and gives it to you.",
+            "note_owner": "The zone, its router and the packages are set by the company. You make, print and sell vouchers; each one is paid from your wallet when it is made. A customer who pays by bKash on the login page gets a voucher by itself, and your profit is added to your wallet.",
+            "note_company": "These are the zones the company sells in itself. Zones given to a reseller are on the Zones page."
+        },
+        "portal": {
+            "title": "Wi-Fi login",
+            "not_found": {
+                "title": "This Wi-Fi login page is not available",
+                "message": "The link may be wrong, or the Wi-Fi zone is not set up yet. Ask the person who gave you the Wi-Fi for help."
+            },
+            "switched_off": "This Wi-Fi zone is switched off for now. Codes will work again when it is switched on.",
+            "code": {
+                "label": "Voucher code",
+                "placeholder": "Example: CH-482135",
+                "connect": "Connect",
+                "accepted": "This code is right ({{package}}). Join the Wi-Fi and type it there to start.",
+                "errors": {
+                    "required": "Type your voucher code",
+                    "failed": "The code could not be checked. Please try again."
+                }
+            },
+            "buy": {
+                "title": "No code? Buy a package",
+                "pay": "Pay ৳ {{price}} with bKash",
+                "processing": "bKash received your payment, but your code is not ready yet. Please do not pay again. Call {{phone}} for your code.",
+                "phone": {
+                    "label": "Your mobile number",
+                    "placeholder": "017XXXXXXXX",
+                    "help_sms": "Your code is shown here after the payment and is also sent to this number by SMS.",
+                    "help": "Your code is shown here after the payment. Write it down.",
+                    "errors": {
+                        "required": "Enter your mobile number",
+                        "format": "Write a mobile number of 11 digits, like 017XXXXXXXX"
+                    }
+                }
+            },
+            "bought": {
+                "title": "Payment received. Your code for {{package}}:",
+                "keep_sms": "Keep this code. It is also sent to your number by SMS, and works again if you are disconnected.",
+                "keep": "Write this code down. It works again if you are disconnected.",
+                "join_wifi": "Join the Wi-Fi and type this code there to start.",
+                "not_ready": "The code will work in about a minute. Then type it above and press Connect."
+            }
+        },
+        "sale": {
+            "title": "Hotspot sales",
+            "view": {
+                "label": "Show the sales",
+                "zone": "By zone",
+                "package": "By package",
+                "day": "By day",
+                "sales": "Each sale"
+            },
+            "columns": {
+                "vouchers": "Vouchers sold",
+                "hand": "Cards and staff",
+                "online": "Online (bKash)",
+                "amount": "Sales value",
+                "company_income": "Company income",
+                "owner_profit": "Zone owners' profit",
+                "sold_at": "Sold",
+                "money": "Money"
+            },
+            "totals": {
+                "count": "Sold",
+                "amount": "Sales value",
+                "company_income": "Company income",
+                "owner_profit": "Owners' profit",
+                "cost": "Paid to the company",
+                "profit": "Your profit"
+            },
+            "money": {
+                "booked": "In the books",
+                "in_hand": "With the holder",
+                "wallet": "Owner's wallet"
+            },
+            "filter": {
+                "sold_date": "Sold on",
+                "channel": "Sold by"
+            },
+            "in_hand": {
+                "title": "Money of sold cards still in hand: ৳ {{amount}}",
+                "holder_one": "{{name}}: ৳ {{amount}} ({{count}} card)",
+                "holder_other": "{{name}}: ৳ {{amount}} ({{count}} cards)",
+                "nobody": "No holder",
+                "record_mine": "Record my ৳ {{amount}}",
+                "record": "Record",
+                "confirm_title_one": "Record ৳ {{amount}} from {{count}} sold card?",
+                "confirm_title_other": "Record ৳ {{amount}} from {{count}} sold cards?",
+                "confirmation": "The money goes into your own fund as a hotspot sale. Do this when you have the cash of these cards.",
+                "recorded": "The money was recorded in your fund."
+            },
+            "sell": {
+                "title": "Sell one voucher",
+                "submit": "Sell",
+                "phone": {
+                    "label": "Customer's mobile number",
+                    "placeholder": "Optional"
+                },
+                "sold_title": "Voucher sold",
+                "sold_for": "{{package}} in {{zone}}, ৳ {{price}}. Give this code to the customer:"
+            }
+        },
+        "session": {
+            "title": "Online users",
+            "columns": {
+                "code": "Code",
+                "zone": "Zone",
+                "package": "Package",
+                "device": "Device",
+                "ip": "IP address",
+                "state": "State",
+                "duration": "Online for",
+                "time_left": "Time left",
+                "data": "Data used"
+            },
+            "state": {
+                "online": "Online",
+                "ended": "Ended"
+            },
+            "filter": {
+                "search": "Search code, phone, device or IP",
+                "zone": "Zone",
+                "status": "State"
+            },
+            "time_over": "Time is over",
+            "data_of_limit": "{{used}} of {{limit}} GB",
+            "reading": {
+                "read": "Read from the routers {{when}}",
+                "never": "Not read from the routers yet",
+                "no_answer_one": "{{count}} zone: router does not answer",
+                "no_answer_other": "{{count}} zones: router does not answer",
+                "refresh": "Read the routers now",
+                "refresh_done": "The routers were read.",
+                "refresh_warning": "These routers did not answer: {{routers}}"
+            },
+            "disconnect": {
+                "action": "Disconnect",
+                "title": "Disconnect {{code}}?",
+                "confirmation": "The session ends now. The voucher keeps its remaining time, so the customer can log in again with the same code.",
+                "done": "The session was ended."
+            }
+        },
+        "zone": {
+            "login_page": {
+                "action": "Login page",
+                "title": "Login page of {{name}}",
+                "help": "Wi-Fi customers type their code or buy a package on this page. Open it to see what they see.",
+                "copy": "Copy the address",
+                "copied": "Address copied",
+                "failed": "The login page could not be loaded. Try again.",
+                "router": {
+                    "title": "Send new devices to this page",
+                    "download": "Download login.html below.",
+                    "upload": "Upload it to the router, into the hotspot folder of this zone (Files in WinBox), in place of the login.html there.",
+                    "try": "Join the zone's Wi-Fi with a phone: this page should open by itself.",
+                    "button": "Download login.html"
+                },
+                "walled_garden": "The router lets devices reach these before login (set up automatically):"
+            },
+            "router_no_answer": "Router does not answer",
+            "title": "Hotspot zones",
+            "create_title": "Add hotspot zone",
+            "edit_title": "Edit hotspot zone",
+            "delete_confirmation": "Delete this zone? Its hotspot is also removed from the router.",
+            "name": {
+                "label": "Zone name",
+                "placeholder": "Example: City Hostel",
+                "errors": {
+                    "required": "Zone name is required",
+                    "min": "Zone name must be at least 2 characters"
+                }
+            },
+            "address": {
+                "label": "Address",
+                "placeholder": "Where the zone is"
+            },
+            "network": {
+                "label": "MikroTik router",
+                "placeholder": "Select a router",
+                "errors": {
+                    "required": "Select a router"
+                }
+            },
+            "interface": {
+                "label": "Wi-Fi interface",
+                "tooltip": "The router interface the Wi-Fi access points are connected to.",
+                "placeholder": "Select an interface",
+                "option_taken": "{{name}} (used by {{by}})",
+                "taken": {
+                    "zone": "another zone",
+                    "pppoe": "PPPoE clients",
+                    "hotspot": "another hotspot"
+                },
+                "errors": {
+                    "required": "Select an interface"
+                }
+            },
+            "address_range": {
+                "label": "Address range",
+                "tooltip": "The addresses the Wi-Fi users of this zone get.",
+                "placeholder": "10.30.0.0/22",
+                "errors": {
+                    "required": "Address range is required",
+                    "format": "Write the range as a network and prefix, for example 10.30.0.0/22"
+                }
+            },
+            "wifi_name": {
+                "label": "Wi-Fi name",
+                "tooltip": "Printed on the voucher cards.",
+                "placeholder": "Example: City Hostel WiFi"
+            },
+            "owner": {
+                "no_access": "Cannot open the hotspot screens yet",
+                "no_access_tooltip": "This reseller does not have the Wi-Fi hotspot add-on on its subscription, so its staff cannot make or sell vouchers in this zone yet.",
+                "label": "Reseller who sells in this zone",
+                "placeholder": "The company sells here",
+                "company": "Company",
+                "reseller": "Reseller"
+            },
+            "login_title": {
+                "label": "Title on the login page",
+                "placeholder": "Example: City Hostel WiFi"
+            },
+            "help_phone": {
+                "label": "Help phone number",
+                "placeholder": "Shown to Wi-Fi customers"
+            },
+            "status": {
+                "label": "Zone is switched on"
+            },
+            "online_sale": {
+                "label": "Sell on the login page",
+                "tooltip": "Customers can buy a package on the login page and pay online."
+            },
+            "sms_code": {
+                "label": "Send the code by SMS",
+                "tooltip": "After an online payment the code is sent to the buyer by SMS."
+            },
+            "errors": {
+                "too_long": "This text is too long"
+            },
+            "columns": {
+                "zone": "Zone",
+                "router": "Router",
+                "interface": "Interface",
+                "address_range": "Address range",
+                "owner": "Sold by",
+                "status": "Status"
+            },
+            "state": {
+                "running": "Running",
+                "off": "Switched off",
+                "not_set_up": "Not set up"
+            },
+            "totals": {
+                "running": "Running",
+                "off": "Switched off",
+                "not_set_up": "Not set up"
+            },
+            "filter": {
+                "search": "Search zone, Wi-Fi name or interface"
+            },
+            "setup": {
+                "action": "Set up on the router"
+            },
+            "check": {
+                "title": "Router check",
+                "choose_router": "Choose a router to see whether it is ready for a zone.",
+                "failed": "The router check could not be read. Try again.",
+                "reachable": "The router is reachable, RouterOS {{version}}.",
+                "reachable_no_version": "The router is reachable.",
+                "unreachable": "The router cannot be reached. The zone can be saved now and set up later.",
+                "interface_free": "{{interface}} is free.",
+                "interface_zone": "Another zone is already on {{interface}}.",
+                "interface_pppoe": "{{interface}} carries PPPoE clients. A zone needs an interface of its own.",
+                "interface_hotspot": "{{interface}} already has a hotspot server that was not made here.",
+                "interface_missing": "The router has no interface named {{interface}}.",
+                "range_free": "{{range}} overlaps nothing on the router.",
+                "range_in_use": "The range overlaps {{range}}, which the router already uses on {{interface}}.",
+                "dns_set": "DNS is set on the router.",
+                "dns_missing": "No DNS server is set on the router. Wi-Fi users will not open any page until one is set.",
+                "fasttrack": "The router has a FastTrack rule. Hotspot speed limits do not work for traffic it fast-tracks: leave the zone's range out of that rule."
+            }
+        },
+        "package": {
+            "title": "Hotspot packages",
+            "create_title": "Add hotspot package",
+            "edit_title": "Edit hotspot package",
+            "delete_confirmation": "Delete this package? It is also removed from the routers.",
+            "router_warning": "The package is saved. These routers did not answer and will get it at their next sync: {{routers}}",
+            "name": {
+                "label": "Package name",
+                "placeholder": "Example: 1 day",
+                "errors": {
+                    "required": "Package name is required",
+                    "min": "Package name must be at least 2 characters",
+                    "max": "Package name is too long"
+                }
+            },
+            "download": {
+                "label": "Download speed (Mbps)",
+                "placeholder": "Example: 5",
+                "errors": {
+                    "required": "Enter the download speed",
+                    "max": "The download speed is too high"
+                }
+            },
+            "upload": {
+                "label": "Upload speed (Mbps)",
+                "placeholder": "Example: 2",
+                "errors": {
+                    "required": "Enter the upload speed",
+                    "max": "The upload speed is too high"
+                }
+            },
+            "validity": {
+                "label": "Valid for",
+                "placeholder": "Example: 1",
+                "tooltip": "The time starts when the customer first logs in, not when the voucher is made.",
+                "errors": {
+                    "required": "Enter how long a voucher is valid",
+                    "whole": "Enter a whole number",
+                    "max": "A voucher runs for one year at most"
+                },
+                "days_one": "{{count}} day",
+                "days_other": "{{count}} days",
+                "hours_one": "{{count}} hour",
+                "hours_other": "{{count}} hours",
+                "minutes_one": "{{count}} minute",
+                "minutes_other": "{{count}} minutes"
+            },
+            "validity_unit": {
+                "label": "Unit",
+                "days": "Days",
+                "hours": "Hours",
+                "minutes": "Minutes",
+                "errors": {
+                    "required": "Select a unit"
+                }
+            },
+            "data_limit": {
+                "label": "Data limit (GB)",
+                "placeholder": "Empty: no limit",
+                "none": "No limit",
+                "gb": "{{amount}} GB",
+                "errors": {
+                    "min": "Enter at least 0.1 GB, or leave it empty",
+                    "max": "The data limit is too high"
+                }
+            },
+            "devices": {
+                "label": "Devices at one time",
+                "errors": {
+                    "required": "Enter the number of devices",
+                    "range": "Enter a whole number from 1 to 20"
+                }
+            },
+            "price": {
+                "label": "Price (৳)",
+                "tooltip": "What the Wi-Fi customer pays.",
+                "errors": {
+                    "required": "Enter the price",
+                    "whole": "Enter whole taka"
+                }
+            },
+            "reseller_price": {
+                "label": "Reseller's cost (৳)",
+                "tooltip": "What a zone owner's wallet is charged for each voucher.",
+                "errors": {
+                    "required": "Enter the reseller's cost",
+                    "above_price": "The reseller's cost cannot be more than the price"
+                }
+            },
+            "all_zones": {
+                "label": "Sold in all zones"
+            },
+            "status": {
+                "label": "Package is on sale"
+            },
+            "zones": {
+                "label": "Zones where it is sold",
+                "placeholder": "Select zones",
+                "all": "All zones",
+                "none": "No zone",
+                "count_one": "{{count}} zone",
+                "count_other": "{{count}} zones",
+                "errors": {
+                    "required": "Select at least one zone"
+                }
+            },
+            "speed": {
+                "mbps": "{{speed}} Mbps",
+                "upload": "Upload {{speed}} Mbps"
+            },
+            "columns": {
+                "package": "Package",
+                "speed": "Speed",
+                "validity": "Valid for",
+                "data": "Data",
+                "devices": "Devices",
+                "price": "Price",
+                "reseller_price": "Reseller's cost",
+                "zones": "Sold in",
+                "status": "Status"
+            },
+            "state": {
+                "on_sale": "On sale",
+                "off": "Off"
+            },
+            "totals": {
+                "on_sale": "On sale",
+                "off": "Off"
+            },
+            "filter": {
+                "search": "Search package",
+                "zone": "Zone",
+                "status": "Status"
+            }
+        },
+        "voucher": {
+            "title": "Hotspot vouchers",
+            "not_on_router": "Not on the router",
+            "not_yet": "Not yet",
+            "not_started": "Not started",
+            "status": {
+                "unused": "Unused",
+                "in_use": "In use",
+                "finished": "Finished",
+                "cancelled": "Cancelled"
+            },
+            "channel": {
+                "card": "Printed card",
+                "online": "Online",
+                "staff": "Staff sale",
+                "card_batch": "Printed card, batch {{number}}"
+            },
+            "columns": {
+                "code": "Code",
+                "package": "Package",
+                "zone": "Zone",
+                "status": "Status",
+                "sold_by": "Sold by",
+                "first_login": "First login",
+                "ends": "Ends",
+                "device": "Device"
+            },
+            "filter": {
+                "search": "Search code or phone",
+                "zone": "Zone",
+                "status": "Status"
+            },
+            "cancel": {
+                "title": "Cancel voucher {{code}}",
+                "confirmation": "The code stops working and cannot be sold. A reseller's wallet is not paid back.",
+                "action": "Cancel voucher",
+                "done": "Voucher cancelled"
+            },
+            "card": {
+                "title": "Print cards",
+                "print": "Print",
+                "failed": "The cards could not be loaded. Try again.",
+                "heading": "{{zone}}, batch {{number}}",
+                "summary": "{{heading}}: {{count}} cards to print.",
+                "used_left_out_one": "{{count}} voucher is used or cancelled and is left out.",
+                "used_left_out_other": "{{count}} vouchers are used or cancelled and are left out.",
+                "price": "৳ {{price}}",
+                "devices_one": "{{count}} device",
+                "devices_other": "{{count}} devices",
+                "how_to": "Join the Wi-Fi, open any web page and type this code. The time starts at your first login.",
+                "help": "Help: {{phone}}"
+            },
+            "batch": {
+                "title": "Voucher batches",
+                "create_title": "Make vouchers",
+                "submit": "Make and print",
+                "name": "Batch {{number}}",
+                "left": "{{unused}} of {{quantity}} unused",
+                "not_on_router_one": "{{count}} not on the router",
+                "not_on_router_other": "{{count}} not on the router",
+                "push": "Send to the router",
+                "push_done": "The vouchers are on the router",
+                "push_warning": "Some vouchers are not on the router yet: {{error}} Send them again from Voucher batches.",
+                "zone": {
+                    "label": "Zone",
+                    "placeholder": "Select a zone",
+                    "errors": {
+                        "required": "Select a zone"
+                    }
+                },
+                "package": {
+                    "label": "Package",
+                    "placeholder": "Select a package",
+                    "option": "{{name}}, ৳ {{price}}",
+                    "errors": {
+                        "required": "Select a package"
+                    }
+                },
+                "quantity": {
+                    "label": "How many",
+                    "errors": {
+                        "range": "Enter a whole number from 1 to 500"
+                    }
+                },
+                "code_style": {
+                    "label": "Code",
+                    "digits": "6 digits: CH-482135",
+                    "mixed": "8 characters: K7M2XQ9R"
+                },
+                "holder": {
+                    "label": "Who holds the cards",
+                    "tooltip": "The staff member who keeps the cards and answers for the money. Empty: you.",
+                    "placeholder": "You",
+                    "staff": "Holds the cards"
+                },
+                "summary": {
+                    "total_one": "{{count}} voucher at ৳ {{price}}: ৳ {{total}} to collect",
+                    "total_other": "{{count}} vouchers at ৳ {{price}}: ৳ {{total}} to collect",
+                    "wallet": "Your wallet is charged ৳ {{amount}} now. A cancelled voucher is not paid back.",
+                    "company": "Company zone: nothing is charged now.",
+                    "empty": "Choose a zone, a package and how many to see the amount."
+                },
+                "columns": {
+                    "batch": "Batch",
+                    "left": "Unused",
+                    "total": "Card value",
+                    "wallet_charge": "Wallet charge",
+                    "holder": "Held by",
+                    "made": "Made"
+                }
+            }
+        }
+    },
     "menu": {
+        "hotspot": {
+            "title": "Hotspot",
+            "owner": {
+                "title": "My hotspot"
+            },
+            "sales": {
+                "title": "Sales"
+            },
+            "sessions": {
+                "title": "Online users"
+            },
+            "zones": {
+                "title": "Zones"
+            },
+            "packages": {
+                "title": "Packages"
+            },
+            "vouchers": {
+                "title": "Vouchers"
+            },
+            "batches": {
+                "title": "Voucher batches"
+            }
+        },
         "notices": {
             "platform": "Notice board",
             "platform_list": "Notices",
@@ -12580,6 +13156,13 @@
         }
     },
     "system_health": {
+        "hotspot": {
+            "never_read": "Never",
+            "sale_block": {
+                "bkash": "bKash is not set up",
+                "books": "The books cannot take the sale"
+            }
+        },
         "setup_state": {
             "ok": "Set",
             "missing": "Missing"
@@ -12657,6 +13240,11 @@
             "todo": "How to fix"
         },
         "columns": {
+            "zone": "Zone",
+            "last_read": "Last read",
+            "reason": "Reason",
+            "sale_block": "What is missing",
+            "detail": "Detail",
             "plan": "Subscription plan",
             "invoice_type": "Subscription invoice type",
             "company": "Company",
@@ -12703,6 +13291,34 @@
             "sms_gateway_inactive": "Inactive"
         },
         "checks": {
+            "hotspot_router_silent": {
+                "title": "{{zones}} hotspot zone(s) were not read from the router lately",
+                "what": "Every hotspot zone's router is read each minute: first logins, data used, and vouchers whose time is over. For these zones the router did not answer, or nothing has read it for more than 15 minutes.",
+                "why": "The online users list and the vouchers stay as they were, and a voucher whose time is over keeps working until the router's own limit stops it.",
+                "todo": "1. If a reason is shown, the router does not answer: check that it is on and that this server can reach its API.\n2. If no reason is shown, the reading itself has stopped: check that the scheduler and a queue worker are running (hotspot:sync-sessions every minute).\n3. Open Hotspot → Online users and press \"Read the routers now\" to try at once.",
+                "passed": "Every hotspot zone's router is read on time"
+            },
+            "hotspot_zone_without_package": {
+                "title": "{{zones}} hotspot zone(s) have no package on sale",
+                "what": "These zones are running, but no package is sold in them.",
+                "why": "No voucher can be made for these zones, and their login page has nothing to sell.",
+                "todo": "Open Hotspot → Packages. Add a package, or edit one and choose these zones (or \"All zones\"), and switch it on.",
+                "passed": "Every running hotspot zone has a package on sale"
+            },
+            "hotspot_online_sale_closed": {
+                "title": "{{zones}} hotspot zone(s) have online sale switched on, but customers cannot buy",
+                "what": "The login page of these zones shows no package, because a payment could not be taken or written in the books.",
+                "why": "A customer without a card cannot get on the internet there, and you lose the sale without seeing an error.",
+                "todo": "1. bKash not set up: open Payment Gateways and add an active bKash gateway of the company.\n2. Books: add the fund named \"bkash\" under Funds. For a reseller's zone, make sure the reseller has a wallet and the invoice type \"Reseller Bill\" exists.\n3. Or switch \"Online sale\" off for the zone under Hotspot → Zones.",
+                "passed": "Customers can buy in every hotspot zone that sells online"
+            },
+            "hotspot_owner_without_access": {
+                "title": "{{zones}} hotspot zone(s) belong to a reseller who cannot open the hotspot screens",
+                "what": "These zones were given to a reseller whose subscription does not have the Wi-Fi hotspot add-on.",
+                "why": "The reseller's staff do not see the hotspot menu, so nobody can make or sell vouchers in these zones.",
+                "todo": "Ask ISPTIK to add the Wi-Fi hotspot add-on to the reseller's subscription. Or open Hotspot → Zones, edit the zone and choose another owner, or none so the company sells there itself.",
+                "passed": "Every reseller who owns a hotspot zone can open the hotspot screens"
+            },
             "subscription_setup": {
                 "title": "{{subscribers}} tenant(s) or reseller(s) cannot be billed for their subscription",
                 "what": "They have no subscription plan, or no invoice type named \"subscription\".",

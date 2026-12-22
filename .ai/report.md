@@ -1,3 +1,269 @@
+## Wi-Fi hotspot zones, segment 9: finish (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-finish` (from `feat/hotspot-zone-owner`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan and rollout list: `isp-backend/docs/hotspot-zones-plan.md` (sections 9 and 10).
+
+**Built**
+- System health: the texts of the four hotspot checks (`hotspot_router_silent`, `hotspot_zone_without_package`, `hotspot_online_sale_closed`, `hotspot_owner_without_access`) in English and Bengali, their columns ("Zone", "Last read", "Reason", "What is missing", "Detail"), and two cells in `system-health-finding.tsx`: "Last read" as a date (or "Never"), and what blocks an online sale in words.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,598 tests passed (375 files). New: 1 in `tests/unit/system-health/system-health-text.test.ts`.
+- Not run: lint (the config does not run), Playwright.
+
+**Last browser pass (headless Chromium, local `isp` database, demo company CP)**
+- Bengali: Zones, Packages, Vouchers, Voucher batches, Online users and Sales showed Bengali headings and no raw translation key. The public login page showed Bengali for a visitor whose language is Bengali.
+- Phone 390 px: none of the six pages overflows sideways. The load shift of the shared chips toolbar is 0.03 to 0.08 on the pages with chips (0.01 on Voucher batches, which has none); not fixed here, as on every other chip page.
+- System health: after "Run now" the report showed "2 hotspot zone(s) were not read from the router lately" with its explanation, which is true on this machine: the scheduler is stopped. No raw key, no console error.
+
+**Unrelated working-tree changes:** none.
+
+**Open after this work** (also in the plan, section 10): the phone-width chips shift; the mobile app (its health strings need regenerating, its hotspot screens are not built).
+
+## Wi-Fi hotspot zones, segment 8: "My hotspot" for the zone owner (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-zone-owner` (from `feat/hotspot-sales`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 8.
+
+**Built**
+- `/my-hotspot`: five figures (wallet balance, unused vouchers, online now, sales today, profit today), "Sell one voucher", a card per zone (state, router warning, unused, online, sold today, and its packages with "Sell at", "Your cost", "Your profit"), a note on who does what, and the batches list with "Make vouchers" under it.
+- Menu item "My hotspot", first in the Hotspot group, for a reseller's staff only. The company's staff do not see it: their zones are on the Zones page.
+- Zones list: "Cannot open the hotspot screens yet" under the owner's name when the reseller has no hotspot add-on, with what that means in a tooltip.
+- Breadcrumb title; English and Bengali text (`hotspot.owner.*`, `hotspot.zone.owner.no_access*`).
+
+**How it follows the owner's instructions**
+- Built-in components: `StatChips`, `Card`, `MyBadge`, `MyTooltip`, `Skeleton`, and the existing batches table and sell form as they are. No shared component was changed.
+- Theme tokens only.
+
+**Layout stability**
+- The figures are always rendered. The zones area keeps the height of a card with a few packages while it loads. Measured in the browser check below.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,597 tests passed (375 files). New: 7 in `tests/unit/hotspot-owner/hotspot-owner.test.tsx`, 1 in `tests/unit/menu/menu-items.test.ts`.
+- Not run: lint (the config does not run), Playwright.
+
+**Browser check (headless Chromium, local `isp` database, demo company CP)**
+- Zones list as the company: "Bus Stand", given to the demo reseller "Abdul Karim", showed "Cannot open the hotspot screens yet" under the owner; after the reseller got the hotspot add-on it showed "Reseller". Layout shift 0.
+- As the owner (the company's staff switched to the reseller from the Resellers list): the Hotspot menu held "My hotspot", Vouchers, Voucher batches, Online users and Sales, and no Zones or Packages. "My hotspot" showed the wallet (৳ 35,780), the zone "Bus Stand" as running, and its three packages with "Sell at", "Your cost" and "Your profit".
+- "Make vouchers" offered only "Bus Stand", said "wallet is charged ৳ 70 now" for five 1-day cards, and opened the cards (codes `BS-…`). The page then showed wallet ৳ 35,710, 5 unused vouchers and the batch in the list.
+- The company's pages typed by address (`/hotspot-zones`, `/hotspot-packages`) load nothing for the owner: the API answers 403. The Sales page opened with the owner's own sums.
+- Found and fixed during the check: the zone card was taller than the space kept for it, so the note and the list moved when it arrived (shift 0.07). The zones area now keeps the height of a card with a few packages; the shift is 0.016.
+- Dark looked right. Not checked in the browser: Bengali and phone width on this page.
+
+**Left in the local database (demo company CP):** the zone "Bus Stand" belongs to the reseller "Abdul Karim" (id 22); that reseller's subscription has the "Wi-Fi hotspot" add-on (free, given by the platform's own service); batch 1 of "Bus Stand" with five vouchers, paid with ৳ 70 from the reseller's wallet.
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 9 (finish).
+
+## Wi-Fi hotspot zones, segment 7: Sales page and "Sell one voucher" (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-sales` (from `feat/hotspot-login-page`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 6.
+
+**Built**
+- `/hotspot-sales`: four sums (sold, sales value, company income, owners' profit; a reseller's staff read "Paid to the company" and "Your profit"), a switch between "By zone", "By package", "By day" and "Each sale", filters by sale date, code or phone, zone and how it was sold.
+- "Money of sold cards still in hand": one line above the list with each holder's amount, and "Record my ৳ …" for the signed-in holder (permission `hotspot-sales.record`), with a confirmation. Company staff only.
+- "Sell one voucher" (the page's add button, and a button on the Vouchers page): zone, package, optional mobile number; after the save the code is shown large to hand over.
+- Each sale shows where its money is: "In the books", "With the holder" or "Owner's wallet".
+- Menu item "Sales"; list page `hotspot_sales`; breadcrumb title; English and Bengali text (`hotspot.sale.*`).
+
+**How it follows the owner's instructions**
+- Built-in components: `DataTable`, `StatChips`, `ToggleGroup` (as the language switch uses it), `FormBuilder` (dropdown with `dependsOn`), `MyDialog` (confirm footer), `MyButton`, `MyBadge`. No shared component was changed.
+- Theme tokens only.
+
+**Layout stability**
+- The four sums and the four view buttons are always rendered. The view switch and the "in hand" line share one line of one height above the list. Measured in the browser check below.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,589 tests passed (374 files). New: 18 in `tests/unit/hotspot-sales/hotspot-sale.test.tsx` (21 with the parameterised cases counted one by one).
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the new list's two settings).
+- Not run: lint (the config does not run), Playwright.
+**Browser check (headless Chromium, local `isp` database, demo company CP), after the owner approved migration `2027_01_08_100007` and `update:permission`**
+- Sales page: the four sums; "By zone", "By package", "By day" and "Each sale" each showed the four used cards (৳ 80). Desktop layout shift 0.004 on load and through the view changes; no console error.
+- Money in hand: "Rafiqul Islam: ৳ 80 (4 cards)" with "Record my ৳ 80"; the confirmation; after "Record" the toast, the line gone, and every sale "In the books".
+- "Sell one voucher": zone and package chosen, the code shown large; the Sales list and its sums followed without a reload; the button is also on the Vouchers page (shift 0.003).
+- Dark looked right. Phone 390 px: no sideways overflow; the load shift of the shared chips toolbar is there as on the other chip pages (0.07).
+- Found and fixed during the check:
+  - the "money in hand" line stretched to half the page, because the page gives its children the full height: the list and the line now sit in their own column and the line has one height;
+  - with the view switch in the toolbar the toolbar wrapped on load (shift 0.16 to 0.23): the switch moved to the line above the list;
+  - the Sales list did not follow a voucher sold by hand: the sell form now refreshes the sales as well.
+- Not checked in the browser: an online sale (no bKash sandbox), a reseller's side, deleting a hotspot payment (the demo company refuses deletes; the API tests cover it), Bengali on this page.
+
+**Left in the local database (demo company CP):** three hotspot receipts in the "cash" fund of the signed-in admin (৳ 80 for four cards, ৳ 15 and ৳ 5 for two vouchers sold by hand), the invoice type "Hotspot voucher", two more vouchers. The demo company's Admin role was given the new permission `hotspot-sales.record` by hand (see the backend report).
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 8 (zone owner).
+
+## Wi-Fi hotspot zones, segment 6: customer login page (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-login-page` (from `feat/hotspot-sessions`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 9.
+
+**Built**
+- `/hotspot/{zone}`: the public login page of a zone, outside the marketing layout and made for a phone. Code box with "Connect"; when the zone sells online, the packages with their prices, a mobile number and "Pay with bKash"; after the payment the code in large type with "Connect". The page keeps what the router handed over (login address, device, where the customer wanted to go) across the trip to bKash.
+- A right code is sent to the router's login address as a form, like the router's own page does. Opened away from the zone's Wi-Fi, the page only says the code is right.
+- Messages for: wrong code (the API's own reason), zone switched off, payment cancelled or failed, money received but the code not made yet (do not pay again, call the help number), code not on the router yet.
+- Zones list: "Login page" on a zone that is set up: the page's address (open, copy), "Download login.html" and the three steps for the technician, the hosts the router lets through before login.
+- `/hotspot` is a public path (`lib/auth/public-routes.ts`); the staff pages `/hotspot-zones` and the like stay behind the sign-in.
+- bKash payments list knows the purpose "Hotspot voucher".
+- English and Bengali text (`hotspot.portal.*`, `hotspot.zone.login_page.*`, `bkash_payment.purpose.hotspot_voucher`).
+
+**How it follows the owner's instructions**
+- Built-in components: `InputField` in `react-hook-form` forms with zod (as the pay page does), `MyButton`, `Card`, `MyDialog`, `Skeleton`, `RowActions`. No shared component was changed; `usePackageLine` only takes a narrower type now.
+- Theme tokens only.
+
+**Layout stability**
+- Both inputs reserve their error line; the problem line under each form keeps its height; the dialog's address box has one height for loading, address and error. Measured in the browser check below.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,568 tests passed (373 files). New: 27 in `tests/unit/hotspot-portal/hotspot-portal.test.tsx`.
+- Not run: lint (the config does not run), Playwright.
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router), after the owner approved migration `2027_01_08_100006`**
+- Zones list, "Login page" of "City Hostel": the address, the three steps, the hosts (`cp.isp.test, localhost, *.bka.sh, *.bkash.com`); "Download login.html" saved a 1,550-byte file whose redirect points at the zone's page with the router's variables.
+- The page with nobody signed in, phone 390 px, light and dark: title, code box, the three packages with prices, mobile number, "Pay ৳ 5 with bKash" (follows the chosen package). Layout shift 0 on load and 0 after the errors showed; no sideways overflow.
+- Wrong code and cancelled code: the API's reason under the field. Wrong mobile number: the format message, and no payment started.
+- Right code with a router login address in the link: the page posted `username=CH-252206&password=&dst=…` to that address (a stand-in for the router) and the browser went there. Right code without one: "This code is right (1 day)…".
+- `?status=cancel`: "You cancelled the payment." Unknown zone: the "not available" card. A zone without online sale: the code box only.
+- Found and fixed during the check: the API's reason sat one empty line under the field, and the two main buttons were outlined. The reason now uses the field's own error line and the buttons are primary.
+- Not checked: paying (no bKash sandbox to pay in; the tests fake bKash), the page inside a phone's captive browser, Bengali on this page.
+- The only console messages were the browser's own notes of the two refused codes (HTTP 422).
+
+**Left in the local database (demo company CP):** online sale switched on for "City Hostel"; eight walled garden rows on the demo router.
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 7 (money and sales).
+
+## Wi-Fi hotspot zones, segment 5: Online users page (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-sessions` (from `feat/hotspot-vouchers`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 5.
+
+**Built**
+- `/hotspot-sessions` "Online users": list (code, zone, package, device, IP address, state, online for, time left, data used), chips (online, ended), search by code, phone, device or IP, zone and state filters. Who is online comes first.
+- The list and the zone readings refresh by themselves every minute, without a skeleton over rows that are already there.
+- Toolbar: one line saying when the routers were last read, or how many zones have a router that does not answer (the reasons in a tooltip), and "Read the routers now".
+- "Disconnect" on an online session of a zone the signed-in side sells in, with a confirmation that says the voucher keeps its time.
+- Zones list: "Router does not answer" under the state of a zone that is set up, with the reason in a tooltip.
+- Menu item "Online users"; list page `hotspot_sessions`; breadcrumb title; English and Bengali text (`hotspot.session.*`, `hotspot.zone.router_no_answer`).
+
+**How it follows the owner's instructions**
+- Built-in components only: `DataTable`, `StatChips`, `RowActions`, `MyDialog` (confirm footer), `MyBadge`, `MyButton` (`action="sync"`), `MyTooltip`; `useMonitoringFormat` for durations and "x ago", `formatDataUsage` for data. No shared component was changed.
+- Theme tokens only (`theme-tone-warning`, `text-muted-foreground`).
+
+**Layout stability**
+- Chips are always rendered. The reading line keeps a fixed minimum width and height while the zones load and when its text changes. Measured in the browser check below.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,541 tests passed (372 files). New: 25 in `tests/unit/hotspot-sessions/hotspot-session.test.tsx` (two of them for the zones list's router state).
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the new list's two settings).
+- Not run: lint (the config does not run), Playwright.
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router), after the owner approved migration `2027_01_08_100005`**
+- Four test devices logged in on the demo router (one logged out again) and the router read: the list showed three online and one ended, with device, IP, online for, time left and data used; chips 3 and 1; "Read from the routers 23 seconds ago".
+- "Read the routers now": toast "The routers were read.", the line moved to "1 second ago".
+- Disconnect of one session: confirmation text, toast, the row turned to "Ended" and lost its button.
+- Desktop layout shift 0.0003 on load and 0.0006 after the refresh. Dark mode and Bengali looked right; no raw translation key. No console error.
+- Phone 390 px: no sideways overflow; the reading line sits on its own row. The load shift of the shared chips toolbar is there as on the other chip pages (0.05); not fixed here.
+- Zones list: both zones "Running", no router warning.
+- Not checked in the browser: the "router does not answer" texts (the demo router always answers; unit and API tests cover them), a reseller's side.
+
+**Left in the local database (demo company CP):** four sessions of "City Hostel" (two online, two ended) and four vouchers in use. The scheduler is stopped, so nothing reads the router again by itself.
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 6 (customer login page).
+
+## Wi-Fi hotspot zones, segment 4: Vouchers and Voucher batches pages (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-vouchers` (from `feat/hotspot-packages`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype boards 4 and 7.
+
+**Built**
+- `/hotspot-vouchers`: list (code, package, zone, status, sold by, first login, ends, device), status chips (unused, in use, finished, cancelled), search by code or phone, zone and status filters. "Cancel voucher" on an unused voucher of a zone the signed-in side sells in, with a confirmation.
+- "Make vouchers" dialog (`FormBuilder`): zone, package (the packages of the chosen zone, each with its price), how many, code style, who holds the cards (company staff only). A summary box shows what there is to collect, and what the wallet is charged in a reseller's zone. After the save the cards open for printing.
+- "Print cards" dialog: the unused codes of a batch as cards (Wi-Fi name, price, package line, code, how to use it, help number), printed through the shared `printElement` helper.
+- `/hotspot-voucher-batches`: batch and zone, package, unused of quantity, card value, wallet charge, held by, made; "Print cards" and, when the router missed some, "Send to the router".
+- Menu items "Vouchers" and "Voucher batches"; list pages `hotspot_vouchers` and `hotspot_voucher_batches`; breadcrumb titles; English and Bengali text (`hotspot.voucher.*`).
+
+**How it follows the owner's instructions**
+- Built-in components only: `DataTable`, `StatChips`, `FormBuilder` (dropdown with `dependsOn`, number, custom), `MyDialog` (its own confirm footer for the cancel), `RowActions`, `MyBadge`, `MyButton`, `DisplayCount`, `Skeleton`, `printElement`. No shared component was changed in this segment.
+- Theme tokens only; the cards use `bg-card`, `bg-muted`, `border-border`, and print dark text on white through the print helper's light palette.
+
+**Layout stability**
+- Chips are always rendered. The summary box in the form has a fixed minimum height: the dialog measured 465 px before and after it filled in. Desktop layout shift 0 on both pages.
+
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router)**
+- Made a batch of 12 in "City Hostel" from the dialog; the cards opened; the printed sheet was saved as a PDF and read (12 cards, three across, dark text on white cards).
+- Vouchers list and chips; cancelled one voucher (the list and the chips followed); batches list.
+- Phone 390 px: no sideways overflow, dialogs fit. The load shift of the shared chips toolbar is there as on the other chip pages (0.08 on Vouchers, 0.01 on Batches, which has no chips); not fixed here.
+- Not checked in the browser: a reseller's side (the demo company has no reseller login at hand; the API tests cover it and the zone owner's screens are segment 8), "Send to the router" (the push did not fail; unit and API tests cover it), Bengali and dark on these two pages beyond the card dialog in dark.
+- No console error from these pages.
+
+**Left in the local database (demo company CP):** batch 1 of "City Hostel" with 12 vouchers, one of them cancelled.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,516 tests passed (371 files). New: 26 in `tests/unit/hotspot-vouchers/hotspot-voucher.test.tsx`.
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the four new list settings).
+- Not run: lint (broken config, as before), Playwright suite.
+
+**Unrelated working-tree changes:** none. During the browser check the main `shadcn-client` and `isp-backend` checkouts were pointed at this branch (detached); both are back on `master` / `main`.
+
+## Wi-Fi hotspot zones, segment 3: Packages page, and the browser check of segments 2 and 3 (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-packages` (from `feat/hotspot-zones`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 3.
+
+**Built**
+- `/hotspot-packages`: list (package, speed, valid for, data, devices, price, reseller's cost, sold in, status), count chips (on sale, off), search, zone and status filters, add, edit, delete.
+- Add/edit dialog (`FormBuilder`, two columns): speeds in Mbps, time as a number and a unit (days, hours, minutes), data limit in GB (empty: no limit), devices, price, reseller's cost, "Sold in all zones" switch, and a zone list that shows only while that switch is off. The form refuses a reseller's cost above the price, a time over one year, and chosen zones with no zone.
+- After a save the API names the routers that did not answer; the form shows them in a warning toast.
+- Menu item "Packages" in the Hotspot group; list page `hotspot_packages` registered; breadcrumb titles for both hotspot pages; English and Bengali text (`hotspot.package.*`).
+- Zone form: shorter labels with the explanation in a tooltip (they wrapped to two lines), no required mark on the router while editing.
+
+**A shared component was changed: `components/form-builder/layout/visible-field.tsx`**
+- Defect found in the browser: on edit, a field that is hidden until the record arrives (the zone list, hidden until "Sold in all zones" is known to be off) lost its saved value. The hide effect cleared the field from a stale render when React ran it again after the form was filled (strict mode, so development only; the ordering was fragile everywhere).
+- Fix: before clearing, the effect asks the form itself whether the rule still hides the field. Nothing else changes: a hidden field is still set to its reset value.
+- Tests: two new cases in `tests/unit/form/builder/form-builder-conditions.test.tsx` (one fails without the fix); all 333 form tests pass.
+
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router)**
+- Zones: empty list, add dialog, interface list from the router, router check lines, save → "Running"; edit dialog; a second zone made by API.
+- Packages: empty list, required-field messages, add (all zones), add (hours, data limit, two chosen zones), edit with the zones loaded, the cost-above-price message, save.
+- Desktop 1440 px: layout shift 0 on both pages, also with the list delayed by 1.5 s. Dark theme and Bengali: read correctly, no fixed colour.
+- Phone 390 px: no sideways overflow; dialogs fit. A layout shift of 0.03 (packages) and 0.08 (zones) on load, when the chips row takes its phone layout. The existing Funds page does the same (0.03): it comes from the shared chips toolbar, not from these pages, and is **not fixed here**.
+- Delete: the confirmation opens; the demo company refuses the delete itself ("This action is turned off in the demo"), so deleting was proven only by the API tests.
+- No console error from these pages.
+
+**Left in the local database (demo company CP only)**
+- The add-on "Wi-Fi hotspot" given to CP's subscription (through the platform API), two zones on the demo router "Mirpur Core" (City Hostel, Bus Stand) and three packages (1 day, Night pack, 30 minutes). They cannot be deleted as the demo user.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,484 tests passed (370 files). New: 17 in `tests/unit/hotspot-packages/hotspot-package.test.tsx`, 2 in the form-builder conditions file, 1 breadcrumb case.
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the two new list settings).
+- Not run: lint (broken config, as before), Playwright suite.
+
+**Unrelated working-tree changes:** none. During the browser check the main `shadcn-client` and `isp-backend` checkouts were pointed at this branch (detached) so the running dev server and container served it; both are back on `master` / `main`.
+
+## Wi-Fi hotspot zones, segment 2: Zones page (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-zones` in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md` (approved 2026-12-22). Prototype: https://claude.ai/artifact/EcfcBcqLvxrMWyRy6PyKLQ (boards 1 and 2).
+
+**Built**
+- `/hotspot-zones`: list (zone and Wi-Fi name, router, interface, address range, sold by, status), count chips in the toolbar (running, switched off, not set up), search and router filter, add, edit, delete, and "Set up on the router" on a zone that is not set up.
+- Add/edit dialog (`FormBuilder`, two columns): on create the interface dropdown loads from the chosen router and marks an interface that PPPoE, another hotspot or another zone uses; a "Router check" box under the fields reads the router again when the router, interface or a complete range changes. On edit the router, interface and range are shown and cannot be changed.
+- Menu group "Hotspot" (id 48, Wi-Fi icon, feature `hotspot`) with "Zones", shown with `hotspot-zones.access`.
+- List page `hotspot_zones` registered, so the page has the filter position and row actions settings.
+- English and Bengali text (`hotspot.zone.*`, `menu.hotspot.*`).
+
+**How it follows the owner's instructions (2026-12-22)**
+- Built-in components only: `DataTable`, `StatChips`, `FormBuilder` field types (text, tel, dropdown, switch, custom), `MyDialog`, `FormTrigger`, `RowActions`, `deleteRowAction`, `MyBadge`, `Skeleton`. No shared component was changed.
+- Theme tokens only (`border-border`, `bg-muted`, `text-muted-foreground`, `theme-tone-*`); no fixed colour.
+- Different from the prototype: the form is the usual dialog, not a full page with a side panel, and the status is shown with the existing badge.
+
+**Layout stability**
+- The chips are always rendered (0 while loading). The router check box keeps a fixed minimum height for its five possible lines and keeps the last answer, dimmed, while the next one loads.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,461 tests passed (369 files), 11 new in `tests/unit/hotspot-zones/hotspot-zone.test.tsx`.
+- Updated expectations: `tests/unit/menu/menu-items.test.ts` (one more group and link), `tests/unit/settings/fixtures/setting-values.json` (the two new list settings, copied from an existing page of the same kind).
+- **Not checked in a browser** (light, dark, phone width, slow load): the page needs the new tables and permissions in a local database, and migrating one needs the owner's approval. This is still owed before the segment counts as complete.
+- Not run: lint (broken config, as before), Playwright.
+
+**Unrelated working-tree changes:** none.
+
 ## Activate client after payment (web; backend in isp-backend) — 2026-12-22
 
 Branch `feat/activate-client-after-payment` in isp-backend (worktree `isp-backend.worktrees/activate-after-payment`, from `main`) and in shadcn-client. Merged locally into backend `main` (122d731b) and web `master` (aa68e146) on 2026-12-22, not pushed. Mobile app: not changed.

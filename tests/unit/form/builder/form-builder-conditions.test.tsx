@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps } from "react";
+import { StrictMode, type ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import FormBuilder from "@/components/form-wrapper/form-builder";
@@ -199,6 +199,66 @@ describe("FormBuilder visibleWhen", () => {
         );
 
         expect(await saveAndReadPayload()).toEqual({ id: 5, kind: "home", company: null });
+    });
+
+    // এডিট ফর্ম শুধু আইডি নিয়ে খোলে; রেকর্ড আসার আগে লুকানো থাকা ফিল্ডটি রেকর্ড আসার পর তার সেভ করা মান ধরে রাখে কি না যাচাই করি।
+    it("Conditional form fields: keeps the saved value of a field that is hidden until the edit record arrives", async () => {
+        mockApi((request) =>
+            request.url === "/things/5"
+                ? { success: true, data: { id: 5, kind: "business", company: "Old Co" } }
+                : undefined,
+        );
+        renderFields(
+            [
+                { type: "text", name: "kind" },
+                { type: "text", name: "company", visibleWhen: { field: "kind", equals: "business" } },
+            ],
+            { mode: "edit", hydrateOnEdit: "ifNeeded", data: { id: 5 } },
+        );
+
+        await waitFor(() => expect(inputById("company")).toHaveValue("Old Co"));
+        expect(await saveAndReadPayload()).toEqual({ id: 5, kind: "business", company: "Old Co" });
+    });
+
+    // ডেভেলপমেন্টের স্ট্রিক্ট মোডে ইফেক্ট দুইবার চলে; তখনও রেকর্ড আসার আগে লুকানো থাকা ফিল্ডের সেভ করা মান মুছে যায় না কি না যাচাই করি।
+    it("Conditional form fields: keeps the saved value of a field hidden until the edit record arrives, also when effects run twice (strict mode)", async () => {
+        mockApi((request) => {
+            if (request.url === "/things/5") {
+                return { success: true, data: { id: 5, everywhere: false, zones: [{ id: "a", name: "Zone A" }, { id: "b", name: "Zone B" }] } };
+            }
+            if (request.url === "/dropdown-zones") {
+                return { success: true, data: [{ id: "a", name: "Zone A" }, { id: "b", name: "Zone B" }] };
+            }
+            return undefined;
+        });
+        renderWithClient(
+            <StrictMode>
+                <FormBuilder
+                    formSchema={[
+                        { type: "switch", name: "everywhere" },
+                        {
+                            type: "dropdown",
+                            name: "zone_ids",
+                            api: "/dropdown-zones",
+                            isMulti: true,
+                            valueKey: "zones",
+                            valueMapping: { idKey: "id", labelKey: "name" },
+                            visibleWhen: { field: "everywhere", equals: false },
+                        },
+                    ]}
+                    schema={anyValues}
+                    api="/things"
+                    method="POST"
+                    mode="edit"
+                    queryKey="things"
+                    hydrateOnEdit="ifNeeded"
+                    data={{ id: 5 }}
+                />
+            </StrictMode>,
+        );
+
+        expect(await screen.findByText("Zone A")).toBeInTheDocument();
+        expect(await saveAndReadPayload()).toMatchObject({ id: 5, everywhere: false, zone_ids: ["a", "b"] });
     });
 });
 

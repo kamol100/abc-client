@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import {
   hiddenFieldValue,
@@ -27,14 +27,22 @@ const ConditionalFormField = ({
 }) => {
   const { getValues, setValue } = useFormContext();
   const name = resolveFieldPath(namePrefix, field.name);
-  const watched = useWatch({
-    name: rulesOf(visibleWhen).map((rule) => resolveFieldPath(namePrefix, rule.field)),
-  });
+  const watchedNames = rulesOf(visibleWhen).map((rule) => resolveFieldPath(namePrefix, rule.field));
+  const watched = useWatch({ name: watchedNames });
   const visible = isConditionPassing(visibleWhen, watched);
   const resetValue = hiddenFieldValue(visibleWhen);
 
+  // Kept in a ref: the rule is usually written inline, so it is a new object on every render.
+  const ruleRef = useRef({ visibleWhen, watchedNames });
+  ruleRef.current = { visibleWhen, watchedNames };
+
   useEffect(() => {
     if (visible) return;
+    // Ask the form itself, not this render: a record loaded since then may already have made
+    // the field visible (an effect can run again after the form was filled, as React's
+    // strict mode does), and its saved value must stay.
+    const rule = ruleRef.current;
+    if (isConditionPassing(rule.visibleWhen, rule.watchedNames.map((watchedName) => getValues(watchedName)))) return;
     if (Object.is(getValues(name), resetValue)) return;
     setValue(name, resetValue, {
       shouldValidate: false,

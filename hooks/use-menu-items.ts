@@ -32,6 +32,7 @@ import {
   UserCog,
   Users,
   Wallet,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import { usePermissions, useProfile, useSetting, useSubscription } from "@/context/app-provider";
@@ -240,6 +241,25 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         { title: t("menu.networks.onus.title"), url: "/onus", permission: "onus.access", requiresAny: networkGate, feature: networkFeature },
         // Remote control of client routers (TR-069): the setup page. An add-on with its own permission.
         { title: t("menu.networks.client_routers.title"), url: "/client-routers", permission: "client-routers.setup", requiresAny: ["client-routers.setup"] },
+      ],
+    },
+    {
+      // Wi-Fi hotspot zones: an add-on with its own permissions (HotspotAccess on the API).
+      id: 48,
+      title: t("menu.hotspot.title"),
+      url: "#",
+      icon: Wifi,
+      permissions: ["hotspot-zones.access", "hotspot-packages.access", "hotspot-vouchers.access", "hotspot-sessions.access", "hotspot-sales.access"],
+      feature: "hotspot",
+      items: [
+        // The zone owner's own screen: a reseller's staff, who have no Zones or Packages page.
+        { title: t("menu.hotspot.owner.title"), url: "/my-hotspot", permission: "hotspot-vouchers.access", resellerOnly: true },
+        { title: t("menu.hotspot.zones.title"), url: "/hotspot-zones", permission: "hotspot-zones.access" },
+        { title: t("menu.hotspot.packages.title"), url: "/hotspot-packages", permission: "hotspot-packages.access" },
+        { title: t("menu.hotspot.vouchers.title"), url: "/hotspot-vouchers", permission: "hotspot-vouchers.access" },
+        { title: t("menu.hotspot.batches.title"), url: "/hotspot-voucher-batches", permission: "hotspot-vouchers.access" },
+        { title: t("menu.hotspot.sessions.title"), url: "/hotspot-sessions", permission: "hotspot-sessions.access" },
+        { title: t("menu.hotspot.sales.title"), url: "/hotspot-sales", permission: "hotspot-sales.access" },
       ],
     },
     {

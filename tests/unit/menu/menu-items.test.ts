@@ -45,6 +45,7 @@ describe("admin menu order", () => {
       "#",
       "#",
       "#",
+      "#",
       "/vendors",
       "#",
       "/activity-logs",
@@ -98,6 +99,12 @@ describe("admin menu order", () => {
       "/olts",
       "/onus",
       "/client-routers",
+      "/hotspot-zones",
+      "/hotspot-packages",
+      "/hotspot-vouchers",
+      "/hotspot-voucher-batches",
+      "/hotspot-sessions",
+      "/hotspot-sales",
       "/zones",
       "/sub-zones",
       "/client-maps",
@@ -232,6 +239,21 @@ describe("admin menu permissions", () => {
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows send sms inside communication without the other communication links»।
   it("Menu items: shows send sms inside communication without the other communication links", () => {
     expect(urls(selectMenuItems(menu, access(["sms-send.access"])))).toEqual(["/my-bills", "/sms-send", "/subscription"]);
+  });
+
+  // জোন মালিকের (রিসেলার) মেনুতে "আমার হটস্পট" থাকে, কোম্পানির স্টাফের মেনুতে থাকে না, তা যাচাই করি।
+  it("Hotspot menu: shows My hotspot to a reseller's staff only, with the pages a zone owner may use", () => {
+    const owner = ["hotspot-vouchers.access", "hotspot-sessions.access", "hotspot-sales.access"];
+    const hotspot = (items: NavMenuItem[]) => group(items, 48).items?.map((sub) => sub.url);
+
+    expect(hotspot(selectMenuItems(menu, access(owner, { isReseller: true })))).toEqual([
+      "/my-hotspot",
+      "/hotspot-vouchers",
+      "/hotspot-voucher-batches",
+      "/hotspot-sessions",
+      "/hotspot-sales",
+    ]);
+    expect(hotspot(selectMenuItems(menu, access(owner)))).not.toContain("/my-hotspot");
   });
 
   // মেনুর বিন্যাস ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «shows reseller clients under the reseller menu»।
