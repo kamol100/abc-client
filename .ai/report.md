@@ -1,3 +1,37 @@
+## Wi-Fi hotspot zones, segment 4: Vouchers and Voucher batches pages (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-vouchers` (from `feat/hotspot-packages`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype boards 4 and 7.
+
+**Built**
+- `/hotspot-vouchers`: list (code, package, zone, status, sold by, first login, ends, device), status chips (unused, in use, finished, cancelled), search by code or phone, zone and status filters. "Cancel voucher" on an unused voucher of a zone the signed-in side sells in, with a confirmation.
+- "Make vouchers" dialog (`FormBuilder`): zone, package (the packages of the chosen zone, each with its price), how many, code style, who holds the cards (company staff only). A summary box shows what there is to collect, and what the wallet is charged in a reseller's zone. After the save the cards open for printing.
+- "Print cards" dialog: the unused codes of a batch as cards (Wi-Fi name, price, package line, code, how to use it, help number), printed through the shared `printElement` helper.
+- `/hotspot-voucher-batches`: batch and zone, package, unused of quantity, card value, wallet charge, held by, made; "Print cards" and, when the router missed some, "Send to the router".
+- Menu items "Vouchers" and "Voucher batches"; list pages `hotspot_vouchers` and `hotspot_voucher_batches`; breadcrumb titles; English and Bengali text (`hotspot.voucher.*`).
+
+**How it follows the owner's instructions**
+- Built-in components only: `DataTable`, `StatChips`, `FormBuilder` (dropdown with `dependsOn`, number, custom), `MyDialog` (its own confirm footer for the cancel), `RowActions`, `MyBadge`, `MyButton`, `DisplayCount`, `Skeleton`, `printElement`. No shared component was changed in this segment.
+- Theme tokens only; the cards use `bg-card`, `bg-muted`, `border-border`, and print dark text on white through the print helper's light palette.
+
+**Layout stability**
+- Chips are always rendered. The summary box in the form has a fixed minimum height: the dialog measured 465 px before and after it filled in. Desktop layout shift 0 on both pages.
+
+**Browser check (headless Chromium, local `isp` database, demo company CP, demo router)**
+- Made a batch of 12 in "City Hostel" from the dialog; the cards opened; the printed sheet was saved as a PDF and read (12 cards, three across, dark text on white cards).
+- Vouchers list and chips; cancelled one voucher (the list and the chips followed); batches list.
+- Phone 390 px: no sideways overflow, dialogs fit. The load shift of the shared chips toolbar is there as on the other chip pages (0.08 on Vouchers, 0.01 on Batches, which has no chips); not fixed here.
+- Not checked in the browser: a reseller's side (the demo company has no reseller login at hand; the API tests cover it and the zone owner's screens are segment 8), "Send to the router" (the push did not fail; unit and API tests cover it), Bengali and dark on these two pages beyond the card dialog in dark.
+- No console error from these pages.
+
+**Left in the local database (demo company CP):** batch 1 of "City Hostel" with 12 vouchers, one of them cancelled.
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,516 tests passed (371 files). New: 26 in `tests/unit/hotspot-vouchers/hotspot-voucher.test.tsx`.
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the four new list settings).
+- Not run: lint (broken config, as before), Playwright suite.
+
+**Unrelated working-tree changes:** none. During the browser check the main `shadcn-client` and `isp-backend` checkouts were pointed at this branch (detached); both are back on `master` / `main`.
+
 ## Wi-Fi hotspot zones, segment 3: Packages page, and the browser check of segments 2 and 3 (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-packages` (from `feat/hotspot-zones`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 3.
