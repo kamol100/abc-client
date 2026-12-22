@@ -2,7 +2,7 @@
 
 import { FC } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Edit, RefreshCw } from "lucide-react";
+import { Edit, Globe, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
@@ -12,6 +12,7 @@ import { deleteRowAction } from "@/components/data-table/row-actions/delete-row-
 import MyBadge, { type MyBadgeType } from "@/components/my-badge";
 import MyTooltip from "@/components/my-tooltip";
 import HotspotZoneForm from "@/components/hotspot-zones/hotspot-zone-form";
+import HotspotZoneLoginPageDialog from "@/components/hotspot-zones/hotspot-zone-login-page-dialog";
 import type { HotspotZoneRow, HotspotZoneState } from "@/components/hotspot-zones/hotspot-zone-type";
 
 const STATE_BADGE: Record<HotspotZoneState, MyBadgeType> = {
@@ -76,6 +77,14 @@ const ZoneActions: FC<{ zone: HotspotZoneRow }> = ({ zone }) => {
                     loading: isPending,
                     disabled: isPending,
                     onSelect: () => setUp(),
+                },
+                {
+                    key: "login-page",
+                    label: "hotspot.zone.login_page.action",
+                    icon: Globe,
+                    // The page works once the zone is on its router.
+                    visible: zone.state !== "not_set_up",
+                    dialog: (state) => <HotspotZoneLoginPageDialog zone={zone} {...state} />,
                 },
                 {
                     key: "edit",

@@ -1,3 +1,32 @@
+## Wi-Fi hotspot zones, segment 6: customer login page (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-login-page` (from `feat/hotspot-sessions`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 9.
+
+**Built**
+- `/hotspot/{zone}`: the public login page of a zone, outside the marketing layout and made for a phone. Code box with "Connect"; when the zone sells online, the packages with their prices, a mobile number and "Pay with bKash"; after the payment the code in large type with "Connect". The page keeps what the router handed over (login address, device, where the customer wanted to go) across the trip to bKash.
+- A right code is sent to the router's login address as a form, like the router's own page does. Opened away from the zone's Wi-Fi, the page only says the code is right.
+- Messages for: wrong code (the API's own reason), zone switched off, payment cancelled or failed, money received but the code not made yet (do not pay again, call the help number), code not on the router yet.
+- Zones list: "Login page" on a zone that is set up: the page's address (open, copy), "Download login.html" and the three steps for the technician, the hosts the router lets through before login.
+- `/hotspot` is a public path (`lib/auth/public-routes.ts`); the staff pages `/hotspot-zones` and the like stay behind the sign-in.
+- bKash payments list knows the purpose "Hotspot voucher".
+- English and Bengali text (`hotspot.portal.*`, `hotspot.zone.login_page.*`, `bkash_payment.purpose.hotspot_voucher`).
+
+**How it follows the owner's instructions**
+- Built-in components: `InputField` in `react-hook-form` forms with zod (as the pay page does), `MyButton`, `Card`, `MyDialog`, `Skeleton`, `RowActions`. No shared component was changed; `usePackageLine` only takes a narrower type now.
+- Theme tokens only.
+
+**Layout stability**
+- Both inputs reserve their error line; the problem line under each form keeps its height; the dialog's address box has one height for loading, address and error. Not measured in a browser yet (see below).
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,568 tests passed (373 files). New: 27 in `tests/unit/hotspot-portal/hotspot-portal.test.tsx`.
+- Not run: lint (the config does not run), Playwright.
+- **Browser check not done:** the API of this branch needs the new migration `2027_01_08_100006` on the local `isp` database, which waits for the owner's approval. A real bKash payment cannot be tried locally without sandbox credentials.
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 7 (money and sales).
+
 ## Wi-Fi hotspot zones, segment 5: Online users page (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-sessions` (from `feat/hotspot-vouchers`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 5.

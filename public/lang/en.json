@@ -6282,7 +6282,8 @@
             "label": "For",
             "client_invoice": "Client bill",
             "wallet_recharge": "Wallet recharge",
-            "subscription": "Subscription"
+            "subscription": "Subscription",
+            "hotspot_voucher": "Hotspot voucher"
         },
         "amount": "Amount",
         "status": {
@@ -6304,6 +6305,46 @@
         "delete_success": "Expired bKash payment deleted."
     },
     "hotspot": {
+        "portal": {
+            "title": "Wi-Fi login",
+            "not_found": {
+                "title": "This Wi-Fi login page is not available",
+                "message": "The link may be wrong, or the Wi-Fi zone is not set up yet. Ask the person who gave you the Wi-Fi for help."
+            },
+            "switched_off": "This Wi-Fi zone is switched off for now. Codes will work again when it is switched on.",
+            "code": {
+                "label": "Voucher code",
+                "placeholder": "Example: CH-482135",
+                "connect": "Connect",
+                "accepted": "This code is right ({{package}}). Join the Wi-Fi and type it there to start.",
+                "errors": {
+                    "required": "Type your voucher code",
+                    "failed": "The code could not be checked. Please try again."
+                }
+            },
+            "buy": {
+                "title": "No code? Buy a package",
+                "pay": "Pay ৳ {{price}} with bKash",
+                "processing": "bKash received your payment, but your code is not ready yet. Please do not pay again. Call {{phone}} for your code.",
+                "phone": {
+                    "label": "Your mobile number",
+                    "placeholder": "017XXXXXXXX",
+                    "help_sms": "Your code is shown here after the payment and is also sent to this number by SMS.",
+                    "help": "Your code is shown here after the payment. Write it down.",
+                    "errors": {
+                        "required": "Enter your mobile number",
+                        "format": "Write a mobile number of 11 digits, like 017XXXXXXXX"
+                    }
+                }
+            },
+            "bought": {
+                "title": "Payment received. Your code for {{package}}:",
+                "keep_sms": "Keep this code. It is also sent to your number by SMS, and works again if you are disconnected.",
+                "keep": "Write this code down. It works again if you are disconnected.",
+                "join_wifi": "Join the Wi-Fi and type this code there to start.",
+                "not_ready": "The code will work in about a minute. Then type it above and press Connect."
+            }
+        },
         "session": {
             "title": "Online users",
             "columns": {
@@ -6345,6 +6386,22 @@
             }
         },
         "zone": {
+            "login_page": {
+                "action": "Login page",
+                "title": "Login page of {{name}}",
+                "help": "Wi-Fi customers type their code or buy a package on this page. Open it to see what they see.",
+                "copy": "Copy the address",
+                "copied": "Address copied",
+                "failed": "The login page could not be loaded. Try again.",
+                "router": {
+                    "title": "Send new devices to this page",
+                    "download": "Download login.html below.",
+                    "upload": "Upload it to the router, into the hotspot folder of this zone (Files in WinBox), in place of the login.html there.",
+                    "try": "Join the zone's Wi-Fi with a phone: this page should open by itself.",
+                    "button": "Download login.html"
+                },
+                "walled_garden": "The router lets devices reach these before login (set up automatically):"
+            },
             "router_no_answer": "Router does not answer",
             "title": "Hotspot zones",
             "create_title": "Add hotspot zone",

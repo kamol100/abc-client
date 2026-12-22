@@ -1,5 +1,5 @@
 const PUBLIC_EXACT_PATHS = new Set(["/"]);
-/** URL prefixes for `app/(public)` pages (the `(public)` segment is not in the path). Add a prefix when you add a route there. */
+/** URL prefixes of the pages nobody has to sign in for: `app/(public)` (the `(public)` segment is not in the path) and the few beside it. Add a prefix when you add such a route. */
 const PUBLIC_PREFIX_PATHS = [
   "/home",
   "/features",
@@ -8,6 +8,8 @@ const PUBLIC_PREFIX_PATHS = [
   "/about",
   "/faq",
   "/pay",
+  // The login page of a hotspot zone (`app/hotspot/[zone]`); the staff screens are `/hotspot-zones` and the like.
+  "/hotspot",
   "/forgot-password",
   "/reset-password",
 ];

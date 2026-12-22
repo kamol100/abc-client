@@ -19,7 +19,7 @@ type Props = {
 };
 
 /** "1 day, 5 Mbps, 1 device" (and the data limit when the package has one). */
-export function usePackageLine(): (pack: HotspotCardPackage) => string {
+export function usePackageLine(): (pack: Pick<HotspotCardPackage, "validity_unit" | "validity_value" | "download_mbps" | "data_limit_gb" | "devices">) => string {
     const { t } = useTranslation();
 
     return (pack) =>

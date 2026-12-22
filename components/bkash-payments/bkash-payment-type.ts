@@ -10,7 +10,7 @@ export const BKASH_PAYMENT_STATUSES = [
   "needs_review",
 ] as const;
 
-export const BKASH_PAYMENT_PURPOSES = ["client_invoice", "wallet_recharge", "subscription"] as const;
+export const BKASH_PAYMENT_PURPOSES = ["client_invoice", "wallet_recharge", "subscription", "hotspot_voucher"] as const;
 
 export const BkashPaymentRowSchema = z
   .object({
