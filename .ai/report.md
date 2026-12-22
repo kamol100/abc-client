@@ -13,11 +13,21 @@ Branch `feat/hotspot-zone-owner` (from `feat/hotspot-sales`) in shadcn-client (w
 - Theme tokens only.
 
 **Layout stability**
-- The figures are always rendered. The zones area keeps the height of one card while it loads. Not measured in a browser yet.
+- The figures are always rendered. The zones area keeps the height of a card with a few packages while it loads. Measured in the browser check below.
 
 **Checks**
 - `scripts/ai/check`: typecheck passed; 2,597 tests passed (375 files). New: 7 in `tests/unit/hotspot-owner/hotspot-owner.test.tsx`, 1 in `tests/unit/menu/menu-items.test.ts`.
 - Not run: lint (the config does not run), Playwright.
+
+**Browser check (headless Chromium, local `isp` database, demo company CP)**
+- Zones list as the company: "Bus Stand", given to the demo reseller "Abdul Karim", showed "Cannot open the hotspot screens yet" under the owner; after the reseller got the hotspot add-on it showed "Reseller". Layout shift 0.
+- As the owner (the company's staff switched to the reseller from the Resellers list): the Hotspot menu held "My hotspot", Vouchers, Voucher batches, Online users and Sales, and no Zones or Packages. "My hotspot" showed the wallet (৳ 35,780), the zone "Bus Stand" as running, and its three packages with "Sell at", "Your cost" and "Your profit".
+- "Make vouchers" offered only "Bus Stand", said "wallet is charged ৳ 70 now" for five 1-day cards, and opened the cards (codes `BS-…`). The page then showed wallet ৳ 35,710, 5 unused vouchers and the batch in the list.
+- The company's pages typed by address (`/hotspot-zones`, `/hotspot-packages`) load nothing for the owner: the API answers 403. The Sales page opened with the owner's own sums.
+- Found and fixed during the check: the zone card was taller than the space kept for it, so the note and the list moved when it arrived (shift 0.07). The zones area now keeps the height of a card with a few packages; the shift is 0.016.
+- Dark looked right. Not checked in the browser: Bengali and phone width on this page.
+
+**Left in the local database (demo company CP):** the zone "Bus Stand" belongs to the reseller "Abdul Karim" (id 22); that reseller's subscription has the "Wi-Fi hotspot" add-on (free, given by the platform's own service); batch 1 of "Bus Stand" with five vouchers, paid with ৳ 70 from the reseller's wallet.
 
 **Unrelated working-tree changes:** none.
 
