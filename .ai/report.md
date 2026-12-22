@@ -1,3 +1,9 @@
+## Wi-Fi hotspot zones: merged into `master` — 2026-12-23
+
+`feat/hotspot-finish` (segments 2 to 9) merged locally into `master` (82b47632). Not pushed. One conflict, in this report file only: both entries kept. API half merged into `main` of isp-backend the same day.
+
+**Checks on merged `master`:** `scripts/ai/check`: typecheck passed; 2,600 tests passed (375 files). Not run: lint (the config does not run), Playwright.
+
 ## Wi-Fi hotspot zones, segment 9: finish (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-finish` (from `feat/hotspot-zone-owner`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan and rollout list: `isp-backend/docs/hotspot-zones-plan.md` (sections 9 and 10).
