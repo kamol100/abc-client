@@ -32,6 +32,21 @@ describe("System health text", () => {
     }
   });
 
+  // হটস্পটের চারটি চেকের লেখা, জোনের সংখ্যার জায়গা এবং তাদের কলাম ও কারণের নাম দুই ভাষায় আছে কি না যাচাই করি।
+  it("Hotspot checks: each has its text with the zone count, and its columns and reasons are named", () => {
+    for (const lang of [en, bn]) {
+      for (const check of ["hotspot_router_silent", "hotspot_zone_without_package", "hotspot_online_sale_closed", "hotspot_owner_without_access"]) {
+        const text = checks(lang)[check];
+        for (const part of ["title", "what", "why", "todo", "passed"]) expect(text[part], `${check}.${part}`).toBeTruthy();
+        expect(placeholders(text.title), check).toEqual(["zones"]);
+      }
+      const columns = lang.system_health.columns as Record<string, string>;
+      for (const column of ["zone", "router", "last_read", "reason", "sale_block", "detail", "reseller"]) expect(columns[column], column).toBeTruthy();
+      const hotspot = lang.system_health.hotspot as { never_read: string; sale_block: Record<string, string> };
+      expect(hotspot.never_read && hotspot.sale_block.bkash && hotspot.sale_block.books).toBeTruthy();
+    }
+  });
+
   // টেলিগ্রাম বট টোকেন না থাকার চেকে ধাপে ধাপে বট ও চ্যানেল তৈরির নিয়ম এবং চ্যানেলের কলামগুলোর নাম আছে কি না যাচাই করি।
   it("Telegram bot token missing: explains step by step how to create the bot and the channel, with channel columns", () => {
     for (const lang of [en, bn]) {

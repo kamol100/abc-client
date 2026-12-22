@@ -13152,6 +13152,13 @@
         }
     },
     "system_health": {
+        "hotspot": {
+            "never_read": "Never",
+            "sale_block": {
+                "bkash": "bKash is not set up",
+                "books": "The books cannot take the sale"
+            }
+        },
         "setup_state": {
             "ok": "Set",
             "missing": "Missing"
@@ -13229,6 +13236,11 @@
             "todo": "How to fix"
         },
         "columns": {
+            "zone": "Zone",
+            "last_read": "Last read",
+            "reason": "Reason",
+            "sale_block": "What is missing",
+            "detail": "Detail",
             "plan": "Subscription plan",
             "invoice_type": "Subscription invoice type",
             "company": "Company",
@@ -13275,6 +13287,34 @@
             "sms_gateway_inactive": "Inactive"
         },
         "checks": {
+            "hotspot_router_silent": {
+                "title": "{{zones}} hotspot zone(s) were not read from the router lately",
+                "what": "Every hotspot zone's router is read each minute: first logins, data used, and vouchers whose time is over. For these zones the router did not answer, or nothing has read it for more than 15 minutes.",
+                "why": "The online users list and the vouchers stay as they were, and a voucher whose time is over keeps working until the router's own limit stops it.",
+                "todo": "1. If a reason is shown, the router does not answer: check that it is on and that this server can reach its API.\n2. If no reason is shown, the reading itself has stopped: check that the scheduler and a queue worker are running (hotspot:sync-sessions every minute).\n3. Open Hotspot → Online users and press \"Read the routers now\" to try at once.",
+                "passed": "Every hotspot zone's router is read on time"
+            },
+            "hotspot_zone_without_package": {
+                "title": "{{zones}} hotspot zone(s) have no package on sale",
+                "what": "These zones are running, but no package is sold in them.",
+                "why": "No voucher can be made for these zones, and their login page has nothing to sell.",
+                "todo": "Open Hotspot → Packages. Add a package, or edit one and choose these zones (or \"All zones\"), and switch it on.",
+                "passed": "Every running hotspot zone has a package on sale"
+            },
+            "hotspot_online_sale_closed": {
+                "title": "{{zones}} hotspot zone(s) have online sale switched on, but customers cannot buy",
+                "what": "The login page of these zones shows no package, because a payment could not be taken or written in the books.",
+                "why": "A customer without a card cannot get on the internet there, and you lose the sale without seeing an error.",
+                "todo": "1. bKash not set up: open Payment Gateways and add an active bKash gateway of the company.\n2. Books: add the fund named \"bkash\" under Funds. For a reseller's zone, make sure the reseller has a wallet and the invoice type \"Reseller Bill\" exists.\n3. Or switch \"Online sale\" off for the zone under Hotspot → Zones.",
+                "passed": "Customers can buy in every hotspot zone that sells online"
+            },
+            "hotspot_owner_without_access": {
+                "title": "{{zones}} hotspot zone(s) belong to a reseller who cannot open the hotspot screens",
+                "what": "These zones were given to a reseller whose subscription does not have the Wi-Fi hotspot add-on.",
+                "why": "The reseller's staff do not see the hotspot menu, so nobody can make or sell vouchers in these zones.",
+                "todo": "Ask ISPTIK to add the Wi-Fi hotspot add-on to the reseller's subscription. Or open Hotspot → Zones, edit the zone and choose another owner, or none so the company sells there itself.",
+                "passed": "Every reseller who owns a hotspot zone can open the hotspot screens"
+            },
             "subscription_setup": {
                 "title": "{{subscribers}} tenant(s) or reseller(s) cannot be billed for their subscription",
                 "what": "They have no subscription plan, or no invoice type named \"subscription\".",

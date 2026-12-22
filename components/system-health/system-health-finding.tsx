@@ -19,6 +19,7 @@ import {
 import { ToneIcon, TonePill } from "@/components/system-health/system-health-tone";
 import SystemHealthTerminationDialog from "@/components/system-health/system-health-termination-dialog";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/components/monitoring/monitoring-format";
 
 type Props = {
   finding: HealthFinding;
@@ -242,6 +243,12 @@ const FindingCell: FC<{ column: string; row: Record<string, HealthCell> }> = ({ 
       );
     case "gateway":
       return <>{value ? t(`system_health.gateway.${value}`) : "—"}</>;
+    case "last_read":
+      // When a hotspot zone's router was last read; never, for a zone that has not been read yet.
+      return <>{typeof value === "string" ? formatDateTime(value) : t("system_health.hotspot.never_read")}</>;
+    case "sale_block":
+      // Why customers cannot buy on a hotspot login page: bKash, or the books.
+      return <>{t(`system_health.hotspot.sale_block.${value}`)}</>;
     case "network":
       return value === "deleted" ? (
         <TonePill tone="critical">{t("system_health.network_deleted")}</TonePill>
