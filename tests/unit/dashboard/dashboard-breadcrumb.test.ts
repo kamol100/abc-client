@@ -34,5 +34,6 @@ describe("dashboard breadcrumb title", () => {
     expect(getPageTitleKey("/hotspot-vouchers")).toBe("hotspot.voucher.title");
     expect(getPageTitleKey("/hotspot-voucher-batches")).toBe("hotspot.voucher.batch.title");
     expect(getPageTitleKey("/hotspot-sessions")).toBe("hotspot.session.title");
+    expect(getPageTitleKey("/hotspot-sales")).toBe("hotspot.sale.title");
   });
 });

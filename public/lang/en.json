@@ -6345,6 +6345,65 @@
                 "not_ready": "The code will work in about a minute. Then type it above and press Connect."
             }
         },
+        "sale": {
+            "title": "Hotspot sales",
+            "view": {
+                "label": "Show the sales",
+                "zone": "By zone",
+                "package": "By package",
+                "day": "By day",
+                "sales": "Each sale"
+            },
+            "columns": {
+                "vouchers": "Vouchers sold",
+                "hand": "Cards and staff",
+                "online": "Online (bKash)",
+                "amount": "Sales value",
+                "company_income": "Company income",
+                "owner_profit": "Zone owners' profit",
+                "sold_at": "Sold",
+                "money": "Money"
+            },
+            "totals": {
+                "count": "Sold",
+                "amount": "Sales value",
+                "company_income": "Company income",
+                "owner_profit": "Owners' profit",
+                "cost": "Paid to the company",
+                "profit": "Your profit"
+            },
+            "money": {
+                "booked": "In the books",
+                "in_hand": "With the holder",
+                "wallet": "Owner's wallet"
+            },
+            "filter": {
+                "sold_date": "Sold on",
+                "channel": "Sold by"
+            },
+            "in_hand": {
+                "title": "Money of sold cards still in hand: ৳ {{amount}}",
+                "holder_one": "{{name}}: ৳ {{amount}} ({{count}} card)",
+                "holder_other": "{{name}}: ৳ {{amount}} ({{count}} cards)",
+                "nobody": "No holder",
+                "record_mine": "Record my ৳ {{amount}}",
+                "record": "Record",
+                "confirm_title_one": "Record ৳ {{amount}} from {{count}} sold card?",
+                "confirm_title_other": "Record ৳ {{amount}} from {{count}} sold cards?",
+                "confirmation": "The money goes into your own fund as a hotspot sale. Do this when you have the cash of these cards.",
+                "recorded": "The money was recorded in your fund."
+            },
+            "sell": {
+                "title": "Sell one voucher",
+                "submit": "Sell",
+                "phone": {
+                    "label": "Customer's mobile number",
+                    "placeholder": "Optional"
+                },
+                "sold_title": "Voucher sold",
+                "sold_for": "{{package}} in {{zone}}, ৳ {{price}}. Give this code to the customer:"
+            }
+        },
         "session": {
             "title": "Online users",
             "columns": {
@@ -6776,6 +6835,9 @@
     "menu": {
         "hotspot": {
             "title": "Hotspot",
+            "sales": {
+                "title": "Sales"
+            },
             "sessions": {
                 "title": "Online users"
             },

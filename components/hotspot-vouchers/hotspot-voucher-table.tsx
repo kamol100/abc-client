@@ -9,6 +9,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import StatChips, { type StatChip, useStatChipsToolbar } from "@/components/stat-chips";
+import HotspotVoucherSellForm from "@/components/hotspot-sales/hotspot-voucher-sell-form";
 import HotspotVoucherBatchForm from "@/components/hotspot-vouchers/hotspot-voucher-batch-form";
 import { HotspotVoucherColumns } from "@/components/hotspot-vouchers/hotspot-voucher-column";
 import HotspotVoucherFilterSchema from "@/components/hotspot-vouchers/hotspot-voucher-filter-schema";
@@ -56,6 +57,8 @@ const HotspotVoucherTable: FC = () => {
         center: [
             { key: "totals", node: <StatChips items={chips} isLoading={isLoading} layout="toolbar" density={density} /> },
         ],
+        // One voucher for a customer who is standing there; "add" makes a whole batch of cards.
+        end: [{ key: "sell", node: <HotspotVoucherSellForm />, show: hasPermission("hotspot-vouchers.create"), inFilterRow: false }],
         page: "hotspot_vouchers",
         features: {
             columns: true,

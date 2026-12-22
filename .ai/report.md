@@ -1,3 +1,31 @@
+## Wi-Fi hotspot zones, segment 7: Sales page and "Sell one voucher" (web; API in isp-backend) — 2026-12-22
+
+Branch `feat/hotspot-sales` (from `feat/hotspot-login-page`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 6.
+
+**Built**
+- `/hotspot-sales`: four sums (sold, sales value, company income, owners' profit; a reseller's staff read "Paid to the company" and "Your profit"), a switch between "By zone", "By package", "By day" and "Each sale", filters by sale date, code or phone, zone and how it was sold.
+- "Money of sold cards still in hand": one line above the list with each holder's amount, and "Record my ৳ …" for the signed-in holder (permission `hotspot-sales.record`), with a confirmation. Company staff only.
+- "Sell one voucher" (the page's add button, and a button on the Vouchers page): zone, package, optional mobile number; after the save the code is shown large to hand over.
+- Each sale shows where its money is: "In the books", "With the holder" or "Owner's wallet".
+- Menu item "Sales"; list page `hotspot_sales`; breadcrumb title; English and Bengali text (`hotspot.sale.*`).
+
+**How it follows the owner's instructions**
+- Built-in components: `DataTable`, `StatChips`, `ToggleGroup` (as the language switch uses it), `FormBuilder` (dropdown with `dependsOn`), `MyDialog` (confirm footer), `MyButton`, `MyBadge`. No shared component was changed.
+- Theme tokens only.
+
+**Layout stability**
+- The four sums and the four view buttons are always rendered. The "in hand" line keeps its height while loading and when there is nothing in hand. Not measured in a browser yet (see below).
+
+**Checks**
+- `scripts/ai/check`: typecheck passed; 2,589 tests passed (374 files). New: 21 in `tests/unit/hotspot-sales/hotspot-sale.test.tsx`.
+- Updated expectations: `tests/unit/menu/menu-items.test.ts`, `tests/unit/dashboard/dashboard-breadcrumb.test.ts`, `tests/unit/settings/fixtures/setting-values.json` (the new list's two settings).
+- Not run: lint (the config does not run), Playwright.
+- **Browser check not done:** the API of this branch needs migration `2027_01_08_100007` and `update:permission` on the local `isp` database, which wait for the owner's approval.
+
+**Unrelated working-tree changes:** none.
+
+**Next:** segment 8 (zone owner).
+
 ## Wi-Fi hotspot zones, segment 6: customer login page (web; API in isp-backend) — 2026-12-22
 
 Branch `feat/hotspot-login-page` (from `feat/hotspot-sessions`) in shadcn-client (worktree `shadcn-client.worktrees/hotspot-zones`) and in isp-backend, committed, not merged, not pushed. Plan: `isp-backend/docs/hotspot-zones-plan.md`. Prototype board 9.
