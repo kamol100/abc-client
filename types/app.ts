@@ -3,6 +3,7 @@ import type { ReferralSeller } from "@/components/referrals/referral-type";
 export interface Settings {
   auto_inactive_client_invoice_due?: number;
   auto_inactive_client_time?: number | string | null;
+  auto_active_client_after_payment?: number | string | null;
   payment_deadline?: number | string | null;
   auto_inactive_client_termination_date?: number | string | null;
   gmap_api?: string;

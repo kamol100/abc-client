@@ -1,3 +1,28 @@
+## Activate client after payment (web; backend in isp-backend) — 2026-12-22
+
+Branch `feat/activate-client-after-payment` in isp-backend (worktree `isp-backend.worktrees/activate-after-payment`, from `main`) and in shadcn-client. Not committed, not merged, not pushed. Mobile app: not changed.
+
+**Before:** an inactive client stayed inactive after paying, by bKash or in cash. Staff had to press Activate.
+
+**Decisions (user, 2026-12-22):** activate a client switched off by the overdue rule and one switched off by hand; only when no overdue internet bill is left (a part payment keeps it off); a company setting, off by default; a reseller's clients are left out.
+
+**Backend**
+- `App\Services\Client\ActivateAfterPayment`: setting `auto_active_client_after_payment` (General settings → Clients, `company-settings.general.clients`, company-only: refused for a reseller). `InvoicePayService::record` asks it after every payment on an invoice, so cash, bulk pay, wallet and bKash share one rule.
+- It queues `ClientActivateAfterPaymentJob` (after commit) when the paid invoice is an internet bill and the client is inactive, served by the company, with the switch on. The job checks again: no internet bill past its deadline, and not past its termination date while the termination date rule is on. It then runs the normal activation (`ClientService::updateStatus`): router, status, activated SMS, Telegram, notification.
+- A router failure never fails the payment: it is logged and the client stays inactive.
+- `OverdueInternetBills::clientOwes()` answers for an inactive client too. `ClientService::updateStatus` accepts no user (online payment).
+
+**Web**
+- General settings → Clients and the clients list ⚙ dialog: switch "Activate Client After Payment" with a description, hidden from reseller staff. English and Bengali text.
+
+**Checks**
+- Backend: `tests/Feature/ActivateClientAfterPaymentTest.php` 15 new tests passed; `scripts/ai/test`: 4,813 passed; Pint and PHPStan clean on the changed files, except 6 PHPStan errors in `ClientService.php` that were there before the change.
+- Web: `scripts/ai/check`: typecheck passed, 2,447 tests passed.
+
+**Not checked:** the browser (the new switch row), a real bKash payment, a real router. The backend main checkout was on a detached commit of the hotspot work, so the worktree was made from `main` and the main checkout left as found.
+
+**Production needs:** no migration and no new permission. Switch the setting on per company. The activation job runs on the queue.
+
 ## Client portal: clients change their own router's Wi-Fi and reboot it (web; backend in isp-backend) — 2026-12-21
 
 Branch `feat/client-router-portal` in isp-backend and in shadcn-client (worktree `shadcn-client.worktrees/client-router-portal`), not committed, not merged, not pushed. Mobile customer app: not built (agreed as a second step).
