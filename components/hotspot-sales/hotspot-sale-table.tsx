@@ -24,7 +24,7 @@ import {
 
 type SaleList = ApiResponse<PaginatedData<HotspotSaleRow> & { totals?: HotspotSaleTotals }>;
 
-/** Chooses how the sales are shown. Always the same four buttons, so the toolbar keeps its width. */
+/** Chooses how the sales are shown: always the same four buttons. */
 const ViewSwitch: FC<{ view: HotspotSaleView; onChange: (view: HotspotSaleView) => void }> = ({ view, onChange }) => {
     const { t } = useTranslation();
 
@@ -107,7 +107,6 @@ const HotspotSaleTable: FC = () => {
         center: [
             { key: "totals", node: <StatChips items={chips} isLoading={isLoading} layout="toolbar" density={density} /> },
         ],
-        end: [{ key: "view", node: <ViewSwitch view={view} onChange={setView} />, mobile: "row", inFilterRow: false }],
         page: "hotspot_sales",
         features: {
             columns: true,
@@ -119,7 +118,11 @@ const HotspotSaleTable: FC = () => {
     return (
         // The page gives its one child the full height: the line keeps its own, the list takes the rest.
         <div className="flex min-h-0 flex-1 flex-col">
-            {!isReseller && <HotspotSaleInHandStrip />}
+            {/* One line of one height on a wide screen: the view switch, then the money still in hand. */}
+            <div className="mb-3 flex min-h-10 flex-none flex-wrap items-center gap-3 lg:h-10 lg:flex-nowrap">
+                <ViewSwitch view={view} onChange={setView} />
+                {!isReseller && <HotspotSaleInHandStrip />}
+            </div>
             {summarised ? (
                 <DataTable
                     key="summary"
