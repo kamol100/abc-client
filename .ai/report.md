@@ -1,6 +1,6 @@
 ## Activate client after payment (web; backend in isp-backend) — 2026-12-22
 
-Branch `feat/activate-client-after-payment` in isp-backend (worktree `isp-backend.worktrees/activate-after-payment`, from `main`) and in shadcn-client. Not committed, not merged, not pushed. Mobile app: not changed.
+Branch `feat/activate-client-after-payment` in isp-backend (worktree `isp-backend.worktrees/activate-after-payment`, from `main`) and in shadcn-client. Merged locally into backend `main` (122d731b) and web `master` (aa68e146) on 2026-12-22, not pushed. Mobile app: not changed.
 
 **Before:** an inactive client stayed inactive after paying, by bKash or in cash. Staff had to press Activate.
 
