@@ -37,16 +37,20 @@ const HotspotSaleInHandStrip: FC = () => {
 
     if (isLoading || holders.length === 0) {
         // The line's place is kept while the answer is on its way; with nothing in hand it is an empty line.
-        return <div className="mb-3 min-h-12" aria-hidden="true" />;
+        return <div className="mb-3 min-h-12 flex-none" aria-hidden="true" />;
     }
 
     return (
-        <div className="mb-3 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm" data-testid="in-hand-strip">
-            <span className="flex items-center gap-2 font-medium">
+        <div
+            className="mb-3 flex min-h-12 flex-none flex-wrap items-center gap-x-4 gap-y-2 rounded-md border bg-muted/40 px-3 py-1.5 text-sm sm:h-12 sm:flex-nowrap"
+            data-testid="in-hand-strip"
+        >
+            <span className="flex shrink-0 items-center gap-2 whitespace-nowrap font-medium">
                 <HandCoins className="size-4" aria-hidden />
                 {t("hotspot.sale.in_hand.title", { amount: formatMoney(total) })}
             </span>
-            <span className="flex flex-1 flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
+            {/* One line from the small screen up: many holders are cut off, never wrapped, so the list under the line stays put. */}
+            <span className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1 overflow-hidden text-muted-foreground sm:flex-nowrap">
                 {holders.map((holder) => (
                     <span key={holder.holder?.id ?? "none"} className="whitespace-nowrap">
                         {t("hotspot.sale.in_hand.holder", {

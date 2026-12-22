@@ -117,7 +117,8 @@ const HotspotSaleTable: FC = () => {
     };
 
     return (
-        <>
+        // The page gives its one child the full height: the line keeps its own, the list takes the rest.
+        <div className="flex min-h-0 flex-1 flex-col">
             {!isReseller && <HotspotSaleInHandStrip />}
             {summarised ? (
                 <DataTable
@@ -146,7 +147,7 @@ const HotspotSaleTable: FC = () => {
                     queryKey="hotspot-sales"
                 />
             )}
-        </>
+        </div>
     );
 };
 
