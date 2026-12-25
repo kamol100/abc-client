@@ -1,3 +1,9 @@
+## Login page support: merged into `master` — 2026-12-26
+
+`feat/login-support` (4df591cb) merged locally into `master` (d8bbeb29). Not pushed. API half merged into isp-backend `main` the same day.
+
+**Checks on merged `master`:** `scripts/ai/check`: typecheck passed; 2,605 tests passed (376 files). Not run: lint (the config does not run), Playwright suite.
+
 ## Login page support: built (web; API in isp-backend) — 2026-12-26
 
 Branch `feat/login-support` in shadcn-client and isp-backend, uncommitted, not merged, not pushed. Replaces the 2026-12-26 prototype (same screens, now on the API).
