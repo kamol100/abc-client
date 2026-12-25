@@ -56,7 +56,9 @@ type Props = {
 
 export function LoginSupportWindow({ config, preview = false }: Props) {
     const { t, i18n } = useTranslation();
-    const [open, setOpen] = useState(preview);
+    // "auto": opened by the setting. CSS shows it from the md breakpoint only, so a phone's
+    // login form stays free (no flash: the server renders the same markup).
+    const [open, setOpen] = useState<boolean | "auto">(preview || (config.open_by_default ? "auto" : false));
     const [view, setView] = useState<View>({ name: "home" });
     const { guest, loaded, update } = useGuestStore(!preview);
     const driver = useMemo<GuestDriver>(() => (preview ? previewDriver() : apiDriver), [preview]);
@@ -96,7 +98,7 @@ export function LoginSupportWindow({ config, preview = false }: Props) {
 
     return (
         <>
-            {open && (
+            {open !== false && (
                 <section
                     role="dialog"
                     aria-label={title}
@@ -104,6 +106,8 @@ export function LoginSupportWindow({ config, preview = false }: Props) {
                         position,
                         "bottom-20 right-4 z-50 flex h-[min(600px,calc(100svh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl",
                         preview && "h-[calc(100%-6rem)]",
+                        // After the base classes: cn() keeps the last display class.
+                        open === "auto" && "hidden md:flex",
                     )}
                 >
                     <header className="flex h-16 shrink-0 items-center gap-2 bg-primary px-3 text-primary-foreground">
@@ -163,13 +167,19 @@ export function LoginSupportWindow({ config, preview = false }: Props) {
                 </section>
             )}
 
-            <MyButton type="button" unstyled aria-expanded={open} aria-label={t("login_support.launcher")}
-                onClick={() => setOpen((value) => !value)}
+            <MyButton type="button" unstyled aria-expanded={open !== false} aria-label={t("login_support.launcher")}
+                onClick={() => setOpen((value) => {
+                    // Auto-opened: shown (so the click closes it) only on wide screens.
+                    if (value === "auto") return !window.matchMedia("(min-width: 768px)").matches;
+                    return !value;
+                })}
                 className={cn(
                     position,
                     "bottom-4 right-4 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-6",
                 )}>
-                {open ? <X aria-hidden /> : <Headset aria-hidden />}
+                {open === "auto"
+                    ? <><Headset className="md:hidden" aria-hidden /><X className="hidden md:block" aria-hidden /></>
+                    : open ? <X aria-hidden /> : <Headset aria-hidden />}
             </MyButton>
         </>
     );

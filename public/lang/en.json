@@ -13825,7 +13825,9 @@
             "load_failed": "Could not load the setting.",
             "nothing_to_show": "Switched on, the window needs a WhatsApp number, chat or tickets.",
             "cache_note": "Login pages show a saved change within a minute.",
-            "invalid_number": "Enter a phone number (digits, spaces, dashes, optional +)."
+            "invalid_number": "Enter a phone number (digits, spaces, dashes, optional +).",
+            "open_by_default": "Open on page load",
+            "open_by_default_hint": "The window is already open when the login page loads on a computer or tablet. Phones show the round button only."
         },
         "converted": "This chat was turned into a ticket. Follow it there.",
         "open_ticket": "Open the ticket",
