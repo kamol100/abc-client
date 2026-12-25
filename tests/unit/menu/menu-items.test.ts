@@ -75,6 +75,7 @@ describe("admin menu order", () => {
       "/platform-referral-sellers",
       "/platform-support-admin?kind=issue",
       "/platform-support-admin?kind=chat",
+      "/platform-support-admin/login-support",
       "/help-management",
       "/help-management/categories",
       "/invoices",
@@ -366,6 +367,15 @@ describe("admin menu feature locks", () => {
       "/subscription",
     ]);
     expect(group(visible, 39).disabled).toBe(false);
+  });
+
+  // লগইন পেজ সাপোর্টের সেটিং মেনু শুধু নিজের অনুমতিতে দেখায় কিনা যাচাই করি।
+  it("Menu items: shows Login page support only with its own permission", () => {
+    const inboxOnly = selectMenuItems(menu, access(["platform-support-admin.access"]));
+    expect(urls(inboxOnly)).not.toContain("/platform-support-admin/login-support");
+
+    const withSetting = selectMenuItems(menu, access(["platform-support-admin.access", "platform-support-admin.login-support"]));
+    expect(urls(withSetting)).toContain("/platform-support-admin/login-support");
   });
 });
 

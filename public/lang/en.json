@@ -7014,7 +7014,8 @@
         "platform_support_inbox": {
             "title": "Support inbox",
             "issues": "Issues",
-            "chats": "Chats"
+            "chats": "Chats",
+            "login_support": "Login page support"
         },
         "resellers": {
             "subscription_billing": "Resellers' subscriptions",
@@ -13718,5 +13719,126 @@
         "offline_help": "Your router has not been in touch lately. A request waits until it is back.",
         "last_seen": "Last in touch {{time}}.",
         "wifi_none": "Your router has not reported its Wi-Fi yet. Try again in a few minutes."
+    },
+    "login_support": {
+        "back": "Back",
+        "close": "Close",
+        "launcher": "Help and support",
+        "change": "Change",
+        "copied": "Copied",
+        "copy_number": "Copy number",
+        "open_whatsapp": "Open in WhatsApp",
+        "whatsapp_title": "WhatsApp",
+        "write_to_us": "Write to us",
+        "your_requests": "Your requests",
+        "start_chat": "Start a chat",
+        "start_chat_hint": "Talk to us live here",
+        "create_ticket": "Create a ticket",
+        "create_ticket_hint": "We reply here and may call you",
+        "chat_form_intro": "Tell us who you are and what you need. An agent will reply in this window.",
+        "ticket_form_intro": "Describe the problem. You get a ticket number and our reply appears here.",
+        "sending_as": "Sending as",
+        "send": "Send",
+        "send_start_chat": "Start chat",
+        "send_ticket": "Submit ticket",
+        "reply_placeholder": "Write a message…",
+        "typing": "Support is typing…",
+        "ticket_created": "Ticket {{reference}} created",
+        "ticket_created_hint": "Keep this number. Our reply will appear here; we may also call {{phone}}.",
+        "kind": {
+            "chat": "Chat",
+            "issue": "Ticket"
+        },
+        "status": {
+            "open": "Open",
+            "resolved": "Resolved",
+            "closed": "Closed",
+            "converted": "Moved to ticket"
+        },
+        "fields": {
+            "name": "Your name",
+            "name_placeholder": "Full name",
+            "phone": "Phone number",
+            "type": "What is it about?",
+            "message": "Message",
+            "message_placeholder": "How can we help?",
+            "details": "Details",
+            "details_placeholder": "What happened? Include your company and login username if you can."
+        },
+        "errors": {
+            "name": "Enter your name",
+            "phone": "Enter a valid mobile number (01XXXXXXXXX)",
+            "type": "Choose a topic",
+            "message": "Write a message",
+            "too_many_open": "This phone number already has open requests. Please wait for a reply.",
+            "too_many_starts": "Too many requests from here. Try again later or message us on WhatsApp.",
+            "unavailable": "This is switched off right now. Please message us on WhatsApp.",
+            "closed": "This conversation can no longer receive messages.",
+            "not_found": "This conversation is no longer available.",
+            "failed": "Could not send. Check your connection and try again.",
+            "too_long": "Keep it under 2000 characters."
+        },
+        "settings": {
+            "title": "Login page support",
+            "intro": "The help window at the bottom right of every company's staff login page (/admin). Guests' chats and tickets arrive in the Support inbox.",
+            "save": "Save",
+            "saved": "Login page support saved",
+            "reset": "Undo changes",
+            "required": "Required",
+            "english": "(English)",
+            "bangla": "(Bangla)",
+            "window_title": "Help window",
+            "window_hint": "The heading, greeting and support hours guests see.",
+            "show_on_login": "Show on login page",
+            "whatsapp_title": "WhatsApp numbers",
+            "whatsapp_hint": "Guests can copy a number or open it straight in WhatsApp. Shown in this order.",
+            "add_number": "Add number",
+            "no_numbers": "No WhatsApp numbers. The WhatsApp section is hidden.",
+            "requests_title": "Guest chats and tickets",
+            "requests_hint": "What a guest who is not signed in may start from the login page.",
+            "allow_tickets": "Allow tickets",
+            "allow_tickets_hint": "Guest leaves name, phone, topic and details; gets a ticket number.",
+            "allow_chat": "Allow live chat",
+            "allow_chat_hint": "Guest chats in the window; the browser remembers the chat.",
+            "types_title": "Issue types",
+            "types_hint": "The topics a guest picks from. Switch each one on for tickets, chat or both.",
+            "add_type": "Add issue type",
+            "no_types": "No issue types. Guests cannot start a chat or ticket.",
+            "move_up": "Move up",
+            "move_down": "Move down",
+            "delete": "Delete",
+            "preview": "Live preview",
+            "preview_hint": "Try it — nothing is sent",
+            "preview_off": "The help window is switched off. Login pages show nothing.",
+            "fields": {
+                "title": "Window heading",
+                "welcome": "Greeting",
+                "hours": "Support hours",
+                "chat_greeting": "First reply in a chat",
+                "label_en": "Label (English)",
+                "label_bn": "Label (Bangla)",
+                "whatsapp_number": "WhatsApp number",
+                "shown": "Shown",
+                "type_en": "Name (English)",
+                "type_bn": "Name (Bangla)"
+            },
+            "load_failed": "Could not load the setting.",
+            "nothing_to_show": "Switched on, the window needs a WhatsApp number, chat or tickets.",
+            "cache_note": "Login pages show a saved change within a minute.",
+            "invalid_number": "Enter a phone number (digits, spaces, dashes, optional +)."
+        },
+        "converted": "This chat was turned into a ticket. Follow it there.",
+        "open_ticket": "Open the ticket",
+        "closed_note": "This conversation is closed. Start a new one if you still need help.",
+        "picture_sent": "Support sent {{count}} picture(s). Ask them on WhatsApp to see it.",
+        "inbox": {
+            "guest": "Guest",
+            "guest_hint": "Wrote from the login page without signing in",
+            "filter_source": "Who wrote",
+            "source": {
+                "guest": "Login page guests",
+                "staff": "Signed-in staff"
+            }
+        }
     }
 }

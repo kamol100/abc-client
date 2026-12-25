@@ -1,3 +1,39 @@
+## Login page support: built (web; API in isp-backend) — 2026-12-26
+
+Branch `feat/login-support` in shadcn-client and isp-backend, uncommitted, not merged, not pushed. Replaces the 2026-12-26 prototype (same screens, now on the API).
+
+**Built**
+- `/admin`: the help window, fed server-side from `GET public/login-support?host=` (60 s cache, nothing drawn when off). Guest chat and ticket go to the API; the browser keeps name, phone and one 64-hex secret per thread (`login-support:guest`); an open chat asks for new replies every 5 s (tickets 20 s) while the page is visible; closed, resolved and "moved to ticket" states; pictures sent by support show as a note.
+- Support inbox → Login page support: loads and saves `platform-support-admin/login-support`, Save only with `platform-support-admin.login-support-update`, "Undo changes" back to the saved copy, preview on an in-memory stand-in (nothing sent). Menu item needs `platform-support-admin.login-support`.
+- Inbox: "Guest" tag and phone in the list, guest name, phone (WhatsApp link) and issue type in the thread panel, company = the login page's company, filter "Who wrote".
+- `login_support.*` keys in en/bn; `tests/unit/login-support/login-support-model.test.ts` (4); menu test for the new permission.
+
+**Checks**
+- `scripts/ai/typecheck` passed; `scripts/ai/test-related`: 451 passed; new unit file: 4 passed (it caught a +880 phone bug, fixed).
+- Headless Chromium on the local stack: platform saved the setting, the window appeared on cp.isp.test/admin, guest chat PS-C-4 reached the inbox with guest details, the platform reply reached the guest by polling, guest reply sent, conversation still listed after reload. No page errors besides NextAuth session fetches cut off by navigation.
+- Not run: full suite, lint, Playwright suite. Not checked: Bangla and dark theme in the browser.
+
+**Local data left:** local `isp` has login support switched on with test number 01712345678 and the guest chat PS-C-4 ("Rahim Test").
+
+**Unrelated working-tree changes:** none.
+
+## Login page support window: prototype (web only, no API) — 2026-12-26
+
+Branch `feat/login-support-prototype` in shadcn-client, uncommitted, awaiting the user's review. No backend change. Settings and guest conversations are kept in the browser (localStorage) until the real API is built.
+
+**User decisions (2026-12-25):** ISPTIK's support only (one platform setting, every company's /admin shows it); guest chat continues live in the window (browser remembers it), tickets get a reference; guest gives name + phone; the platform keeps its own editable issue type list, each type switched on for tickets, chat or both.
+
+**Built**
+- `/admin`: round help button bottom right → window with greeting and hours, WhatsApp numbers (copy, open in WhatsApp via wa.me), "Start a chat" / "Create a ticket", "Your requests" list; chat and ticket forms (name, phone, issue type chips, message); conversation view with a stand-in first reply.
+- Support inbox → "Login page support" (`/platform-support-admin/login-support`): on/off, heading, greeting, hours (English + Bangla), WhatsApp numbers (label, number, shown, order, delete), allow tickets / allow live chat, first chat reply, issue types (English + Bangla name, ticket / chat switches, order, delete), live preview beside the form.
+- `components/login-support/`; `WhatsAppIcon` exported from `client-whatsapp-link.tsx`; menu item, breadcrumb, `login_support.*` keys in en/bn; menu tests list the new link.
+
+**Checks**
+- `scripts/ai/typecheck` passed. `scripts/ai/test tests/unit/menu`: 40 passed.
+- Headless Chromium on localhost:3000: guest chat and ticket flows, validation, copy (clipboard held the number), WhatsApp link `https://wa.me/8801712345678`, 390 px phone; platform login (app tenant): settings page, chat switched off → preview hides chat, Save stored. No page errors. Not run: full suite, lint, Playwright suite.
+
+**Unrelated working-tree changes:** none.
+
 ## Wi-Fi hotspot zones: merged into `master` — 2026-12-23
 
 `feat/hotspot-finish` (segments 2 to 9) merged locally into `master` (82b47632). Not pushed. One conflict, in this report file only: both entries kept. API half merged into `main` of isp-backend the same day.

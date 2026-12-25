@@ -29,7 +29,10 @@ function IdentityCell({ thread }: { thread: PlatformThread }) {
             <p className="font-semibold text-foreground">{company}</p>
             {domain ? <p className="text-xs text-muted-foreground">{domain}</p> : null}
             {reseller ? <p className="text-xs text-muted-foreground">{t("platform_support.inbox.reseller")}: {reseller}</p> : null}
-            <p className="mt-1 text-xs text-muted-foreground">{requester}{thread.requester_role ? ` · ${thread.requester_role}` : ""}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+                {thread.guest && <span className="me-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">{t("login_support.inbox.guest")}</span>}
+                {requester}{thread.requester_role ? ` · ${thread.requester_role}` : ""}{thread.guest?.phone ? ` · ${thread.guest.phone}` : ""}
+            </p>
         </div>
     );
 }

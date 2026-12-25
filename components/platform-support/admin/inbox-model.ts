@@ -14,9 +14,17 @@ export interface PlatformCompany {
     domain: string | null;
 }
 
+/** Someone who wrote from a staff login page without signing in (login page support). */
+export interface PlatformGuest {
+    name: string | null;
+    phone: string | null;
+    type: string | null;
+}
+
 export interface PlatformThread extends SupportThread {
     company: PlatformCompany | null;
     requester_role: string | null;
+    guest: PlatformGuest | null;
 }
 
 export interface PlatformCapability {
@@ -78,6 +86,8 @@ export function platformListParams(
         const value = supportThreadId(filter[key]?.trim());
         if (value) params[key] = value;
     }
+    const source = filter.source?.trim();
+    if (source === "guest" || source === "staff") params.source = source;
     if (quick.unassigned) {
         params.assignee = "unassigned";
     } else if (filter.assignee?.trim() === "unassigned") {
@@ -98,7 +108,15 @@ export function parsePlatformThread(value: unknown): PlatformThread | null {
         ...thread,
         company: companyIdentity(row.company),
         requester_role: typeof row.requester_role === "string" ? row.requester_role : null,
+        guest: guestIdentity(row.guest),
     };
+}
+
+function guestIdentity(value: unknown): PlatformGuest | null {
+    if (!value || typeof value !== "object") return null;
+    const row = value as Record<string, unknown>;
+    const text = (key: string) => (typeof row[key] === "string" ? (row[key] as string) : null);
+    return { name: text("name"), phone: text("phone"), type: text("type") };
 }
 
 export function parseAssignees(value: unknown): { uuid: string; name: string }[] {

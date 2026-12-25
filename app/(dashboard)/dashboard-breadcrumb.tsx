@@ -23,6 +23,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/help": "help.title",
   "/platform-support": "menu.platform_support.title",
   "/platform-support-admin": "menu.platform_support_inbox.title",
+  "/platform-support-admin/login-support": "menu.platform_support_inbox.login_support",
   "/clients": "menu.clients.title",
   "/reports": "menu.reports.title",
   "/reports/income-expense": "menu.reports.income_expense.title",
