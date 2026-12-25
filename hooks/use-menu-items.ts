@@ -159,6 +159,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       items: [
         { title: t("menu.platform_support_inbox.issues"), url: "/platform-support-admin?kind=issue", permission: "platform-support-admin.access" },
         { title: t("menu.platform_support_inbox.chats"), url: "/platform-support-admin?kind=chat", permission: "platform-support-admin.access" },
+        { title: t("menu.platform_support_inbox.login_support"), url: "/platform-support-admin/login-support", permission: "platform-support-admin.login-support" },
       ],
     },
     {

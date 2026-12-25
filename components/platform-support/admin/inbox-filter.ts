@@ -22,6 +22,7 @@ export function inboxFilterSchema(kind: SupportKind): FieldConfig[] {
         choice("status", "platform_support.filters.status", statuses, "platform_support.statuses"),
         choice("priority", "platform_support.filters.priority", SUPPORT_PRIORITIES, "platform_support.priorities"),
         choice("category", "platform_support.filters.category", SUPPORT_CATEGORIES, "platform_support.categories"),
+        choice("source", "login_support.inbox.filter_source", ["guest", "staff"], "login_support.inbox.source"),
         {
             type: "text",
             name: "reference",

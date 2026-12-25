@@ -42,6 +42,7 @@ import {
     type SupportHistory,
 } from "@/components/platform-support/support-model";
 import Card from "@/components/card";
+import ClientWhatsAppLink from "@/components/clients/client-whatsapp-link";
 import MyButton from "@/components/my-button";
 import { usePermissions, useProfile } from "@/context/app-provider";
 import useApiMutation from "@/hooks/use-api-mutation";
@@ -444,7 +445,19 @@ export default function InboxThread({ threadId }: { threadId: string }) {
                         <span className="block font-medium">{thread.company.name}</span>
                         {thread.company.domain && <span className="block text-xs text-muted-foreground">{thread.company.domain}</span>}
                     </SupportDetail>}
-                    <SupportDetail label={t("platform_support.requester")}>{thread?.requester.name ?? "—"}{thread?.requester_role ? ` · ${thread.requester_role}` : ""}</SupportDetail>
+                    {thread?.guest ? <>
+                        <SupportDetail label={t("platform_support.requester")}>
+                            <span className="block font-medium">{thread.guest.name ?? "—"}</span>
+                            <span className="block text-xs text-muted-foreground">{t("login_support.inbox.guest_hint")}</span>
+                        </SupportDetail>
+                        {thread.guest.phone && <SupportDetail label={t("login_support.fields.phone")}>
+                            <span className="inline-flex items-center gap-2 font-mono tabular-nums">
+                                {thread.guest.phone}
+                                <ClientWhatsAppLink phone={thread.guest.phone} className="[&_svg]:size-4" />
+                            </span>
+                        </SupportDetail>}
+                        {thread.guest.type && <SupportDetail label={t("login_support.fields.type")}>{thread.guest.type}</SupportDetail>}
+                    </> : <SupportDetail label={t("platform_support.requester")}>{thread?.requester.name ?? "—"}{thread?.requester_role ? ` · ${thread.requester_role}` : ""}</SupportDetail>}
                     {thread?.reseller?.name && <SupportDetail label={t("platform_support.inbox.reseller")}>{thread.reseller.name}</SupportDetail>}
                     <SupportDetail label={t("platform_support.inbox.assignee")}>{thread?.assigned_agent?.name ?? t("platform_support.inbox.unassigned_agent")}</SupportDetail>
                     {thread?.priority && <SupportDetail label={t("platform_support.filters.priority")}><SupportBadge type="priority" value={thread.priority} /></SupportDetail>}
