@@ -23,6 +23,8 @@ export interface IssueType {
 /** The whole setting, as the platform edits it (GET/PUT platform-support-admin/login-support). */
 export interface LoginSupportConfig {
     enabled: boolean;
+    /** Already open when the login page loads (wide screens; phones keep the button). */
+    open_by_default: boolean;
     title: LocalText;
     welcome: LocalText;
     hours: LocalText;
@@ -68,6 +70,7 @@ export interface GuestStore {
 
 export const EMPTY_CONFIG: LoginSupportConfig = {
     enabled: false,
+    open_by_default: true,
     title: { en: "", bn: "" },
     welcome: { en: "", bn: "" },
     hours: { en: "", bn: "" },
@@ -158,6 +161,7 @@ export function useGuestStore(persist: boolean) {
 /** What a login page receives (GET public/login-support): only the parts switched on. */
 export interface PublicLoginSupport {
     enabled: boolean;
+    open_by_default: boolean;
     title: LocalText;
     welcome: LocalText;
     hours: LocalText;
@@ -174,6 +178,7 @@ export function publicView(config: LoginSupportConfig): PublicLoginSupport {
     const chats = config.chat_enabled && config.types.some((type) => type.chat);
     return {
         enabled: config.enabled,
+        open_by_default: config.open_by_default,
         title: config.title,
         welcome: config.welcome,
         hours: config.hours,

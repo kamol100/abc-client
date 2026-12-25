@@ -104,6 +104,10 @@ function SettingsForm({ saved }: { saved: LoginSupportConfig }) {
                         <fieldset disabled={!canEdit || mutation.isPending} className="contents">
                         <SettingsCard title={t("login_support.settings.window_title")} hint={t("login_support.settings.window_hint")}
                             action={<Switch name="enabled" label={{ labelText: "login_support.settings.show_on_login" }} />}>
+                            <div className="rounded-lg border border-border p-3">
+                                <Switch name="open_by_default" label={{ labelText: "login_support.settings.open_by_default" }} />
+                                <p className="mt-1 text-xs text-muted-foreground">{t("login_support.settings.open_by_default_hint")}</p>
+                            </div>
                             <Bilingual name="title" label="login_support.settings.fields.title" />
                             <Bilingual name="welcome" label="login_support.settings.fields.welcome" multiline />
                             <Bilingual name="hours" label="login_support.settings.fields.hours" />

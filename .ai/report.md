@@ -1,3 +1,11 @@
+## Login page support: new greeting + open on page load — 2026-12-26
+
+Branch `fix/login-support-welcome` in isp-backend and shadcn-client, uncommitted, not merged.
+
+- Default greeting now speaks to existing customers and to ISPs that want to start: "Hi! How can we help you? Need help with your account, or want to run your ISP on ISPTIK? …" (en + bn). A saved setting keeps its own text; the local `isp` copy was updated to the new text.
+- New setting `open_by_default` (default on, also for settings saved before it existed): the window is open when /admin loads on screens from 768 px; phones keep the round button so the login form stays free. Switch under Support inbox → Login page support → Help window.
+- Checks: `tests/Feature/LoginSupportTest.php` 6 passed; Pint and PHPStan clean on changed files; web typecheck passed, login-support unit tests 4 passed. Headless Chromium on cp.isp.test/admin: desktop loads open with the new greeting and closes on click; 390 px phone loads closed and opens on tap; no page errors.
+
 ## Login page support: merged into `master` — 2026-12-26
 
 `feat/login-support` (4df591cb) merged locally into `master` (d8bbeb29). Not pushed. API half merged into isp-backend `main` the same day.
