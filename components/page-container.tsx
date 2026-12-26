@@ -2,7 +2,8 @@
 import { TopNavbar } from "@/app/(dashboard)/top-navbar";
 import { useTableLayoutMode } from "@/context/table-layout-provider";
 import { cn } from "@/lib/utils";
-import { ComponentType, ReactNode } from "react";
+import { ComponentType, ReactNode, useRef } from "react";
+import { useMarginWheelScroll } from "@/hooks/use-margin-wheel-scroll";
 
 interface PageContainerProps {
   children: ReactNode;
@@ -16,6 +17,9 @@ export default function PageContainer({
   navbar: Navbar = TopNavbar,
 }: PageContainerProps) {
   const { isFixed } = useTableLayoutMode();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // A centred form or page box scrolls by itself; the wheel over the margins beside it moves it too.
+  useMarginWheelScroll(scrollRef);
 
   return (
     <div
@@ -26,6 +30,7 @@ export default function PageContainer({
     >
       <Navbar />
       <div
+        ref={scrollRef}
         data-page-scroll-container
         className={cn(
           "flex flex-col flex-1 min-h-0 p-4 pb-4",
