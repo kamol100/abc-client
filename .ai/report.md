@@ -1,3 +1,9 @@
+## Form switch + page margin scroll: merged into `master` — 2026-12-26
+
+`fix/form-switch-align` (87315ed0) and `fix/page-margin-scroll` (8b2981ad) merged locally into `master`. Not pushed. Only conflict: both report entries at the top of this file, both kept.
+
+**Checks on merged `master`:** `scripts/ai/check`: typecheck passed; 2,610 tests passed (377 files). Not run: lint (the config does not run), Playwright suite. Switch alignment still not looked at in a browser.
+
 ## Wheel scrolls the page from the side margins — 2026-12-26
 
 Branch `fix/page-margin-scroll` (from `master`), committed, not merged, not pushed. Separate from `fix/form-switch-align`.
