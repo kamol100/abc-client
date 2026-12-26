@@ -1986,85 +1986,85 @@ exports[`field markup > Form field markup: FormBuilder: every field type, empty 
       </div>
       <div>
         <div
-          class="flex items-center space-x-2"
+          class="flex flex-col gap-1"
         >
-          <div
-            class="flex flex-row gap-1"
+          <label
+            class="peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm mb-1 font-medium text-foreground"
+            for="switch-switch"
           >
-            <label
-              class="peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm mb-1 font-medium text-foreground"
-              for="switch-switch"
+            <div
+              class="flex gap-2"
             >
               <div
                 class="flex gap-2"
               >
                 <div
-                  class="flex gap-2"
+                  class="capitalize undefined"
                 >
-                  <div
-                    class="capitalize undefined"
-                  >
-                    thing.switch
-                  </div>
-                  <div
-                    class="text-destructive ml-1"
-                  >
-                     *
-                  </div>
-                  <span
-                    class="inline-flex"
-                    data-state="closed"
-                  >
-                    <span
-                      class="inline-flex text-muted-foreground cursor-pointer"
-                    >
-                      <svg
-                        fill="none"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        width="16"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <g
-                          clip-path="url(#clip0_688_9351)"
-                        >
-                          <path
-                            d="M14.6667 7.71106C14.6667 11.2332 11.6815 14.0889 8 14.0889C7.56712 14.0894 7.13549 14.0494 6.71028 13.9696C6.40422 13.9121 6.25119 13.8833 6.14435 13.8997C6.03752 13.916 5.88612 13.9965 5.58332 14.1575C4.72676 14.613 3.72797 14.7739 2.76741 14.5952C3.13249 14.1462 3.38183 13.6074 3.49185 13.0298C3.55852 12.6765 3.39333 12.3332 3.14592 12.082C2.02222 10.9409 1.33333 9.40331 1.33333 7.71106C1.33333 4.18897 4.31852 1.33325 8 1.33325C11.6815 1.33325 14.6667 4.18897 14.6667 7.71106Z"
-                            stroke="#3C3C3C"
-                            stroke-linejoin="round"
-                            stroke-width="1.5"
-                          />
-                          <path
-                            d="M6.66666 6.56402C6.66666 5.88429 7.26362 5.33325 8 5.33325C8.73638 5.33325 9.33333 5.88429 9.33333 6.56402C9.33333 6.80904 9.25577 7.03733 9.12207 7.22912C8.7236 7.80074 8 8.34582 8 9.02556V9.33325"
-                            stroke="#3C3C3C"
-                            stroke-linecap="round"
-                            stroke-width="1.5"
-                          />
-                          <path
-                            d="M8 11H8.00599"
-                            stroke="#3C3C3C"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="1.5"
-                          />
-                        </g>
-                        <defs>
-                          <clippath
-                            id="clip0_688_9351"
-                          >
-                            <rect
-                              fill="white"
-                              height="16"
-                              width="16"
-                            />
-                          </clippath>
-                        </defs>
-                      </svg>
-                    </span>
-                  </span>
+                  thing.switch
                 </div>
+                <div
+                  class="text-destructive ml-1"
+                >
+                   *
+                </div>
+                <span
+                  class="inline-flex"
+                  data-state="closed"
+                >
+                  <span
+                    class="inline-flex text-muted-foreground cursor-pointer"
+                  >
+                    <svg
+                      fill="none"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <g
+                        clip-path="url(#clip0_688_9351)"
+                      >
+                        <path
+                          d="M14.6667 7.71106C14.6667 11.2332 11.6815 14.0889 8 14.0889C7.56712 14.0894 7.13549 14.0494 6.71028 13.9696C6.40422 13.9121 6.25119 13.8833 6.14435 13.8997C6.03752 13.916 5.88612 13.9965 5.58332 14.1575C4.72676 14.613 3.72797 14.7739 2.76741 14.5952C3.13249 14.1462 3.38183 13.6074 3.49185 13.0298C3.55852 12.6765 3.39333 12.3332 3.14592 12.082C2.02222 10.9409 1.33333 9.40331 1.33333 7.71106C1.33333 4.18897 4.31852 1.33325 8 1.33325C11.6815 1.33325 14.6667 4.18897 14.6667 7.71106Z"
+                          stroke="#3C3C3C"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          d="M6.66666 6.56402C6.66666 5.88429 7.26362 5.33325 8 5.33325C8.73638 5.33325 9.33333 5.88429 9.33333 6.56402C9.33333 6.80904 9.25577 7.03733 9.12207 7.22912C8.7236 7.80074 8 8.34582 8 9.02556V9.33325"
+                          stroke="#3C3C3C"
+                          stroke-linecap="round"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          d="M8 11H8.00599"
+                          stroke="#3C3C3C"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                        />
+                      </g>
+                      <defs>
+                        <clippath
+                          id="clip0_688_9351"
+                        >
+                          <rect
+                            fill="white"
+                            height="16"
+                            width="16"
+                          />
+                        </clippath>
+                      </defs>
+                    </svg>
+                  </span>
+                </span>
               </div>
-            </label>
+            </div>
+          </label>
+          <div
+            class="flex h-9 items-center"
+          >
             <button
               aria-checked="false"
               class="peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input"
@@ -4020,85 +4020,85 @@ exports[`field markup > Form field markup: FormBuilder: every field type, filled
       </div>
       <div>
         <div
-          class="flex items-center space-x-2"
+          class="flex flex-col gap-1"
         >
-          <div
-            class="flex flex-row gap-1"
+          <label
+            class="peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm mb-1 font-medium text-foreground"
+            for="switch-switch"
           >
-            <label
-              class="peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm mb-1 font-medium text-foreground"
-              for="switch-switch"
+            <div
+              class="flex gap-2"
             >
               <div
                 class="flex gap-2"
               >
                 <div
-                  class="flex gap-2"
+                  class="capitalize undefined"
                 >
-                  <div
-                    class="capitalize undefined"
-                  >
-                    thing.switch
-                  </div>
-                  <div
-                    class="text-destructive ml-1"
-                  >
-                     *
-                  </div>
-                  <span
-                    class="inline-flex"
-                    data-state="closed"
-                  >
-                    <span
-                      class="inline-flex text-muted-foreground cursor-pointer"
-                    >
-                      <svg
-                        fill="none"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        width="16"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <g
-                          clip-path="url(#clip0_688_9351)"
-                        >
-                          <path
-                            d="M14.6667 7.71106C14.6667 11.2332 11.6815 14.0889 8 14.0889C7.56712 14.0894 7.13549 14.0494 6.71028 13.9696C6.40422 13.9121 6.25119 13.8833 6.14435 13.8997C6.03752 13.916 5.88612 13.9965 5.58332 14.1575C4.72676 14.613 3.72797 14.7739 2.76741 14.5952C3.13249 14.1462 3.38183 13.6074 3.49185 13.0298C3.55852 12.6765 3.39333 12.3332 3.14592 12.082C2.02222 10.9409 1.33333 9.40331 1.33333 7.71106C1.33333 4.18897 4.31852 1.33325 8 1.33325C11.6815 1.33325 14.6667 4.18897 14.6667 7.71106Z"
-                            stroke="#3C3C3C"
-                            stroke-linejoin="round"
-                            stroke-width="1.5"
-                          />
-                          <path
-                            d="M6.66666 6.56402C6.66666 5.88429 7.26362 5.33325 8 5.33325C8.73638 5.33325 9.33333 5.88429 9.33333 6.56402C9.33333 6.80904 9.25577 7.03733 9.12207 7.22912C8.7236 7.80074 8 8.34582 8 9.02556V9.33325"
-                            stroke="#3C3C3C"
-                            stroke-linecap="round"
-                            stroke-width="1.5"
-                          />
-                          <path
-                            d="M8 11H8.00599"
-                            stroke="#3C3C3C"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="1.5"
-                          />
-                        </g>
-                        <defs>
-                          <clippath
-                            id="clip0_688_9351"
-                          >
-                            <rect
-                              fill="white"
-                              height="16"
-                              width="16"
-                            />
-                          </clippath>
-                        </defs>
-                      </svg>
-                    </span>
-                  </span>
+                  thing.switch
                 </div>
+                <div
+                  class="text-destructive ml-1"
+                >
+                   *
+                </div>
+                <span
+                  class="inline-flex"
+                  data-state="closed"
+                >
+                  <span
+                    class="inline-flex text-muted-foreground cursor-pointer"
+                  >
+                    <svg
+                      fill="none"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <g
+                        clip-path="url(#clip0_688_9351)"
+                      >
+                        <path
+                          d="M14.6667 7.71106C14.6667 11.2332 11.6815 14.0889 8 14.0889C7.56712 14.0894 7.13549 14.0494 6.71028 13.9696C6.40422 13.9121 6.25119 13.8833 6.14435 13.8997C6.03752 13.916 5.88612 13.9965 5.58332 14.1575C4.72676 14.613 3.72797 14.7739 2.76741 14.5952C3.13249 14.1462 3.38183 13.6074 3.49185 13.0298C3.55852 12.6765 3.39333 12.3332 3.14592 12.082C2.02222 10.9409 1.33333 9.40331 1.33333 7.71106C1.33333 4.18897 4.31852 1.33325 8 1.33325C11.6815 1.33325 14.6667 4.18897 14.6667 7.71106Z"
+                          stroke="#3C3C3C"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          d="M6.66666 6.56402C6.66666 5.88429 7.26362 5.33325 8 5.33325C8.73638 5.33325 9.33333 5.88429 9.33333 6.56402C9.33333 6.80904 9.25577 7.03733 9.12207 7.22912C8.7236 7.80074 8 8.34582 8 9.02556V9.33325"
+                          stroke="#3C3C3C"
+                          stroke-linecap="round"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          d="M8 11H8.00599"
+                          stroke="#3C3C3C"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                        />
+                      </g>
+                      <defs>
+                        <clippath
+                          id="clip0_688_9351"
+                        >
+                          <rect
+                            fill="white"
+                            height="16"
+                            width="16"
+                          />
+                        </clippath>
+                      </defs>
+                    </svg>
+                  </span>
+                </span>
               </div>
-            </label>
+            </div>
+          </label>
+          <div
+            class="flex h-9 items-center"
+          >
             <button
               aria-checked="true"
               class="peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input"
@@ -6834,85 +6834,85 @@ exports[`field markup > Form field markup: FormBuilder: every field type, with a
       </div>
       <div>
         <div
-          class="flex items-center space-x-2"
+          class="flex flex-col gap-1"
         >
-          <div
-            class="flex flex-row gap-1"
+          <label
+            class="peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm mb-1 font-medium text-foreground"
+            for="switch-switch"
           >
-            <label
-              class="peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm mb-1 font-medium text-foreground"
-              for="switch-switch"
+            <div
+              class="flex gap-2"
             >
               <div
                 class="flex gap-2"
               >
                 <div
-                  class="flex gap-2"
+                  class="capitalize undefined"
                 >
-                  <div
-                    class="capitalize undefined"
-                  >
-                    thing.switch
-                  </div>
-                  <div
-                    class="text-destructive ml-1"
-                  >
-                     *
-                  </div>
-                  <span
-                    class="inline-flex"
-                    data-state="closed"
-                  >
-                    <span
-                      class="inline-flex text-muted-foreground cursor-pointer"
-                    >
-                      <svg
-                        fill="none"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        width="16"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <g
-                          clip-path="url(#clip0_688_9351)"
-                        >
-                          <path
-                            d="M14.6667 7.71106C14.6667 11.2332 11.6815 14.0889 8 14.0889C7.56712 14.0894 7.13549 14.0494 6.71028 13.9696C6.40422 13.9121 6.25119 13.8833 6.14435 13.8997C6.03752 13.916 5.88612 13.9965 5.58332 14.1575C4.72676 14.613 3.72797 14.7739 2.76741 14.5952C3.13249 14.1462 3.38183 13.6074 3.49185 13.0298C3.55852 12.6765 3.39333 12.3332 3.14592 12.082C2.02222 10.9409 1.33333 9.40331 1.33333 7.71106C1.33333 4.18897 4.31852 1.33325 8 1.33325C11.6815 1.33325 14.6667 4.18897 14.6667 7.71106Z"
-                            stroke="#3C3C3C"
-                            stroke-linejoin="round"
-                            stroke-width="1.5"
-                          />
-                          <path
-                            d="M6.66666 6.56402C6.66666 5.88429 7.26362 5.33325 8 5.33325C8.73638 5.33325 9.33333 5.88429 9.33333 6.56402C9.33333 6.80904 9.25577 7.03733 9.12207 7.22912C8.7236 7.80074 8 8.34582 8 9.02556V9.33325"
-                            stroke="#3C3C3C"
-                            stroke-linecap="round"
-                            stroke-width="1.5"
-                          />
-                          <path
-                            d="M8 11H8.00599"
-                            stroke="#3C3C3C"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="1.5"
-                          />
-                        </g>
-                        <defs>
-                          <clippath
-                            id="clip0_688_9351"
-                          >
-                            <rect
-                              fill="white"
-                              height="16"
-                              width="16"
-                            />
-                          </clippath>
-                        </defs>
-                      </svg>
-                    </span>
-                  </span>
+                  thing.switch
                 </div>
+                <div
+                  class="text-destructive ml-1"
+                >
+                   *
+                </div>
+                <span
+                  class="inline-flex"
+                  data-state="closed"
+                >
+                  <span
+                    class="inline-flex text-muted-foreground cursor-pointer"
+                  >
+                    <svg
+                      fill="none"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <g
+                        clip-path="url(#clip0_688_9351)"
+                      >
+                        <path
+                          d="M14.6667 7.71106C14.6667 11.2332 11.6815 14.0889 8 14.0889C7.56712 14.0894 7.13549 14.0494 6.71028 13.9696C6.40422 13.9121 6.25119 13.8833 6.14435 13.8997C6.03752 13.916 5.88612 13.9965 5.58332 14.1575C4.72676 14.613 3.72797 14.7739 2.76741 14.5952C3.13249 14.1462 3.38183 13.6074 3.49185 13.0298C3.55852 12.6765 3.39333 12.3332 3.14592 12.082C2.02222 10.9409 1.33333 9.40331 1.33333 7.71106C1.33333 4.18897 4.31852 1.33325 8 1.33325C11.6815 1.33325 14.6667 4.18897 14.6667 7.71106Z"
+                          stroke="#3C3C3C"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          d="M6.66666 6.56402C6.66666 5.88429 7.26362 5.33325 8 5.33325C8.73638 5.33325 9.33333 5.88429 9.33333 6.56402C9.33333 6.80904 9.25577 7.03733 9.12207 7.22912C8.7236 7.80074 8 8.34582 8 9.02556V9.33325"
+                          stroke="#3C3C3C"
+                          stroke-linecap="round"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          d="M8 11H8.00599"
+                          stroke="#3C3C3C"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                        />
+                      </g>
+                      <defs>
+                        <clippath
+                          id="clip0_688_9351"
+                        >
+                          <rect
+                            fill="white"
+                            height="16"
+                            width="16"
+                          />
+                        </clippath>
+                      </defs>
+                    </svg>
+                  </span>
+                </span>
               </div>
-            </label>
+            </div>
+          </label>
+          <div
+            class="flex h-9 items-center"
+          >
             <button
               aria-checked="true"
               class="peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input"

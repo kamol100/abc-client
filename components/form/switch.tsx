@@ -12,6 +12,11 @@ type SwitchProps = {
     disabled?: boolean;
     control?: Control<FieldValues>;
     rules?: RegisterOptions;
+    /**
+     * Label above and the toggle centred in a row as tall as an input box, so it lines up
+     * with the fields beside it in a form grid. Without it the label sits beside the toggle.
+     */
+    stacked?: boolean;
 };
 
 const Switch: React.FC<SwitchProps> = ({
@@ -22,6 +27,7 @@ const Switch: React.FC<SwitchProps> = ({
     disabled = false,
     control: controlProp,
     rules,
+    stacked = false,
 }) => {
     const control = useFieldControl(controlProp);
     const id = `switch-${useFieldId(name)}`;
@@ -32,24 +38,26 @@ const Switch: React.FC<SwitchProps> = ({
             label={label}
             labelFor={id}
             hideError
-            className={cn("flex flex-row gap-1", className)}
+            className={cn(stacked ? "flex flex-col gap-1" : "flex flex-row gap-1", className)}
         >
-            <Controller
-                name={name}
-                control={control}
-                rules={rules}
-                render={({ field: { value, onChange } }) => (
-                    <ShadcnSwitch
-                        id={id}
-                        checked={!!value}
-                        disabled={disabled}
-                        onCheckedChange={(checked) => {
-                            onChange(checked);
-                            onValueChange?.(checked);
-                        }}
-                    />
-                )}
-            />
+            <div className={cn(stacked && "flex h-9 items-center")}>
+                <Controller
+                    name={name}
+                    control={control}
+                    rules={rules}
+                    render={({ field: { value, onChange } }) => (
+                        <ShadcnSwitch
+                            id={id}
+                            checked={!!value}
+                            disabled={disabled}
+                            onCheckedChange={(checked) => {
+                                onChange(checked);
+                                onValueChange?.(checked);
+                            }}
+                        />
+                    )}
+                />
+            </div>
         </FieldShell>
     );
 };

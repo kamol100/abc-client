@@ -1,3 +1,11 @@
+## Form switch lines up with the boxes beside it — 2026-12-26
+
+Branch `fix/form-switch-align`, committed, not merged, not pushed.
+
+- Cause: FormBuilder's switch drew its label beside the toggle at the top of the grid cell, while every other field draws the label, then a 36 px box. On Add staff, "Location tracking (staff app)" therefore sat above the line of "Status" / "Duty starts".
+- Fix at the field, not the page: `components/form/switch.tsx` gets a `stacked` option (label above, toggle centred in an `h-9` row); `components/form-builder/fields/switch.tsx` always uses it. Every FormBuilder switch now lines up the same way (staff, hotspot zone/package, device, payment gateway, notice, reseller, product out, OLT access, demo request, subscription plan). The subscription plan's one-off `items-end pb-1.5` patch is removed. The three direct uses outside FormBuilder (reseller settings, current plan card, login support settings) keep the label beside the toggle.
+- Checks: `scripts/ai/typecheck` passed; `scripts/ai/test-related` 833 passed after updating the FormBuilder field-markup snapshots (only the switch markup changed). Not run: full suite, lint, Playwright. Not checked in a browser.
+
 ## Login page support: new greeting + open on page load — 2026-12-26
 
 Branch `fix/login-support-welcome` in isp-backend and shadcn-client, uncommitted, not merged.

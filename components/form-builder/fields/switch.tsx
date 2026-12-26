@@ -7,14 +7,13 @@ function SwitchField({ field, name }: { field: SwitchFieldConfig; name: string }
     const { requestSave } = useFormActions();
 
     return (
-        <div className="flex items-center space-x-2">
-            <Switch
-                name={name}
-                label={field.label}
-                onValueChange={field.saveOnChange ? requestSave : undefined}
-                disabled={field.disabled}
-            />
-        </div>
+        <Switch
+            name={name}
+            label={field.label}
+            onValueChange={field.saveOnChange ? requestSave : undefined}
+            disabled={field.disabled}
+            stacked
+        />
     );
 }
 
