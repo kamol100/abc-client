@@ -1,3 +1,10 @@
+## Wheel scrolls the page from the side margins — 2026-12-26
+
+Branch `fix/page-margin-scroll` (from `master`), committed, not merged, not pushed. Separate from `fix/form-switch-align`.
+
+- Cause: centred pages scroll inside their own box (`md:w-3/4 mx-auto` FormBuilder `fullPage` forms such as Add staff; `max-w-6xl` page roots that the fixed layout turns into the scroller, such as /my-notices/create). On wide screens a wheel over the margins beside that box hit nothing scrollable.
+- Fix, once for every dashboard and client-portal page: `PageContainer` uses `hooks/use-margin-wheel-scroll.ts` (logic in `lib/margin-wheel.ts`). A wheel inside the page area that would scroll nothing is passed to the scrollable box under the middle of the page at the pointer's height. No style change: the form keeps its width and its scroll bar where it was. Wheels that already scroll something, pinch zoom (Ctrl), sideways scrolling and dialogs (rendered outside the page area) are untouched. Public pages scroll the window and did not have the problem.
+- Checks: `scripts/ai/typecheck` passed; `tests/unit/lib/margin-wheel.test.ts` 5 passed; `scripts/ai/test-related` 7 passed. Headless Chromium on cp.isp.test at 1600×900: /staffs/create and /my-notices/create, wheel down 300 / up 200 over left margin, right margin and form all moved the form 0 → 300 → 100; with the change stashed the margins moved nothing (0 → 0). No page errors. Not run: full suite, lint, Playwright suite. Not checked: a real trackpad (momentum), phone width (no margins there, so nothing changes).
 ## Form switch lines up with the boxes beside it — 2026-12-26
 
 Branch `fix/form-switch-align`, committed, not merged, not pushed.
