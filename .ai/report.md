@@ -1,3 +1,11 @@
+## Client wallets: client and note filter — 2026-12-26
+
+Branch `feat/client-wallet-filter` in shadcn-client and isp-backend, committed, not merged, not pushed.
+
+- /client-wallets had no filter. The toolbar now has the filter button (inline / below position from ⚙, like other lists) with a note box ("Search note", contains) and a client dropdown (`/dropdown-clients`, as on payments). `components/wallets/client-wallet-filter-schema.ts`; existing en/bn keys reused.
+- API: `GET /client-wallet` accepts `client_id` and `note`. The list stays limited to the caller's own company and reseller, so another tenant's client id returns nothing. The note match (LIKE with "%"/"_" as text) is one helper shared with the wallet transactions filter.
+- Checks: backend `WalletsControllerTest` 61 passed (2 new), `WalletMoneyFlowsTest` + `WalletTransactionControllerTest` 134 passed; Pint clean; PHPStan on the controller: no new errors (4 older ones left, 1 removed). Web `scripts/ai/typecheck` passed; no unit test imports the changed files. Headless Chromium on cp.isp.test: API totals 209 → note "created" 209, note "zzqq" 0 ("No results" shown), note + client Liton Islam 1; client Moushumi Islam alone 1. No page errors. Not run: full suites, lint, Playwright suite.
+
 ## Form switch + page margin scroll: merged into `master` — 2026-12-26
 
 `fix/form-switch-align` (87315ed0) and `fix/page-margin-scroll` (8b2981ad) merged locally into `master`. Not pushed. Only conflict: both report entries at the top of this file, both kept.

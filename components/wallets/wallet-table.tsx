@@ -17,6 +17,7 @@ import { BkashWalletForm } from "@/components/wallets/wallet-transaction";
 import { ClientWalletColumns } from "@/components/wallets/wallet-column";
 import { ClientWalletRow, ClientWalletRowSchema } from "@/components/wallets/wallet-type";
 import { TransactionsTable } from "@/components/wallets/transactions-table";
+import ClientWalletFilterSchema from "@/components/wallets/client-wallet-filter-schema";
 
 const StatusNotice: FC<{
   type: "success" | "error" | "info";
@@ -146,9 +147,11 @@ export const ClientWalletTable: FC = () => {
 
   const toolbar: DataTableToolbarConfig = {
     title: toolbarTitle,
+    // ⚙ settings dialog with the filter position (inline / below), like the other list pages.
     page: "client_wallets",
     features: {
       columns: true,
+      filter: { filter: ClientWalletFilterSchema() },
     },
   };
 
