@@ -1,3 +1,9 @@
+## Client wallets filter: merged — 2026-12-26
+
+`feat/client-wallet-filter` merged locally into shadcn-client `master` (3dad34ba) and isp-backend `main` (c30657f6). Not pushed. No conflicts.
+
+**Checks after merge:** web `scripts/ai/check`: typecheck passed, 2,610 tests passed (377 files). Backend wallet tests (`WalletsControllerTest`, `WalletMoneyFlowsTest`, `WalletTransactionControllerTest`): 195 passed. Not run: backend full suite, lint, Playwright suite. No migration or permission change.
+
 ## Client wallets: client and note filter — 2026-12-26
 
 Branch `feat/client-wallet-filter` in shadcn-client and isp-backend, committed, not merged, not pushed.
