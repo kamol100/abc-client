@@ -4,6 +4,7 @@ import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import { useLanguage } from "@/hooks/use-language";
 import { NoticeCta } from "@/components/notices/notice-cta";
+import { NoticeImage } from "@/components/notices/notice-image";
 import { NoticeMark } from "@/components/notices/notice-mark";
 import { NoticeMeta } from "@/components/notices/notice-meta";
 import { localized } from "@/components/notices/notice-text";
@@ -63,7 +64,8 @@ export function NoticeDialog({ item, onClose, onAction }: NoticeDialogProps) {
       {item ? (
         <div className="flex gap-3" data-testid="notice-dialog">
           <NoticeMark severity={item.severity} />
-          <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <NoticeImage src={item.image} alt={title} />
             <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">{body}</p>
             <NoticeMeta item={item} />
             {item.needs_ack ? <p className="text-xs text-muted-foreground">{t("notices.ack_hint")}</p> : null}

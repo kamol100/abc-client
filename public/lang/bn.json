@@ -49,6 +49,8 @@
             "cta_url": "বাটনের লিংক",
             "cta_url_hint": "অ্যাপের একটি পেজ, যেমন /subscription, অথবা https:// দিয়ে শুরু হওয়া লিংক",
             "cta_url_placeholder": "/subscription",
+            "image": "ছবি",
+            "image_hint": "ঐচ্ছিক। নোটিশ খুললে সবাই এটি দেখবে।",
             "severity": "ধরন",
             "audience": "কাকে পাঠাবেন",
             "targets": "বাছাই করুন",
@@ -154,11 +156,21 @@
             "sms_blocked": "এসএমএস যাবে না: এসএমএস গেটওয়ে প্রস্তুত নয়",
             "sms_low_balance": "(ব্যালেন্স কম)"
         },
+        "image": {
+            "choose": "একটি ছবি বেছে নিন",
+            "limits": "JPG, PNG বা WebP, সর্বোচ্চ ১ MB",
+            "uploading": "আপলোড হচ্ছে…",
+            "remove": "ছবি সরান",
+            "upload_failed": "ছবি আপলোড করা যায়নি।",
+            "invalid_type": "JPG, PNG বা WebP ছবি ব্যবহার করুন।",
+            "too_large": "ছবি ১ MB বা তার কম হতে হবে।"
+        },
         "preview": {
             "title": "প্রিভিউ",
             "empty": "প্রিভিউ দেখতে শিরোনাম লিখুন।",
             "banner": "ব্যানার",
-            "board": "নোটিশ বোর্ড"
+            "board": "নোটিশ বোর্ড",
+            "image": "ছবি, নোটিশ খুললে যেমন দেখাবে"
         },
         "stats": {
             "active": "চলছে",

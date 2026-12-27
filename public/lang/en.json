@@ -49,6 +49,8 @@
             "cta_url": "Button link",
             "cta_url_hint": "A page in the app, such as /subscription, or a link that starts with https://",
             "cta_url_placeholder": "/subscription",
+            "image": "Image",
+            "image_hint": "Optional. People see it when they open the notice.",
             "severity": "Type",
             "audience": "Send to",
             "targets": "Choose who",
@@ -154,11 +156,21 @@
             "sms_blocked": "SMS cannot go: the SMS gateway is not ready",
             "sms_low_balance": "(balance too low)"
         },
+        "image": {
+            "choose": "Choose an image",
+            "limits": "JPG, PNG or WebP, up to 1 MB",
+            "uploading": "Uploading…",
+            "remove": "Remove image",
+            "upload_failed": "Could not upload the image.",
+            "invalid_type": "Use a JPG, PNG or WebP image.",
+            "too_large": "The image must be 1 MB or smaller."
+        },
         "preview": {
             "title": "Preview",
             "empty": "Write a title to see the preview.",
             "banner": "Banner",
-            "board": "Notice board"
+            "board": "Notice board",
+            "image": "Image, when the notice is opened"
         },
         "stats": {
             "active": "Active",

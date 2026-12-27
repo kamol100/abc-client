@@ -3,6 +3,7 @@
 import Card from "@/components/card";
 import { useLanguage } from "@/hooks/use-language";
 import { NoticeBanners } from "@/components/notices/notice-banners";
+import { NoticeImage } from "@/components/notices/notice-image";
 import { NoticeMark } from "@/components/notices/notice-mark";
 import { localized } from "@/components/notices/notice-text";
 import type { NoticeItem, NoticeSeverity } from "@/components/notices/notice-types";
@@ -40,6 +41,7 @@ export function previewItem(values: Record<string, unknown>, author: NoticeAutho
     pinned: false,
     scroll_long_text: values.scroll_long_text === true,
     cta: ctaUrl && ctaEn ? { label: { en: ctaEn, bn: text(values.cta_label_bn) || ctaEn }, url: ctaUrl } : null,
+    image: text(values.image) || null,
     starts_at: null,
     ends_at: null,
     seen: true,
@@ -82,6 +84,12 @@ export function NoticeLivePreview({ author }: { author: NoticeAuthorConfig }) {
                   <span className="line-clamp-3 whitespace-pre-line text-sm text-muted-foreground">{localized(item.body, language)}</span>
                 </div>
               </div>
+            </Card>
+          ) : null}
+          {item.image ? (
+            <Card className="flex flex-col gap-2 p-3">
+              <div className="text-xs text-muted-foreground">{t("notice_authoring.preview.image")}</div>
+              <NoticeImage src={item.image} alt={localized(item.title, language)} />
             </Card>
           ) : null}
         </>

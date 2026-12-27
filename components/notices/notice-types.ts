@@ -32,6 +32,8 @@ export interface NoticeItem {
   pinned: boolean;
   scroll_long_text: boolean;
   cta: { label: NoticeLocalized; url: string } | null;
+  /** Path of the notice's picture on the API host (shown with `NoticeImage`), or none. */
+  image?: string | null;
   starts_at: string | null;
   ends_at: string | null;
   seen: boolean;
