@@ -1,3 +1,14 @@
+## Top bar wallet: one balance at a time — 2026-12-28
+
+Branch `feat/wallet-balance-ticker` in shadcn-client and isptik-mobile. Uncommitted, not merged, not pushed. No backend change. Prototype the user approved: https://claude.ai/artifact/76dW6FggvfGqJVHDBGKE4f
+
+Rule (user, 2026-12-28): the top bar shows one balance at a time. Both above 0: account and SMS balance take turns with a smooth slide. One of them 0: only the other, no animation. Both 0: the account balance as 0, still (my choice, shown in the prototype and accepted).
+
+- Web: `WalletBalanceButton` (`components/wallets/my-wallet.tsx`) has one fixed slot (`h-9 w-28 sm:w-48`). The roll is a CSS animation `animate-balance-roll` (new keyframes in `tailwind.config.ts`, 7 s loop, about 3 s per balance), off under reduce motion.
+- Mobile: new `WalletBalanceChip` (`lib/features/field/wallet_balance_chip.dart`, 136 × 44) on the staff dashboard bar between the title and search, for `wallets.my`. A tap opens the wallet page; there a company now reads "Paid to ISPTIK. Subscription bills are paid from this balance." for account balance. The reseller home keeps its wallet card.
+- Checks: web `scripts/ai/check`: typecheck passed, 2,627 tests passed (6 new in `tests/unit/wallets/wallet-balance-button.test.tsx`). Mobile `flutter analyze` no errors or warnings, `flutter test` 696 passed, 26 skipped (7 new). Not run: lint, Playwright suite.
+- Browser (headless Chromium, local): cp.isp.test and app.isp.test at 1440 px and cp at 390 px show the SMS balance alone, still (their account balance is 0); the slot kept its size and place over 3 s; the roll animation is in the stylesheet; no page errors. Not seen live: the two balances taking turns (no local login has both above 0), and the app on a phone.
+
 ## Wallet: SMS balance — 2026-12-27
 
 Branch `feat/wallet-sms-balance` (also in isp-backend and isptik-mobile). Uncommitted, not merged, not pushed. Rules and backend changes: top of `isp-backend/.ai/report.md`.

@@ -129,6 +129,13 @@ export default {
     			dialog: 'var(--radius-dialog)'
     		},
     		keyframes: {
+    			// Top bar wallet button: two balances take turns. The track has three rows (the
+    			// first repeated last), so each step is a third of its height and the loop is seamless.
+    			'balance-roll': {
+    				'0%, 40%': { transform: 'translateY(0)' },
+    				'50%, 90%': { transform: 'translateY(-33.3333%)' },
+    				'100%': { transform: 'translateY(-66.6667%)' }
+    			},
     			'accordion-down': {
     				from: {
     					height: '0'
@@ -159,6 +166,7 @@ export default {
     			'accordion-down': 'accordion-down 0.2s ease-out',
     			'accordion-up': 'accordion-up 0.2s ease-out',
     			marquee: 'marquee 24s linear infinite',
+    			'balance-roll': 'balance-roll 7s cubic-bezier(0.65, 0, 0.35, 1) infinite',
     			'progress-slide': 'progress-slide 1.1s ease-in-out infinite'
     		}
     	}
