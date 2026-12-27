@@ -3,6 +3,7 @@ import {
     MyWalletBalanceSchema,
     WalletRechargeFormSchema,
     WalletTransactionRowSchema,
+    defaultRechargeBalanceType,
 } from "@/components/wallets/wallet-type";
 import WalletTransactionFilterSchema from "@/components/wallets/wallet-transaction-filter-schema";
 
@@ -41,6 +42,12 @@ describe("wallet balance types", () => {
         expect(WalletRechargeFormSchema.parse({ balance: 100 }).balance_type).toBe("account");
         expect(WalletRechargeFormSchema.parse({ balance: 100, balance_type: "sms" }).balance_type).toBe("sms");
         expect(WalletRechargeFormSchema.safeParse({ balance: 100, balance_type: "credit" }).success).toBe(false);
+    });
+
+    // নিজের ওয়ালেট রিচার্জে কোম্পানির জন্য ডিফল্ট এসএমএস ব্যালেন্স এবং রিসেলারের জন্য ডিফল্ট অ্যাকাউন্ট ব্যালেন্স কিনা যাচাই করি।
+    it("Own wallet recharge - default balance type: SMS balance for a company, account balance for a reseller", () => {
+        expect(defaultRechargeBalanceType(false)).toBe("sms");
+        expect(defaultRechargeBalanceType(true)).toBe("account");
     });
 
     // লেনদেন তালিকার ফিল্টারে ব্যালেন্সের ধরনের দুটি বিকল্প (অ্যাকাউন্ট ও এসএমএস) থাকে কিনা যাচাই করি।
