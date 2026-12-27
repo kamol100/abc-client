@@ -20,6 +20,15 @@ export const WalletTransactionFilterSchema = (): FieldConfig[] => [
     },
     {
         type: "dropdown",
+        name: "balance_type",
+        placeholder: "wallet.balance_type.placeholder",
+        options: [
+            { value: "account", label: "wallet.balance_type.options.account" },
+            { value: "sms", label: "wallet.balance_type.options.sms" },
+        ],
+    },
+    {
+        type: "dropdown",
         name: "recharge_method",
         placeholder: "wallet.method.placeholder",
         options: [

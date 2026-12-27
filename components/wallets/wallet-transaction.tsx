@@ -28,6 +28,7 @@ import RadioField from "@/components/form/radio-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { INVOICE_PAYMENT_FUNDS_API } from "@/components/invoices/payment-fund-access";
 import { usePaymentFundAccess } from "@/components/invoices/use-payment-fund-access";
+import { useProfile } from "@/context/app-provider";
 
 // `loading` gives the dropdown its own Suspense boundary and holds its space, so the
 // dialog does not jump (or hide what opened it) while the dropdown code loads.
@@ -48,11 +49,23 @@ export const BkashWalletForm: FC = () => {
   const [open, setOpen] = useState(false);
   const submitRef = useRef<HTMLInputElement>(null);
 
+  const { profile } = useProfile();
+  const isReseller = Boolean(profile?.reseller);
+
   const form = useForm<WalletRechargeFormInput>({
     resolver: zodResolver(WalletRechargeFormSchema),
     mode: "onChange",
-    defaultValues: { balance: 0 },
+    defaultValues: { balance: 0, balance_type: "account" },
   });
+  const balanceType = form.watch("balance_type") ?? "account";
+  // Who receives the money and what it pays for. A reseller buys account balance from its
+  // company; everything else is bought from the platform.
+  const hintKey =
+    balanceType === "sms"
+      ? "wallet.balance_type.hint.sms"
+      : isReseller
+        ? "wallet.balance_type.hint.account_reseller"
+        : "wallet.balance_type.hint.account_company";
 
   const rechargeMutation = useMutation({
     mutationFn: async (payload: WalletRechargeFormInput) => {
@@ -102,7 +115,7 @@ export const BkashWalletForm: FC = () => {
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
         if (!nextOpen) {
-          form.reset({ balance: 0 });
+          form.reset({ balance: 0, balance_type: "account" });
         }
       }}
       size="md"
@@ -132,7 +145,20 @@ export const BkashWalletForm: FC = () => {
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit((values) => rechargeMutation.mutate(values))}>
-          <div className="py-4">
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <RadioField
+                name="balance_type"
+                direction="row"
+                label={{ labelText: "wallet.balance_type.label", mandatory: true }}
+                options={[
+                  { value: "account", label: "wallet.balance_type.options.account" },
+                  { value: "sms", label: "wallet.balance_type.options.sms" },
+                ]}
+              />
+              {/* Two lines are held, so the dialog keeps its height when the choice changes. */}
+              <p className="min-h-10 text-sm text-muted-foreground">{t(hintKey)}</p>
+            </div>
             <InputField
               name="balance"
               type="number"

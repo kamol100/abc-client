@@ -1,6 +1,6 @@
 "use client";
 
-import { Wallet } from "lucide-react";
+import { MessageSquare, Wallet } from "lucide-react";
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import DisplayMoney from "@/components/display-money";
@@ -57,7 +57,8 @@ export function WalletBalanceButton() {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canViewWallet = hasPermission("wallets.my");
-  const { balance, isLoading } = useMyWallet(canViewWallet, { refreshEveryMs: BALANCE_REFRESH_MS });
+  const { balance, smsBalance, isLoading } = useMyWallet(canViewWallet, { refreshEveryMs: BALANCE_REFRESH_MS });
+  const label = `${t("wallet.my_balance")} · ${t("wallet.sms_balance.label")}`;
 
   if (!canViewWallet) {
     return null;
@@ -68,8 +69,8 @@ export function WalletBalanceButton() {
       url="/my-wallets"
       variant="outline"
       size="sm"
-      tooltip={t("wallet.my_balance")}
-      aria-label={t("wallet.my_balance")}
+      tooltip={label}
+      aria-label={label}
       className="h-9 shrink-0 rounded-[var(--radius)] border-border bg-background px-2.5 font-normal text-foreground shadow-none hover:bg-accent hover:text-foreground"
     >
       <Wallet className="text-muted-foreground" aria-hidden />
@@ -86,6 +87,24 @@ export function WalletBalanceButton() {
             className="text-sm font-semibold"
           />
         )}
+      </span>
+      {/* The SMS balance beside it: its own fixed slot, so the bar does not move when it loads. */}
+      <span className="hidden items-center gap-1.5 border-l border-border pl-2 md:inline-flex">
+        <MessageSquare className="text-muted-foreground" aria-hidden />
+        <span className="hidden text-xs text-muted-foreground lg:inline">
+          {t("wallet.balance_type.short.sms")}
+        </span>
+        <span className="inline-flex min-w-14 shrink-0 items-center justify-end">
+          {isLoading ? (
+            <Skeleton className="h-4 w-14" />
+          ) : (
+            <DisplayMoney
+              amount={smsBalance}
+              formatCurrency
+              className="text-sm font-semibold"
+            />
+          )}
+        </span>
       </span>
     </MyButton>
   );

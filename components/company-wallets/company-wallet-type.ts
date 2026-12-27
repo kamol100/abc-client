@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WalletBalanceTypeSchema } from "@/components/wallets/wallet-type";
 
 export const CompanyWalletMethodValues = ["cash", "bank"] as const;
 
@@ -24,6 +25,7 @@ export const CompanyWalletRowSchema = z
   .passthrough();
 
 export const CompanyWalletFormSchema = z.object({
+  balance_type: WalletBalanceTypeSchema.default("account"),
   recharge_method: CompanyWalletMethodSchema,
   balance: z.coerce
     .number({

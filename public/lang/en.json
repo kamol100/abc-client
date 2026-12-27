@@ -1873,7 +1873,10 @@
     "company_wallet": {
         "recharge_title": "Recharge Company Wallet",
         "recharge_action": "Recharge wallet",
-        "current_balance": "Current Balance",
+        "current_balance": "Account balance",
+        "current_sms_balance": "SMS balance",
+        "sms_recharge_title": "Add SMS Balance",
+        "sms_recharge_action": "Add SMS balance",
         "recharge_method": {
             "label": "Recharge Method",
             "placeholder": "Select recharge method",
@@ -1901,7 +1904,8 @@
             }
         },
         "messages": {
-            "recharge_successful": "Company wallet recharged successfully."
+            "recharge_successful": "Company wallet recharged successfully.",
+            "sms_recharge_successful": "SMS balance added successfully."
         }
     },
     "client_routers": {
@@ -3383,18 +3387,18 @@
             "title": "Confirm SMS sending",
             "test_title": "Confirm test send",
             "test_badge": "Test mode",
-            "live_notice": "SMS will be sent through your SMS gateway and the cost will be deducted from your wallet.",
+            "live_notice": "SMS will be sent through your SMS gateway and the cost will be deducted from your SMS balance.",
             "live_notice_private": "SMS will be sent through your private gateway. Your wallet balance is not used.",
             "test_notice": "The sending flow will be simulated. The SMS gateway will not be called and no SMS charge will be deducted.",
             "recipients": "Recipients",
-            "wallet_balance": "Wallet balance",
+            "wallet_balance": "SMS balance",
             "remaining_balance": "Remaining balance",
             "submit": "Confirm & Send SMS",
             "test_submit": "Confirm & Simulate",
             "quote_error": "Could not calculate the SMS cost. Please try again.",
             "no_recipients": "No SMS will be sent for the current selection.",
             "insufficient": {
-                "title": "Insufficient wallet balance. Recharge your wallet to send these SMS.",
+                "title": "Insufficient SMS balance. Recharge your SMS balance to send these SMS.",
                 "required": "Required",
                 "available": "Available"
             },
@@ -4385,6 +4389,26 @@
         }
     },
     "wallet": {
+        "sms_balance": {
+            "label": "SMS Balance"
+        },
+        "balance_type": {
+            "label": "Balance type",
+            "placeholder": "Select balance type",
+            "options": {
+                "account": "Account balance",
+                "sms": "SMS balance"
+            },
+            "short": {
+                "account": "Account",
+                "sms": "SMS"
+            },
+            "hint": {
+                "account_company": "Paid to ISPTIK. Your subscription bills are paid from this balance.",
+                "account_reseller": "Paid to your company. Your client recharges are paid from this balance.",
+                "sms": "Paid to ISPTIK. SMS are paid from this balance only."
+            }
+        },
         "transaction_delete_confirmation": "Are you sure you want to delete this wallet transaction? The wallet balance will be adjusted.",
         "chain_delete": {
             "description": "This transaction belongs to a payment. Deleting it also deletes every entry below.",

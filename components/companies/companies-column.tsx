@@ -40,7 +40,17 @@ const CompanyActionsCell: FC<{ company: CompanyRow }> = ({ company }) => {
             permitted: canTopUpWallet,
             // The form has nothing to top up without a wallet.
             visible: !!company.wallet?.id,
-            dialog: (state) => <CompanyWalletForm company={company} {...state} />,
+            dialog: (state) => (
+                <CompanyWalletForm
+                    target={{
+                        name: company.name,
+                        walletId: company.wallet?.id,
+                        balance: company.wallet?.balance,
+                        smsBalance: company.wallet?.sms_balance,
+                    }}
+                    {...state}
+                />
+            ),
         },
         {
             key: "reseller_sms_access",
@@ -149,6 +159,19 @@ export const CompaniesColumns: ColumnDef<CompanyRow>[] = [
                 </div>
             );
         },
+        enableSorting: false,
+    },
+    {
+        id: "sms_balance",
+        accessorFn: (row) => row.wallet?.sms_balance,
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="wallet.sms_balance.label" />
+        ),
+        cell: ({ row }) => (
+            <div className="font-semibold">
+                <DisplayCount amount={toNumber(row.original.wallet?.sms_balance ?? 0)} formatCurrency />
+            </div>
+        ),
         enableSorting: false,
     },
     {
