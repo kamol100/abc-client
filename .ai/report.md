@@ -1,6 +1,6 @@
 ## Top bar wallet: one balance at a time — 2026-12-28
 
-Branch `feat/wallet-balance-ticker` in shadcn-client and isptik-mobile. Uncommitted, not merged, not pushed. No backend change. Prototype the user approved: https://claude.ai/artifact/76dW6FggvfGqJVHDBGKE4f
+Branch `feat/wallet-balance-ticker` in shadcn-client and isptik-mobile, merged locally 2026-12-28 into web `master` (13aad4bd) and mobile `main` (772791e). Not pushed. No backend change. Prototype the user approved: https://claude.ai/artifact/76dW6FggvfGqJVHDBGKE4f
 
 Rule (user, 2026-12-28): the top bar shows one balance at a time. Both above 0: account and SMS balance take turns with a smooth slide. One of them 0: only the other, no animation. Both 0: the account balance as 0, still (my choice, shown in the prototype and accepted).
 
