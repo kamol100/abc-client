@@ -4,6 +4,7 @@ import {
   NoticeFormSchema,
   noticeAuthorConfig,
   noticeFormValues,
+  noticeImageFileError,
   toNoticePayload,
   type NoticeFormValues,
   type NoticeRow,
@@ -165,6 +166,29 @@ describe("notice compose form", () => {
     expect(values.zone_ids).toEqual(["z1"]);
     expect(values.staff_scope).toBe("all");
     expect(values.title_bn).toBe("");
+  });
+
+  // ছবি ঐচ্ছিক: প্ল্যাটফর্ম নোটিশে ছবির পথ যায় বা null যায়, কোম্পানির নোটিশে ছবির ফিল্ড একদমই যায় না, আর সম্পাদনায় সংরক্ষিত ছবি ফেরে কিনা যাচাই করি।
+  it("Notice image: is optional, goes only with a platform notice and comes back on edit", () => {
+    const image = "/uploads/files/notice/11111111-1111-4111-8111-111111111111.png";
+    const platform = { audience: "all_tenants" };
+
+    expect(issues({})).toEqual([]);
+    expect(toNoticePayload(parsed({ ...platform, image }), "platform").image).toBe(image);
+    expect(toNoticePayload(parsed(platform), "platform").image).toBeNull();
+    expect(toNoticePayload(parsed({ ...platform, image: "" }), "platform").image).toBeNull();
+    expect(toNoticePayload(parsed({ image }), "company")).not.toHaveProperty("image");
+    expect(noticeFormValues({ targets: [], image } as unknown as NoticeRow).image).toBe(image);
+    expect(noticeFormValues({ targets: [], image: null } as unknown as NoticeRow).image).toBe("");
+  });
+
+  // ছবির ফাইল JPG, PNG বা WebP এবং ১০০০ KB-এর মধ্যে না হলে আপলোডের আগেই আটকায় কিনা যাচাই করি।
+  it("Notice image: accepts JPG, PNG and WebP up to 1,000 KB and refuses other files", () => {
+    expect(noticeImageFileError({ type: "image/png", size: 1000 * 1024 })).toBeNull();
+    expect(noticeImageFileError({ type: "image/webp", size: 10 })).toBeNull();
+    expect(noticeImageFileError({ type: "image/jpeg", size: 1000 * 1024 + 1 })).toBe("too_large");
+    expect(noticeImageFileError({ type: "application/pdf", size: 10 })).toBe("invalid_type");
+    expect(noticeImageFileError({ type: "image/svg+xml", size: 10 })).toBe("invalid_type");
   });
 });
 

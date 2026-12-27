@@ -116,6 +116,7 @@ function NoticeFormLayout({
             {field("cta_label_en")}
             {field("cta_label_bn")}
             <div className="sm:col-span-2">{field("cta_url")}</div>
+            {byName.get("image")?.permission === false ? null : <div className="sm:col-span-2">{field("image")}</div>}
             <div className="sm:col-span-2">{field("severity")}</div>
           </div>
         </Section>

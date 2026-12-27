@@ -1,3 +1,19 @@
+## Platform notice: optional image — 2026-12-28
+
+Branch `feat/notice-image` in shadcn-client, isp-backend and isptik-mobile, merged locally 2026-12-28 into web `master`, backend `main` and mobile `main`. Not pushed. Backend rules: top of `isp-backend/.ai/report.md`.
+
+- Compose form (`/platform-notices/create` and edit): new optional "Image" field under Button link, platform only (`components/notice-authoring/notice-image-field.tsx`). Choosing or dropping a file uploads it at once to `POST /platform-notices/image`; the form keeps the returned path and sends it as `image` when saved. JPG, PNG or WebP, up to 1,000 KB (the upload goes through the Server Action, whose body limit is 1 MB). The × button takes the image off.
+- Readers see the image when they open the notice (`NoticeDialog`: banner, board, inbox, popup, client portal) and on the full-page lock (`NoticeBlockPanel`), through `components/notices/notice-image.tsx`. Board, inbox and banner rows stay text only. The form's preview column shows it too.
+- Layout: the field and the shown image use one 16:9 frame, so nothing moves when an image is chosen, removed or finishes loading. An image that fails to load leaves no frame.
+- Not offered to companies and resellers on `/my-notices` (the request was for the platform; the API refuses `image` from them).
+- Checks: `scripts/ai/typecheck` passed; `scripts/ai/test-related` 169 passed (3 new tests in `tests/unit/notice-authoring/notice-authoring-logic.test.ts` and `tests/unit/notices/notice-host.test.tsx`). Before the merge: `scripts/ai/check` typecheck passed; the whole suite had 1 failure in the first run (name not captured) and passed twice after, 2,631 tests, so that one is a flaky test. Mobile `flutter test` 698 passed, 26 skipped (1 new); `flutter analyze` no errors or warnings. Not run: lint, Playwright suite.
+- Browser check 2026-12-28 (headless Chromium, local `isp` after the one migration, no page errors), at 1440 px and 390 px:
+  - Form on app.isp.test: a PDF is refused with the message before any upload; a PNG uploads and shows in the frame; the Type row under the field stays at the same place empty, with an image and after removing it. The first run found a 24 px move (the remove button's tooltip wrapper took a line); fixed by positioning the corner slot itself, then re-measured at 0.
+  - Saved and published to all tenants; on cp.isp.test the inbox opens the notice with the image. With the image held back 2 s, the text under it and the dialog height were the same before and after it arrived; the page scroll stayed at 0 on open and close.
+  - The test notice was ended and deleted afterwards, and its file went with it. Six unused test uploads remain in `isp-backend/public/uploads/files/notice` (git-ignored); the API removes them at the first upload after 24 hours.
+  - Not seen: the popup and the full-page lock with an image, the client portal, dark theme, the app on a phone.
+- Found, not changed: staff / client / reseller photo uploads allow 2 MB in `lib/images/private-image.ts` but also travel through the Server Action, whose default body limit is 1 MB, so a photo between 1 and 2 MB is likely refused.
+
 ## Wallet recharge: default balance type by account — 2026-12-28
 
 Branch `feat/wallet-recharge-default-type` in shadcn-client and isptik-mobile, merged locally 2026-12-28 into web `master` and mobile `main`. Not pushed. No backend change (the API still reads a missing `balance_type` as account).

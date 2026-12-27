@@ -3,6 +3,7 @@
 import MyButton from "@/components/my-button";
 import { useLanguage } from "@/hooks/use-language";
 import { NoticeCta } from "@/components/notices/notice-cta";
+import { NoticeImage } from "@/components/notices/notice-image";
 import { NoticeMark } from "@/components/notices/notice-mark";
 import { isExternalUrl, localized } from "@/components/notices/notice-text";
 import type { NoticeItem } from "@/components/notices/notice-types";
@@ -65,6 +66,7 @@ function NoticeBlockPanel({ block, onAction }: { block: NoticeItem; onAction: No
             {localized(block.title, language)}
           </h1>
         </div>
+        <NoticeImage src={block.image} alt={localized(block.title, language)} />
         <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">{localized(block.body, language)}</p>
         <div className="flex flex-wrap justify-end gap-2">
           {block.needs_ack ? (

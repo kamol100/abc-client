@@ -86,6 +86,8 @@ export interface NoticeRow {
   cta_label_en: string | null;
   cta_label_bn: string | null;
   cta_url: string | null;
+  /** Path of the picture on the API host; platform notices only. */
+  image: string | null;
   push: boolean;
   sms: boolean;
   starts_at: string | null;
@@ -129,6 +131,17 @@ const NO_HTML = /<\s*[a-z/!?]/i;
 const CTA_URL = /^(\/(?![/\\])[^\s<>"\\]*|https:\/\/[^\s<>"\\]+)$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+/** The picture's limits, as the API checks them (NoticeImages): JPG, PNG or WebP, up to 1,000 KB. */
+export const NOTICE_IMAGE_MAX_BYTES = 1000 * 1024;
+const NOTICE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+/** Why a chosen file cannot be the notice's picture (a key under notice_authoring.image), or null. */
+export function noticeImageFileError(file: Pick<File, "type" | "size">): "invalid_type" | "too_large" | null {
+  if (!NOTICE_IMAGE_TYPES.includes(file.type)) return "invalid_type";
+  if (file.size > NOTICE_IMAGE_MAX_BYTES) return "too_large";
+  return null;
+}
+
 const plainText = (max: number, required?: string) =>
   z
     .string()
@@ -152,6 +165,7 @@ export const NoticeFormSchema = z
     cta_label_en: optionalText(60),
     cta_label_bn: optionalText(60),
     cta_url: optionalText(500),
+    image: optionalText(191),
     severity: z.enum(["info", "success", "warning", "critical"], { message: "notice_authoring.errors.severity_required" }),
     audience: z.string({ required_error: "notice_authoring.errors.audience_required" }).min(1, { message: "notice_authoring.errors.audience_required" }),
     target_ids: uuidList,
@@ -254,6 +268,7 @@ export function toNoticePayload(values: NoticeFormValues, author: NoticeAuthorKi
   if (author === "platform") {
     payload.subscription_states = staff ? values.subscription_states : [];
     payload.blocks_dashboard = staff && values.blocks_dashboard;
+    payload.image = values.image.trim() || null;
   } else {
     payload.sms = clients && values.sms;
   }
@@ -306,6 +321,7 @@ export function noticeFormValues(row: NoticeRow): Record<string, unknown> {
     cta_label_en: row.cta_label_en ?? "",
     cta_label_bn: row.cta_label_bn ?? "",
     cta_url: row.cta_url ?? "",
+    image: row.image ?? "",
     severity: row.severity,
     audience: row.audience,
     target_ids: row.targets.map((target) => target.id),

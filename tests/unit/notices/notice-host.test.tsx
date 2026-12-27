@@ -253,6 +253,27 @@ describe("NoticeHost", () => {
     expect(screen.getByTestId("notice-header-badge")).toHaveTextContent("1");
   });
 
+  // ছবিসহ নোটিশ খুললে ছবিটি API হোস্টের ঠিকানা থেকে দেখায়, আর ছবি ছাড়া নোটিশে ছবির ফ্রেম থাকে না কিনা যাচাই করি।
+  it("Notice image: shows in the opened notice only when the notice has one", async () => {
+    renderHost(
+      noticeFeed([
+        noticeItem({ key: "n:1", title: { en: "New year offer", bn: "নববর্ষের অফার" }, image: "/uploads/files/notice/offer.png" }),
+        noticeItem({ key: "n:2", title: { en: "Office closed", bn: "অফিস বন্ধ" } }),
+      ]),
+      "staff",
+      <NoticeBoardCard />,
+    );
+
+    await userEvent.click(within(screen.getByTestId("notice-board-card")).getByText("New year offer"));
+    const picture = within(await screen.findByRole("dialog")).getByRole("img", { name: "New year offer" });
+    expect(picture.getAttribute("src")).toMatch(/\/uploads\/files\/notice\/offer\.png$/);
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(within(screen.getByTestId("notice-board-card")).getByText("Office closed"));
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Office closed");
+    expect(screen.queryByTestId("notice-image")).not.toBeInTheDocument();
+  });
+
   // বোর্ডে কোনো নোটিশ না থাকলে কার্ডটি কিছুই দেখায় না কিনা যাচাই করি।
   it("Notice board: renders nothing without board notices", () => {
     renderHost(noticeFeed([noticeItem({ show_board: false, show_banner: true })]), "staff", <NoticeBoardCard />);

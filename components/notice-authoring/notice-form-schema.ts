@@ -1,4 +1,6 @@
+import { createElement } from "react";
 import type { FieldConfig, FieldRule } from "@/components/form-builder/types";
+import { NoticeImageField } from "@/components/notice-authoring/notice-image-field";
 import {
   isClientAudience,
   isStaffAudience,
@@ -40,6 +42,14 @@ export function noticeFormFields(author: NoticeAuthorConfig, opts: { canPublish:
       name: "cta_url",
       label: { labelText: "notice_authoring.fields.cta_url", tooltip: "notice_authoring.fields.cta_url_hint" },
       placeholder: "notice_authoring.fields.cta_url_placeholder",
+    },
+    {
+      // A picture is the platform's alone; the API refuses it from a company or a reseller.
+      type: "custom",
+      name: "image",
+      sourceKeys: ["image"],
+      permission: platform,
+      render: ({ name }) => createElement(NoticeImageField, { name, api: author.api }),
     },
     {
       type: "radio",
