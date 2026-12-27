@@ -5006,8 +5006,11 @@
         "balance": {
             "label": "ব্যালেন্স"
         },
+        "this_month_collection": {
+            "label": "এই মাস"
+        },
         "today_collection": {
-            "label": "আজকের কালেকশন"
+            "label": "আজ"
         },
         "name": {
             "label": "ফান্ড নেম",

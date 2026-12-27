@@ -26,6 +26,8 @@ export const FundRowSchema = z
     balance: z.coerce.number().default(0),
     /** Money paid into the fund today (taka); sent by the fund list. */
     today_collection: z.coerce.number().default(0),
+    /** Money paid into the fund this month so far (taka); sent by the fund list. */
+    this_month_collection: z.coerce.number().default(0),
     branch: z.string().nullable().optional(),
     account_number: z.string().nullable().optional(),
     staff_id: optionalNullableNumber,

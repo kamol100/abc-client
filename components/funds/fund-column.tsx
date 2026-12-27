@@ -148,6 +148,19 @@ export const getFundColumns = (
       enableSorting: false,
     },
     {
+      // Money paid into the fund from the 1st of this month to today (not transfers), from the API.
+      accessorKey: "this_month_collection",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="fund.this_month_collection.label" />
+      ),
+      cell: ({ row }) => (
+        <MyBadge icon={false} variant="outline" type="info">
+          <DisplayCount amount={toNumber(row.original.this_month_collection)} formatCurrency />
+        </MyBadge>
+      ),
+      enableSorting: false,
+    },
+    {
       id: "actions",
       header: ({ column }) => (
         <DataTableColumnHeader

@@ -5006,8 +5006,11 @@
         "balance": {
             "label": "Balance"
         },
+        "this_month_collection": {
+            "label": "This Month"
+        },
         "today_collection": {
-            "label": "Today's Collection"
+            "label": "Today"
         },
         "name": {
             "label": "Fund Name",

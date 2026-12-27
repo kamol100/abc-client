@@ -1,3 +1,12 @@
+## Funds list: "This Month" column, "Today" label — 2026-12-27
+
+Branch `feat/fund-month-collection` in shadcn-client and isp-backend, uncommitted, not merged, not pushed.
+
+- API: `GET /funds` rows carry `this_month_collection` beside `today_collection`: money paid into the fund from the 1st of this month to today, not transfers from other funds (the fund statement's "collected", via `FundLedger::statements`), in taka.
+- Web: /funds has a "This Month" column (bn "এই মাস") right after the today column; the today column's label is now "Today" (bn "আজ"). `fund-column.tsx`, `fund-type.ts`, en/bn `fund.this_month_collection.label`.
+- Checks: backend `FundControllerTest` 26 passed (1 new: this month vs last month); Pint clean. Web `scripts/ai/typecheck` passed; `scripts/ai/test-related` 126 passed (21 files, `fund-column.test.ts` updated). Not run: full suites, lint, Playwright. Not checked in a browser.
+- Not changed: the mobile app's funds list still shows only today's collection.
+
 ## Client list counts follow the filters — 2026-12-27
 
 Branch `fix/client-activity-filters` in shadcn-client and isp-backend, uncommitted, not merged, not pushed.
