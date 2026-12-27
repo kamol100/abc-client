@@ -22,6 +22,7 @@ import {
   ClientWalletRechargeFormSchema,
   WalletRechargeFormInput,
   WalletRechargeFormSchema,
+  defaultRechargeBalanceType,
 } from "@/components/wallets/wallet-type";
 import { BkashIcon } from "@/components/bkash-payment/bkash-icon";
 import RadioField from "@/components/form/radio-field";
@@ -51,11 +52,14 @@ export const BkashWalletForm: FC = () => {
 
   const { profile } = useProfile();
   const isReseller = Boolean(profile?.reseller);
+  // What the dialog opens on: a company mostly buys SMS balance; a reseller mostly buys
+  // account balance, for its client recharges.
+  const defaultType = defaultRechargeBalanceType(isReseller);
 
   const form = useForm<WalletRechargeFormInput>({
     resolver: zodResolver(WalletRechargeFormSchema),
     mode: "onChange",
-    defaultValues: { balance: 0, balance_type: "account" },
+    defaultValues: { balance: 0, balance_type: defaultType },
   });
   const balanceType = form.watch("balance_type") ?? "account";
   // Who receives the money and what it pays for. A reseller buys account balance from its
@@ -114,9 +118,8 @@ export const BkashWalletForm: FC = () => {
       open={open}
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
-        if (!nextOpen) {
-          form.reset({ balance: 0, balance_type: "account" });
-        }
+        // Reset on open as well: the profile may have arrived after the form was made.
+        form.reset({ balance: 0, balance_type: defaultType });
       }}
       size="md"
       title="wallet.recharge_title"

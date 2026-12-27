@@ -1,3 +1,14 @@
+## Wallet recharge: default balance type by account — 2026-12-28
+
+Branch `feat/wallet-recharge-default-type` in shadcn-client and isptik-mobile, merged locally 2026-12-28 into web `master` and mobile `main`. Not pushed. No backend change (the API still reads a missing `balance_type` as account).
+
+Rule (user, 2026-12-28): a company's own recharge opens on SMS balance; a reseller's own recharge opens on account balance, as before. Either can pick the other.
+
+- Web: `defaultRechargeBalanceType()` in `components/wallets/wallet-type.ts`; `BkashWalletForm` uses it and resets to it every time the dialog opens or closes.
+- Mobile: the wallet page's top-up starts on SMS balance for a company and on account balance for a reseller until the user picks one.
+- Not changed: the platform Super Admin's top-up dialog for a company still opens on account balance (not asked).
+- Checks: web `scripts/ai/check`: typecheck passed, 2,628 tests passed (1 new). Mobile `flutter analyze` no errors or warnings, `flutter test` 697 passed, 26 skipped (1 new, 1 extended). Browser (headless Chromium, cp.isp.test): the dialog opens with SMS balance chosen, and opens on it again after account balance was picked and the dialog closed. Not seen: a reseller's dialog in the browser (no local reseller login), the app on a phone.
+
 ## Top bar wallet: one balance at a time — 2026-12-28
 
 Branch `feat/wallet-balance-ticker` in shadcn-client and isptik-mobile, merged locally 2026-12-28 into web `master` (13aad4bd) and mobile `main` (772791e). Not pushed. No backend change. Prototype the user approved: https://claude.ai/artifact/76dW6FggvfGqJVHDBGKE4f

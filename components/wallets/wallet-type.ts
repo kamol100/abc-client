@@ -17,6 +17,13 @@ export const WalletBalanceTypes = ["account", "sms"] as const;
 export const WalletBalanceTypeSchema = z.enum(WalletBalanceTypes);
 export type WalletBalanceType = z.infer<typeof WalletBalanceTypeSchema>;
 
+/**
+ * The balance type an account's own recharge dialog opens on: a company (tenant) starts on SMS
+ * balance, a reseller on account balance. Either can still pick the other.
+ */
+export const defaultRechargeBalanceType = (isReseller: boolean): WalletBalanceType =>
+  isReseller ? "account" : "sms";
+
 export const WalletRefSchema = z
   .object({
     uuid: z.string(),
