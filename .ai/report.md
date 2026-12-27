@@ -1,3 +1,11 @@
+## Dashboard: network devices card console error — 2026-12-28
+
+Branch `fix/dashboard-devices-skeleton-nesting`, merged locally 2026-12-28 into `master`. Not pushed.
+
+- Error: "In HTML, <div> cannot be a descendant of <p>" on every dashboard load, since the card was added (3b2f60c6). While loading, the ONU count line (a `<p>`) held the `Skeleton`, which is a `<div>`.
+- Fix: that line is now a `<div>` with the same classes (`components/dashboard/items/DashboardDeviceSummaryCard.tsx`). Same height, nothing moves.
+- Checks: `scripts/ai/typecheck` passed; the card's test file 4 passed (1 new, which fails without the fix). Browser (headless Chromium, 1440 px, cp.isp.test and app.isp.test): before the fix 1 console error on each; after it 0, and the card still shows. Before the merge `scripts/ai/check`: typecheck passed, 2,632 tests passed.
+
 ## Platform notice: optional image — 2026-12-28
 
 Branch `feat/notice-image` in shadcn-client, isp-backend and isptik-mobile, merged locally 2026-12-28 into web `master`, backend `main` and mobile `main`. Not pushed. Backend rules: top of `isp-backend/.ai/report.md`.

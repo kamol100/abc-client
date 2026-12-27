@@ -189,7 +189,8 @@ export default function DashboardDeviceSummaryCard({ data, isLoading, isError, a
             <DashboardCardIcon accent={accent} />
             <div className="grid min-w-0">
               <p className="truncate text-sm text-muted-foreground">{t("dashboard.cards.devices")}</p>
-              <p className="flex h-7 items-center truncate text-xl font-bold tracking-tight tabular-nums text-foreground">
+              {/* A div, not a p: the loading skeleton inside is a div. */}
+              <div className="flex h-7 items-center truncate text-xl font-bold tracking-tight tabular-nums text-foreground">
                 {isLoading ? (
                   <Skeleton className="h-5 w-40" />
                 ) : (
@@ -202,7 +203,7 @@ export default function DashboardDeviceSummaryCard({ data, isLoading, isError, a
                     </span>
                   </>
                 )}
-              </p>
+              </div>
             </div>
           </div>
           <div className="flex h-5 min-w-0 items-center text-xs text-muted-foreground">
