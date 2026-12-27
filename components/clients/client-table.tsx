@@ -76,7 +76,8 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
 
     const [filterValue, setFilter] = useState<string | null>(null);
     const [activityFilter, setActivityFilter] = useState<ClientActivityFilter | null>(null);
-    const params = useMemo(() => {
+    // The list filters (search, status, zone…). The activity counts take these too, so they match the rows.
+    const filterParams = useMemo(() => {
         const queryParams: Record<string, string> = filterValue
             ? (Object.fromEntries(new URLSearchParams(filterValue)) as Record<string, string>)
             : {};
@@ -85,12 +86,14 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
             queryParams.created_at = NEW_CLIENTS_THIS_MONTH;
         }
 
-        if (activityFilter && !isResellerReport) {
-            Object.assign(queryParams, ACTIVITY_PARAMS[activityFilter]);
-        }
-
         return Object.keys(queryParams).length > 0 ? queryParams : undefined;
-    }, [filterValue, showNewClientsThisMonth, activityFilter, isResellerReport]);
+    }, [filterValue, showNewClientsThisMonth]);
+
+    // The selected count is left out of the counts' own request, or the other two would drop to 0.
+    const params = useMemo(() => {
+        if (!activityFilter || isResellerReport) return filterParams;
+        return { ...filterParams, ...ACTIVITY_PARAMS[activityFilter] };
+    }, [filterParams, activityFilter, isResellerReport]);
 
     const { data, isLoading, isFetching, setCurrentPage, error: listError } =
         useApiQuery<PaginatedApiResponse<ClientRow>>({
@@ -125,7 +128,7 @@ const ClientTable: FC<ClientTableProps> = ({ createdAt, variant = "default" }) =
     const toolbar: DataTableToolbarConfig = {
         title: toolbarTitle,
         start: [
-            { key: "activity", node: <ClientCount selected={activityFilter} onSelect={setActivityFilter} />, show: !isResellerReport, mobile: "row" },
+            { key: "activity", node: <ClientCount params={filterParams} selected={activityFilter} onSelect={setActivityFilter} />, show: !isResellerReport, mobile: "row" },
         ],
         beforeFilter: [
             { key: "bulk-recharge", node: <BulkRechargeButton />, show: canBulkRecharge },
