@@ -70,4 +70,12 @@ describe("DashboardDeviceSummaryCard", () => {
     // 4 groups × 4 lines, the empty slot of the shorter group included.
     expect(container.querySelectorAll(".h-6")).toHaveLength(16);
   });
+
+  // লোড হওয়ার সময় কোনো <p>-এর ভেতরে স্কেলেটনের <div> থাকে না কিনা যাচাই করি, নইলে ব্রাউজারে hydration ত্রুটি দেখায়।
+  it("Network devices card - loading: no skeleton block sits inside a paragraph", () => {
+    permissionState.granted = new Set(["olts.access", "onus.access", "monitoring.summary"]);
+    const { container } = render(<DashboardDeviceSummaryCard data={data} isLoading isError={false} />);
+
+    expect(container.querySelectorAll("p div")).toHaveLength(0);
+  });
 });
