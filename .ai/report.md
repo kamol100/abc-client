@@ -1,3 +1,13 @@
+## Client list counts follow the filters — 2026-12-27
+
+Branch `fix/client-activity-filters` in shadcn-client and isp-backend, uncommitted, not merged, not pushed.
+
+- Cause: the Online / Offline / Disabled counts on /clients come from `GET /client-activity`, which counted every client of the caller. It took no filters and ignored the staff member's assigned zones, so a status or zone filter changed the list total but not those three numbers.
+- API: `getClientsActivity` now builds its client set with the same filter pipeline (`Filters::clientFilter()`: search, status, zone, package, network, quick filter…) and `AssignedZoneQuery::constrain()` as `GET /clients`. With no params the result is unchanged.
+- Web: `client-table.tsx` splits the list params into the filter params and the selected count (`connection` / `status=0`). `ClientCount` gets only the filter params, so clicking Online does not drop Offline and Disabled to 0.
+- Checks: backend `ClientControllerTest` 151 passed (1 new: zone and status filters; fails without the fix, 5 vs 3). Web `scripts/ai/typecheck` passed; `client-count.test.tsx`, new `client-table-activity-params.test.tsx`, `reseller-client-table.test.tsx` 12 passed; `scripts/ai/test-related` 12 passed. Not run: full suites, lint, Playwright. Not checked in a browser.
+- Not changed: the mobile app's client list (`isptik-mobile`, `clientActivity()`) still asks for unfiltered counts; it keeps working as before.
+
 ## Client wallets filter: merged — 2026-12-26
 
 `feat/client-wallet-filter` merged locally into shadcn-client `master` (3dad34ba) and isp-backend `main` (c30657f6). Not pushed. No conflicts.

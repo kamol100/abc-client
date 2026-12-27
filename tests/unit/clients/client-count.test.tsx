@@ -16,8 +16,13 @@ vi.mock("react-i18next", () => ({
     }),
 }));
 
+const activityOptions = vi.hoisted(() => ({ last: undefined as { params?: Record<string, string> } | undefined }));
+
 vi.mock("@/hooks/use-api-query", () => ({
-    default: () => activityQuery,
+    default: (options: { params?: Record<string, string> }) => {
+        activityOptions.last = options;
+        return activityQuery;
+    },
 }));
 
 const activityRow = () => screen.getByTestId("client-activity");
@@ -59,6 +64,13 @@ describe("ClientCount layout", () => {
 
         expect(activityRow().querySelectorAll(".animate-pulse")).toHaveLength(0);
         expect(visibleNumbers()).toEqual(["10", "6", "3", "1"]);
+    });
+
+    // তালিকার ফিল্টার (জোন, স্ট্যাটাস) গণনার অনুরোধেও যায় কিনা যাচাই করে, যাতে সংখ্যা ফিল্টার করা তালিকার সাথে মেলে
+    it("Client count filter: asks for the counts with the client list filters", () => {
+        render(<ClientCount params={{ zone_id: "5", status: "1" }} />);
+
+        expect(activityOptions.last?.params).toEqual({ zone_id: "5", status: "1" });
     });
 
     // অনলাইন, অফলাইন ও ডিসেবল সংখ্যায় ক্লিক করলে সেই ফিল্টার বাছাই হয় এবং আবার ক্লিকে মুছে যায় কিনা যাচাই করে

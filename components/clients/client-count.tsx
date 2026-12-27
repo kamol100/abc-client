@@ -106,12 +106,14 @@ function ActivityItem({
 }
 
 interface ClientCountProps {
+    /** The client list's filters, so the counts follow the filtered list. */
+    params?: Record<string, string>;
     /** The selected count filter. Clicking it again clears it. */
     selected?: ClientActivityFilter | null;
     onSelect?: (filter: ClientActivityFilter | null) => void;
 }
 
-export default function ClientCount({ selected = null, onSelect }: ClientCountProps) {
+export default function ClientCount({ params, selected = null, onSelect }: ClientCountProps) {
     const { t } = useTranslation();
     const selectHandler = (filter: ClientActivityFilter) =>
         onSelect ? () => onSelect(selected === filter ? null : filter) : undefined;
@@ -119,6 +121,7 @@ export default function ClientCount({ selected = null, onSelect }: ClientCountPr
     const { data, isLoading, isFetching, isError } = useApiQuery<ApiResponse<unknown>>({
         queryKey: ["client-activity"],
         url: "client-activity",
+        params,
         pagination: false,
     });
 
