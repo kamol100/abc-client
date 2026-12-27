@@ -27,7 +27,8 @@ export type HotspotOwnerZone = {
 /** "My hotspot": the zones the signed-in side sells in, what it has and what it sold today. */
 export type HotspotOwnerOverview = {
     /** The reseller's wallet, which pays for its vouchers; null for the company's staff. */
-    wallet: { balance: number; credit: number } | null;
+    /** Its account balance: cards are never paid from the SMS balance. */
+    wallet: { balance: number } | null;
     totals: { unused: number; online: number; sold_today: number; amount_today: number; profit_today: number };
     zones: HotspotOwnerZone[];
 };

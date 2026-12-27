@@ -4,7 +4,10 @@ import { optionalStrongPassword, strongPassword } from "@/lib/auth/password-poli
 
 const WalletRefSchema = z.object({
     id: z.coerce.number().optional(),
+    /** Account balance. */
     balance: z.coerce.number().nullable().optional(),
+    /** Pays for SMS only. */
+    sms_balance: z.coerce.number().nullable().optional(),
 }).passthrough();
 
 const UserRowSchema = z.object({

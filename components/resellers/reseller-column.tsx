@@ -70,6 +70,15 @@ export function useResellerColumns(): ColumnDef<ResellerRow>[] {
             enableSorting: false,
         },
         {
+            // Bought from the platform, not from the company: shown here, recharged there.
+            accessorKey: "wallet.sms_balance",
+            header: ({ column }) => (
+                <DataTableColumnHeader column={column} title="wallet.sms_balance.label" />
+            ),
+            cell: ({ row }) => <div>{<DisplayCount amount={toNumber(row.original.wallet?.sms_balance)} formatCurrency />}</div>,
+            enableSorting: false,
+        },
+        {
             accessorKey: "prefix",
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="reseller.table.prefix" />

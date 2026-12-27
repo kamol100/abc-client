@@ -1,6 +1,29 @@
 import type { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 
-const CompanyWalletFormFieldSchema = (): FormFieldConfig[] => [
+type CompanyWalletFormFieldOptions = {
+  /** A reseller's wallet: SMS balance is the only choice, so the field is left out. */
+  smsOnly?: boolean;
+};
+
+const CompanyWalletFormFieldSchema = ({ smsOnly = false }: CompanyWalletFormFieldOptions = {}): FormFieldConfig[] => [
+  // Which of the wallet's two balances the money buys.
+  ...(smsOnly
+    ? []
+    : [{
+      type: "dropdown",
+      name: "balance_type",
+      label: {
+        labelText: "wallet.balance_type.label",
+        mandatory: true,
+      },
+      placeholder: "wallet.balance_type.placeholder",
+      options: [
+        { value: "account", label: "wallet.balance_type.options.account" },
+        { value: "sms", label: "wallet.balance_type.options.sms" },
+      ],
+      isClearable: false,
+      isSearchable: false,
+    } satisfies FormFieldConfig]),
   {
     type: "dropdown",
     name: "recharge_method",

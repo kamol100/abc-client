@@ -70,7 +70,7 @@ const ZONE: HotspotOwnerZone = {
 };
 
 const OWNER: HotspotOwnerOverview = {
-    wallet: { balance: 3450, credit: 0 },
+    wallet: { balance: 3450 },
     totals: { unused: 31, online: 9, sold_today: 18, amount_today: 360, profit_today: 108 },
     zones: [ZONE],
 };
@@ -148,7 +148,7 @@ describe("my hotspot", () => {
         expect(screen.queryByTestId("owner-empty")).toBeNull();
         loading.unmount();
 
-        api.answers["hotspot-vouchers/owner"] = { wallet: { balance: 0, credit: 0 }, totals: { unused: 0, online: 0, sold_today: 0, amount_today: 0, profit_today: 0 }, zones: [] };
+        api.answers["hotspot-vouchers/owner"] = { wallet: { balance: 0 }, totals: { unused: 0, online: 0, sold_today: 0, amount_today: 0, profit_today: 0 }, zones: [] };
         render(<HotspotOwnerView />);
         expect(screen.getByTestId("owner-empty")).toHaveTextContent("hotspot.owner.no_zones");
     });

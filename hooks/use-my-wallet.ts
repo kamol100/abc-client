@@ -29,6 +29,9 @@ export function useMyWallet(enabled = true, { refreshEveryMs }: UseMyWalletOptio
   return {
     ...query,
     wallet: parsed.success ? parsed.data : null,
+    /** Account balance. */
     balance: parsed.success ? parsed.data.balance : 0,
+    /** Pays for SMS only. */
+    smsBalance: parsed.success ? parsed.data.sms_balance : 0,
   };
 }

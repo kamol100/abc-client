@@ -1,11 +1,16 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
+import { Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { MyDialog } from "@/components/my-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
-import { usePermissions } from "@/context/app-provider";
+import { usePermissions, useSetting } from "@/context/app-provider";
+import CompanyWalletForm from "@/components/company-wallets/company-wallet-form";
+import DisplayCount from "@/components/display-count";
+import MyButton from "@/components/my-button";
+import { toNumber } from "@/lib/helper/helper";
 import PrivateSmsGatewaySwitch from "@/components/companies/sms-gateway-access/private-sms-gateway-switch";
 import SmsGatewayBadge from "@/components/companies/sms-gateway-access/sms-gateway-badge";
 import type { SmsGatewayProvider } from "@/components/sms-sent/sms-gateway-status";
@@ -15,6 +20,9 @@ type ResellerSmsAccess = {
   name: string;
   sms_gateway_provider: SmsGatewayProvider | null;
   private_sms_gateway_allowed: boolean;
+  /** The reseller's SMS balance, and the wallet it sits in. */
+  wallet_balance?: number | string | null;
+  wallet_id?: string | null;
 };
 
 type ResellerSmsAccessResponse = {
@@ -33,6 +41,10 @@ const ResellerSmsAccessDialog: FC<ResellerSmsAccessDialogProps> = ({ company, op
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canEdit = hasPermission("companies.edit");
+  // SMS balance is bought from the platform: only its super admin adds it by hand.
+  const roles = useSetting("roles");
+  const canTopUp = Array.isArray(roles) && roles.includes("Super Admin");
+  const [topUp, setTopUp] = useState<ResellerSmsAccess | null>(null);
   const queryKey = `company-reseller-sms-access-${company.id}`;
   const { data, isLoading } = useApiQuery<ApiResponse<ResellerSmsAccessResponse>>({
     queryKey: [queryKey],
@@ -69,7 +81,22 @@ const ResellerSmsAccessDialog: FC<ResellerSmsAccessDialogProps> = ({ company, op
                 <div className="flex min-w-0 flex-col items-start gap-1">
                   <span className="truncate font-medium">{reseller.name}</span>
                   <SmsGatewayBadge provider={reseller.sms_gateway_provider} />
+                  <span className="text-xs text-muted-foreground">
+                    {t("wallet.sms_balance.label")}:{" "}
+                    <DisplayCount amount={toNumber(reseller.wallet_balance ?? 0)} formatCurrency />
+                  </span>
                 </div>
+                {canTopUp && reseller.wallet_id ? (
+                  <MyButton
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTopUp(reseller)}
+                  >
+                    <Wallet aria-hidden />
+                    {t("company_wallet.sms_recharge_action")}
+                  </MyButton>
+                ) : null}
                 <PrivateSmsGatewaySwitch
                   url={`companies/${company.id}/sms-gateway-access/resellers/${reseller.id}`}
                   name={reseller.name}
@@ -83,6 +110,17 @@ const ResellerSmsAccessDialog: FC<ResellerSmsAccessDialogProps> = ({ company, op
           </ul>
         )}
       </div>
+      {topUp ? (
+        <CompanyWalletForm
+          smsOnly
+          target={{ name: topUp.name, walletId: topUp.wallet_id, smsBalance: topUp.wallet_balance }}
+          queryKey={queryKey}
+          open
+          onOpenChange={(next) => {
+            if (!next) setTopUp(null);
+          }}
+        />
+      ) : null}
     </MyDialog>
   );
 };

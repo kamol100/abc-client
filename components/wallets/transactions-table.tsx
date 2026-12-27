@@ -2,7 +2,7 @@
 
 import { FC, ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownToLine, ArrowUpFromLine, ReceiptText, Undo2, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, MessageSquare, ReceiptText, Undo2, Wallet } from "lucide-react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import MyButton from "@/components/my-button";
@@ -33,7 +33,7 @@ interface TransactionsTableProps {
 export const TransactionsTable: FC<TransactionsTableProps> = ({ walletId, myWallet = false, toolbarAdd }) => {
   const { t } = useTranslation();
   const { isMobile } = useSidebar();
-  const { wallet, balance, isLoading: balanceLoading } = useMyWallet();
+  const { wallet, balance, smsBalance, isLoading: balanceLoading } = useMyWallet();
   const { hasPermission } = usePermissions();
   // Only a client wallet opened from the wallet list; never the user's own wallet.
   const canDelete = walletId != null && hasPermission("wallet-transactions.delete");
@@ -75,6 +75,7 @@ export const TransactionsTable: FC<TransactionsTableProps> = ({ walletId, myWall
 
   const chips: StatChip[] = [
     { key: "balance", label: "wallet.balance.label", icon: Wallet, tone: "text-primary", amount: balance, loading: balanceLoading },
+    { key: "sms_balance", label: "wallet.sms_balance.label", icon: MessageSquare, tone: "text-primary", amount: smsBalance, loading: balanceLoading },
     { key: "deposit", label: "wallet.reports.deposit", icon: ArrowDownToLine, tone: "theme-tone-success", amount: reports?.deposit ?? 0 },
     { key: "refund", label: "wallet.reports.refund", icon: Undo2, amount: reports?.refund ?? 0 },
     { key: "deduction", label: "wallet.reports.deduction", icon: ArrowUpFromLine, tone: "theme-tone-danger", amount: reports?.deduction ?? 0 },
@@ -85,7 +86,7 @@ export const TransactionsTable: FC<TransactionsTableProps> = ({ walletId, myWall
     title: t("wallet.title_plural"),
     total: pagination?.total,
     isMobile,
-    fitKey: `${isLoading}|${balance}|${reports?.deposit}|${reports?.refund}|${reports?.deduction}`,
+    fitKey: `${isLoading}|${balance}|${smsBalance}|${reports?.deposit}|${reports?.refund}|${reports?.deduction}`,
   });
 
   const plainTitle = pagination?.total

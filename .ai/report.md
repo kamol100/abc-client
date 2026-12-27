@@ -1,3 +1,25 @@
+## Wallet: SMS balance — 2026-12-27
+
+Branch `feat/wallet-sms-balance` (also in isp-backend and isptik-mobile). Uncommitted, not merged, not pushed. Rules and backend changes: top of `isp-backend/.ai/report.md`.
+
+- Top bar and /my-wallets show the account balance and the SMS balance; transactions have a Balance type column and filter, and a reseller's client recharge names its client with a link.
+- "Recharge with bKash" asks for the balance type (account / SMS) and says who is paid.
+- Companies list: SMS Balance column; the Super Admin top-up dialog takes a balance type. Reseller SMS list of a company: each reseller's SMS balance and an "Add SMS balance" button for a Super Admin (`CompanyWalletForm` with `smsOnly`).
+- Resellers list: SMS Balance column. SMS send confirm says "SMS balance".
+- The web had no "pay client bill from reseller wallet" button, so nothing was removed here.
+- Checks: `scripts/ai/check`: typecheck passed, 2,621 tests passed (380 files; 8 new tests in `tests/unit/company-wallets/` and `tests/unit/wallets/wallet-balance-type.test.ts`). Not run: lint, Playwright. Not checked in a browser: the local database is not migrated.
+- Line endings: seven touched files use CRLF and were kept that way.
+- Browser check 2026-12-27 (headless Chromium, local `isp` after the migration, no page errors): cp.isp.test /my-wallets shows Balance 0 and SMS Balance 500 in the top bar and chips, the Balance type column, and the bKash dialog with both choices (dialog height 357 px for either); /resellers has the SMS Balance column; app.isp.test /companies has the SMS Balance column, the company top-up dialog with the balance type, and the Resellers SMS access dialog, where "Add SMS balance" of ৳10 for reseller Abdul Karim was saved and the list showed 10.00. Not checked: a reseller's own login (no password known locally), a real bKash payment, sending an SMS.
+
+## Wallet system: current-state report — 2026-12-27
+
+Investigation only, for the planned wallet refactor (tenant and reseller). No code changed, no branch.
+
+- Report: `isp-backend/docs/wallet-system-current-state-2026-12-27.md` (data model, balance mechanics, money in / out, undo, screens and permissions, local data, 14 structural obstacles, 5 decisions needed).
+- Read: backend wallet models, services, controllers, requests, migrations; SMS, hotspot, subscription, bKash callers; web and mobile wallet screens (the last three groups by search agents, key claims spot-checked).
+- Ran: read-only SQL on local `isp` (wallet counts, duplicates, balance against transactions). No tests, typecheck or lint run; nothing checked in a browser; production data not looked at.
+- Working tree: this entry and the new doc are uncommitted.
+
 ## Funds list: "This Month" column, "Today" label — 2026-12-27
 
 Branch `feat/fund-month-collection` in shadcn-client and isp-backend, uncommitted, not merged, not pushed.

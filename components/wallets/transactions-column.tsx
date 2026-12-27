@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,37 @@ const TransactionTypeCell = ({
     <Badge className={cn(TRANSACTION_TYPE_BADGE_STYLES[transactionType])}>
       {t(key, { defaultValue: transactionType })}
     </Badge>
+  );
+};
+
+/** Which balance the transaction moved: account or SMS. */
+const BalanceTypeCell = ({ balanceType }: { balanceType: WalletTransactionRow["balance_type"] }) => {
+  const { t } = useTranslation();
+
+  return (
+    <Badge variant="outline" className="font-normal">
+      {t(`wallet.balance_type.short.${balanceType}`)}
+    </Badge>
+  );
+};
+
+/** The note, with the client a reseller's wallet was charged for named under it. */
+const NoteCell = ({ row }: { row: WalletTransactionRow }) => {
+  const client = row.client;
+
+  return (
+    <div className="min-w-0">
+      <p className="line-clamp-1">{row.note ?? "—"}</p>
+      {client ? (
+        <Link
+          href={`/clients/view/${client.uuid}`}
+          className="line-clamp-1 text-xs text-primary hover:underline"
+        >
+          {client.name}
+          {client.pppoe_username ? ` [${client.pppoe_username}]` : ""}
+        </Link>
+      ) : null}
+    </div>
   );
 };
 
@@ -92,6 +124,14 @@ export const TransactionsColumns: ColumnDef<WalletTransactionRow>[] = [
     enableSorting: false,
   },
   {
+    accessorKey: "balance_type",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="wallet.balance_type.label" />
+    ),
+    cell: ({ row }) => <BalanceTypeCell balanceType={row.original.balance_type} />,
+    enableSorting: false,
+  },
+  {
     accessorKey: "amount",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="wallet.amount.label" />
@@ -121,7 +161,7 @@ export const TransactionsColumns: ColumnDef<WalletTransactionRow>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="wallet.note.label" />
     ),
-    cell: ({ row }) => <p className="line-clamp-1">{row.original.note ?? "—"}</p>,
+    cell: ({ row }) => <NoteCell row={row.original} />,
     enableSorting: false,
   },
 ];

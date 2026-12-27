@@ -9,11 +9,19 @@ export const WalletClientRefSchema = z
   })
   .passthrough();
 
+/**
+ * The two balances one wallet holds. "account" pays a company's subscription and a reseller's
+ * client recharges; "sms" pays for SMS only and is always bought from the platform.
+ */
+export const WalletBalanceTypes = ["account", "sms"] as const;
+export const WalletBalanceTypeSchema = z.enum(WalletBalanceTypes);
+export type WalletBalanceType = z.infer<typeof WalletBalanceTypeSchema>;
+
 export const WalletRefSchema = z
   .object({
     uuid: z.string(),
     balance: z.coerce.number().default(0),
-    credit_balance: z.coerce.number().default(0),
+    sms_balance: z.coerce.number().default(0),
   })
   .passthrough();
 
@@ -53,12 +61,16 @@ export const WalletTransactionRowSchema = z
     transaction_id: z.coerce.number(),
     amount: z.coerce.number().default(0),
     transaction_type: z.string(),
+    /** Which of the wallet's two balances it moved. Rows from before the split are "account". */
+    balance_type: WalletBalanceTypeSchema.catch("account").default("account"),
     recharge_method: z.string().nullable().optional(),
     currency: z.string().nullable().optional(),
     reference: z.string().nullable().optional(),
     note: z.string().nullable().optional(),
     created_at: z.string().nullable().optional(),
     linked: LinkedPaymentChainSchema.nullable().optional(),
+    /** The client a reseller's wallet was charged for (a recharge by days). */
+    client: WalletClientRefSchema.nullable().optional(),
     wallet: WalletRefSchema.nullable().optional(),
   })
   .passthrough();
@@ -67,7 +79,7 @@ export const WalletResourceRowSchema = z
   .object({
     id: z.string(),
     balance: z.coerce.number().default(0),
-    credit_balance: z.coerce.number().default(0),
+    sms_balance: z.coerce.number().default(0),
     client: WalletClientRefSchema.nullable().optional(),
     reseller: WalletResellerRefSchema.nullable().optional(),
     transactions: z.array(WalletTransactionRowSchema).nullable().optional(),
@@ -101,11 +113,15 @@ export const ClientWalletRowSchema = z
 export const MyWalletBalanceSchema = z
   .object({
     id: z.coerce.string().optional(),
+    /** Account balance. */
     balance: z.coerce.number().default(0),
+    sms_balance: z.coerce.number().default(0),
   })
   .passthrough();
 
 export const WalletRechargeFormSchema = z.object({
+  // Which balance the money buys. The API pays the right account: see BkashWalletForm.
+  balance_type: WalletBalanceTypeSchema.default("account"),
   balance: z.coerce
     .number({
       required_error: "wallet.amount.errors.required",
