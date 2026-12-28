@@ -1,6 +1,6 @@
 ## Fund figures: one meaning per screen (expense card, collection by fund and by collector) — 2026-12-28
 
-Branch `fix/fund-figures-consistency` in shadcn-client and isp-backend. Uncommitted, not merged, not pushed. Backend rules and the investigation behind it: top of `isp-backend/.ai/report.md`.
+Branch `fix/fund-figures-consistency` in shadcn-client and isp-backend, committed and merged locally into `master` 2026-12-28 (6916b607). Not pushed. On merged `master`: `scripts/ai/check` typecheck passed, 2,637 tests passed. Backend rules and the investigation behind it: top of `isp-backend/.ai/report.md`.
 
 - Dashboard expense card: the API now sends money paid out; the card has a fourth line, "Awaiting approval" (`pending_expense_amount`), always shown so the card keeps its height.
 - Fund statement (`/fund-statement`), under both layouts: new "Collection" card (`components/fund-statement/fund-statement-collection.tsx`, model `buildCollection`). Left: the money that went into each fund. Right: what each collector took, cash + bKash = total, with "Online / no collector" last. Both sides show the same total; if they ever differ the card says so. At phone width cash and bKash sit under the collector's name. It follows the fund filter. With an API that sends no `collectors`, only the fund side shows.
