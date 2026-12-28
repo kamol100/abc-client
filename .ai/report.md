@@ -1,3 +1,15 @@
+## Dashboard graph: billed and collected — 2026-12-28
+
+Branch `feat/dashboard-billed-collected-graph` in shadcn-client and isp-backend. Uncommitted, not merged, not pushed. The user picked option A from the prototype canvas (https://claude.ai/artifact/6NNAUATPTRZtf8EX5gwVJ5).
+
+- `components/dashboard/items/DashboardRevenueChart.tsx` rebuilt: one bar per month for what was billed in it, split into collected (green) and still due (orange), the share collected above the bar and a short amount under it. Four tiles above with the year's billed, collected, still due (full amounts) and collection rate. Hover or focus on a month shows its three amounts. Title is now "Billed and collected".
+- Billed is collected + due (the bill after discount), so the two parts always make the whole bar. Model: `components/dashboard/dashboard-graph-model.ts`. Same API (`dashboard-graph-chart`), no new field.
+- Layout: the loading placeholder has the loaded card's shape (header, four tiles, plot, legend); an empty year keeps the plot's height. On a phone the plot scrolls inside its own box and opens at the latest months.
+- Backend (same branch): the graph API now always returns January to December in order. Before, months with invoices came first and the empty ones after (Oct, Nov, Dec, Jan, …).
+- Checks: `scripts/ai/check` typecheck passed, 2,643 tests passed (6 new in `tests/unit/dashboard/dashboard-graph-model.test.ts`). Backend `scripts/ai/test` 5,124 passed; no backend test covers the graph endpoint (it uses `MONTH()`, which the SQLite test database lacks). Not run: lint, Playwright suite.
+- Browser check (headless Chromium, mk.isp.test, owner, no page or console errors): 1440 px light and dark, 390 px loaded as a phone; tooltip for December read 380,864.70 billed, 334,245.34 collected, 46,619.36 due, 88%. Not seen: Bengali, another year in the filter, a reseller login.
+- Not changed: the graph still groups invoices by the month they were created, so "collected" is collected against that month's bills, not money received in that month.
+
 ## Fund figures: one meaning per screen (expense card, collection by fund and by collector) — 2026-12-28
 
 Branch `fix/fund-figures-consistency` in shadcn-client and isp-backend, committed and merged locally into `master` 2026-12-28 (6916b607). Not pushed. On merged `master`: `scripts/ai/check` typecheck passed, 2,637 tests passed. Backend rules and the investigation behind it: top of `isp-backend/.ai/report.md`.

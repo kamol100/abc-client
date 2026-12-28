@@ -6149,8 +6149,13 @@
             }
         },
         "graph": {
-            "title": "Invoice and Expense Overview",
-            "empty": "No graph data available"
+            "title": "Billed and collected",
+            "subtitle": "What was billed each month: the part collected and the part still due.",
+            "billed": "Billed",
+            "collected": "Collected",
+            "still_due": "Still due",
+            "collection_rate": "Collection rate",
+            "empty": "No bills in this year."
         },
         "top_due_invoice": {
             "title": "Top Due Invoices",
