@@ -8,7 +8,8 @@ import { isValidPeriod, statementPeriod, type FundStatementPeriod } from "@/comp
 import FundStatementToolbar from "@/components/fund-statement/fund-statement-toolbar";
 import FundStatementCashBook from "@/components/fund-statement/fund-statement-cash-book";
 import FundStatementFundCards from "@/components/fund-statement/fund-statement-fund-cards";
-import { buildCashBook, buildFundCards, pickFunds, type StatementPayload } from "@/components/fund-statement/fund-statement-model";
+import FundStatementCollection from "@/components/fund-statement/fund-statement-collection";
+import { buildCashBook, buildCollection, buildFundCards, pickFunds, type StatementPayload } from "@/components/fund-statement/fund-statement-model";
 import MyButton from "@/components/my-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { printElement } from "@/lib/print-element";
@@ -24,6 +25,7 @@ const StatementSkeleton: FC = () => (
       <Skeleton className="h-[26rem] w-full rounded-lg" />
     </div>
     <Skeleton className="h-28 w-full rounded-lg" />
+    <Skeleton className="h-64 w-full rounded-lg" />
   </div>
 );
 
@@ -61,6 +63,7 @@ const FundStatementView: FC = () => {
   }, [funds, transfers]);
   const cashBook = useMemo(() => buildCashBook(funds, transfers), [funds, transfers]);
   const fundCards = useMemo(() => buildFundCards(funds, transfers), [funds, transfers]);
+  const collection = useMemo(() => buildCollection(funds, data?.data?.collectors ?? null), [funds, data]);
 
   const showCards = layout === "fund_cards";
   const printRef = useRef<HTMLDivElement>(null);
@@ -125,10 +128,15 @@ const FundStatementView: FC = () => {
           <div className="flex min-h-[30rem] items-center justify-center rounded-lg border text-muted-foreground">
             {t("fund.statement.empty")}
           </div>
-        ) : showCards ? (
-          <FundStatementFundCards view={fundCards} transfers={shownTransfers} />
         ) : (
-          <FundStatementCashBook book={cashBook} />
+          <div className="space-y-4">
+            {showCards ? (
+              <FundStatementFundCards view={fundCards} transfers={shownTransfers} />
+            ) : (
+              <FundStatementCashBook book={cashBook} />
+            )}
+            <FundStatementCollection collection={collection} />
+          </div>
         )}
       </div>
     </div>

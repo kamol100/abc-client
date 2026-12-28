@@ -5043,10 +5043,10 @@
             "label": "Balance"
         },
         "this_month_collection": {
-            "label": "This Month"
+            "label": "Received This Month"
         },
         "today_collection": {
-            "label": "Today"
+            "label": "Received Today"
         },
         "name": {
             "label": "Fund Name",
@@ -6128,7 +6128,8 @@
             "bkash_amount": "bKash amount",
             "open_ticket": "Open ticket",
             "in_progress": "In-progress",
-            "resolved": "Resolved"
+            "resolved": "Resolved",
+            "awaiting_approval": "Awaiting approval"
         },
         "filters": {
             "date": {
@@ -13127,6 +13128,20 @@
         }
     },
     "fund_statement": {
+        "collection": {
+            "title": "Collection",
+            "hint": "A fund shows the money that went into it. A collector shows everything they took: cash in their own fund plus bKash, which sits in the bKash fund.",
+            "by_fund": "By fund",
+            "by_collector": "By collector",
+            "collector": "Collector",
+            "cash": "Cash",
+            "bkash": "bKash",
+            "total": "Total",
+            "online": "Online / no collector",
+            "other": "Other deposits (no collector)",
+            "empty": "Nothing was collected in this period.",
+            "unbalanced": "The collectors add up to {{amount}} less than the funds. Check the payments of this period."
+        },
         "title": "Fund Statement",
         "period": "Period",
         "fund": "Fund",

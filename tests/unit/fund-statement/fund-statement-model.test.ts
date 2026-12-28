@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCashBook,
+  buildCollection,
   buildFundCards,
   pickFunds,
   type BkashSplit,
+  type StatementCollectorLine,
   type StatementFund,
   type StatementTransfer,
 } from "@/components/fund-statement/fund-statement-model";
@@ -200,5 +202,73 @@ describe("Fund statement bKash split", () => {
 
     expect(book.bkash).toEqual([{ id: "bkash", name: "bkash", closing: 2000, split }]);
     expect(buildCashBook([rahim]).bkash).toEqual([]);
+  });
+});
+
+// Mamun takes 1,000 cash into his own fund and 300 through bKash; 500 is paid online; 60 is a deposit with no payment.
+const collectionFunds = [
+  fund("mamun", { staff: "Mamun", collected: 1000 }),
+  fund("bkash", { collected: 800 }),
+  fund("office", { collected: 60, sources: { other_in: { amount: 60, count: 1 } } }),
+  fund("bank", { collected: 0 }),
+];
+const collectorLines: StatementCollectorLine[] = [
+  { staff_id: 59, name: "Mamun", fund: "mamun", bkash: false, amount: 1000, count: 4 },
+  { staff_id: null, name: null, fund: "bkash", bkash: true, amount: 500, count: 2 },
+  { staff_id: 59, name: "Mamun", fund: "bkash", bkash: true, amount: 300, count: 1 },
+];
+
+describe("Fund statement collection", () => {
+  // কালেক্টরের মোট = নিজের ফান্ডে নগদ + বিকাশে তোলা টাকা, আর অনলাইন টাকা সবার শেষে আলাদা সারিতে আসে কিনা যাচাই করি।
+  it("Fund statement collection: adds a collector's cash and bKash together and lists online money last", () => {
+    const collection = buildCollection(collectionFunds, collectorLines);
+
+    expect(collection.collectors).toEqual([
+      { key: "59", name: "Mamun", cash: 1000, bkash: 300, total: 1300, count: 5 },
+      { key: "online", name: null, cash: 0, bkash: 500, total: 500, count: 2 },
+    ]);
+  });
+
+  // ফান্ড অনুযায়ী তালিকায় প্রতিটি ফান্ডে জমা টাকা বড় থেকে ছোট আসে, শূন্য ফান্ড বাদ যায় এবং দুই দিকের যোগফল মেলে কিনা যাচাই করি।
+  it("Fund statement collection: lists the money that went into each fund and ties both sides to one total", () => {
+    const collection = buildCollection(collectionFunds, collectorLines);
+
+    expect(collection.funds).toEqual([
+      { id: "mamun", name: "mamun", staff: "Mamun", amount: 1000 },
+      { id: "bkash", name: "bkash", staff: null, amount: 800 },
+      { id: "office", name: "office", staff: null, amount: 60 },
+    ]);
+    expect(collection.fundTotal).toBe(1860);
+    expect(collection.collectorTotal).toBe(1800);
+    expect(collection.other).toBe(60);
+    expect(collection.balanced).toBe(true);
+  });
+
+  // একটি ফান্ড বাছাই করলে শুধু সেই ফান্ডের কালেকশন লাইন গোনা হয় কিনা যাচাই করি।
+  it("Fund statement collection: counts only the lines of the picked fund", () => {
+    const collection = buildCollection(pickFunds(collectionFunds, "bkash"), collectorLines);
+
+    expect(collection.fundTotal).toBe(800);
+    expect(collection.collectors.map((collector) => [collector.key, collector.total])).toEqual([
+      ["59", 300],
+      ["online", 500],
+    ]);
+    expect(collection.balanced).toBe(true);
+  });
+
+  // কালেক্টরদের যোগফল ফান্ডের সাথে না মিললে সেটি লুকানো হয় না কিনা যাচাই করি।
+  it("Fund statement collection: says so when the collectors do not add up to the funds", () => {
+    const collection = buildCollection(collectionFunds, collectorLines.slice(0, 2));
+
+    expect(collection.balanced).toBe(false);
+  });
+
+  // পুরোনো সার্ভার কালেক্টর লাইন না পাঠালে শুধু ফান্ডের তালিকা থাকে এবং ভুল সতর্কবার্তা আসে না কিনা যাচাই করি।
+  it("Fund statement collection: shows only the funds and no warning when the server sends no collector lines", () => {
+    const collection = buildCollection(collectionFunds, null);
+
+    expect(collection.byCollector).toBe(false);
+    expect(collection.balanced).toBe(true);
+    expect(collection.fundTotal).toBe(1860);
   });
 });

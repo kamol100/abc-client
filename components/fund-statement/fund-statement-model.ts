@@ -74,11 +74,26 @@ export type StatementTransfer = {
   at: string | null;
 };
 
+/**
+ * Who collected money into a fund in the period. `staff_id` and `name` are null for money
+ * nobody on the staff collected (paid online, a reseller's own recharge).
+ */
+export type StatementCollectorLine = {
+  staff_id: number | null;
+  name: string | null;
+  /** The fund's id, as in `funds`. */
+  fund: string;
+  bkash: boolean;
+  amount: number | string;
+  count: number | string;
+};
+
 export type StatementPayload = {
   from: string;
   to: string;
   funds: StatementFund[];
   transfers?: StatementTransfer[] | null;
+  collectors?: StatementCollectorLine[] | null;
 };
 
 /* Sums are kept in paisa so 0.1 + 0.2 never shows as 0.30000000000000004. */
@@ -332,6 +347,83 @@ export function buildFundCards(funds: StatementFund[], transfers: StatementTrans
     cards: [...cards].sort((a, b) => b.closing - a.closing).map((card, index) => ({ ...card, tone: index })),
     closing: taka(closing),
     net: taka(closing - opening),
+  };
+}
+
+// ─── Collection: by fund and by collector ────────────────────────────
+
+export type CollectionFund = { id: string; name: string; staff: string | null; amount: number };
+
+export type CollectionCollector = {
+  /** The staff id, or "online" for money nobody on the staff collected. */
+  key: string;
+  name: string | null;
+  /** Taken in cash, into a fund that is not bKash. */
+  cash: number;
+  /** Taken through bKash: it sits in the bKash fund. */
+  bkash: number;
+  total: number;
+  count: number;
+};
+
+export type Collection = {
+  /** Money that went into each fund (not transfers), biggest first; funds with none are left out. */
+  funds: CollectionFund[];
+  fundTotal: number;
+  /** The same money by who took it, biggest first, with online money last. */
+  collectors: CollectionCollector[];
+  /** Deposits with no payment: nobody collected them, so they are in `fundTotal` only. */
+  other: number;
+  collectorTotal: number;
+  /** by collector + other deposits = by fund. When not, the page says so. */
+  balanced: boolean;
+  /** False when the server sent no collector lines (an older API): only the funds are shown. */
+  byCollector: boolean;
+};
+
+/**
+ * The period's collection seen two ways. A fund's figure is the money that went into it; a
+ * collector's figure is everything they took, also through bKash (which sits in the bKash fund).
+ * So a collector's total is their own fund's figure plus their bKash collection.
+ */
+export function buildCollection(funds: StatementFund[], lines: StatementCollectorLine[] | null = null): Collection {
+  const ids = new Set(funds.map((fund) => fund.id));
+  const byFund = funds
+    .map((fund) => ({ id: fund.id, name: fund.name, staff: fund.staff, paisa: paisa(fund.collected) }))
+    .filter((fund) => fund.paisa > 0)
+    .sort((a, b) => b.paisa - a.paisa);
+  const fundTotal = byFund.reduce((sum, fund) => sum + fund.paisa, 0);
+  const other = funds.reduce((sum, fund) => sum + paisa(fund.sources?.other_in?.amount), 0);
+
+  const byCollector = new Map<string, { name: string | null; cash: number; bkash: number; count: number }>();
+  for (const line of lines ?? []) {
+    if (!ids.has(line.fund)) continue;
+    const key = line.staff_id === null ? "online" : String(line.staff_id);
+    const entry = byCollector.get(key) ?? { name: line.name, cash: 0, bkash: 0, count: 0 };
+    if (line.bkash) entry.bkash += paisa(line.amount);
+    else entry.cash += paisa(line.amount);
+    entry.count += toNumber(line.count);
+    byCollector.set(key, entry);
+  }
+  const collectors = [...byCollector.entries()]
+    .map(([key, entry]) => ({ key, ...entry, total: entry.cash + entry.bkash }))
+    .filter((entry) => entry.total > 0)
+    .sort((a, b) => Number(a.key === "online") - Number(b.key === "online") || b.total - a.total);
+  const collectorTotal = collectors.reduce((sum, entry) => sum + entry.total, 0);
+
+  return {
+    funds: byFund.map(({ paisa: amount, ...fund }) => ({ ...fund, amount: taka(amount) })),
+    fundTotal: taka(fundTotal),
+    collectors: collectors.map((entry) => ({
+      ...entry,
+      cash: taka(entry.cash),
+      bkash: taka(entry.bkash),
+      total: taka(entry.total),
+    })),
+    other: taka(other),
+    collectorTotal: taka(collectorTotal),
+    balanced: lines === null || collectorTotal + other === fundTotal,
+    byCollector: lines !== null,
   };
 }
 
