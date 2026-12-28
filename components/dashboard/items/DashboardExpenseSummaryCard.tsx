@@ -19,6 +19,8 @@ const METRICS: Array<{ labelKey: string; key: keyof DashboardExpenseSummary }> =
   { labelKey: "dashboard.metrics.today", key: "today_expense_amount" },
   { labelKey: "dashboard.metrics.this_month", key: "this_month_expense_amount" },
   { labelKey: "dashboard.metrics.last_month", key: "last_month_expense_amount" },
+  // Not paid yet, so not part of the figures above. Always shown, so the card keeps its height.
+  { labelKey: "dashboard.metrics.awaiting_approval", key: "pending_expense_amount" },
 ];
 
 export default function DashboardExpenseSummaryCard({

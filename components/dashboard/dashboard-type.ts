@@ -201,6 +201,8 @@ export const DashboardExpenseSummarySchema = z
     today_expense_amount: NumberLikeSchema.optional().default(0),
     this_month_expense_amount: NumberLikeSchema.optional().default(0),
     last_month_expense_amount: NumberLikeSchema.optional().default(0),
+    // Expenses entered and not approved yet: not paid, so not in the figures above.
+    pending_expense_amount: NumberLikeSchema.optional().default(0),
   })
   .passthrough();
 

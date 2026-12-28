@@ -325,7 +325,13 @@ export function useDashboardData() {
     const parsed = DashboardExpenseSummarySchema.safeParse(expenseSummaryResponse?.data);
     return parsed.success
       ? parsed.data
-      : { total_expense_amount: 0, today_expense_amount: 0, this_month_expense_amount: 0, last_month_expense_amount: 0 };
+      : {
+          total_expense_amount: 0,
+          today_expense_amount: 0,
+          this_month_expense_amount: 0,
+          last_month_expense_amount: 0,
+          pending_expense_amount: 0,
+        };
   }, [expenseSummaryResponse?.data]);
 
   const fundSummary = useMemo(() => {

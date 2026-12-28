@@ -1,3 +1,14 @@
+## Fund figures: one meaning per screen (expense card, collection by fund and by collector) — 2026-12-28
+
+Branch `fix/fund-figures-consistency` in shadcn-client and isp-backend. Uncommitted, not merged, not pushed. Backend rules and the investigation behind it: top of `isp-backend/.ai/report.md`.
+
+- Dashboard expense card: the API now sends money paid out; the card has a fourth line, "Awaiting approval" (`pending_expense_amount`), always shown so the card keeps its height.
+- Fund statement (`/fund-statement`), under both layouts: new "Collection" card (`components/fund-statement/fund-statement-collection.tsx`, model `buildCollection`). Left: the money that went into each fund. Right: what each collector took, cash + bKash = total, with "Online / no collector" last. Both sides show the same total; if they ever differ the card says so. At phone width cash and bKash sit under the collector's name. It follows the fund filter. With an API that sends no `collectors`, only the fund side shows.
+- `/funds`: columns renamed "Received Today" / "Received This Month" (bn আজ জমা / এই মাসে জমা).
+- Checks: `scripts/ai/typecheck` passed. `scripts/ai/check`: 2,636 passed, 1 failed (`tests/unit/settings/invoice-print-settings.test.tsx`, not touched; it passed alone, 7 tests, and the backend suite was running at the same time). 5 new tests in `tests/unit/fund-statement/fund-statement-model.test.ts`. Not run: lint, Playwright suite.
+- Browser check (headless Chromium, mk.isp.test = Genfive copy of 28 Dec, owner login, no page or console errors): dashboard expense card 736,916 this month, 798,895 last month, 306,955 awaiting approval; `/funds` shows the new headers and mamun 218,750; the statement's Collection card for December shows mamun fund 218,750 and collector Mamun 218,750 + 29,200 = 247,950, both sides 1,169,392.01. Seen at 1440 px and 390 px. Not seen: dark theme, Bengali, the print view, a staff login.
+- Not done: the mobile app still labels the fund figures "Today" / "This month".
+
 ## Dashboard: network devices card console error — 2026-12-28
 
 Branch `fix/dashboard-devices-skeleton-nesting`, merged locally 2026-12-28 into `master`. Not pushed.
