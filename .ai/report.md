@@ -1,6 +1,6 @@
 ## Dashboard graph: billed and collected — 2026-12-28
 
-Branch `feat/dashboard-billed-collected-graph` in shadcn-client and isp-backend. Uncommitted, not merged, not pushed. The user picked option A from the prototype canvas (https://claude.ai/artifact/6NNAUATPTRZtf8EX5gwVJ5).
+Branch `feat/dashboard-billed-collected-graph` in shadcn-client and isp-backend, committed and merged locally into `master` 2026-12-28 (d4577cfb). Not pushed. On merged `master`: `scripts/ai/check` typecheck passed, 2,643 tests passed. The graph groups by the invoice's bill date (see the backend report). The user picked option A from the prototype canvas (https://claude.ai/artifact/6NNAUATPTRZtf8EX5gwVJ5).
 
 - `components/dashboard/items/DashboardRevenueChart.tsx` rebuilt: one bar per month for what was billed in it, split into collected (green) and still due (orange), the share collected above the bar and a short amount under it. Four tiles above with the year's billed, collected, still due (full amounts) and collection rate. Hover or focus on a month shows its three amounts. Title is now "Billed and collected".
 - Billed is collected + due (the bill after discount), so the two parts always make the whole bar. Model: `components/dashboard/dashboard-graph-model.ts`. Same API (`dashboard-graph-chart`), no new field.
