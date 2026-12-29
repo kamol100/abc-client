@@ -1,4 +1,6 @@
+import type { DateRange } from "react-day-picker";
 import { z } from "zod";
+import { toApiDateString } from "@/lib/helper/helper";
 
 /** A zone row: id null = bills with no zone. */
 export const InvoiceDueZoneRowSchema = z.object({
@@ -60,6 +62,14 @@ export function zoneKeyOf(row: InvoiceDueZoneRow): InvoiceDueZoneKey {
 export function zoneParam(key: InvoiceDueZoneKey): string | undefined {
     if (key === "all") return undefined;
     return String(key);
+}
+
+/** The invoice date range as the API reads it: `from,to`, or one day. */
+export function createDateParam(range: DateRange | undefined): string | null {
+    const from = range?.from ? toApiDateString(range.from) : null;
+    if (!from) return null;
+    const to = range?.to ? toApiDateString(range.to) : null;
+    return to ? `${from},${to}` : from;
 }
 
 /** The zone table rows: "All zones" (the totals) first, then each zone. */

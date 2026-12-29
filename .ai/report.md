@@ -1,3 +1,14 @@
+## Invoice due zone wise: one invoice date for both tabs — 2026-12-29
+
+Branch `feat/invoice-due-zone-shared-date` in shadcn-client, merged locally into `master` 2026-12-29. Not pushed. Follows the two-tab change below.
+
+- The invoice date filter moved out of the zone table's filter row to the tab row, beside the tabs (`DateRangeInput`, the control the fund statement uses). It shows on both tabs and filters both lists, so the Due bills list always matches the zone totals. Clear (×) removes it from both.
+- Why not a second filter inside the Due bills table: each table's filter form keeps its own state, and closing the filter row clears it, so two date filters would drift apart.
+- The Due bills table keeps its own search (client name, phone or username). The zone table no longer has a filter button. `InvoiceDueZoneFilterSchema` was removed; `createDateParam` (in `invoice-due-zone-type.ts`) builds `from,to`, or one day.
+- Layout: the date box has a fixed width (256 px on desktop, full width under the tabs on a phone) and stays in the same place when a date is picked, cleared, or the tab changes.
+- Checks: `scripts/ai/check` typecheck passed, 2,645 tests passed (`tests/unit/reports/invoice-due-zone-report.test.tsx`: date test rewritten, 1 new for `createDateParam`). Not run: lint, Playwright suite.
+- Browser check (headless Chromium, mk.isp.test Genfive copy, owner Fardus, no page errors), 1440 px light and 390 px dark: picking 1 Dec sent `create_date=2026-12-01,2026-12-01` to both `reports/invoice-due-zone` and `/invoices`. The date stayed shown on the Due bills tab, and the date box did not move. A range of several days was not picked in the browser (the script's second click did not register); the unit test covers `from,to`. Not seen: Bengali.
+
 ## Invoice due zone wise: two tabs — 2026-12-29
 
 Branch `feat/invoice-due-zone-tabs` in shadcn-client, merged locally into `master` 2026-12-29. Not pushed. No backend change.

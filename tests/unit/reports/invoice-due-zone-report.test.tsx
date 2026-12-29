@@ -4,6 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import InvoiceDueZoneReport from "@/components/reports/invoice-due-zone/invoice-due-zone-report";
+import { createDateParam } from "@/components/reports/invoice-due-zone/invoice-due-zone-type";
 
 const queryCalls = vi.hoisted(() => [] as Array<{ url: string; params?: Record<string, string> }>);
 
@@ -70,6 +71,20 @@ vi.mock("@/hooks/use-api-query", () => ({
     },
 }));
 
+// The shared invoice date: one button picks 1–30 Nov 2026, another clears it.
+vi.mock("@/components/controls/date-range-input", () => ({
+    DateRangeInput: ({ onChange, onClear }: { onChange: (range: { from: Date; to: Date }) => void; onClear: () => void }) => (
+        <div data-testid="invoice-date">
+            <button type="button" onClick={() => onChange({ from: new Date(2026, 10, 1), to: new Date(2026, 10, 30) })}>
+                pick-date
+            </button>
+            <button type="button" onClick={onClear}>
+                clear-date
+            </button>
+        </div>
+    ),
+}));
+
 type MockTableProps = {
     data: Array<Record<string, unknown>>;
     columns: Array<ColumnDef<Record<string, unknown>>>;
@@ -82,11 +97,13 @@ type MockTableProps = {
 vi.mock("@/components/data-table/data-table", () => ({
     DataTable: ({ data, columns, toolbar, setFilter, queryKey }: MockTableProps) => {
         const config = typeof toolbar === "object" ? toolbar : {};
-        const query = queryKey === "invoice-due-zone" ? "create_date=2026-11-01,2026-11-30" : "any=alpha";
+        const query = "any=alpha";
         return (
             <section data-testid={queryKey}>
                 <h2>{config.title}</h2>
-                <button type="button" onClick={() => setFilter?.(query)}>{`filter-${queryKey}`}</button>
+                {setFilter ? (
+                    <button type="button" onClick={() => setFilter(query)}>{`filter-${queryKey}`}</button>
+                ) : null}
                 {data.map((row, index) => (
                     <div key={index} data-testid={`${queryKey}-row`}>
                         {columns.map((column, columnIndex) => {
@@ -139,20 +156,33 @@ describe("InvoiceDueZoneReport", () => {
         expect(lastCall("reports/invoice-due-zone/invoices")?.params).toEqual({ zone_id: "none" });
     });
 
-    // জোন টেবিলের তারিখ ফিল্টার দুই তালিকাতেই যায়, আর বিলের খোঁজ শুধু বিলের তালিকায় যায় কিনা যাচাই।
-    it("Filter by invoice date: both lists use it; search the bills: only the bill list uses it", async () => {
+    // ট্যাবের পাশের তারিখ দুই ট্যাবেই দেখা যায় ও দুই তালিকাতেই যায়, জোন টেবিলে আলাদা তারিখ ফিল্টার নেই, আর বিলের খোঁজ শুধু বিলের তালিকায় যায় কিনা যাচাই।
+    it("Pick an invoice date beside the tabs: both lists use it, it shows on both tabs, and the bill search stays on the bill list", async () => {
         const user = userEvent.setup();
         render(<InvoiceDueZoneReport />);
 
-        await user.click(screen.getByRole("button", { name: "filter-invoice-due-zone" }));
-        await user.click(screen.getByRole("tab", { name: "invoice_due_zone.tabs.bills" }));
-        await user.click(screen.getByRole("button", { name: "filter-invoice-due-zone-invoices" }));
-
+        expect(screen.queryByRole("button", { name: "filter-invoice-due-zone" })).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "pick-date" }));
         expect(lastCall("reports/invoice-due-zone")?.params).toEqual({ create_date: "2026-11-01,2026-11-30" });
+
+        await user.click(screen.getByRole("tab", { name: "invoice_due_zone.tabs.bills" }));
+        expect(screen.getByTestId("invoice-date")).toBeVisible();
+        await user.click(screen.getByRole("button", { name: "filter-invoice-due-zone-invoices" }));
         expect(lastCall("reports/invoice-due-zone/invoices")?.params).toEqual({
             create_date: "2026-11-01,2026-11-30",
             any: "alpha",
         });
+
+        await user.click(screen.getByRole("button", { name: "clear-date" }));
+        expect(lastCall("reports/invoice-due-zone")?.params).toEqual({});
+        expect(lastCall("reports/invoice-due-zone/invoices")?.params).toEqual({ any: "alpha" });
+    });
+
+    // তারিখের পরিসর API-র রূপে যায়: দুই দিন হলে "from,to", এক দিন হলে শুধু সেই দিন, না থাকলে কিছুই না, কিনা যাচাই।
+    it("Turn an invoice date range into the API value: from,to, one day alone, or nothing", () => {
+        expect(createDateParam({ from: new Date(2026, 10, 1), to: new Date(2026, 10, 30) })).toBe("2026-11-01,2026-11-30");
+        expect(createDateParam({ from: new Date(2026, 10, 5), to: undefined })).toBe("2026-11-05");
+        expect(createDateParam(undefined)).toBeNull();
     });
 
     // রিপোর্ট প্রথমে জোন ট্যাবে খোলে, বিলের তালিকা লুকানো থাকে; ট্যাব বদলালে অন্য তালিকা দেখায় কিনা যাচাই।
