@@ -122,14 +122,17 @@ describe("InvoiceDueZoneReport", () => {
         expect(screen.getByText("invoice_due_zone.bills_title:invoice_due_zone.all_zones")).toBeInTheDocument();
     });
 
-    // কোনো জোনে ক্লিক করলে বিলের তালিকা সেই জোনের জন্য আসে, শিরোনামে জোনের নাম থাকে; "জোন নেই" ক্লিক করলে none পাঠায় কিনা যাচাই।
-    it("Click a zone: the bill list shows that zone's bills, and No zone asks for bills without a zone", async () => {
+    // কোনো জোনে ক্লিক করলে বকেয়া বিল ট্যাব খোলে, তালিকা সেই জোনের জন্য আসে ও শিরোনামে জোনের নাম থাকে; "জোন নেই" ক্লিক করলে none পাঠায় কিনা যাচাই।
+    it("Click a zone: the Due bills tab opens with that zone's bills, and No zone asks for bills without a zone", async () => {
         const user = userEvent.setup();
         render(<InvoiceDueZoneReport />);
 
         await user.click(screen.getByRole("button", { name: "North" }));
         expect(lastCall("reports/invoice-due-zone/invoices")?.params).toEqual({ zone_id: "3" });
-        expect(screen.getByText("invoice_due_zone.bills_title:North")).toBeInTheDocument();
+        expect(screen.getByText("invoice_due_zone.bills_title:North")).toBeVisible();
+        expect(screen.getByRole("tab", { name: "invoice_due_zone.tabs.bills" })).toHaveAttribute("aria-selected", "true");
+
+        await user.click(screen.getByRole("tab", { name: "invoice_due_zone.tabs.zones" }));
         expect(screen.getByRole("button", { name: "North" })).toHaveAttribute("aria-pressed", "true");
 
         await user.click(screen.getByRole("button", { name: "invoice_due_zone.no_zone" }));
@@ -142,6 +145,7 @@ describe("InvoiceDueZoneReport", () => {
         render(<InvoiceDueZoneReport />);
 
         await user.click(screen.getByRole("button", { name: "filter-invoice-due-zone" }));
+        await user.click(screen.getByRole("tab", { name: "invoice_due_zone.tabs.bills" }));
         await user.click(screen.getByRole("button", { name: "filter-invoice-due-zone-invoices" }));
 
         expect(lastCall("reports/invoice-due-zone")?.params).toEqual({ create_date: "2026-11-01,2026-11-30" });
@@ -149,6 +153,20 @@ describe("InvoiceDueZoneReport", () => {
             create_date: "2026-11-01,2026-11-30",
             any: "alpha",
         });
+    });
+
+    // রিপোর্ট প্রথমে জোন ট্যাবে খোলে, বিলের তালিকা লুকানো থাকে; ট্যাব বদলালে অন্য তালিকা দেখায় কিনা যাচাই।
+    it("Open the report: the Due by zone tab shows first, and switching tabs shows the other list", async () => {
+        const user = userEvent.setup();
+        render(<InvoiceDueZoneReport />);
+
+        expect(screen.getByRole("tab", { name: "invoice_due_zone.tabs.zones" })).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByTestId("invoice-due-zone")).toBeVisible();
+        expect(screen.getByTestId("invoice-due-zone-invoices")).not.toBeVisible();
+
+        await user.click(screen.getByRole("tab", { name: "invoice_due_zone.tabs.bills" }));
+        expect(screen.getByTestId("invoice-due-zone")).not.toBeVisible();
+        expect(screen.getByTestId("invoice-due-zone-invoices")).toBeVisible();
     });
 
     // প্রতিটি বিলে বিলের পরিমাণ, পরিশোধ ও এখনো বকেয়া টাকা আলাদা দেখায় কিনা যাচাই।
