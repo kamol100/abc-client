@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
+import type { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
+import { DateRangeInput } from "@/components/controls/date-range-input";
 import { DataTable } from "@/components/data-table/data-table";
 import PillTabs from "@/components/pill-tabs";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
@@ -10,16 +12,14 @@ import {
     useInvoiceDueZoneColumns,
     useZoneLabel,
 } from "@/components/reports/invoice-due-zone/invoice-due-zone-columns";
-import {
-    InvoiceDueZoneBillFilterSchema,
-    InvoiceDueZoneFilterSchema,
-} from "@/components/reports/invoice-due-zone/invoice-due-zone-filter-schema";
+import { InvoiceDueZoneBillFilterSchema } from "@/components/reports/invoice-due-zone/invoice-due-zone-filter-schema";
 import {
     InvoiceDueZoneBillSchema,
     InvoiceDueZoneSummarySchema,
     type InvoiceDueZoneBill,
     type InvoiceDueZoneKey,
     type InvoiceDueZoneTableRow,
+    createDateParam,
     zoneParam,
     zoneTableRows,
 } from "@/components/reports/invoice-due-zone/invoice-due-zone-type";
@@ -41,21 +41,23 @@ function queryParams(filter: string | null): Record<string, string> {
 
 /**
  * Invoice due zone wise, in two tabs: money still owed on client bills per zone, and the bills
- * of the chosen zone a page at a time. Picking a zone opens the bills tab. The date filter on the
- * zone tab applies to both. Both tables stay mounted, so filters and pages survive a tab switch.
+ * of the chosen zone a page at a time. Picking a zone opens the bills tab. The invoice date beside
+ * the tabs filters both lists, so the bills always match the zone totals. Both tables stay mounted,
+ * so filters and pages survive a tab switch.
  */
 export default function InvoiceDueZoneReport() {
     const { t } = useTranslation();
     const zoneLabel = useZoneLabel();
-    const [zoneFilter, setZoneFilter] = useState<string | null>(null);
+    const dateId = useId();
+    const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
     const [billFilter, setBillFilter] = useState<string | null>(null);
     const [selected, setSelected] = useState<InvoiceDueZoneKey>("all");
     const [tab, setTab] = useState<ReportTab>("zones");
 
     const dateParams = useMemo(() => {
-        const createDate = queryParams(zoneFilter).create_date;
+        const createDate = createDateParam(dateRange);
         return createDate ? { create_date: createDate } : {};
-    }, [zoneFilter]);
+    }, [dateRange]);
 
     const summaryQuery = useApiQuery<ApiResponse<unknown>>({
         queryKey: ["invoice-due-zone"],
@@ -95,8 +97,8 @@ export default function InvoiceDueZoneReport() {
     const zoneToolbar: DataTableToolbarConfig = useMemo(
         () => ({
             title: t("invoice_due_zone.zones_title"),
-            page: null, // A report, not a company list page: inline filter, no ⚙.
-            features: { columns: true, layoutToggle: false, filter: { filter: InvoiceDueZoneFilterSchema() } },
+            // The invoice date sits beside the tabs, shared with the bill list.
+            features: { columns: true, layoutToggle: false },
         }),
         [t],
     );
@@ -123,13 +125,20 @@ export default function InvoiceDueZoneReport() {
 
     return (
         <div className="space-y-4 pl-0.5">
-            <PillTabs
-                label={t("invoice_due_zone.tabs.label")}
-                value={tab}
-                items={tabs}
-                onChange={setTab}
-                className="shrink-0 self-start"
-            />
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+                <PillTabs label={t("invoice_due_zone.tabs.label")} value={tab} items={tabs} onChange={setTab} />
+                <div className="w-full min-w-0 sm:w-64">
+                    <DateRangeInput
+                        id={dateId}
+                        value={dateRange}
+                        onChange={setDateRange}
+                        onClear={() => setDateRange(undefined)}
+                        placeholder={t("invoice_due_zone.filters.create_date")}
+                        clearable
+                        hideIconWhenSelected={false}
+                    />
+                </div>
+            </div>
             <div
                 role="tabpanel"
                 aria-label={t("invoice_due_zone.tabs.zones")}
@@ -140,7 +149,6 @@ export default function InvoiceDueZoneReport() {
                     data={zoneRows}
                     columns={zoneColumns}
                     toolbar={zoneToolbar}
-                    setFilter={setZoneFilter}
                     isLoading={summaryQuery.isLoading}
                     isFetching={summaryQuery.isFetching}
                     error={summaryQuery.error}
