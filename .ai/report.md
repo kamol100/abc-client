@@ -1,3 +1,13 @@
+## Invoice due zone wise: two tabs — 2026-12-29
+
+Branch `feat/invoice-due-zone-tabs` in shadcn-client, merged locally into `master` 2026-12-29. Not pushed. No backend change.
+
+- `/reports/invoice-due-zone` now has two tabs (shared `PillTabs`): "Due by zone" (the zone table) and "Due bills" (the bill list, titled "Due bills: {zone}"). It opens on Due by zone. Clicking a zone opens Due bills for that zone. Keys `invoice_due_zone.tabs.*` added to en and bn.
+- Both tables stay mounted and the closed panel is hidden, so filters, the page number, data and the chosen zone stay the same when you switch tabs. The open panel fills the page frame and its table scrolls inside it. The zone table's 8-row limit (`maxVisibleRows`) was removed, because it no longer shares the screen with the bill list.
+- Unchanged: the invoice date filter is still on the Due by zone tab and still applies to both lists, so the Due bills tab follows a date you set there without showing it. On a phone the table title is hidden (existing toolbar behaviour), so the zone name does not show on Due bills at that width.
+- Checks: `scripts/ai/check` typecheck passed, 2,644 tests passed (`tests/unit/reports/invoice-due-zone-report.test.tsx`: 1 new, 2 updated). Not run: lint, Playwright suite.
+- Browser check (headless Chromium, mk.isp.test Genfive copy, owner Fardus, no page errors): 1440 px light and 390 px dark. The tab bar stays at y = 80 on open, after a zone click (it switched to Due bills, "Tarek Hazari hat") and on the way back. A first run found the tab bar squashed to 8 px by the page frame's flex column; fixed with `shrink-0` on the tab bar and flex panels. Not seen: Bengali, a slow load, a reseller login.
+
 ## Dashboard graph: billed and collected — 2026-12-28
 
 Branch `feat/dashboard-billed-collected-graph` in shadcn-client and isp-backend, committed and merged locally into `master` 2026-12-28 (d4577cfb). Not pushed. On merged `master`: `scripts/ai/check` typecheck passed, 2,643 tests passed. The graph groups by the invoice's bill date (see the backend report). The user picked option A from the prototype canvas (https://claude.ai/artifact/6NNAUATPTRZtf8EX5gwVJ5).
