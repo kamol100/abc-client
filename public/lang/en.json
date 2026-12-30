@@ -13900,5 +13900,382 @@
                 "staff": "Signed-in staff"
             }
         }
+    },
+    "legal": {
+        "label": "Policies",
+        "updated": "Last updated: 30 December 2026",
+        "index_label": "Policy pages",
+        "contact": {
+            "title": "Contact us",
+            "lead": "For any question about this policy, a bill or a payment, call us or write to us at the address below."
+        },
+        "terms": {
+            "meta": {
+                "title": "Terms & Conditions",
+                "description": "The terms for using ISPTIK, the ISP management software: accounts, plans and fees in BDT, payment, SMS, your data and your responsibilities."
+            },
+            "title": "Terms & Conditions",
+            "lead": "These terms apply to everyone who uses ISPTIK, the operation management software for Internet Service Providers. ISPTIK is a brand of Webgen Solutions. By requesting an account, signing in or paying a bill you accept these terms.",
+            "sections": [
+                {
+                    "title": "The service",
+                    "body": [
+                        "ISPTIK is software delivered over the internet. An ISP uses it to manage its subscribers, billing and payments, MikroTik routers, OLTs and ONUs, support tickets, resellers, stock, SMS and reports. Access is through the web admin panel, the customer portal and the ISPTIK mobile app.",
+                        "In these terms, \"we\" and \"us\" mean ISPTIK. \"You\" means the ISP (company) or reseller that holds an account, and its staff who sign in."
+                    ]
+                },
+                {
+                    "title": "Your account",
+                    "list": [
+                        "An account is opened after you send a demo request and we approve it. The information you give us must be true and kept up to date.",
+                        "You choose the username and password for your account, and you create the logins of your own staff and decide what each one may do.",
+                        "You are responsible for everything done through your logins. Keep passwords private and tell us at once if you think someone else has used your account.",
+                        "A reseller of an ISP holds its own account and its own subscription with us."
+                    ]
+                },
+                {
+                    "title": "Plans, fees and bills",
+                    "body": [
+                        "All prices are in Bangladeshi Taka (BDT, ৳). The current plans and prices are on the Pricing page."
+                    ],
+                    "list": [
+                        "The price of a plan follows the number of clients you run (your client range). It is billed by the month, or by the year where a yearly price is offered.",
+                        "When your clients grow past your range, your subscription moves to the next range and you are billed the difference for the days left in the period you have paid for.",
+                        "A bill is made on the 1st of the month for each subscription whose period is due. Upgrading a plan, moving to a bigger range or buying an add-on in the middle of a period makes its own bill for the days left.",
+                        "Add-on features are charged separately when you turn them on.",
+                        "VAT and other government charges apply where the law requires them, at the rate shown on the Pricing page and on your bill.",
+                        "We may change prices. A new price applies from your next bill, never to a period you have already paid for."
+                    ]
+                },
+                {
+                    "title": "Payment",
+                    "list": [
+                        "You can pay a bill online by bKash from your Subscription page, from your ISPTIK wallet balance, or by cash or bank transfer, which we record on your bill once we receive it.",
+                        "We do not store your bKash PIN or card details, and we do not charge you automatically. Each bill is paid by you.",
+                        "A paid bill extends your subscription to the end of the period it paid for.",
+                        "Refunds follow our Return & Refund Policy."
+                    ]
+                },
+                {
+                    "title": "Trial, grace period and expiry",
+                    "list": [
+                        "Where a plan offers a trial, it can be used once.",
+                        "If a period ends with an unpaid bill, a grace period starts. Its length is set on your plan and shown on your Subscription page. Everything keeps working during it.",
+                        "After the grace period the subscription is expired. You can still sign in, see your data and pay your bill, but features become read-only or closed until the bill is paid.",
+                        "We do not delete your data because a subscription expired."
+                    ]
+                },
+                {
+                    "title": "SMS and wallet balance",
+                    "list": [
+                        "SMS sent through the ISPTIK gateway is paid from your SMS balance, at the rate shown in your account before you send. An SMS that fails to send is credited back to your balance automatically.",
+                        "Where we allow it, you may connect your own SMS gateway. We do not charge for messages sent through it, and you deal with that provider yourself.",
+                        "You are responsible for the content of the messages you send and for sending them only to your own customers, as the law and BTRC rules require."
+                    ]
+                },
+                {
+                    "title": "Your responsibilities",
+                    "list": [
+                        "Use the service only for a lawful ISP business, with the licences that business needs.",
+                        "You decide what information about your subscribers and staff you put into the software. You must have the right to hold it and must tell those people how you use it.",
+                        "Keep your routers, OLTs and other devices, and the logins you give the software for them, secure and working. The software can only act on a device it can reach.",
+                        "Do not try to break, overload or copy the service, reach another customer's data, or resell the software without our written agreement."
+                    ]
+                },
+                {
+                    "title": "Your data",
+                    "body": [
+                        "The data you put into ISPTIK is yours. We use it only to run the service for you, as our Privacy Policy explains. Each company's data is kept apart from every other company's.",
+                        "If you close your account, you may ask us for a copy of your data before it is removed."
+                    ]
+                },
+                {
+                    "title": "Other companies' services",
+                    "body": [
+                        "The service works with products that are not ours: bKash for online payment, SMS gateways, Telegram, push notifications on phones, and your MikroTik and OLT equipment. Their availability, fees and terms are their own. We are not responsible for a failure or a change on their side, but we will help you find the cause."
+                    ]
+                },
+                {
+                    "title": "Availability and support",
+                    "body": [
+                        "We work to keep the service running at all hours, but we do not promise that it will never be interrupted. Maintenance, updates, internet or power failures and faults in services we depend on can make it unavailable for a time. We give notice of planned work when we can.",
+                        "Support is given by phone and through the support desk inside the software."
+                    ]
+                },
+                {
+                    "title": "Our software",
+                    "body": [
+                        "ISPTIK, its code, design, name and logo belong to Webgen Solutions. Your subscription gives you the right to use the software while it is paid for. It does not transfer ownership of any part of it."
+                    ]
+                },
+                {
+                    "title": "Suspension and closing an account",
+                    "list": [
+                        "You may stop using the service at any time by telling us. Your access continues to the end of the period you have paid for.",
+                        "We may suspend or close an account that breaks these terms, is used for something unlawful, or puts the service or other customers at risk. Where we can, we tell you first and give you time to put it right."
+                    ]
+                },
+                {
+                    "title": "Limits of our responsibility",
+                    "body": [
+                        "The software helps you run your business; the decisions and the business remain yours. To the extent the law allows, we are not liable for lost revenue, lost profit or other indirect loss, or for loss caused by wrong information entered into the software, by your equipment or network, or by another company's service.",
+                        "Our total liability for any claim is limited to the fees you paid us for the three months before the event that caused it."
+                    ]
+                },
+                {
+                    "title": "Changes to these terms",
+                    "body": [
+                        "We may update these terms. The date at the top shows the latest version. If a change is important we tell you in the software before it takes effect. Using the service after that date means you accept the new terms."
+                    ]
+                },
+                {
+                    "title": "Governing law",
+                    "body": [
+                        "These terms are governed by the laws of Bangladesh. Any dispute that we cannot settle by talking to each other belongs to the courts of Dhaka."
+                    ]
+                }
+            ]
+        },
+        "refund": {
+            "meta": {
+                "title": "Return & Refund Policy",
+                "description": "When ISPTIK refunds a subscription fee, a wallet top-up or an SMS balance, how to ask for a refund and how long it takes."
+            },
+            "title": "Return & Refund Policy",
+            "lead": "ISPTIK is software used over the internet. Nothing is shipped, so there is nothing to return. This policy says when we give money back and how.",
+            "sections": [
+                {
+                    "title": "What this policy covers",
+                    "body": [
+                        "Payments made to ISPTIK by an ISP or a reseller: subscription bills, add-on bills, and top-ups of the ISPTIK wallet (account balance and SMS balance).",
+                        "It does not cover what an internet customer pays to their own ISP through that ISP's page. That money goes to the ISP, and the ISP's own policy applies."
+                    ]
+                },
+                {
+                    "title": "Try before you pay",
+                    "body": [
+                        "We show you the software in a demo before you order, and the plan you start on can be changed. Please use that time to make sure the software fits your business."
+                    ]
+                },
+                {
+                    "title": "Subscription and add-on fees",
+                    "list": [
+                        "A fee for a period that has started is not refunded, in full or in part, because the service is available to you from the moment it is paid.",
+                        "If you stop using the service, or we close your account at your request, your access continues to the end of the period you paid for. The remaining days are not refunded.",
+                        "Moving to a lower plan or a smaller client range takes effect after the period you have paid for. It gives no refund or credit for that period.",
+                        "An add-on you cancel stays open to the end of the period you paid for."
+                    ]
+                },
+                {
+                    "title": "When we do refund",
+                    "list": [
+                        "You were charged twice for the same bill.",
+                        "Money left your bKash account but the bill or the wallet top-up was not marked as paid, and we cannot apply it to your account.",
+                        "You paid a wrong amount by mistake and the extra money has not been used.",
+                        "A wallet top-up (account balance) that you ask us to reverse while none of it has been spent.",
+                        "We were unable to give you the service you paid for because of a fault on our side that we could not correct."
+                    ]
+                },
+                {
+                    "title": "SMS balance",
+                    "list": [
+                        "An SMS that fails to send is credited back to your SMS balance automatically. You do not need to ask.",
+                        "SMS that were sent are not refunded.",
+                        "Unused SMS balance does not expire while your account is open. It is not paid back in cash."
+                    ]
+                },
+                {
+                    "title": "How to ask for a refund",
+                    "body": [
+                        "Call us or write to us within 7 days of the payment, with your company name, the bill or invoice number, the amount, the date, and the bKash transaction ID if you paid by bKash. We answer within 3 working days."
+                    ]
+                },
+                {
+                    "title": "How and when the money is returned",
+                    "list": [
+                        "An approved refund is sent back the way the payment came: to the bKash account that paid, or to your bank account for a cash or bank payment.",
+                        "It is completed within 7 to 10 working days of approval.",
+                        "If you prefer, we can keep the amount as account balance in your ISPTIK wallet for your next bill instead.",
+                        "bKash or bank charges that those companies do not return to us are not refunded."
+                    ]
+                }
+            ]
+        },
+        "privacy": {
+            "meta": {
+                "title": "Privacy Policy",
+                "description": "What information ISPTIK collects, why, who it is shared with, how long it is kept and how it is protected."
+            },
+            "title": "Privacy Policy",
+            "lead": "This policy explains what information ISPTIK holds, why we hold it and what we do with it. It applies to this website, the admin panel, the customer portal and the ISPTIK mobile app.",
+            "sections": [
+                {
+                    "title": "Who is responsible for the information",
+                    "body": [
+                        "ISPTIK, a brand of Webgen Solutions, is responsible for the information about its own customers: the ISPs and resellers that hold an account, and people who send us a demo request.",
+                        "Information about an ISP's subscribers and staff is put into the software by that ISP, for its own business. The ISP decides what is collected and is responsible for it. We hold and process it for the ISP, only to run the service. If you are an internet customer, please ask your ISP first about your information."
+                    ]
+                },
+                {
+                    "title": "Information we collect from our customers",
+                    "list": [
+                        "Demo request: your name, your ISP's name, email, website, phone and WhatsApp number, number of users, office address, and the username and password you choose.",
+                        "Account: company name, logo, address, phone, email, and the names, usernames and roles of the people who sign in.",
+                        "Billing: your plan, bills, payments and wallet transactions. For a bKash payment we receive the transaction ID and the paying number from bKash. We never receive your bKash PIN.",
+                        "Support: the messages and files you send to our support desk."
+                    ]
+                },
+                {
+                    "title": "Information an ISP keeps in the software",
+                    "list": [
+                        "Subscribers: name, father's name, phone, email, occupation, addresses, map location of the connection, photo, images of the national ID card, package, PPPoE username and password, IP and MAC address, internet usage and connection status, bills, payments, tickets and the SMS sent to them.",
+                        "Staff: name, contact details, addresses, date of birth, photo, images of the national ID card, role and salary records.",
+                        "Staff location: for staff whose employer has turned on live location, the mobile app sends the phone's location while that staff member is on duty.",
+                        "Network equipment: the addresses and logins of the ISP's routers and OLTs, so the software can read and manage them."
+                    ]
+                },
+                {
+                    "title": "Information collected automatically",
+                    "list": [
+                        "Activity log: who did what in an account and when, with the IP address the request came from. It protects the ISP against mistakes and misuse.",
+                        "Mobile app: a push notification token for the phone, the app's language and version, and, where the phone allows it, location, camera (to scan a device's code) and Bluetooth (to print a receipt).",
+                        "Cookies: this website uses only the cookies it needs to work, which keep you signed in and remember your language and theme. We do not use advertising cookies."
+                    ]
+                },
+                {
+                    "title": "How we use information",
+                    "list": [
+                        "To provide the service: showing each company its own data, making bills, taking payments, sending SMS and notifications, and reading and managing network devices.",
+                        "To bill our customers and keep our accounts.",
+                        "To give support, find faults and keep the service secure.",
+                        "To tell our customers about changes to the service or to their account."
+                    ],
+                    "body": [
+                        "We do not sell information, and we do not use an ISP's subscriber data for advertising or for any purpose of our own."
+                    ]
+                },
+                {
+                    "title": "Who information is shared with",
+                    "list": [
+                        "bKash, to take an online payment. An ISP that takes payments from its subscribers uses its own bKash merchant account.",
+                        "SMS gateways, which receive the phone number and the message in order to deliver it.",
+                        "Telegram, when an ISP turns on Telegram alerts for its own channels.",
+                        "Google Firebase, to deliver push notifications to the mobile app.",
+                        "The ISP's own equipment (MikroTik routers, OLTs and subscriber routers), which receives the settings the ISP manages through the software.",
+                        "Authorities, when the law requires it."
+                    ],
+                    "body": [
+                        "A company's data is never shown to another company. A reseller sees only its own clients."
+                    ]
+                },
+                {
+                    "title": "How long information is kept",
+                    "list": [
+                        "Account, subscriber and billing records are kept while the account is open, because the ISP needs them to run its business and to meet its legal duties.",
+                        "Staff location points are deleted after 30 days.",
+                        "Notifications are deleted after 90 days.",
+                        "When an account is closed, its data is removed from the service. Before that, the ISP may ask for a copy.",
+                        "Demo requests that do not become an account are kept so that we can answer you, and are deleted on request."
+                    ]
+                },
+                {
+                    "title": "How information is protected",
+                    "list": [
+                        "All access is over an encrypted connection (HTTPS).",
+                        "Login passwords are stored as one-way hashes. Passwords must meet a minimum strength, and repeated wrong sign-in attempts are slowed down.",
+                        "Secrets for payment and SMS gateways and for OLTs are encrypted where they are stored.",
+                        "Every company's data is separated from every other company's, and inside a company each staff member sees only what their role allows.",
+                        "Images of ID cards and staff photos are served only to signed-in staff who are allowed to see them."
+                    ],
+                    "body": [
+                        "No system is perfectly secure. If we learn of a breach that affects your information, we will tell the account holder without undue delay."
+                    ]
+                },
+                {
+                    "title": "Your choices",
+                    "list": [
+                        "An ISP or reseller can see and correct its own information in the software at any time, and can ask us for a copy or for deletion when it closes its account.",
+                        "An internet customer can see their own details, bills and payments in their ISP's customer portal, and should ask their ISP to correct or remove them.",
+                        "Staff can turn off location on their phone. Their employer decides whether live location is required for their work.",
+                        "You can turn off push notifications in your phone's settings."
+                    ]
+                },
+                {
+                    "title": "Children",
+                    "body": [
+                        "The service is for businesses. It is not directed at children, and we do not knowingly collect information from them."
+                    ]
+                },
+                {
+                    "title": "Changes to this policy",
+                    "body": [
+                        "We may update this policy. The date at the top shows the latest version, and an important change is announced in the software."
+                    ]
+                }
+            ]
+        },
+        "delivery": {
+            "meta": {
+                "title": "Delivery Policy",
+                "description": "ISPTIK is delivered online: how and when an account, a subscription, an add-on and SMS balance become available after an order or a payment."
+            },
+            "title": "Delivery Policy",
+            "lead": "ISPTIK is a digital service. Nothing is shipped to you: what you order is delivered online, to your account.",
+            "sections": [
+                {
+                    "title": "What is delivered",
+                    "list": [
+                        "Access to the ISPTIK software for your company or reseller account, on the plan you chose.",
+                        "Add-on features you turn on.",
+                        "Wallet balance and SMS balance you top up."
+                    ],
+                    "body": [
+                        "There are no physical goods, no courier and no delivery charge. We do not sell or deliver routers or other equipment through this website."
+                    ]
+                },
+                {
+                    "title": "Where the service is available",
+                    "body": [
+                        "The service is offered to Internet Service Providers in Bangladesh. It is used through a web browser and the mobile app, wherever there is an internet connection."
+                    ]
+                },
+                {
+                    "title": "A new account",
+                    "list": [
+                        "You send a demo request from this website. We call you to arrange the demo.",
+                        "After you confirm your order and we approve the request, your account is created, normally within 1 to 3 working days.",
+                        "You sign in with the username and password you chose in the request. We confirm by phone that the account is ready."
+                    ]
+                },
+                {
+                    "title": "After a payment",
+                    "list": [
+                        "bKash payment of a bill: the bill is marked paid and your subscription is extended as soon as bKash confirms the payment, normally within a few minutes.",
+                        "bKash top-up of your wallet: the balance is added as soon as bKash confirms the payment.",
+                        "Payment from your wallet balance: applied at once.",
+                        "Cash or bank transfer: recorded by our staff after we receive the money, normally within 1 working day.",
+                        "A plan upgrade or an add-on becomes available when its bill is paid."
+                    ]
+                },
+                {
+                    "title": "Proof of delivery",
+                    "body": [
+                        "Each payment appears with its bill under My Bills on your Subscription page, where you can open it. Your subscription status and the date it runs to are shown on the same page."
+                    ]
+                },
+                {
+                    "title": "If something does not arrive",
+                    "body": [
+                        "If you paid and your bill is still unpaid, or a balance has not been added after 30 minutes, contact us with the bKash transaction ID or your payment reference. We check it with the payment provider and correct your account, normally within 1 working day. If we cannot apply the payment, it is returned as our Return & Refund Policy describes."
+                    ]
+                },
+                {
+                    "title": "Interruptions",
+                    "body": [
+                        "Delivery can be delayed by a fault at the payment provider, a bank, a mobile operator or an internet connection. We are not responsible for a delay outside our control, but we will help to resolve it."
+                    ]
+                }
+            ]
+        }
     }
 }

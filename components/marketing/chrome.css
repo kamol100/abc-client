@@ -122,6 +122,8 @@
 .mkt-foot-modules-col { grid-column: span 2; }
 /* The platform's own site: the business address, contact number and trade licence number take the last two columns. */
 .mkt-foot-business-col { grid-column: span 2; }
+/* Its head is two words ("Business address"): the heads' tightened word gap would join them. */
+.mkt-foot-business-col .mkt-foot-head { word-spacing: normal; }
 .mkt-foot-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
 .mkt-foot-contact { display: grid; gap: var(--space-sm); overflow-wrap: anywhere; }
 .mkt-foot-bottom { border-top: var(--rule-hair) solid var(--foot-rule); padding-block: var(--space-xl) var(--space-2xl); }
