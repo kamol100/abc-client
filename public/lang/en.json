@@ -8640,7 +8640,14 @@
             "copyright": "© {{year}} {{name}}. All rights reserved.",
             "pages": "Pages",
             "modules": "Modules",
-            "contact": "Contact"
+            "contact": "Contact",
+            "policies": "Policies"
+        },
+        "business": {
+            "address": "House-16, Road-4, Block-A, Banasree, Dhaka 1219, Bangladesh",
+            "address_label": "Business address",
+            "phone_label": "Contact",
+            "license_label": "Trade License No."
         },
         "home": {
             "modules": {

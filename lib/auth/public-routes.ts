@@ -7,6 +7,11 @@ const PUBLIC_PREFIX_PATHS = [
   "/demo-request",
   "/about",
   "/faq",
+  // The policy pages (lib/marketing/business.ts).
+  "/terms-and-conditions",
+  "/return-and-refund-policy",
+  "/privacy-policy",
+  "/delivery-policy",
   "/pay",
   // The login page of a hotspot zone (`app/hotspot/[zone]`); the staff screens are `/hotspot-zones` and the like.
   "/hotspot",

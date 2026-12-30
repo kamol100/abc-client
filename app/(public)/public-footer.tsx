@@ -7,12 +7,20 @@ import { useTranslation } from "react-i18next";
 import { useCompany } from "@/context/company-provider";
 import { CLIENT_LOGIN_PATH } from "@/lib/auth/routes";
 import { MODULE_IDS, PAGE_LINKS, moduleHref } from "@/app/(public)/public-top-nav";
+import { BUSINESS, LEGAL_PAGES } from "@/lib/marketing/business";
 
-export default function PublicFooter() {
+/**
+ * `platform`: the platform's own site, not an ISP's subdomain. There the footer also carries what the
+ * business must show (lib/marketing/business.ts): its address with the postal code, its contact number
+ * and trade licence number, and the links to its policies. An ISP's site shows that ISP's own contact.
+ */
+export default function PublicFooter({ platform = false }: { platform?: boolean }) {
   const { company, logoUrl } = useCompany();
   const { t } = useTranslation();
   const name = company.name ?? "ISPTik";
-  const hasContact = Boolean(company.address || company.phone || company.email);
+  const hasContact = platform || Boolean(company.address || company.phone || company.email);
+  const address = platform ? t("marketing.business.address") : company.address;
+  const phone = platform ? BUSINESS.phone : company.phone;
   // The pay pages are for paying a bill: no logo/name or demo request row there.
   const pathname = usePathname();
   const showTop = !(pathname === "/pay" || pathname?.startsWith("/pay/"));
@@ -51,13 +59,35 @@ export default function PublicFooter() {
             </ul>
           </nav>
 
+          {platform && (
+            <nav aria-labelledby="mkt-foot-policies">
+              <h2 id="mkt-foot-policies" className="mkt-foot-head">{t("marketing.footer.policies")}</h2>
+              <ul>
+                {LEGAL_PAGES.map((item) => (
+                  <li key={item.id}><Link href={item.href}>{t(`legal.${item.id}.title`)}</Link></li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
           {hasContact && (
-            <div>
-              <h2 className="mkt-foot-head">{t("marketing.footer.contact")}</h2>
+            <div className={platform ? "mkt-foot-business-col" : undefined}>
+              <h2 className="mkt-foot-head">{t(platform ? "marketing.business.address_label" : "marketing.footer.contact")}</h2>
               <address className="mkt-foot-contact">
-                {company.address && <p>{company.address}</p>}
-                {company.phone && <a href={`tel:${company.phone.replace(/\s+/g, "")}`}>{company.phone}</a>}
+                {address && <p>{address}</p>}
+                {phone && (
+                  <p>
+                    {platform && <span>{t("marketing.business.phone_label")}: </span>}
+                    <a href={`tel:${phone.replace(/\s+/g, "")}`}>{phone}</a>
+                  </p>
+                )}
                 {company.email && <a href={`mailto:${company.email}`}>{company.email}</a>}
+                {platform && (
+                  <p>
+                    <span>{t("marketing.business.license_label")}: </span>
+                    {BUSINESS.tradeLicense}
+                  </p>
+                )}
               </address>
             </div>
           )}

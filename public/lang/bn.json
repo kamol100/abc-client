@@ -8640,7 +8640,14 @@
             "copyright": "© {{year}} {{name}}। সর্বস্বত্ব সংরক্ষিত।",
             "pages": "পেজ",
             "modules": "মডিউল",
-            "contact": "যোগাযোগ"
+            "contact": "যোগাযোগ",
+            "policies": "নীতিমালা"
+        },
+        "business": {
+            "address": "বাড়ি-১৬, রোড-৪, ব্লক-এ, বনশ্রী, ঢাকা ১২১৯, বাংলাদেশ",
+            "address_label": "ব্যবসায়িক ঠিকানা",
+            "phone_label": "যোগাযোগ",
+            "license_label": "ট্রেড লাইসেন্স নম্বর"
         },
         "home": {
             "modules": {
