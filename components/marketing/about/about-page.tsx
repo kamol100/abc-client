@@ -31,10 +31,6 @@ export default function AboutPage() {
   const { t } = useTranslation();
   const { company } = useCompany();
   const name = company.name || "ISPTik";
-  const phone = company.phone?.trim();
-  const email = company.email?.trim();
-  const address = company.address?.trim();
-  const hasContact = Boolean(phone || email || address);
 
   return (
     <div className="mkt-page mkt-about">
@@ -87,57 +83,6 @@ export default function AboutPage() {
               </div>
             ))}
           </dl>
-        </div>
-      </section>
-
-      <section className="mkt-section" aria-labelledby="about-story">
-        <div className="mkt-container mkt-about-split">
-          <div>
-            <span className="mkt-label">{t("about_page.story.label")}</span>
-            <h2 id="about-story" className="mkt-about-h2">
-              <Hl k="about_page.story.title" values={{ name }} />
-              <span className="mkt-title-sub">{t("about_page.story.sub")}</span>
-            </h2>
-            {/* Owner slot: replace this span with the company's own story. */}
-            <p className="mkt-about-copy">
-              <span className="mkt-about-fill" data-fill="story">
-                {t("about_page.story.slot", { name })}
-              </span>
-            </p>
-          </div>
-          {hasContact && (
-            <div className="mkt-about-contact">
-              <h3>{t("about_page.contact.title", { name })}</h3>
-              <dl className="mkt-about-spec">
-                {address && (
-                  <div className="mkt-about-spec__row">
-                    <dt>{t("about_page.contact.address")}</dt>
-                    <dd>{address}</dd>
-                  </div>
-                )}
-                {phone && (
-                  <div className="mkt-about-spec__row">
-                    <dt>{t("about_page.contact.phone")}</dt>
-                    <dd>
-                      <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="mkt-about-contact__link">
-                        {phone}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-                {email && (
-                  <div className="mkt-about-spec__row">
-                    <dt>{t("about_page.contact.email")}</dt>
-                    <dd>
-                      <a href={`mailto:${email}`} className="mkt-about-contact__link">
-                        {email}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </div>
-          )}
         </div>
       </section>
 
