@@ -13950,8 +13950,8 @@
                 {
                     "title": "Payment",
                     "list": [
-                        "You can pay a bill online by bKash from your Subscription page, from your ISPTIK wallet balance, or by cash or bank transfer, which we record on your bill once we receive it.",
-                        "We do not store your bKash PIN or card details, and we do not charge you automatically. Each bill is paid by you.",
+                        "You can pay a bill online by MFS from your Subscription page, from your ISPTIK wallet balance, or by cash or bank transfer, which we record on your bill once we receive it.",
+                        "We do not store your MFS PIN or your full card number, and we do not charge you automatically. Each bill is paid by you.",
                         "A paid bill extends your subscription to the end of the period it paid for.",
                         "Refunds follow our Return & Refund Policy."
                     ]
@@ -13992,7 +13992,7 @@
                 {
                     "title": "Other companies' services",
                     "body": [
-                        "The service works with products that are not ours: bKash for online payment, SMS gateways, Telegram, push notifications on phones, and your MikroTik and OLT equipment. Their availability, fees and terms are their own. We are not responsible for a failure or a change on their side, but we will help you find the cause."
+                        "The service works with products that are not ours: MFS providers for online payment, SMS gateways, Telegram, push notifications on phones, and your MikroTik and OLT equipment. Their availability, fees and terms are their own. We are not responsible for a failure or a change on their side, but we will help you find the cause."
                     ]
                 },
                 {
@@ -14070,7 +14070,7 @@
                     "title": "When we do refund",
                     "list": [
                         "You were charged twice for the same bill.",
-                        "Money left your bKash account but the bill or the wallet top-up was not marked as paid, and we cannot apply it to your account.",
+                        "Money left your MFS account but the bill or the wallet top-up was not marked as paid, and we cannot apply it to your account.",
                         "You paid a wrong amount by mistake and the extra money has not been used.",
                         "A wallet top-up (account balance) that you ask us to reverse while none of it has been spent.",
                         "We were unable to give you the service you paid for because of a fault on our side that we could not correct."
@@ -14087,16 +14087,16 @@
                 {
                     "title": "How to ask for a refund",
                     "body": [
-                        "Call us or write to us within 7 days of the payment, with your company name, the bill or invoice number, the amount, the date, and the bKash transaction ID if you paid by bKash. We answer within 3 working days."
+                        "Call us or write to us within 7 days of the payment, with your company name, the bill or invoice number, the amount, the date, and the MFS transaction ID if you paid by MFS. We answer within 3 working days."
                     ]
                 },
                 {
                     "title": "How and when the money is returned",
                     "list": [
-                        "An approved refund is sent back the way the payment came: to the bKash account that paid, or to your bank account for a cash or bank payment.",
+                        "An approved refund is sent back the way the payment came: to the MFS account that paid, or to your bank account for a cash or bank payment.",
                         "It is completed within 7 to 10 working days of approval.",
                         "If you prefer, we can keep the amount as account balance in your ISPTIK wallet for your next bill instead.",
-                        "bKash or bank charges that those companies do not return to us are not refunded."
+                        "MFS or bank charges that those companies do not return to us are not refunded."
                     ]
                 }
             ]
@@ -14121,7 +14121,7 @@
                     "list": [
                         "Demo request: your name, your ISP's name, email, website, phone and WhatsApp number, number of users, office address, and the username and password you choose.",
                         "Account: company name, logo, address, phone, email, and the names, usernames and roles of the people who sign in.",
-                        "Billing: your plan, bills, payments and wallet transactions. For a bKash payment we receive the transaction ID and the paying number from bKash. We never receive your bKash PIN.",
+                        "Billing: your plan, bills, payments and wallet transactions. For an MFS payment we receive the transaction ID and the paying number from the MFS system. We never receive your MFS PIN. For card transactions we only receive the transaction ID, the name on the card and the last 4 digits of the card.",
                         "Support: the messages and files you send to our support desk."
                     ]
                 },
@@ -14157,7 +14157,7 @@
                 {
                     "title": "Who information is shared with",
                     "list": [
-                        "bKash, to take an online payment. An ISP that takes payments from its subscribers uses its own bKash merchant account.",
+                        "MFS providers, to take an online payment. An ISP that takes payments from its subscribers uses its own MFS merchant account.",
                         "SMS gateways, which receive the phone number and the message in order to deliver it.",
                         "Telegram, when an ISP turns on Telegram alerts for its own channels.",
                         "Google Firebase, to deliver push notifications to the mobile app.",
@@ -14250,8 +14250,8 @@
                 {
                     "title": "After a payment",
                     "list": [
-                        "bKash payment of a bill: the bill is marked paid and your subscription is extended as soon as bKash confirms the payment, normally within a few minutes.",
-                        "bKash top-up of your wallet: the balance is added as soon as bKash confirms the payment.",
+                        "MFS payment of a bill: the bill is marked paid and your subscription is extended as soon as the MFS provider confirms the payment, normally within a few minutes.",
+                        "MFS top-up of your wallet: the balance is added as soon as the MFS provider confirms the payment.",
                         "Payment from your wallet balance: applied at once.",
                         "Cash or bank transfer: recorded by our staff after we receive the money, normally within 1 working day.",
                         "A plan upgrade or an add-on becomes available when its bill is paid."
@@ -14266,7 +14266,7 @@
                 {
                     "title": "If something does not arrive",
                     "body": [
-                        "If you paid and your bill is still unpaid, or a balance has not been added after 30 minutes, contact us with the bKash transaction ID or your payment reference. We check it with the payment provider and correct your account, normally within 1 working day. If we cannot apply the payment, it is returned as our Return & Refund Policy describes."
+                        "If you paid and your bill is still unpaid, or a balance has not been added after 30 minutes, contact us with the MFS transaction ID or your payment reference. We check it with the payment provider and correct your account, normally within 1 working day. If we cannot apply the payment, it is returned as our Return & Refund Policy describes."
                     ]
                 },
                 {
