@@ -57,7 +57,16 @@ export default function MotionRoot() {
       const all = VARIANTS.map(([sel]) => sel).join(", ");
       for (const root of document.querySelectorAll(ROOTS)) {
         for (const el of root.querySelectorAll<HTMLElement>(all)) {
-          if (el.hasAttribute("data-rv") || el.parentElement?.closest(SKIP)) continue;
+          if (el.hasAttribute("data-rv")) {
+            /* Tagged on an earlier page and never shown: the footer stays across pages, while each page change
+               drops the observer that was watching it. Watch it again, or it stays hidden until a full reload. */
+            if (!el.hasAttribute("data-rv-in")) {
+              io.observe(el);
+              pending.add(el);
+            }
+            continue;
+          }
+          if (el.parentElement?.closest(SKIP)) continue;
           const variant = VARIANTS.find(([sel]) => el.matches(sel))![1];
           // Siblings that arrive together cascade: items by column (up to 4), heads in reading order (up to 5).
           const prev = el.previousElementSibling;
