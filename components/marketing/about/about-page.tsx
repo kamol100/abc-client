@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useCompany } from "@/context/company-provider";
 import "@/components/marketing/about/about.css";
 import Hl from "@/components/marketing/hl";
@@ -22,6 +22,9 @@ const MODULES = [
   "portal",
 ] as const;
 
+// The company behind the product, linked from the hero's first sentence (<webgen> in en.json and bn.json).
+const WEBGEN_URL = "https://webgenbd.com";
+
 const LOCAL_FACTS = ["payment", "btrc", "language", "brand", "routers", "olt"] as const;
 
 export default function AboutPage() {
@@ -39,10 +42,9 @@ export default function AboutPage() {
         <div className="mkt-container">
           <span className="mkt-label">{t("about_page.hero.label")}</span>
           <h1 id="about-title"><Hl k="about_page.hero.title" values={{ name }} /></h1>
-          <p className="mkt-about-copy">{t("about_page.hero.lead", { name })}</p>
-          <Link href="/demo-request" className="mkt-btn mkt-about-btn">
-            {t("about_page.hero.cta")}
-          </Link>
+          <p className="mkt-about-copy">
+            <Trans i18nKey="about_page.hero.lead" components={{ webgen: <a href={WEBGEN_URL} target="_blank" rel="noopener noreferrer" /> }} />
+          </p>
         </div>
       </section>
 

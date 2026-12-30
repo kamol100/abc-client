@@ -4,6 +4,9 @@
 
 .mkt-page .mkt-about-h2 { max-width: 55rem; }
 .mkt-page .mkt-about-copy { max-width: 55rem; margin-top: var(--space-xl); line-height: 1.5; }
+/* A link inside the copy (the company behind the product): underlined, so it reads as one. */
+.mkt-page .mkt-about-copy a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--dur-short) var(--ease-out); }
+.mkt-page .mkt-about-copy a:hover { color: var(--color-accent); }
 .mkt-about-btn { margin-top: var(--space-xl); }
 .mkt-about-hero { padding-top: var(--space-3xl); }
 .mkt-about-hero h1 { max-width: 22ch; text-wrap: balance; }
