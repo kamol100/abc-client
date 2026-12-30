@@ -23,7 +23,10 @@ async function getAuthToken(req: NextRequest) {
 
 /* The marketing site opens in Bangla until the visitor picks a language. The cookie is only filled in for this request,
    never stored, so the admin and the customer portal keep DEFAULT_LANGUAGE for anyone who has not chosen. */
-const MARKETING_PATHS = ["/home", "/features", "/pricing", "/demo-request", "/about", "/faq"];
+const MARKETING_PATHS = [
+  "/home", "/features", "/pricing", "/demo-request", "/about", "/faq",
+  "/terms-and-conditions", "/return-and-refund-policy", "/privacy-policy", "/delivery-policy",
+];
 const MARKETING_LANGUAGE = "bn";
 
 function next(req: NextRequest) {

@@ -46,7 +46,7 @@ export default async function PublicLayout({ children }: PropsWithChildren) {
         <script dangerouslySetInnerHTML={{ __html: MOTION_HOLD }} />
         {hasTenantSubdomain ? <ClientTopNav /> : <PublicTopNav />}
         <main className="flex flex-1 flex-col">{children}</main>
-        <PublicFooter />
+        <PublicFooter platform={!hasTenantSubdomain} />
         <MotionRoot />
       </div>
     </CompanyProvider>

@@ -120,11 +120,15 @@
 .mkt-foot-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); padding-block: var(--space-2xl); }
 .mkt-foot-head { margin-bottom: var(--space-xl); font-size: var(--text-xs); font-weight: 700; line-height: 1.2; text-transform: uppercase; word-spacing: -0.3em; text-wrap: balance; }
 .mkt-foot-modules-col { grid-column: span 2; }
+/* The platform's own site: the business address, contact number and trade licence number take the last two columns. */
+.mkt-foot-business-col { grid-column: span 2; }
+/* Its head is two words ("Business address"): the heads' tightened word gap would join them. */
+.mkt-foot-business-col .mkt-foot-head { word-spacing: normal; }
 .mkt-foot-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
 .mkt-foot-contact { display: grid; gap: var(--space-sm); overflow-wrap: anywhere; }
 .mkt-foot-bottom { border-top: var(--rule-hair) solid var(--foot-rule); padding-block: var(--space-xl) var(--space-2xl); }
 @media (max-width: 60rem) { .mkt-foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mkt-foot-modules-col { grid-column: span 2; } }
-@media (max-width: 40rem) { .mkt-foot-cols { grid-template-columns: minmax(0, 1fr); } .mkt-foot-modules-col { grid-column: auto; } }
+@media (max-width: 40rem) { .mkt-foot-cols { grid-template-columns: minmax(0, 1fr); } .mkt-foot-modules-col, .mkt-foot-business-col { grid-column: auto; } }
 
 @media (prefers-reduced-motion: reduce) {
   .mkt-nav, .mkt-nav-link::after, .mkt-nav-chev, .mkt-nav-icon, .mkt-nav-lang button, .mkt-nav-panel, .mkt-nav-module { transition: none; }

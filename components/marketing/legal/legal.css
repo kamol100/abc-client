@@ -1,0 +1,39 @@
+/* Policy pages (terms, return and refund, privacy, delivery): the FAQ's shape, with reading text in place of questions.
+ * Head on the grey band, then the four policies as a sticky index beside numbered sections on hairlines. */
+
+.mkt-page .mkt-legal-copy { max-width: 55rem; margin-top: var(--space-xl); line-height: 1.5; }
+.mkt-page .mkt-legal-updated { margin-top: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
+.mkt-legal-head { padding-top: var(--space-3xl); }
+.mkt-legal-head h1 { max-width: 22ch; text-wrap: balance; }
+
+.mkt-legal-body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap-columns); padding-block: var(--space-3xl) var(--section-gap-s); }
+
+.mkt-legal-index ol { position: sticky; top: calc(var(--nav-height) + var(--space-lg)); margin: 0; padding: 0; list-style: none; border-top: var(--rule-hair) solid var(--color-rule); }
+.mkt-legal-index li { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.mkt-legal-index a { display: block; padding-block: var(--space-sm); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
+.mkt-legal-index a:hover, .mkt-legal-index a[aria-current="page"] { text-decoration-color: currentColor; }
+.mkt-legal-index a:active { color: var(--color-ink-2); }
+.mkt-legal-index a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.mkt-legal-section + .mkt-legal-section { padding-top: var(--space-2xl); }
+.mkt-page .mkt-legal-section h2 { max-width: none; padding-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-ink); font-size: var(--text-md); text-wrap: balance; }
+.mkt-page .mkt-legal-section p { max-width: 70ch; margin-top: var(--space-md); font-weight: 300; line-height: 1.6; }
+.mkt-legal-section ul { max-width: 70ch; margin: var(--space-md) 0 0; padding-left: 1.25em; display: grid; gap: var(--space-xs); font-weight: 300; line-height: 1.6; }
+.mkt-legal-section a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+
+.mkt-legal-facts { margin: var(--space-lg) 0 0; }
+.mkt-legal-facts > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap-columns); padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.mkt-legal-facts > div:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.mkt-legal-facts dt { font-size: var(--text-xs); font-weight: 700; line-height: 1.6; text-transform: uppercase; }
+.mkt-legal-facts dd { margin: 0; font-weight: 300; overflow-wrap: anywhere; }
+
+@media (max-width: 60rem) {
+  .mkt-legal-body { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2xl); padding-top: var(--space-2xl); }
+  .mkt-legal-index ol { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+}
+@media (max-width: 40rem) {
+  .mkt-legal-head { padding-top: var(--space-2xl); }
+  .mkt-legal-index ol { grid-template-columns: minmax(0, 1fr); }
+  .mkt-legal-facts > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .mkt-legal-index a { transition: none; } }
