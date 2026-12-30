@@ -11428,18 +11428,6 @@
             "label": "Bangladesh",
             "sub": "bKash, BTRC and Bangla"
         },
-        "story": {
-            "title": "Who makes <hl>{{name}}</hl>",
-            "slot": "The owner's story goes here: when {{name}} started, who builds it and why.",
-            "label": "Company",
-            "sub": "Software for ISPs in Bangladesh"
-        },
-        "contact": {
-            "title": "Reach {{name}}",
-            "address": "Address",
-            "phone": "Phone",
-            "email": "Email"
-        },
         "close": {
             "title": "See all <hl>twelve modules</hl> in a demo",
             "lead": "Ask for a walk through billing, MikroTik re-sync and the OLT page.",
