@@ -2923,6 +2923,7 @@
         },
         "view": {
             "title": "View Invoice",
+            "discount_by": "{{amount}} by {{name}} on {{date}}",
             "heading": "INVOICE",
             "invoice_date": "Invoice Date",
             "total_bill": "Total Bill",

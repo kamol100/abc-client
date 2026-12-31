@@ -10,6 +10,14 @@ export type InvoiceViewLine = {
     amount: number;
 };
 
+/** One discount staff applied with the Discount button, and who applied it. */
+export type InvoiceViewDiscount = {
+    key: string;
+    amount: number;
+    appliedBy: string | null;
+    appliedAt: string | null;
+};
+
 export type InvoiceViewModel = {
     invoiceNumber: string;
     invoiceDate: string | null;
@@ -31,6 +39,8 @@ export type InvoiceViewModel = {
     subTotal: number;
     lineDiscount: number;
     discount: number;
+    /** Who applied each discount (staff views only: the API sends it with the invoice detail). */
+    discountsApplied: InvoiceViewDiscount[];
     amountPaid: number;
     amountDue: number;
     total: number;
@@ -99,6 +109,21 @@ const readLine = (value: unknown, index: number): InvoiceViewLine | null => {
     const key = readString(value, "uuid") ?? `${description}-${index}`;
 
     return { key, description, quantity, unitPrice, discount, amount };
+};
+
+const readDiscounts = (record: Record<string, unknown>): InvoiceViewDiscount[] => {
+    if (!Array.isArray(record.discounts)) return [];
+    return record.discounts.flatMap((value, index) => {
+        if (!isRecord(value)) return [];
+        const amount = toNumber(asNumberInput(value.amount));
+        if (amount <= 0) return [];
+        return [{
+            key: `${index}-${readString(value, "applied_at") ?? ""}`,
+            amount,
+            appliedBy: readString(value, "applied_by"),
+            appliedAt: formatInvoiceDate(readString(value, "applied_at")),
+        }];
+    });
 };
 
 const firstString = (...values: Array<string | null>): string | null => {
@@ -220,6 +245,7 @@ export const buildInvoiceViewModel = (
         subTotal,
         lineDiscount,
         discount,
+        discountsApplied: readDiscounts(source),
         amountPaid,
         amountDue,
         total,

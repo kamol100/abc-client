@@ -99,4 +99,28 @@ describe("InvoiceViewDocument", () => {
         expect(screen.getByText(formatInvoiceDigits("501", "bn"))).toBeInTheDocument();
         i18nState.language = "en";
     });
+
+    // ডিসকাউন্ট সারির নিচে কে ডিসকাউন্ট দিয়েছেন তা দেখায়, প্রিন্টে লুকানো থাকে; রেকর্ড না থাকলে তালিকা দেখায় না কি না যাচাই করি।
+    it("Invoice view document: shows who applied each discount under the discount row, hidden in print", () => {
+        const source = { trackID: "INV-9", total_amount: 1000, discount: 150, after_discount_amount: 850 };
+        const withDiscounts = buildInvoiceViewModel({
+            ...source,
+            discounts: [
+                { amount: 100, applied_by: "Karim", applied_at: "2026-12-30T10:15:00+06:00" },
+                { amount: 50, applied_by: "Rina", applied_at: "2026-12-31T09:00:00+06:00" },
+            ],
+        });
+        const without = buildInvoiceViewModel(source);
+        if (!withDiscounts || !without) throw new Error("the invoice fixture did not build a view model");
+
+        const { unmount } = render(<InvoiceViewDocument model={withDiscounts} />);
+        const list = document.querySelector("[data-invoice-discount-by]");
+        expect(list?.querySelectorAll("li")).toHaveLength(2);
+        expect(list).toHaveClass("print:hidden");
+        unmount();
+
+        render(<InvoiceViewDocument model={without} />);
+        expect(screen.getByText("invoice.discount.label")).toBeInTheDocument();
+        expect(document.querySelector("[data-invoice-discount-by]")).toBeNull();
+    });
 });
