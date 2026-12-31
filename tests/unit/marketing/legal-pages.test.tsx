@@ -107,11 +107,15 @@ describe("Policy pages", () => {
 });
 
 describe("Marketing footer", () => {
-  // প্ল্যাটফর্মের নিজের সাইটে ফুটারে পোস্টাল কোডসহ ঠিকানা, যোগাযোগ নম্বর, ট্রেড লাইসেন্স নম্বর এবং চার নীতিমালার লিংক দেখায় কি না যাচাই করি।
-  it("Platform site: business address with postal code, contact number, trade licence number and the four policy links", () => {
+  // প্ল্যাটফর্মের নিজের সাইটে ফুটারে ঠিকানার উপরে Webgen Solutions-এর লিংক, পোস্টাল কোডসহ ঠিকানা, যোগাযোগ নম্বর, ট্রেড লাইসেন্স নম্বর এবং চার নীতিমালার লিংক দেখায় কি না যাচাই করি।
+  it("Platform site: Webgen Solutions link, business address with postal code, contact number, trade licence number and the four policy links", () => {
     render(<PublicFooter platform />);
 
     expect(screen.getByText("House-16, Road-4, Block-A, Banasree, Dhaka 1219, Bangladesh")).toBeInTheDocument();
+    const owner = screen.getByRole("link", { name: "Webgen Solutions" });
+    expect(owner).toHaveAttribute("href", "https://webgenbd.com");
+    expect(owner).toHaveAttribute("target", "_blank");
+    expect(owner.compareDocumentPosition(screen.getByText(/Banasree/)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: "01973611422" })).toHaveAttribute("href", "tel:01973611422");
     expect(screen.getByText(/TRAD\/DNCC\/048078\/2025/)).toBeInTheDocument();
 
@@ -134,6 +138,7 @@ describe("Marketing footer", () => {
     expect(screen.getByRole("link", { name: "info@skyline.test" })).toBeInTheDocument();
     expect(screen.queryByText(/TRAD\/DNCC/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Banasree/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Webgen Solutions" })).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Policies" })).not.toBeInTheDocument();
   });
 

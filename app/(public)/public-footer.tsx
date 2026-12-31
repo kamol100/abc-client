@@ -74,6 +74,11 @@ export default function PublicFooter({ platform = false }: { platform?: boolean 
             <div className={platform ? "mkt-foot-business-col" : undefined}>
               <h2 className="mkt-foot-head">{t(platform ? "marketing.business.address_label" : "marketing.footer.contact")}</h2>
               <address className="mkt-foot-contact">
+                {platform && (
+                  <p className="mkt-foot-owner">
+                    <a href={BUSINESS.ownerUrl} target="_blank" rel="noopener noreferrer">{BUSINESS.owner}</a>
+                  </p>
+                )}
                 {address && <p>{address}</p>}
                 {phone && (
                   <p>

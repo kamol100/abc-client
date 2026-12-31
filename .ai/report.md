@@ -1,3 +1,16 @@
+## Footer: "Webgen Solutions" link under Business address — 2026-12-31
+
+Branch `feat/footer-webgen-link` in shadcn-client, committed and merged locally into `master` 2026-12-31. Not pushed. No backend change.
+
+**Asked:** on the home page footer, under "Business address", show "Webgen Solutions" with a link.
+
+- `app/(public)/public-footer.tsx`: on the platform's own site the first line under the "Business address" heading is "Webgen Solutions", linked to https://webgenbd.com (new tab), above the address. An ISP's own site does not show it.
+- The name and the address of the site are now in `BUSINESS` (`lib/marketing/business.ts`: `owner`, `ownerUrl`); the About page's Webgen link reads the same value in place of its own constant. The name is not translated.
+- `components/marketing/chrome.css`: `.mkt-foot-owner` (semi-bold).
+- Checks: `scripts/ai/typecheck` passed; `scripts/ai/test tests/unit/marketing`: 20 passed (the two footer tests in `legal-pages.test.tsx` extended, one renamed to name the link). Not run: the whole suite, lint, Playwright.
+- Browser check (headless Chromium, http://isp.test/home, Bangla): 1440 px and 390 px, the link sits under the heading and above the address, no sideways overflow. The footer is always dark, so there is one look. Not seen: English, the click itself.
+- The policy pages' contact block (`legal-page.tsx`) is unchanged.
+
 ## Payment gateway form: logo upload with a copyable link — 2026-12-31
 
 Branch `feat/payment-gateway-logo` in shadcn-client (worktree `shadcn-client.worktrees/payment-gateway-logo`) and isp-backend (worktree `isp-backend.worktrees/payment-gateway-logo`). Committed and merged locally into `master` / `main` 2026-12-31. Not pushed. No mobile change.
