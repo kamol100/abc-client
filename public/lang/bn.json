@@ -3161,6 +3161,9 @@
             "status": {
                 "label": "অবস্থা"
             },
+            "payment_sms": {
+                "label": "পেমেন্ট গ্রহণের SMS"
+            },
             "partial_amount": {
                 "label": "আংশিক পরিমাণ",
                 "placeholder": "আংশিক পরিমাণ",

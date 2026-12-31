@@ -35,7 +35,7 @@ import {
 import { BadgePercent, FileText } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePermissions, useProfile } from "@/context/app-provider";
+import { usePermissions, useProfile, useSetting } from "@/context/app-provider";
 import InvoiceDiscountDialog from "@/components/invoices/invoice-discount-dialog";
 import InvoicePrintDialog from "@/components/invoices/invoice-print-dialog";
 import { INVOICE_PAYMENT_FUNDS_API } from "@/components/invoices/payment-fund-access";
@@ -80,6 +80,7 @@ function bulkPayDefaults(
         status: "paid",
         partial_amount: 0,
         use_wallet: true,
+        payment_sms: true,
         note: "",
     };
 }
@@ -125,6 +126,9 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
     const { assignedFundId, lockFund, blockSubmit, showUnassignedWarning } = usePaymentFundAccess();
     const canDiscount = hasPermission("invoices.apply-discount");
     const canChangePaymentDate = hasPermission("invoices.change-payment-date");
+    // The "payment received" SMS goes out only with the "SMS after payment received" setting on.
+    // Then the collector can leave it out of this collection; with the setting off there is nothing to tick.
+    const paymentSmsOn = toNumber(useSetting("sms_after_payment_received")) === 1;
     // A reseller's staff do not use a client wallet.
     const usesWallet = !profile?.reseller;
     const clientId = client?.id ?? client?.uuid ?? "";
@@ -392,7 +396,13 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
             return;
         }
         submittedIds.current = invoiceIds;
-        submitBulkPay({ ...data, invoice_ids: invoiceIds, fund_id: fundId, use_wallet: fromWallet > 0 });
+        submitBulkPay({
+            ...data,
+            invoice_ids: invoiceIds,
+            fund_id: fundId,
+            use_wallet: fromWallet > 0,
+            payment_sms: data.payment_sms !== false,
+        });
     };
 
     const renderInvoiceRow = (item: InvoiceDueItem, indent: boolean) => {
@@ -766,26 +776,37 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                                     mode="single"
                                     disabled={!canChangePaymentDate}
                                 />
-                                <RadioField
-                                    name="status"
-                                    label={{
-                                        labelText: t(
-                                            "invoice.bulk_pay.status.label",
-                                        ),
-                                    }}
-                                    options={[
-                                        {
-                                            label: t("common.paid"),
-                                            value: "paid",
-                                        },
-                                        {
-                                            label: t("payment.partial_paid"),
-                                            value: "partial",
-                                        },
-                                    ]}
-                                    defaultValue="paid"
-                                    direction="row"
-                                />
+                                {/* Status, and with it the tick for the "payment received" SMS. Half the dialog is too
+                                    narrow for both on one line, so the tick has its own line in the same cell. */}
+                                <div className="flex flex-col gap-3">
+                                    <RadioField
+                                        name="status"
+                                        label={{
+                                            labelText: t(
+                                                "invoice.bulk_pay.status.label",
+                                            ),
+                                        }}
+                                        options={[
+                                            {
+                                                label: t("common.paid"),
+                                                value: "paid",
+                                            },
+                                            {
+                                                label: t("payment.partial_paid"),
+                                                value: "partial",
+                                            },
+                                        ]}
+                                        defaultValue="paid"
+                                        direction="row"
+                                    />
+                                    {paymentSmsOn && (
+                                        <CheckboxField
+                                            name="payment_sms"
+                                            single
+                                            label={{ labelText: "invoice.bulk_pay.payment_sms.label" }}
+                                        />
+                                    )}
+                                </div>
                                 {status === "partial" && (
                                     <div className="flex flex-col gap-2">
                                         <InputField

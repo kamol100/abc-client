@@ -470,6 +470,8 @@ export const BulkInvoicePaySchema = z.object({
     ),
     // Take what the client's advance (wallet) can cover first; the payment is for the rest.
     use_wallet: z.boolean().optional(),
+    // The collector's tick: false sends no "payment received" SMS for this collection.
+    payment_sms: z.boolean().optional(),
     payment_date: paymentDateSchema,
     status: z.enum(["paid", "partial"]),
     partial_amount: z.coerce.number().min(0),
