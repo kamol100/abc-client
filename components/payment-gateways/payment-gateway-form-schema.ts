@@ -1,4 +1,6 @@
+import { createElement } from "react";
 import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
+import { PaymentGatewayLogoField } from "@/components/payment-gateways/payment-gateway-logo-field";
 import {
   PAYMENT_MODES,
   PAYMENT_PROVIDERS,
@@ -155,6 +157,14 @@ export const PaymentGatewayFormFieldSchema = (platform = false): FieldConfig[] =
     //   placeholder: "payment_gateway.transaction_fee_fixed.placeholder",
     // },
 
+    {
+      // The provider shows this logo on its payment page; the field also gives the link to hand over.
+      type: "custom",
+      name: "logo",
+      sourceKeys: ["logo"],
+      className: "sm:col-span-2",
+      render: ({ name }) => createElement(PaymentGatewayLogoField, { name }),
+    },
     {
       type: "textarea",
       name: "description",

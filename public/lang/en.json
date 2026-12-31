@@ -959,8 +959,19 @@
             "placeholder": "Optional description"
         },
         "logo": {
-            "label": "Logo URL",
-            "placeholder": "https://example.com/logo.png"
+            "label": "Logo",
+            "hint": "Optional. The payment provider shows it on its payment page. Upload it here, then give the provider the logo link.",
+            "choose": "Choose a logo",
+            "uploading": "Uploading…",
+            "remove": "Remove logo",
+            "limits": "JPG, PNG or WebP, up to 1 MB. Save the gateway to keep the logo. A new logo gets a new link.",
+            "link_label": "Logo link",
+            "link_empty": "Upload a logo to get its link.",
+            "copy_link": "Copy logo link",
+            "link_copied": "Logo link copied",
+            "upload_failed": "Could not upload the logo.",
+            "invalid_type": "Use a JPG, PNG or WebP image.",
+            "too_large": "The logo must be 1 MB or smaller."
         },
         "provider": {
             "label": "Provider",
