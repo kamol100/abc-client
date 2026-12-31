@@ -1,6 +1,7 @@
 "use client";
 
 import { useFetch } from "@/app/actions";
+import { usePaymentReturn } from "@/components/bkash-payment/use-payment-return";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import useApiQuery, {
@@ -8,8 +9,8 @@ import useApiQuery, {
 } from "@/hooks/use-api-query";
 import { parseApiError } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { FC, useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { FC, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -43,17 +44,18 @@ export const MyWalletTable: FC = () => {
   const params = useSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const executeRef = useRef(false);
+  const status = params.get("status");
+  const paymentID = params.get("paymentID");
+  const pid = params.get("pid");
 
-  const executeMutation = useMutation({
-    mutationFn: async (payload: { paymentID: string; pid: string }) => {
+  // The gateway sent the payer back: ask the API once whether the money arrived.
+  const confirming = usePaymentReturn({
+    confirmKey: status === "success" && paymentID && pid ? `wallet:${paymentID}` : null,
+    confirm: async () => {
       const response = await useFetch({
         url: "/bkash-balance-recharge/execute",
         method: "POST",
-        data: {
-          ...payload,
-          host: window.location.hostname,
-        },
+        data: { paymentID, pid, host: window.location.hostname },
       });
       if (!response?.success) {
         throw response;
@@ -67,7 +69,7 @@ export const MyWalletTable: FC = () => {
       router.replace("/my-wallets?payment=success");
     },
     onError: (error) => {
-      // "processing": bKash has the money but the wallet is not credited yet. Not a failure.
+      // "processing": the gateway has the money but the wallet is not credited yet. Not a failure.
       const review =
         (error as { error?: { status?: string } } | null)?.error?.status === "processing";
       if (review) {
@@ -80,22 +82,11 @@ export const MyWalletTable: FC = () => {
     },
   });
 
-  useEffect(() => {
-    const status = params.get("status");
-    const paymentID = params.get("paymentID");
-    const pid = params.get("pid");
-
-    if (status === "success" && paymentID && pid && !executeRef.current) {
-      executeRef.current = true;
-      executeMutation.mutate({ paymentID, pid });
-    }
-  }, [executeMutation, params]);
-
   const paymentStatus = params.get("payment");
 
   return (
     <div className="space-y-4">
-      {executeMutation.isPending && (
+      {confirming && (
         <StatusNotice type="info" message={t("wallet.messages.processing_payment")} />
       )}
       {paymentStatus === "failure" && (
