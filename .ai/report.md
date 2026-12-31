@@ -1,6 +1,6 @@
 ## Payment gateway form: logo upload with a copyable link — 2026-12-31
 
-Branch `feat/payment-gateway-logo` in shadcn-client (worktree `shadcn-client.worktrees/payment-gateway-logo`) and isp-backend (worktree `isp-backend.worktrees/payment-gateway-logo`). Not committed, not merged, not pushed. No mobile change.
+Branch `feat/payment-gateway-logo` in shadcn-client (worktree `shadcn-client.worktrees/payment-gateway-logo`) and isp-backend (worktree `isp-backend.worktrees/payment-gateway-logo`). Committed and merged locally into `master` / `main` 2026-12-31. Not pushed. No mobile change.
 
 **Asked:** the Add payment gateway form needs a logo upload; the provider shows that logo on its side, so the logo's link must be copyable to send to the provider.
 
@@ -11,7 +11,8 @@ Branch `feat/payment-gateway-logo` in shadcn-client (worktree `shadcn-client.wor
 - Keys under `payment_gateway.logo` in en and bn (the unused "Logo URL" label and placeholder are replaced).
 - `tests/unit/payment-gateways/paystation-provider.test.ts` now mocks `@/app/actions`, because the form schema imports the upload field.
 - Checks: `scripts/ai/typecheck` passed. `scripts/ai/test tests/unit/payment-gateways`: 8 passed (6 new). `scripts/ai/test-related`: 23 files, 141 tests passed. Not run: the whole suite, lint, Playwright.
-- **Not checked in a browser**: the local API container serves the main backend checkout, which does not have the upload endpoint until the branch is merged. To see after merging: upload, link opens in a private window, copy, remove, edit an existing gateway, dark theme, Bengali, phone width.
+- After merging, `scripts/ai/check`: typecheck passed; 2,675 tests passed, 1 file (`tests/unit/settings/invoice-print-settings.test.tsx`) timed out while the backend suite ran beside it and passed when run alone (7 tests).
+- Browser check (headless Chromium, vp.isp.test, 1440 px): upload shows the logo and the link; the link answers 200 `image/png` without a login; copy shows the tick and the toast; remove brings the upload button back. Description and the dialog stay at the same position and height through upload and remove. Saved a Manual gateway with a logo, reopened it in dark theme: logo and link shown. Phone width (390 px, dark): no sideways overflow, the link wraps. Removing the logo and saving makes the old link answer 404. The test gateway and its uploads were deleted afterwards. Not seen: Bengali, drag and drop, a file refused for type or size (unit tests only), the clipboard content itself (the local site is http, so the copy uses the fallback command).
 - To know: a replaced logo gets a new link (the old file is removed), so the provider needs the new link. An upload that is never saved with a gateway is removed after 24 hours.
 
 ## Invoice view: who applied each discount — 2026-12-31
