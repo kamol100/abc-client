@@ -126,6 +126,7 @@
 .mkt-foot-business-col .mkt-foot-head { word-spacing: normal; }
 .mkt-foot-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
 .mkt-foot-contact { display: grid; gap: var(--space-sm); overflow-wrap: anywhere; }
+.mkt-foot-owner { font-weight: 600; }
 .mkt-foot-bottom { border-top: var(--rule-hair) solid var(--foot-rule); padding-block: var(--space-xl) var(--space-2xl); }
 @media (max-width: 60rem) { .mkt-foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mkt-foot-modules-col { grid-column: span 2; } }
 @media (max-width: 40rem) { .mkt-foot-cols { grid-template-columns: minmax(0, 1fr); } .mkt-foot-modules-col, .mkt-foot-business-col { grid-column: auto; } }
