@@ -3161,6 +3161,9 @@
             "status": {
                 "label": "Status"
             },
+            "payment_sms": {
+                "label": "Payment received SMS"
+            },
             "partial_amount": {
                 "label": "Partial Amount",
                 "placeholder": "Enter partial amount",

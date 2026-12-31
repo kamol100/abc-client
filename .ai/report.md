@@ -1,3 +1,125 @@
+## Pay Invoices dialog: "Payment received SMS" checkbox — 2026-12-31
+
+Branch `feat/bulk-pay-sms-checkbox` in shadcn-client and isp-backend, committed and merged locally into `master` / `main` 2026-12-31. Not pushed. No mobile change.
+
+**Asked:** a "Payment received SMS" checkbox beside Status in the bulk invoice pay dialog, ticked by default; unticked, no SMS is sent.
+
+- Dialog (`components/invoices/bulk-invoice-pay-dialog.tsx`): the checkbox sits in the Status cell, on its own line under Paid / Partial Paid (half the dialog is too narrow for both on one line). Ticked on every open. The payment sends `payment_sms: true | false`.
+- The checkbox shows only when the "SMS after payment received" setting is on. With the setting off no SMS goes out anyway, so there is nothing to tick.
+- Schema `BulkInvoicePaySchema` has `payment_sms`. Key `invoice.bulk_pay.payment_sms.label` in en and bn.
+- Backend: see the same entry in the backend `.ai/report.md`. This amends the 2026-11-30 decision (SMS review, issue 9) that the setting alone decides: the setting still decides whether an SMS can go; the collector can now leave it out of one collection.
+- Checks: `scripts/ai/typecheck` passed. `scripts/ai/test-related`: 83 files, 547 tests passed before the last class-only change; after it `tests/unit/invoices/bulk-invoice-pay-sms.test.tsx` (4 new) passed. Before merging, `scripts/ai/check`: typecheck passed, 2,668 tests passed. Not run: lint, Playwright suite.
+- Browser check (headless Chromium, vp.isp.test, light, 1440 px and 390 px): checkbox shown and ticked, unticks; at 1440 px nothing moves when Partial Paid is chosen. At 390 px the Status row moves about 11 px when Partial Paid is chosen, because the dialog grows by the Partial Amount field and re-centres; that was so before this change. Not seen: dark theme, Bengali, a real payment with the tick off (covered by the backend tests only), the linked-connections dialog.
+
+## "Confirming your payment…" stayed after a paid return — 2026-12-31
+
+Branch `fix/subscription-payment-notice` in shadcn-client, committed and merged locally into `master` 2026-12-31. Not pushed. No backend change.
+
+- Cause: `/subscription` and `/my-wallets` confirmed a returned payment with a `useMutation` started in a mount effect. In development React mounts twice (`reactStrictMode`); the second mount detaches the mutation's observer, so `isPending` never ended although the call succeeded and the toast showed. The page ended on `?payment=success` with the grey "Confirming your payment…" box. A production build does not mount twice, so it is most likely a development-only fault; not checked on a build.
+- Fix: new shared hook `usePaymentReturn` (`components/bkash-payment/use-payment-return.ts`). It confirms once per payment (a module-level map shared by every mount), reports success or failure once, and returns `confirming`. A failed confirmation is forgotten, so a reload asks again. Both pages use it; their endpoints, toasts and redirects are unchanged.
+- Checks: `scripts/ai/check` typecheck passed, 2,664 tests passed (4 new in `tests/unit/bkash-payment/payment-return.test.tsx`, run under StrictMode). Not run: lint, Playwright suite.
+- Browser check (headless Chromium, vp.isp.test, 1440 px light): the paid return link now goes "Confirming your payment…" → toast "Invoices paid." → `/subscription?payment=success` with the green "Payment completed." box. Not seen: `/my-wallets` return in a browser, a failed or pending return, Bengali, phone width.
+
+## PayStation payment gateway for the platform's own bills — 2026-12-31
+
+Branch `feat/paystation-gateway` in shadcn-client (worktree `shadcn-client.worktrees/paystation`) and isp-backend. Committed and merged locally into `master` 2026-12-31 (backend into `main`). Not pushed. Full detail, the API facts and the go-live steps: top entry of the backend `.ai/report.md` on the same branch.
+
+- Payment gateway form: provider "PayStation (bKash, Nagad, card)", offered only to platform staff (`company-subscriptions.access`); it needs Merchant Number (the merchant ID) and Password.
+- Subscription pay dialog: when the API says `online = paystation`, the online option reads "Pay online (bKash, Nagad, card)" with a card icon. It posts to the same endpoint and follows the returned link.
+- My wallet: the recharge buttons read "Recharge online" / "Pay online" when that balance is bought through PayStation (`my-wallet` → `online`). A reseller's account balance still goes to its company's bKash.
+- The return handlers on `/subscription` and `/my-wallets` are unchanged: the API's return link carries `status=success&paymentID=…`.
+- Labels: method `paystation` on subscription invoices (chip and payments), wallet method filter, and "PayStation · Nagad" under the payment ID on the payments list. The "payment received, kept for review" and "confirming payment" texts no longer name bKash. Keys added to en and bn.
+- Checks: `scripts/ai/typecheck` passed. `scripts/ai/test` on `tests/unit/payment-gateways` (2 new), `bkash-payment`, `wallets`, `subscription`, `menu`: all passed (206 tests). Not run: the whole suite, lint, Playwright, a browser check.
+
+## Policy pages: "MFS" instead of "bKash", card payment line — 2026-12-30
+
+Branch `fix/legal-mfs-wording` in shadcn-client (commit f0b8d784), not merged, not pushed. Text only: `public/lang/en.json` and `public/lang/bn.json`.
+
+**Asked:** replace the billing line of the Privacy Policy with the given text (MFS payment; card transactions: transaction ID, name on the card, last 4 digits) and use "MFS" instead of "bKash" everywhere.
+
+**Changed**
+- 12 sentences in each language under `legal.*` (Terms 3, Refund 4, Privacy 2, Delivery 3). No "bKash" / "বিকাশ" is left in the four policy pages.
+- Privacy billing line: the given text, with "eceive" corrected to "receive" and small grammar fixes ("the MFS system", "the name on the card"). Bangla is my translation.
+- Terms, payment section: "We do not store your bKash PIN or card details" became "…your MFS PIN or your full card number", because the Privacy Policy now says the card name and last 4 digits are received.
+- Where bKash was named as a company, the text now says "MFS providers" / "the MFS provider".
+
+**Not changed**
+- The marketing pages (home, modules, about, navigation) still say bKash: they describe the product's bKash feature and its "Pay with bKash" button. "Everywhere" was read as the policy pages.
+- The Terms still list MFS, wallet, cash and bank as the ways to pay; card is not listed as a way to pay, because the software has no card payment.
+
+**Checks**
+- `scripts/ai/test tests/unit/marketing/legal-pages.test.tsx`: 10 passed. Whole suite not run (text values only).
+- http://isp.test, English and Bangla: the four policy pages answer 200, 0 mentions of bKash and the MFS wording shown in the page body.
+
+## Marketing site: business details in the footer and four policy pages — 2026-12-30
+
+Branch `feat/legal-pages` in shadcn-client, merged locally into `master` 2026-12-30. Not pushed. Frontend only; no API change. `master` was already inside the branch, so the merged tree is the one the full check ran on.
+
+**Asked:** the business address (with postal code), contact number and trade licence number in the footer; Terms & Conditions, Return & Refund Policy, Privacy Policy and Delivery Policy pages, linked from the footer, with text written from how ISPTIK works.
+
+**Built**
+- `lib/marketing/business.ts`: the contact number (01973611422), the trade licence number (TRAD/DNCC/048078/2025) and the list of policy pages. The address is in the language files (`marketing.business.address`): House-16, Road-4, Block-A, Banasree, Dhaka 1219, Bangladesh.
+- Footer (`app/(public)/public-footer.tsx`, new `platform` prop set by the layout): on the platform's own site it shows a "Policies" column with the four links and a "Business address" block with the address, "Contact: …" and "Trade License No.: …". On an ISP's subdomain the footer is as before (that ISP's own contact, no trade licence, no policy links).
+- Pages: `/terms-and-conditions`, `/return-and-refund-policy`, `/privacy-policy`, `/delivery-policy`, all through one component (`components/marketing/legal/legal-page.tsx`, `legal.css`): head, the four policies as an index, numbered sections, and the business details at the end. Added to the public routes and to the proxy's marketing paths (Bangla by default, as the other marketing pages).
+- Text: `legal.*` in `public/lang/en.json` and `public/lang/bn.json` (15 / 7 / 11 / 7 sections). Written from the code and docs: slab pricing by client range, bills on the 1st, bKash / wallet / cash or bank payment with no automatic charge, trial once, grace then read-only with no data deletion, failed SMS credited back, upgrades prorated and downgrades after the paid period with no credit, the data kept (subscribers, staff, staff location, activity log with IP, push tokens), third parties (bKash, SMS gateways, Telegram, Firebase, the ISP's devices), retention (staff locations 30 days, notifications 90 days).
+
+**Assumptions in the text the owner must confirm** (no code or document gives them)
+- Refund request window: 7 days from payment; answer within 3 working days; refund completed within 7 to 10 working days; refund goes back by the paying bKash or bank account, or stays as wallet balance.
+- New account ready within 1 to 3 working days of approval; cash or bank payment recorded within 1 working day; a missing payment looked at after 30 minutes and corrected within 1 working day.
+- Liability limited to the fees of the last three months; disputes go to the courts of Dhaka.
+- VAT is described as "at the rate shown on the Pricing page and on your bill", no number.
+- The policies name ISPTIK as a brand of Webgen Solutions; the trade licence holder's legal name is not stated anywhere.
+- The system has no refund action: a refund is paid by hand and the recharge is undone by a Super Admin (only while unspent).
+- This is a draft written from the software's behaviour, not legal advice.
+
+**Not done (in the pasted checklist, not in the request)**
+- A tick box with links to the Terms, Refund and Privacy policies before payment. Where: the subscription bill payment (bKash) and wallet top-up inside the admin. Not built.
+- Prices in BDT: the pricing page already shows ৳ amounts; nothing changed.
+- The demo request form's existing terms tick was not pointed at the new Terms page.
+
+**Checks**
+- `tests/unit/marketing/legal-pages.test.tsx` (10): public addresses, English and Bangla in the same shape, page layout, Bangla page, footer on the platform site and on an ISP's site.
+- `scripts/ai/check`: typecheck passes, 2,658 unit tests in 384 files pass.
+- Headless browser on http://isp.test, English and Bangla: the four pages answer 200 with no raw keys, no console errors and no sideways scroll at 1280 px and 390 px; the footer shows the four links and the business block; on mk.isp.test the footer has neither.
+
+## About page: the "Who makes ISPTik" section removed — 2026-12-30
+
+Branch `chore/about-remove-company-section` in shadcn-client, merged locally into `master` 2026-12-30. Not pushed.
+
+- The section with the label "Company", the heading "Who makes ISPTik / Software for ISPs in Bangladesh" and the placeholder "The owner's story goes here…" is gone from `components/marketing/about/about-page.tsx`. The hero now tells who makes it (ISPTIK is a brand of Webgen Solutions).
+- The contact block (address, phone, email) lived in the same section, beside the story, and went with it. It only showed when the company has contact details; the local site has none. The footer still shows the same details on every page.
+- Removed with it: `about_page.story` and `about_page.contact` in `public/lang/en.json` and `public/lang/bn.json`, and the `.mkt-about-contact*` and `.mkt-about-fill` rules in `about.css`.
+- Checks: `scripts/ai/typecheck` passes; `scripts/ai/test-related` passes (123 tests in 20 files); both JSON files parse and differ from before only in those two blocks. Seen in a headless browser on http://isp.test/about: four sections remain (hero, modules, built for Bangladesh, demo). Before the merge, on the branch: `scripts/ai/check` passed (typecheck, then 2,648 unit tests); `master` had not moved.
+
+## About page: company story in place of the one-line intro — 2026-12-30
+
+Branch `chore/about-page-company-story` in shadcn-client, merged locally into `master` 2026-12-30. Not pushed.
+
+- `about_page.hero.lead` in `public/lang/en.json` and `public/lang/bn.json`: the sentence "… makes management software for internet service providers in Bangladesh." is replaced by the text the user gave (ISPTIK is a brand of Webgen Solutions …). The label "About Us (brief story of company) :" was not put on the page. "a operation" was written "an operation". The Bangla text is my translation of it.
+- The text names ISPTIK itself and no longer uses the `{{name}}` placeholder.
+- "Webgen Solutions" in that sentence links to https://webgenbd.com in a new tab (`<webgen>` in both language files, `Trans` in `about-page.tsx`), underlined by a new rule in `about.css` since marketing links are not underlined by default.
+- The "Request a demo" button in the hero is removed, with its unused string `about_page.hero.cta`. The button in the closing section at the foot of the page stays.
+- Checks: on the branch before the merge, `scripts/ai/check` passed (typecheck, then 2,648 unit tests in 383 files); `master` had not moved. Seen in a headless browser on http://isp.test/about in English and Bangla: the link, its target, no button in the hero. No test names this text.
+
+## Marketing pages: the footer stayed blank after moving between pages — 2026-12-30
+
+Branch `fix/marketing-footer-reveal` in shadcn-client, merged locally into `master` 2026-12-30 (merge after 1059ff62). Not pushed.
+
+- **Cause:** the scroll reveal (`components/marketing/motion-root.tsx`) hides each footer part until it scrolls into view. The footer is in the shared layout and stays when a link opens another marketing page, while each page change drops the observer and starts a new one that skipped parts already tagged. A footer not scrolled to on the first page was then watched by nothing and stayed at `opacity: 0` until a full reload.
+- **Fix:** on a page change, a tagged part that was never shown is watched again (observer and scroll sweep). Parts already shown are left alone.
+- **Checks:** new `tests/unit/marketing/motion-root.test.tsx` (3; two fail without the fix); `scripts/ai/typecheck` passes; `scripts/ai/test-related` passes. In a headless browser on http://isp.test, Home → Pricing by the top nav then scroll to the end: 24 of 24 footer parts hidden before, 0 after; a direct load of Pricing 0 before and after.
+- Before the merge, on the branch: `scripts/ai/check` passed (typecheck, then 2,648 unit tests in 383 files). `master` had not moved, so the merged tree is the tested one.
+
+## Investigation: testreseller cannot see Invoice types — 2026-12-29
+
+No code changed. Local data only: the 7 Genfive reseller logins on mk.isp.test were set to `12345678` (users + reseller.password).
+
+- testreseller (reseller 42, prod id) is on Reseller Basic, and Basic includes the Billing feature that holds `invoice-types.*`. The plan only says what the reseller may hold; the reseller's Admin role says what it does hold.
+- Role `Admin_7_42` holds none of the 5 `invoice-types.*` permissions, on production (`genfive_1228`) as well as locally. It also lacks zones.*, sub-zones.*, packages.*, invoices.edit, invoices.change-payment-date, invoices.change-fund, invoices.bkash-fund-access, clients.advanced-payment. Every other Genfive reseller Admin role has invoice types.
+- History (activity_log): granted at creation 29 Oct; gone by 25 Nov with no log line (direct DB removal, the same unlogged early-November cut hit every reseller role). On 7 and 9 Nov Fardus (user 24) re-ticked the other five reseller Admin roles by hand; Admin_7_42 was skipped. Fardus re-ticked part of it on 2 and 14 Dec, but not invoice types.
+- Plan permissions only reach the Admin role when the plan changes, a trial starts, or a feature or permission is added (`SubscriberRoles::grantToAdmins`). `subscription:reseller-plans` moves nobody and grants nothing, so being put on Basic did not fill the gap.
+- Fix awaiting the user's choice: tick the permissions on the role, or a resync of reseller Admin roles to their plan.
+
 ## Invoice due zone wise: one invoice date for both tabs — 2026-12-29
 
 Branch `feat/invoice-due-zone-shared-date` in shadcn-client, merged locally into `master` 2026-12-29. Not pushed. Follows the two-tab change below.
