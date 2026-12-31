@@ -2923,6 +2923,7 @@
         },
         "view": {
             "title": "ইনভয়েস দেখুন",
+            "discount_by": "{{amount}} দিয়েছেন {{name}}, {{date}}",
             "heading": "ইনভয়েস",
             "invoice_date": "ইনভয়েস তারিখ",
             "total_bill": "মোট বিল",

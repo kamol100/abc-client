@@ -16,6 +16,8 @@ type SummaryRow = {
     label: string;
     value: string;
     emphasize?: boolean;
+    /** Small lines under the row, on screen only (not on the printed invoice). */
+    details?: { key: string; text: string }[];
 };
 
 const statusLabelKey = (status: string | null): string | null => {
@@ -59,7 +61,20 @@ export const InvoiceViewDocument = forwardRef<HTMLDivElement, { model: InvoiceVi
                 ? [{ key: "line-discount", label: t("invoice.line.discount.label"), value: amountText(model.lineDiscount) }]
                 : []),
             ...(model.discount > 0
-                ? [{ key: "discount", label: t("invoice.discount.label"), value: amountText(model.discount) }]
+                ? [{
+                      key: "discount",
+                      label: t("invoice.discount.label"),
+                      value: amountText(model.discount),
+                      // Who gave it: for staff, so it stays off the customer's printed copy.
+                      details: model.discountsApplied.map((item) => ({
+                          key: item.key,
+                          text: t("invoice.view.discount_by", {
+                              amount: amountText(item.amount),
+                              name: item.appliedBy ?? "—",
+                              date: numberText(item.appliedAt),
+                          }),
+                      })),
+                  }]
                 : []),
             ...(model.partialAmount > 0
                 ? [{ key: "partial", label: t("invoice.partial_amount.label"), value: amountText(model.partialAmount) }]
@@ -221,14 +236,23 @@ export const InvoiceViewDocument = forwardRef<HTMLDivElement, { model: InvoiceVi
                             <div
                                 key={row.key}
                                 className={cn(
-                                    "flex items-start justify-between gap-4 px-3 py-2",
+                                    "px-3 py-2",
                                     row.emphasize
                                         ? "border-y-2 border-neutral-900 font-bold"
                                         : "border-b border-neutral-300",
                                 )}
                             >
-                                <span className={row.emphasize ? undefined : "font-semibold"}>{row.label}</span>
-                                <span className="text-right">{row.value}</span>
+                                <div className="flex items-start justify-between gap-4">
+                                    <span className={row.emphasize ? undefined : "font-semibold"}>{row.label}</span>
+                                    <span className="text-right">{row.value}</span>
+                                </div>
+                                {row.details && row.details.length > 0 && (
+                                    <ul data-invoice-discount-by className="mt-1 space-y-0.5 text-xs text-neutral-600 print:hidden">
+                                        {row.details.map((detail) => (
+                                            <li key={detail.key}>{detail.text}</li>
+                                        ))}
+                                    </ul>
+                                )}
                             </div>
                         ))}
                     </div>

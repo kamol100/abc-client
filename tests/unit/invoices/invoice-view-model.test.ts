@@ -180,4 +180,24 @@ describe("buildInvoiceViewModel", () => {
         expect(buildInvoiceViewModel(null)).toBeNull();
         expect(buildInvoiceViewModel({})).toBeNull();
     });
+
+    // ডিসকাউন্ট কে, কত এবং কবে দিয়েছেন তা মডেলে আসে; শূন্য বা ভুল সারি বাদ যায় এবং তালিকা না থাকলে ফাঁকা থাকে কি না যাচাই করি।
+    it("Invoice view model: lists who applied each discount, and nothing when the API sends none", () => {
+        const base = { trackID: "INV-9", total_amount: 1000, discount: 150, after_discount_amount: 850 };
+        const model = buildInvoiceViewModel({
+            ...base,
+            discounts: [
+                { amount: 100, applied_by: "Karim", applied_at: "2026-12-31T10:15:00+06:00" },
+                { amount: 50, applied_by: null, applied_at: null },
+                { amount: 0, applied_by: "Nobody", applied_at: null },
+                "broken",
+            ],
+        });
+
+        expect(model?.discountsApplied.map(({ amount, appliedBy, appliedAt }) => ({ amount, appliedBy, appliedAt }))).toEqual([
+            { amount: 100, appliedBy: "Karim", appliedAt: "31-12-2026" },
+            { amount: 50, appliedBy: null, appliedAt: null },
+        ]);
+        expect(buildInvoiceViewModel(base)?.discountsApplied).toEqual([]);
+    });
 });

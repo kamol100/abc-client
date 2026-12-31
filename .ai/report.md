@@ -1,3 +1,13 @@
+## Invoice view: who applied each discount — 2026-12-31
+
+Branch `feat/invoice-discount-by` in shadcn-client and isptik-mobile, committed and merged locally into `master` / `main` 2026-12-31. Not pushed. No backend change: `GET /invoices/{uuid}` already returns `discounts` (backend entry "Invoice discount: who applied it is recorded", same day).
+
+- Web invoice view (`invoice-view-document.tsx`, `invoice-view-model.ts`): under the Discount row of the totals, one small line for each discount: amount, who applied it, date (key `invoice.view.discount_by`, en and bn). The lines are on screen only (`print:hidden`): the printed invoice goes to the customer.
+- Mobile invoice detail: the same lines under "Invoice discount" (`AppliedDiscount`, two new strings in en and bn).
+- A bill discounted before the record existed, or through the invoice form, shows the Discount row without these lines.
+- Checks: `scripts/ai/typecheck` passed; `scripts/ai/test-related` passed (2 new tests in `tests/unit/invoices/invoice-view-model.test.ts` and `invoice-view-document.test.tsx`). Mobile `flutter test`: 728 passed (2 new). Before merging, `scripts/ai/check`: typecheck and the whole web suite passed. Not run: lint, Playwright.
+- Not checked in a browser or on a phone: the local database has no recorded discount yet, and making one changes a bill.
+
 ## Pay Invoices dialog: "Payment received SMS" checkbox — 2026-12-31
 
 Branch `feat/bulk-pay-sms-checkbox` in shadcn-client and isp-backend, committed and merged locally into `master` / `main` 2026-12-31. Not pushed. No mobile change.
