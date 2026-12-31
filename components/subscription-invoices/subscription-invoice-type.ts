@@ -4,7 +4,7 @@ import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
 export type SubscriptionInvoicePayment = {
     /** "wallet": from the subscriber's wallet, no new money. "cash": recorded by staff (cash or bank). */
-    method: "bkash" | "wallet" | "cash";
+    method: "bkash" | "paystation" | "wallet" | "cash";
     amount: number;
     paid_on: string | null;
     fund: string | null;
@@ -40,6 +40,8 @@ export type SubscriptionInvoiceTotals = {
     billed: number;
     received: number;
     bkash: number;
+    /** Received through PayStation (bKash, Nagad or card). Absent on an older API. */
+    paystation?: number;
     wallet: number;
     cash: number;
     owed: number;

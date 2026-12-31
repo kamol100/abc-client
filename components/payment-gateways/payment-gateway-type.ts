@@ -5,11 +5,15 @@ export const PAYMENT_PROVIDERS = [
   "nagad",
   "rocket",
   "sslcommerz",
+  "paystation",
   "card",
   "bank",
   "manual",
 ] as const;
 export type PaymentProvider = (typeof PAYMENT_PROVIDERS)[number];
+
+/** PayStation collects the platform's own bills: only platform staff may add it. */
+export const PLATFORM_ONLY_PROVIDERS: PaymentProvider[] = ["paystation"];
 
 export const PAYMENT_MODES = ["sandbox", "live"] as const;
 export type PaymentMode = (typeof PAYMENT_MODES)[number];
@@ -26,6 +30,8 @@ export const PROVIDER_REQUIRED_FIELDS: Record<PaymentProvider, string[]> = {
   nagad: ["merchant_number", "api_key", "api_secret"],
   rocket: ["merchant_number", "api_key"],
   sslcommerz: ["api_key", "api_secret"],
+  // merchant_number holds PayStation's merchant ID.
+  paystation: ["merchant_number", "password"],
   card: [],
   bank: [],
   manual: [],

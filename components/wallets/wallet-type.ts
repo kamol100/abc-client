@@ -123,6 +123,13 @@ export const MyWalletBalanceSchema = z
     /** Account balance. */
     balance: z.coerce.number().default(0),
     sms_balance: z.coerce.number().default(0),
+    /** The gateway an online recharge of each balance goes through: "paystation" or "bkash". */
+    online: z
+      .object({
+        account: z.string().nullable().optional(),
+        sms: z.string().nullable().optional(),
+      })
+      .optional(),
   })
   .passthrough();
 

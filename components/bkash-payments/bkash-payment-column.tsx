@@ -110,6 +110,11 @@ export const BkashPaymentColumns = (canRetry: boolean, canDelete = false): Colum
     cell: ({ row }) => (
       <div className="flex flex-col">
         <span className="font-mono text-xs">{row.original.payment_id}</span>
+        {row.original.provider === "paystation" ? (
+          <span className="text-xs text-muted-foreground">
+            PayStation{row.original.payment_method ? ` · ${row.original.payment_method}` : ""}
+          </span>
+        ) : null}
         {row.original.trx_id ? (
           <span className="font-mono text-xs text-muted-foreground">{row.original.trx_id}</span>
         ) : null}

@@ -35,6 +35,7 @@ export const WalletTransactionFilterSchema = (): FieldConfig[] => [
             { value: "cash", label: "wallet.method.options.cash" },
             { value: "bank", label: "wallet.method.options.bank" },
             { value: "bkash", label: "wallet.method.options.bkash" },
+            { value: "paystation", label: "wallet.method.options.paystation" },
         ],
     },
 ];
