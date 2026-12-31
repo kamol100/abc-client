@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { Check, CreditCard, ReceiptText } from "lucide-react";
 import { useFetch } from "@/app/actions";
+import { usePaymentReturn } from "@/components/bkash-payment/use-payment-return";
 import Card from "@/components/card";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
@@ -263,10 +264,14 @@ function useSubscriptionPaymentNotice() {
   const params = useSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const executeRef = useRef(false);
+  const status = params.get("status");
+  const payment = params.get("payment");
+  const paymentID = params.get("paymentID");
 
-  const executeMutation = useMutation({
-    mutationFn: async (paymentID: string) => {
+  // The gateway sent the payer back: ask the API once whether the money arrived.
+  const confirming = usePaymentReturn({
+    confirmKey: status === "success" && paymentID ? `subscription:${paymentID}` : null,
+    confirm: async () => {
       const response = await useFetch({
         url: "/my-subscription/invoices/pay/bkash/execute",
         method: "POST",
@@ -287,7 +292,7 @@ function useSubscriptionPaymentNotice() {
     onError: (error) => {
       const keyed = apiErrorKey(error);
       const pending = keyed?.key === "subscription.payment.errors.pending";
-      // bKash has the money but the bills are not marked paid yet: not a failure.
+      // The gateway has the money but the bills are not marked paid yet: not a failure.
       const review = keyed?.key === "subscription.payment.errors.review";
       toast.error(
         keyed
@@ -305,28 +310,14 @@ function useSubscriptionPaymentNotice() {
   });
 
   useEffect(() => {
-    const status = params.get("status");
-    const paymentID = params.get("paymentID");
-
     if (status === "cancel") {
       router.replace("/subscription?payment=cancel");
-      return;
-    }
-    if (status === "failure") {
+    } else if (status === "failure") {
       router.replace("/subscription?payment=failure");
-      return;
     }
-    if (status === "success" && paymentID && !executeRef.current) {
-      executeRef.current = true;
-      executeMutation.mutate(paymentID);
-    }
-  }, [executeMutation, params, router]);
+  }, [status, router]);
 
-  const status = params.get("status");
-  const payment = params.get("payment");
-  const paymentID = params.get("paymentID");
-
-  if (executeMutation.isPending || (status === "success" && paymentID)) {
+  if (confirming || (status === "success" && paymentID)) {
     return <PaymentNotice type="info" message={t("subscription.payment.processing")} />;
   }
   if (payment === "cancel") {
