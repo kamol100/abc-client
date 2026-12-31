@@ -37,6 +37,17 @@ export const PROVIDER_REQUIRED_FIELDS: Record<PaymentProvider, string[]> = {
   manual: [],
 };
 
+/** The logo's limits, as the API checks them (PaymentGatewayLogos): JPG, PNG or WebP, up to 1,000 KB. */
+export const PAYMENT_GATEWAY_LOGO_MAX_BYTES = 1000 * 1024;
+const PAYMENT_GATEWAY_LOGO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+/** Why a chosen file cannot be the gateway's logo (a key under payment_gateway.logo), or null. */
+export function paymentGatewayLogoFileError(file: Pick<File, "type" | "size">): "invalid_type" | "too_large" | null {
+  if (!PAYMENT_GATEWAY_LOGO_TYPES.includes(file.type)) return "invalid_type";
+  if (file.size > PAYMENT_GATEWAY_LOGO_MAX_BYTES) return "too_large";
+  return null;
+}
+
 /** API row shape (list + edit hydration). `id` is a UUID string. */
 export const PaymentGatewayRowSchema = z
   .object({

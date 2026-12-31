@@ -1,3 +1,19 @@
+## Payment gateway form: logo upload with a copyable link — 2026-12-31
+
+Branch `feat/payment-gateway-logo` in shadcn-client (worktree `shadcn-client.worktrees/payment-gateway-logo`) and isp-backend (worktree `isp-backend.worktrees/payment-gateway-logo`). Not committed, not merged, not pushed. No mobile change.
+
+**Asked:** the Add payment gateway form needs a logo upload; the provider shows that logo on its side, so the logo's link must be copyable to send to the provider.
+
+- New field `components/payment-gateways/payment-gateway-logo-field.tsx`, a full-width `custom` field in the form schema, above Description (add and edit). Left: a 96 px frame, the upload button (click or drop) or the logo with a remove button. Right: "Logo link" with the full public address and a copy button (tick for 2 s, toast "Logo link copied").
+- Choosing a file uploads it at once to `POST /payment-gateways/logo`; the form keeps the returned path and sends it as `logo` on save. The link is the API origin + path (`resolveApiAssetUrl`), the same address the browser loads the picture from.
+- Limits checked before upload: JPG, PNG or WebP, up to 1 MB (`paymentGatewayLogoFileError` in `payment-gateway-type.ts`). No SVG.
+- Layout: frame and link box have one size with and without a logo, so nothing moves on upload or remove.
+- Keys under `payment_gateway.logo` in en and bn (the unused "Logo URL" label and placeholder are replaced).
+- `tests/unit/payment-gateways/paystation-provider.test.ts` now mocks `@/app/actions`, because the form schema imports the upload field.
+- Checks: `scripts/ai/typecheck` passed. `scripts/ai/test tests/unit/payment-gateways`: 8 passed (6 new). `scripts/ai/test-related`: 23 files, 141 tests passed. Not run: the whole suite, lint, Playwright.
+- **Not checked in a browser**: the local API container serves the main backend checkout, which does not have the upload endpoint until the branch is merged. To see after merging: upload, link opens in a private window, copy, remove, edit an existing gateway, dark theme, Bengali, phone width.
+- To know: a replaced logo gets a new link (the old file is removed), so the provider needs the new link. An upload that is never saved with a gateway is removed after 24 hours.
+
 ## Invoice view: who applied each discount — 2026-12-31
 
 Branch `feat/invoice-discount-by` in shadcn-client and isptik-mobile, committed and merged locally into `master` / `main` 2026-12-31. Not pushed. No backend change: `GET /invoices/{uuid}` already returns `discounts` (backend entry "Invoice discount: who applied it is recorded", same day).

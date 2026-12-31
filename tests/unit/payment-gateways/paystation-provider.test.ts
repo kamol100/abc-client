@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import PaymentGatewayFormFieldSchema from "@/components/payment-gateways/payment-gateway-form-schema";
 import { PaymentGatewayFormSchema } from "@/components/payment-gateways/payment-gateway-type";
+
+// The form schema holds the logo field, which uploads through the API transport.
+vi.mock("@/app/actions", () => ({ useFetch: vi.fn() }));
 
 const providerValues = (platform: boolean): string[] => {
   const field = PaymentGatewayFormFieldSchema(platform).find((item) => "name" in item && item.name === "provider");
