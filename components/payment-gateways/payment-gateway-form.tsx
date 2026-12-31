@@ -8,6 +8,7 @@ import {
   PaymentGatewayFormSchema,
   type PaymentGatewayRow,
 } from "./payment-gateway-type";
+import { usePermissions } from "@/context/app-provider";
 import PaymentGatewayFormFieldSchema from "./payment-gateway-form-schema";
 
 type Props = {
@@ -30,6 +31,9 @@ const PaymentGatewayForm: FC<Props> = ({
 }) => {
   const method = methodProp ?? (mode === "edit" ? "PUT" : "POST");
   const isControlled = open !== undefined;
+  const { hasPermission } = usePermissions();
+  // Platform staff: the ones who see every subscriber's bills.
+  const platform = hasPermission("company-subscriptions.access");
 
   return (
     <MyDialog
@@ -44,7 +48,7 @@ const PaymentGatewayForm: FC<Props> = ({
       onOpenChange={onOpenChange}
     >
       <FormBuilder
-        formSchema={PaymentGatewayFormFieldSchema()}
+        formSchema={PaymentGatewayFormFieldSchema(platform)}
         grids={2}
         data={data}
         api={api}

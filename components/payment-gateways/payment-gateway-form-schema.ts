@@ -3,12 +3,14 @@ import {
   PAYMENT_MODES,
   PAYMENT_PROVIDERS,
   PAYMENT_STATUSES,
-} from "./payment-gateway-type";
+  PLATFORM_ONLY_PROVIDERS,
+} from "@/components/payment-gateways/payment-gateway-type";
 
-const providerOptions = PAYMENT_PROVIDERS.map((p) => ({
-  value: p,
-  label: `payment_gateway.provider.options.${p}`,
-}));
+const providerOptions = (platform: boolean) =>
+  PAYMENT_PROVIDERS.filter((p) => platform || !PLATFORM_ONLY_PROVIDERS.includes(p)).map((p) => ({
+    value: p,
+    label: `payment_gateway.provider.options.${p}`,
+  }));
 
 const modeOptions = PAYMENT_MODES.map((m) => ({
   value: m,
@@ -20,7 +22,8 @@ const statusOptions = PAYMENT_STATUSES.map((s) => ({
   label: `payment_gateway.status.options.${s}`,
 }));
 
-export const PaymentGatewayFormFieldSchema = (): FieldConfig[] => {
+/** @param platform true for platform staff, who may also add the platform-only providers. */
+export const PaymentGatewayFormFieldSchema = (platform = false): FieldConfig[] => {
   return [
     {
       type: "text",
@@ -33,7 +36,7 @@ export const PaymentGatewayFormFieldSchema = (): FieldConfig[] => {
       name: "provider",
       label: { labelText: "payment_gateway.provider.label", mandatory: true },
       placeholder: "payment_gateway.provider.placeholder",
-      options: providerOptions,
+      options: providerOptions(platform),
     },
     {
       type: "dropdown",

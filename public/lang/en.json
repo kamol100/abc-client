@@ -973,6 +973,7 @@
                 "nagad": "Nagad",
                 "rocket": "Rocket",
                 "sslcommerz": "SSLCommerz",
+                "paystation": "PayStation (bKash, Nagad, card)",
                 "card": "Bank Card",
                 "bank": "Bank Transfer",
                 "manual": "Manual"
@@ -4474,6 +4475,8 @@
         "recharge_action": "Recharge wallet",
         "recharge_with_bkash": "Recharge with bKash",
         "pay_with_bkash": "Pay with bKash",
+        "pay_online": "Pay online",
+        "recharge_online": "Recharge online",
         "client_advance": {
             "hint": "The amount is added to your balance and pays your next bills.",
             "hint_due": "You have ৳{{due}} due. This payment clears the due first; the rest stays in your balance.",
@@ -4496,7 +4499,8 @@
             "options": {
                 "cash": "Cash",
                 "bank": "Bank",
-                "bkash": "bKash"
+                "bkash": "bKash",
+                "paystation": "PayStation"
             }
         },
         "transaction_type": {
@@ -4561,7 +4565,7 @@
         "messages": {
             "processing_payment": "Processing payment...",
             "payment_failed": "Payment failed. Please try again.",
-            "payment_review": "bKash received your payment, but the recharge could not be completed. It has been kept for review; please do not pay again.",
+            "payment_review": "Your payment was received, but the recharge could not be completed. It has been kept for review; please do not pay again.",
             "payment_success": "Payment completed successfully.",
             "recharge_successful": "Wallet recharge successful.",
             "recharge_failed": "Wallet recharge failed.",
@@ -10783,11 +10787,12 @@
             "method": "Payment method",
             "wallet": "Pay from Wallet",
             "bkash": "Pay using bKash",
+            "online": "Pay online (bKash, Nagad, card)",
             "submit": "Pay now",
             "empty": "No unpaid invoices.",
             "balance": "Available balance: ৳{{available}}",
             "success": "Invoices paid.",
-            "processing": "Confirming bKash payment…",
+            "processing": "Confirming your payment…",
             "cancelled": "Payment was cancelled.",
             "success_notice": "Payment completed.",
             "failure_notice": "Payment failed.",
@@ -10801,9 +10806,10 @@
                 "failed": "Payment failed.",
                 "pending": "Payment is still pending.",
                 "session": "Payment session was not found.",
-                "review": "bKash received your payment, but the invoices could not be marked paid. It has been kept for review; please do not pay again.",
+                "review": "Your payment was received, but the invoices could not be marked paid. It has been kept for review; please do not pay again.",
                 "amount": "Paid amount does not match the selected invoices.",
-                "bkash": "bKash is not available for subscription payments."
+                "bkash": "bKash is not available for subscription payments.",
+                "online": "Online payment is not available for subscription payments."
             }
         },
         "expired_action": "Your subscription has expired. This action is not available.",
@@ -13685,6 +13691,7 @@
         "reseller_of": "Reseller of {{company}}",
         "method": {
             "bkash": "bKash",
+            "paystation": "PayStation",
             "wallet": "Wallet",
             "cash": "Cash / bank"
         },
@@ -13697,6 +13704,7 @@
             "billed": "Billed",
             "received": "Received",
             "bkash": "bKash",
+            "paystation": "PayStation",
             "cash": "Cash / bank",
             "wallet": "From wallet",
             "owed": "Still owed",

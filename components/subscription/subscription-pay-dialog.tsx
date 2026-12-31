@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { FileText } from "lucide-react";
+import { CreditCard, FileText } from "lucide-react";
 import { BkashIcon } from "@/components/bkash-payment/bkash-icon";
 import RadioField from "@/components/form/radio-field";
 import MyButton from "@/components/my-button";
@@ -38,6 +38,8 @@ type PayableWallet = {
 };
 
 type PayablePayload = {
+  /** The gateway an online payment goes through: PayStation (bKash, Nagad, card) or bKash. */
+  online?: "paystation" | "bkash" | null;
   wallet: PayableWallet | null;
   invoices: PayableInvoice[];
 };
@@ -98,6 +100,8 @@ const SubscriptionPayDialog: FC<SubscriptionPayDialogProps> = ({
 
   const invoices = useMemo(() => readInvoices(data?.data?.invoices), [data]);
   const wallet = useMemo(() => readWallet(data?.data?.wallet), [data]);
+  // The "bkash" method is the online one; with PayStation the payer picks bKash, Nagad or a card there.
+  const paystation = data?.data?.online === "paystation";
 
   const form = useForm<SubscriptionPayInput>({
     resolver: zodResolver(SubscriptionPaySchema),
@@ -164,7 +168,9 @@ const SubscriptionPayDialog: FC<SubscriptionPayDialogProps> = ({
         window.location.href = result.bkashURL;
         return;
       }
-              setError("method", { message: "subscription.payment.errors.bkash" });
+      setError("method", {
+        message: paystation ? "subscription.payment.errors.online" : "subscription.payment.errors.bkash",
+      });
     },
   });
 
@@ -218,7 +224,7 @@ const SubscriptionPayDialog: FC<SubscriptionPayDialogProps> = ({
             >
               {method === "bkash" ? (
                 <>
-                  <BkashIcon />
+                  {paystation ? <CreditCard /> : <BkashIcon />}
                   {t("subscription.payment.submit")}
                 </>
               ) : null}
@@ -280,7 +286,7 @@ const SubscriptionPayDialog: FC<SubscriptionPayDialogProps> = ({
               label={{ labelText: "subscription.payment.method" }}
               options={[
                 ...(wallet != null ? [{ label: "subscription.payment.wallet", value: "wallet" }] : []),
-                { label: "subscription.payment.bkash", value: "bkash" },
+                { label: paystation ? "subscription.payment.online" : "subscription.payment.bkash", value: "bkash" },
               ]}
               defaultValue={wallet != null ? "wallet" : "bkash"}
               direction="col"

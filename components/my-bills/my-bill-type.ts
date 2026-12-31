@@ -4,7 +4,7 @@ import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 import type { ResellerBillRow } from "@/components/reseller-bills/reseller-bill-type";
 
 export type MyBillKind = "subscription" | "wallet_recharge" | "bill";
-export type MyBillPaymentMethod = "bkash" | "wallet" | "cash";
+export type MyBillPaymentMethod = "bkash" | "paystation" | "wallet" | "cash";
 
 /** A bill another account issued to the signed-in one, as GET /my-bills returns it. Money in taka. */
 export type MyBillRow = {

@@ -15,6 +15,9 @@ export const BKASH_PAYMENT_PURPOSES = ["client_invoice", "wallet_recharge", "sub
 export const BkashPaymentRowSchema = z
   .object({
     id: z.string(),
+    /** "bkash" or "paystation"; payment_method is what the payer chose on PayStation. */
+    provider: z.string().optional(),
+    payment_method: z.string().nullable().optional(),
     payment_id: z.string(),
     trx_id: z.string().nullable().optional(),
     purpose: z.enum(BKASH_PAYMENT_PURPOSES),

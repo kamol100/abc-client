@@ -30,6 +30,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { INVOICE_PAYMENT_FUNDS_API } from "@/components/invoices/payment-fund-access";
 import { usePaymentFundAccess } from "@/components/invoices/use-payment-fund-access";
 import { useProfile } from "@/context/app-provider";
+import { useMyWallet } from "@/hooks/use-my-wallet";
+import { CreditCard } from "lucide-react";
 
 // `loading` gives the dropdown its own Suspense boundary and holds its space, so the
 // dialog does not jump (or hide what opened it) while the dropdown code loads.
@@ -70,6 +72,13 @@ export const BkashWalletForm: FC = () => {
       : isReseller
         ? "wallet.balance_type.hint.account_reseller"
         : "wallet.balance_type.hint.account_company";
+
+  // The gateway each balance is bought through. PayStation offers bKash, Nagad and cards on
+  // its own page, so the buttons do not name bKash then.
+  const { wallet } = useMyWallet();
+  const viaPaystation = (type: "account" | "sms") => wallet?.online?.[type] === "paystation";
+  const triggerOnline = viaPaystation(defaultType);
+  const payOnline = viaPaystation(balanceType);
 
   const rechargeMutation = useMutation({
     mutationFn: async (payload: WalletRechargeFormInput) => {
@@ -125,8 +134,8 @@ export const BkashWalletForm: FC = () => {
       title="wallet.recharge_title"
       trigger={
         <MyButton size="default" variant="default">
-          <BkashIcon />
-          {t("wallet.recharge_with_bkash")}
+          {triggerOnline ? <CreditCard /> : <BkashIcon />}
+          {t(triggerOnline ? "wallet.recharge_online" : "wallet.recharge_with_bkash")}
         </MyButton>
       }
       footer={({ close }) => (
@@ -140,8 +149,8 @@ export const BkashWalletForm: FC = () => {
             onClick={() => submitRef.current?.click()}
             loading={rechargeMutation.isPending}
           >
-            <BkashIcon />
-            {t("wallet.pay_with_bkash")}
+            {payOnline ? <CreditCard /> : <BkashIcon />}
+            {t(payOnline ? "wallet.pay_online" : "wallet.pay_with_bkash")}
           </MyButton>
         </>
       )}

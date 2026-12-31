@@ -2,7 +2,7 @@
 
 import { FC, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Banknote, CircleCheck, CircleDollarSign, Clock, Smartphone, TriangleAlert, Wallet } from "lucide-react";
+import { Banknote, CircleCheck, CircleDollarSign, Clock, CreditCard, Smartphone, TriangleAlert, Wallet } from "lucide-react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import StatChips, { useStatChipsToolbar, type StatChip } from "@/components/stat-chips";
@@ -25,6 +25,7 @@ const CHIPS: { key: keyof SubscriptionInvoiceTotals; icon: StatChip["icon"]; ton
     { key: "billed", icon: CircleDollarSign },
     { key: "received", icon: CircleCheck, tone: "theme-tone-success" },
     { key: "bkash", icon: Smartphone },
+    { key: "paystation", icon: CreditCard },
     { key: "cash", icon: Banknote },
     { key: "wallet", icon: Wallet },
     { key: "owed", icon: Clock, tone: "theme-tone-warning" },
