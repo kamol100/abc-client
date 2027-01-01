@@ -1,3 +1,11 @@
+## Salary form: no "Approved" status — 2027-01-01
+
+**Asked:** remove the approved status from the salary form.
+
+- `components/salaries/salary-form-schema.ts`: the Status dropdown offers Pending, Paid, Cancelled and Repay. The backend never acted on "approved". The badge colour for old rows that still hold it is kept; such a salary opens in the edit form with an empty Status.
+- With the backend change of the same day, a paid salary's expense becomes approved.
+- Checks: typecheck passed; `scripts/ai/test-related` 1 file, 20 passed. Not opened in a browser. Whole suite not run.
+
 ## Fund dropdowns: the chosen fund's balance shows beside the label — 2027-01-01
 
 **Asked:** show the fund's amount when a fund is selected or changed. The staff form has no fund dropdown; the user chose "every fund dropdown". A first version put "Current Balance: ৳…" on a line under the field; the user asked for it beside the label instead: `Fund   Balance: ৳6,705`.
