@@ -8,7 +8,7 @@ import { loadHelpDocument, readHelpMedia, type HelpLibrary } from "@/lib/help/co
 import { helpHeadings, type HelpHeading } from "@/lib/help/headings";
 import { helpSummaryText, renderHelpMarkdown, renderHelpSummary } from "@/lib/help/render";
 import { HELP_QUERY_MAX, searchHelpDocuments, visibleHelpDocuments } from "@/lib/help/search";
-import { helpVideoEmbed } from "@/lib/help/video";
+import { helpHostedVideo, helpVideoEmbed } from "@/lib/help/video";
 
 const PRIVATE_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -64,8 +64,12 @@ function allowedSlugs(library: HelpLibrary, actor: HelpActor): Map<string, strin
 
 export interface HelpVideoView {
   id: string;
-  spoken_locale: HelpLocale;
+  /** youtube: an embedded player. hosted: a file on our own server, played by the browser. */
+  source: "youtube" | "hosted";
+  /** Known for YouTube videos only. */
+  spoken_locale: HelpLocale | null;
   src: string;
+  poster: string | null;
 }
 
 export interface HelpArticleView {
@@ -101,15 +105,26 @@ export interface HelpCard {
   title: string;
   summary: string;
   video_status: "configured" | "not_configured";
+  video_poster: string | null;
 }
 
-function videoView(article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpArticleView, "video" | "video_status"> {
+export function videoView(article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpArticleView, "video" | "video_status"> {
+  const hosted = helpHostedVideo(article.id, article.hostedVideo);
+  if (hosted) {
+    return { video: { id: article.id, source: "hosted", spoken_locale: null, ...hosted }, video_status: "configured" };
+  }
   const own = article.videos?.[locale];
   const otherLocale: HelpLocale = locale === "bn" ? "en" : "bn";
   const spoken = own ? locale : otherLocale;
   const embed = helpVideoEmbed(own ?? article.videos?.[otherLocale]);
   if (!embed) return { video: null, video_status: "not_configured" };
-  return { video: { id: embed.id, spoken_locale: spoken, src: embed.src }, video_status: "configured" };
+  return { video: { id: embed.id, source: "youtube", spoken_locale: spoken, src: embed.src, poster: null }, video_status: "configured" };
+}
+
+/** What a list of help cards needs to know about an article's video. */
+export function videoCard(article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpCard, "video_status" | "video_poster"> {
+  const { video, video_status } = videoView(article, locale);
+  return { video_status, video_poster: video?.poster ?? null };
 }
 
 export function helpArticleView(
@@ -176,7 +191,7 @@ function helpCard(
     kind: article.kind,
     title: document.title,
     summary: helpSummaryText(document.summary),
-    video_status: videoView(article, document.locale).video_status,
+    ...videoCard(article, document.locale),
   };
 }
 

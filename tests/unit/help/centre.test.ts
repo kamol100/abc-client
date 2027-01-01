@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { HELP_ARTICLES, type HelpArticlePolicy } from "@/content/help/catalog";
-import { safeHelpVideoSrc } from "@/components/help/help-reader";
+import { safeHelpVideoSrc, safeHostedHelpVideo } from "@/components/help/help-reader";
 import { type HelpActor } from "@/lib/help/authorization";
 import { readableHelpForRoute } from "@/lib/help/context";
 import { projectHelpLibrary } from "@/lib/help/content";
 import { helpHeadings } from "@/lib/help/headings";
 import { helpArticleView, helpContextResponse } from "@/lib/help/http";
-import { helpVideoEmbed } from "@/lib/help/video";
+import { helpHostedVideo, helpVideoEmbed } from "@/lib/help/video";
 import { validateHelpCoverage } from "@/lib/help/validate";
 import { describe, expect, it } from "vitest";
 
@@ -131,6 +131,24 @@ describe("help video fixtures", () => {
     expect(view?.video).toMatchObject({ id: fixture, spoken_locale: "en" });
     expect(view?.video?.src).not.toMatch(/autoplay/i);
     expect(view?.title).not.toBe("Add a client");
+  });
+
+  // আমাদের সার্ভারে রাখা ভিডিও শুধু লগইন-করা রুট দিয়ে চলে, আর বাইরের ঠিকানা কখনো গ্রহণ করা হয় না, তা যাচাই করি।
+  it("Help article lookup: plays a video kept on our server through the signed-in route", () => {
+    const article = HELP_ARTICLES.find((item) => item.id === "clients.create");
+    const hosted: HelpArticlePolicy = { ...article!, hostedVideo: { poster: true }, videos: { en: fixture } };
+    const view = helpArticleView({ ...library, articles: [hosted] }, staff(["clients.create"]), hosted, "bn");
+    expect(view?.video).toEqual({
+      id: "clients.create", source: "hosted", spoken_locale: null,
+      src: "/api/help/video/clients.create/video", poster: "/api/help/video/clients.create/poster",
+    });
+    expect(view?.video_status).toBe("configured");
+    expect(safeHostedHelpVideo(view?.video?.src, "video")).toBe("/api/help/video/clients.create/video");
+    expect(safeHostedHelpVideo(view?.video?.poster, "video")).toBeNull();
+    expect(safeHostedHelpVideo("https://elsewhere.example/api/help/video/clients.create/video", "video")).toBeNull();
+    expect(helpHostedVideo("clients.create", { poster: false })).toEqual({ src: "/api/help/video/clients.create/video", poster: null });
+    expect(helpHostedVideo("../clients", { poster: true })).toBeNull();
+    expect(helpHostedVideo("clients.create", null)).toBeNull();
   });
 });
 

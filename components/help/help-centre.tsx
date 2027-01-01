@@ -21,6 +21,7 @@ export interface HelpCardView {
   title: string;
   summary: string;
   video_status?: "configured" | "not_configured";
+  video_poster?: string | null;
 }
 
 type HelpTab = "guides" | "faqs" | "videos";
@@ -41,6 +42,29 @@ export function HelpCardLink({ card, onNavigate }: { card: Pick<HelpCardView, "s
         <span className="mt-0.5 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{card.summary}</span>
       </span>
       <ArrowRight aria-hidden className="mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+/** A video in the Videos tab: its thumbnail with a play mark, then the title and what it shows. */
+export function HelpVideoCard({ card, onNavigate }: { card: Pick<HelpCardView, "slug" | "title" | "summary" | "video_poster">; onNavigate?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Link href={`/help/${card.slug}`} onClick={onNavigate} aria-label={t("help.video.watch", { title: card.title })}
+      className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="relative block aspect-video w-full overflow-hidden bg-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element -- served by our own signed-in route, not an optimisable static image */}
+        {card.video_poster && <img src={card.video_poster} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+        <span className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/25">
+          <span className="flex size-12 items-center justify-center rounded-full bg-background/90 text-primary shadow-md">
+            <PlayCircle aria-hidden className="size-7" />
+          </span>
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1 p-3">
+        <span className="break-words text-sm font-semibold text-foreground">{card.title}</span>
+        {card.summary && <span className="line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{card.summary}</span>}
+      </span>
     </Link>
   );
 }
@@ -184,6 +208,9 @@ export function HelpCentre({ cards, locale }: { cards: HelpCardView[]; locale: "
             <SupportIcon icon={tab === "videos" && results === null ? PlayCircle : Search} />
             <p className="text-sm text-muted-foreground">{tab === "videos" && results === null ? t("help.empty_videos") : t("help.empty_search")}</p>
           </Card>
+          : tab === "videos" && results === null ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {visible.map((card) => <HelpVideoCard key={card.id} card={card} />)}
+          </div>
           : <Card className="divide-y divide-border p-1 shadow-none">
             {visible.map((card) => tab === "faqs" && results === null
               ? <details key={card.id} className="group p-3">

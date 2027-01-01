@@ -27,8 +27,17 @@ interface HelpRelatedView {
 }
 
 interface HelpVideoView {
-  spoken_locale: "en" | "bn";
+  source: "youtube" | "hosted";
+  spoken_locale: "en" | "bn" | null;
   src: string;
+  poster: string | null;
+}
+
+const HOSTED_VIDEO = /^\/api\/help\/video\/[a-z0-9]+(?:[.-][a-z0-9]+)*\/(video|poster)$/;
+
+/** Only our own help-video route, never an address from elsewhere. */
+export function safeHostedHelpVideo(src: string | null | undefined, file: "video" | "poster"): string | null {
+  return src && HOSTED_VIDEO.exec(src)?.[1] === file ? src : null;
 }
 
 export function safeHelpVideoSrc(src: string | null | undefined): string | null {
@@ -53,14 +62,34 @@ export function HelpVideo({
   title: string;
 }) {
   const { t } = useTranslation();
-  const src = safeHelpVideoSrc(video?.src);
+  const hosted = video?.source === "hosted";
+  const src = hosted ? safeHostedHelpVideo(video?.src, "video") : safeHelpVideoSrc(video?.src);
   const [failed, setFailed] = useState(false);
   if (!src || !video) return null;
+  if (hosted) {
+    return (
+      <figure className="space-y-2">
+        {!failed && (
+          <video
+            controls
+            preload="metadata"
+            playsInline
+            aria-label={title}
+            src={src}
+            poster={safeHostedHelpVideo(video.poster, "poster") ?? undefined}
+            onError={() => setFailed(true)}
+            className="aspect-video w-full rounded-md border border-border bg-black"
+          />
+        )}
+        {failed && <p role="alert" className="text-sm text-foreground">{t("help.video.unavailable")}</p>}
+      </figure>
+    );
+  }
   return (
     <figure className="space-y-2">
-      <figcaption className="text-sm text-muted-foreground">
+      {video.spoken_locale && <figcaption className="text-sm text-muted-foreground">
         {t(`help.video.spoken_${video.spoken_locale}`)}
-      </figcaption>
+      </figcaption>}
       {!failed && (
         <iframe
           title={title}

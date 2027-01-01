@@ -12872,7 +12872,7 @@
             "published": "Published",
             "archived": "Archived",
             "required": "This field is required",
-            "video_required": "Add a video URL",
+            "video_required": "Add a YouTube link or a hosted video file name",
             "formatting": "Text formatting",
             "format_heading": "Heading",
             "fields": {
@@ -12884,7 +12884,7 @@
                 "summary_bn": "Bangla summary",
                 "article_en": "English content",
                 "article_bn": "Bangla content",
-                "video_url_en": "Video URL"
+                "video_url_en": "Video: YouTube link, or file name on our server"
             }
         },
         "redesign": {
@@ -12947,6 +12947,7 @@
             "spoken_en": "Spoken language: English",
             "spoken_bn": "Spoken language: Bangla",
             "open": "Open the video",
+            "watch": "Watch: {{title}}",
             "unavailable": "This video could not be played."
         }
     },

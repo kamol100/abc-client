@@ -28,6 +28,8 @@ export interface HelpArticlePolicy {
   publication: HelpPublication;
   developmentEnglishFallback?: boolean;
   videos?: Partial<Record<HelpLocale, string>>;
+  /** A video file on our own server, with or without a thumbnail beside it. */
+  hostedVideo?: { poster: boolean };
   file: string;
   category?: { key: string; label: string };
 }

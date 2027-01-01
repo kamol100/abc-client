@@ -19,3 +19,17 @@ export function helpVideoEmbed(id: string | null | undefined): HelpVideoEmbed | 
   if (url.searchParams.has("autoplay")) return null;
   return { id, src: url.toString() };
 }
+
+const ARTICLE_ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
+
+export interface HelpHostedVideo {
+  src: string;
+  poster: string | null;
+}
+
+/** A video kept on our own server. It is played through /api/help/video, which checks who is asking. */
+export function helpHostedVideo(articleId: string, hosted: { poster: boolean } | null | undefined): HelpHostedVideo | null {
+  if (!hosted || !ARTICLE_ID.test(articleId)) return null;
+  const base = `/api/help/video/${articleId}`;
+  return { src: `${base}/video`, poster: hosted.poster ? `${base}/poster` : null };
+}

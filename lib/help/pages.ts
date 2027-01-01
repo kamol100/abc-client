@@ -8,8 +8,7 @@ import { canReadHelpArticle } from "@/lib/help/authorization";
 import { loadDatabaseHelp } from "@/lib/help/database-library";
 import { indexHelpArticles } from "@/lib/help/catalog";
 import { loadHelpDocument } from "@/lib/help/content";
-import { helpArticleView, type HelpArticleView, type HelpCard } from "@/lib/help/http";
-import { helpVideoEmbed } from "@/lib/help/video";
+import { helpArticleView, videoCard, type HelpArticleView, type HelpCard } from "@/lib/help/http";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
 
@@ -31,8 +30,6 @@ export const loadHelpIndex = cache(async (): Promise<HelpIndexPage | null> => {
     if (!canReadHelpArticle(actor, article, { allowDrafts: library.allowDrafts })) return [];
     const document = loadHelpDocument(library, article, locale);
     if (!document) return [];
-    const alternate = document.locale === "bn" ? "en" : "bn";
-    const video = helpVideoEmbed(article.videos?.[document.locale] ?? article.videos?.[alternate]);
     return [{
       id: article.id,
       topic: helpTopicFor(article),
@@ -41,7 +38,7 @@ export const loadHelpIndex = cache(async (): Promise<HelpIndexPage | null> => {
       kind: article.kind,
       title: document.title,
       summary: helpSummaryText(document.summary),
-      video_status: video ? "configured" as const : "not_configured" as const,
+      ...videoCard(article, document.locale),
     }];
   });
   return { locale, cards };
