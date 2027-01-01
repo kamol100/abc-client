@@ -91,6 +91,12 @@ export type RowAction = {
   onSelect?: () => void;
   /** A dialog this action opens. Mounted only while open. */
   dialog?: (state: RowDialogState) => ReactNode;
+  /**
+   * With `dialog`: keep it in the tree after it closes. For a dialog that goes on working once
+   * closed, e.g. Pay, which then shows the receipt and refreshes the list when the receipt closes.
+   * It leaves when the row opens another dialog, or with the row.
+   */
+  keepMounted?: boolean;
   /** Icons style: a button with the icon and its text, for tables that show text buttons today. */
   showLabel?: boolean;
   /** Menu: a short note under the text, e.g. why the action is disabled. */
@@ -112,8 +118,11 @@ type DialogPhase = "opening" | "open" | "closing";
 
 type OpenDialog = { key: string; phase: DialogPhase; seq: number };
 
-/** One open dialog per row; mounted closed, opened on the next frame, unmounted after closing. */
-function useRowDialog() {
+/**
+ * One open dialog per row; mounted closed, opened on the next frame, unmounted after closing
+ * unless `stays(key)` says that dialog is kept.
+ */
+function useRowDialog(stays: (key: string) => boolean) {
   const [active, setActive] = useState<OpenDialog | null>(null);
 
   const openDialog = useCallback((key: string) => {
@@ -126,6 +135,7 @@ function useRowDialog() {
 
   const seq = active?.seq;
   const phase = active?.phase;
+  const kept = active ? stays(active.key) : false;
 
   useEffect(() => {
     if (seq === undefined) return;
@@ -137,13 +147,13 @@ function useRowDialog() {
       return () => cancelAnimationFrame(frame);
     }
     // Closed by the user → leave the tree once the close animation has run.
-    if (phase === "closing") {
+    if (phase === "closing" && !kept) {
       const timer = setTimeout(() => {
         setActive((current) => (current && current.seq === seq && current.phase === "closing" ? null : current));
       }, DIALOG_UNMOUNT_DELAY_MS);
       return () => clearTimeout(timer);
     }
-  }, [seq, phase]);
+  }, [seq, phase, kept]);
 
   return { active, openDialog, onOpenChange };
 }
@@ -190,7 +200,9 @@ export function RowActions({
 }: RowActionsProps) {
   const { t } = useTranslation();
   const tableStyle = useContext(RowActionsStyleContext);
-  const { active, openDialog, onOpenChange } = useRowDialog();
+  const { active, openDialog, onOpenChange } = useRowDialog(
+    (key) => actions.some((action) => action.key === key && action.keepMounted === true),
+  );
 
   const style: RowActionsStyle = tableStyle ?? defaultStyle;
   const permitted = actions.filter((action) => action.permitted !== false);

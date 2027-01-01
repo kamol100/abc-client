@@ -165,6 +165,34 @@ describe("RowActions", () => {
     }
   });
 
+  // keepMounted দেওয়া ডায়ালগ বন্ধ করার পরও পাতায় থেকে যায় (যেমন Pay: বন্ধ হয়ে রসিদ দেখায়), আর অন্য ডায়ালগ খুললে সরে যায় কি না যাচাই করি।
+  it("Row actions - Dialog: a kept dialog stays after closing, until the row opens another dialog", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const actions: RowAction[] = [
+        { key: "view", label: "View", icon: Eye, onSelect: vi.fn() },
+        { key: "pay", label: "Pay", icon: Package, keepMounted: true, dialog: (state) => <ProbeDialog {...state} /> },
+        { key: "sms", label: "Send SMS", icon: MessageSquare, dialog: (state) => <div data-testid="other-dialog" data-open={String(state.open)} /> },
+      ];
+      render(<RowActions actions={actions} defaultStyle="icons" />);
+
+      await user.click(within(iconGroups().desktop).getByRole("button", { name: "Pay" }));
+      await waitFor(() => expect(screen.getByTestId("probe-dialog")).toHaveAttribute("data-open", "true"));
+      await user.click(screen.getByRole("button", { name: "close probe" }));
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.getByTestId("probe-dialog")).toHaveAttribute("data-open", "false");
+
+      await user.click(within(iconGroups().desktop).getByRole("button", { name: "Send SMS" }));
+      await waitFor(() => expect(screen.getByTestId("other-dialog")).toHaveAttribute("data-open", "true"));
+      expect(screen.queryByTestId("probe-dialog")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // ডায়ালগ প্রথমে বন্ধ অবস্থায় মাউন্ট হয়ে তারপর খোলে, যাতে open=false থেকে true পরিবর্তন ডায়ালগ দেখতে পায় কি না যাচাই করি।
   it("Row actions - Dialog: first renders closed, then open, like a dialog that was always mounted", async () => {
     const seen: boolean[] = [];

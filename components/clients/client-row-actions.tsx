@@ -101,6 +101,8 @@ const ClientRowActions: FC<ClientRowActionsProps> = ({ row }) => {
             label: "client.actions.pay",
             icon: CreditCard,
             permitted: hasPermission("invoices.pay"),
+            // After paying, the dialog closes, shows the receipt, and refreshes the list when that closes.
+            keepMounted: true,
             dialog: (state) => (
                 <LazyBulkInvoicePayDialog
                     invoiceDue={client.invoiceDue ?? []}
