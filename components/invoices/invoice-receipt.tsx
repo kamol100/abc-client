@@ -28,6 +28,10 @@ type InvoiceReceiptProps = {
     invoices: InvoiceDetail[];
     className?: string;
     printSettings?: InvoicePrintSettings;
+    /**
+     * The time to print on the receipt, when the caller sets it (the settings preview, tests).
+     * Left out, the receipt prints when its newest payment was made, or now when it has none.
+     */
     printedAt?: Date;
     /**
      * What the client still owes on each unpaid invoice that is not on this receipt.
@@ -165,6 +169,22 @@ const basicTextStyle = (
     };
     if (color) style.color = color;
     return style;
+};
+
+/**
+ * When the newest payment on the receipt's invoices was made, or null when none of them
+ * has a payment. The API sends it per invoice as last_payment_at.
+ */
+export const receiptPaidAt = (invoices: InvoiceDetail[]): Date | null => {
+    let newest: Date | null = null;
+    for (const invoice of invoices) {
+        const value = invoice.last_payment_at;
+        if (!value) continue;
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) continue;
+        if (!newest || date > newest) newest = date;
+    }
+    return newest;
 };
 
 const formatBasicPrintedAt = (date: Date): string => {
@@ -550,14 +570,16 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
         (key) => (fixedT ? fixedT(key) : appT(key)),
         [appT, fixedT],
     );
-    const printedDateTimeText = useMemo(
-        () => (printedAt ?? new Date()).toLocaleString(),
-        [printedAt],
-    );
     const safeInvoices = useMemo(
         () => invoices.filter((invoice): invoice is InvoiceDetail => Boolean(invoice)),
         [invoices],
     );
+    // When the bill was paid, not when the receipt is printed; now only for an unpaid bill.
+    const stampAt = useMemo(
+        () => printedAt ?? receiptPaidAt(safeInvoices) ?? new Date(),
+        [printedAt, safeInvoices],
+    );
+    const printedDateTimeText = useMemo(() => stampAt.toLocaleString(), [stampAt]);
 
     const companyName = getSettingString(settings, [
         "company",
@@ -660,8 +682,8 @@ const InvoiceReceipt: FC<InvoiceReceiptProps> = ({
             : invoiceGroups.map((group) => group.invoiceLabel)
         ).filter((label) => label.length > 0);
         const invoiceLabel = labels.length > 0 ? labels.join(", ") : "—";
-        return `${invoiceLabel} / ${formatBasicPrintedAt(printedAt ?? new Date())}`;
-    }, [advancePayment, invoiceGroups, printedAt]);
+        return `${invoiceLabel} / ${formatBasicPrintedAt(stampAt)}`;
+    }, [advancePayment, invoiceGroups, stampAt]);
 
     const totals = useMemo(() => {
         const sum = {

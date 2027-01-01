@@ -1,3 +1,15 @@
+## Invoice print: shows when the bill was paid, not when it was printed — 2027-01-01
+
+Branch `feat/receipt-paid-at` in isp-backend (36c97721), shadcn-client and isptik-mobile, committed on the branches 2027-01-01. Not merged, not pushed.
+
+**Asked:** the receipt's `I7284 / January-1, 2027 7:07am` line showed the time of printing; it should show when the invoice was paid.
+
+- Backend: `Invoices::loadLastPaymentAmounts` already finds each invoice's newest payment; it now also sets `last_payment_at` (that payment's `created_at`, ISO 8601, null when none). `InvoiceResource` sends it wherever `last_payment_amount` is sent: list, view, pay response, client portal. It reads the raw `created_at`, because the `Payments::createdAt()` accessor formats it as `d-F-Y` and drops the time. `payment_date` is not used: it has no time, and staff can back-date it.
+- Frontend: `last_payment_at` added to `InvoiceRowSchema`. `InvoiceReceipt` stamps `printedAt ?? receiptPaidAt(invoices) ?? now`. `receiptPaidAt` takes the newest payment across the receipt's invoices. This applies to both the basic stamp and the advanced "Date" row. `printedAt` is still a manual override (used by the settings preview and tests).
+- Checks: backend `WalletMoneyFlowsTest` 86 passed (1 new), and the invoice-related test files 857 passed; pint passed. Frontend `scripts/ai/typecheck` passed; `scripts/ai/test tests/unit/invoices tests/unit/settings` 541 passed (2 new); `scripts/ai/test-related` 460 passed. Not run: whole suites, lint, Playwright.
+- Not checked in a browser.
+- Mobile: `ReceiptInvoice.lastPaymentAt` is read from `last_payment_at` and converted to local time. `receiptPaidAt()` is in `receipt_data.dart`. `ThermalReceipt` stamps bill receipts (basic and advanced) with the newest payment time, or with `printedAt` when there is none. The payment (money) receipt already used the payment's own date. The PDF file name still uses the print time. Checks: `flutter test` 730 passed (2 new); `flutter analyze` on the changed files shows only the 5 existing deprecation notices. Not checked on a device.
+
 ## Footer: "Webgen Solutions" link under Business address — 2026-12-31
 
 Branch `feat/footer-webgen-link` in shadcn-client, committed and merged locally into `master` 2026-12-31. Not pushed. No backend change.

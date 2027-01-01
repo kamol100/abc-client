@@ -149,6 +149,8 @@ export const InvoiceRowSchema = z.object({
     bill_amount: z.coerce.number().nullable().optional(),
     /** The newest payment on the bill, 0 when there is none. The receipt shows it as paid this time. */
     last_payment_amount: z.coerce.number().nullable().optional(),
+    /** When that newest payment was made (ISO 8601), null when there is none. The receipt prints it. */
+    last_payment_at: z.string().nullable().optional(),
     /**
      * What the client still holds in the wallet (advance), at the time of loading. The
      * list sends it with every row, because the print opens straight from a row.

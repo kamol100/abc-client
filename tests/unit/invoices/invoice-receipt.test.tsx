@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import InvoiceReceipt from "@/components/invoices/invoice-receipt";
+import InvoiceReceipt, { receiptPaidAt } from "@/components/invoices/invoice-receipt";
 import {
     DEFAULT_INVOICE_PRINT_SETTINGS,
     receiptContentPaddingX,
@@ -209,5 +209,33 @@ describe("InvoiceReceipt thermal layout", () => {
         expect(screen.queryByText("invoice.receipt.thank_you")).not.toBeInTheDocument();
         expect(screen.queryByText(/09666777888/)).not.toBeInTheDocument();
         expect(screen.getByText("750.00")).toBeInTheDocument();
+    });
+
+    // রসিদে প্রিন্টের সময় নয়, বিল যখন পরিশোধ হয়েছে সেই সময় দেখায় কিনা যাচাই করি।
+    it("Invoice receipt: prints when the bill was paid, not when it is printed", () => {
+        const paidAt = new Date(2025, 9, 1, 10, 5);
+        const settings: InvoicePrintSettings = { ...DEFAULT_INVOICE_PRINT_SETTINGS, mode: "basic" };
+        render(
+            <InvoiceReceipt
+                invoices={[{ ...invoice, last_payment_at: paidAt.toISOString() }]}
+                printSettings={settings}
+            />,
+        );
+
+        expect(screen.getByText("INV-12 / October-1, 2025 10:05am")).toBeInTheDocument();
+    });
+
+    // একাধিক বিলের রসিদে সবচেয়ে নতুন পেমেন্টের সময় নেওয়া হয় এবং পেমেন্ট না থাকলে কিছু নেওয়া হয় না কিনা যাচাই করি।
+    it("Invoice receipt paid time: takes the newest payment and skips bills without one", () => {
+        const older = new Date(2025, 9, 1, 9, 0);
+        const newer = new Date(2025, 9, 1, 14, 30);
+
+        expect(receiptPaidAt([
+            { ...invoice, last_payment_at: older.toISOString() },
+            { ...invoice, last_payment_at: null },
+            { ...invoice, last_payment_at: newer.toISOString() },
+            { ...invoice, last_payment_at: "not a date" },
+        ])).toEqual(newer);
+        expect(receiptPaidAt([{ ...invoice, last_payment_at: null }])).toBeNull();
     });
 });
