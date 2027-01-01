@@ -1,4 +1,5 @@
 import type { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 
 const ResellerWalletFormFieldSchema = (): FormFieldConfig[] => [
   {
@@ -19,6 +20,7 @@ const ResellerWalletFormFieldSchema = (): FormFieldConfig[] => [
     },
     placeholder: "reseller.wallet_recharge.fund.placeholder",
     api: "/dropdown-funds",
+    selectedHint: fundBalanceHint,
   },
   {
     type: "textarea",

@@ -68,6 +68,7 @@ export const dropdownField = defineField<DropdownFieldConfig>({
                 field: resolveFieldPath(namePrefix, item.field),
                 from: item.from,
             }))}
+            selectedHint={field.selectedHint}
         />
     ),
     readValue: (field, record) => {

@@ -1,4 +1,5 @@
 import type { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 
 type CompanyWalletFormFieldOptions = {
   /** A reseller's wallet: SMS balance is the only choice, so the field is left out. */
@@ -64,6 +65,7 @@ const CompanyWalletFormFieldSchema = ({ smsOnly = false }: CompanyWalletFormFiel
     },
     placeholder: "company_wallet.fund.placeholder",
     api: "/dropdown-funds",
+    selectedHint: fundBalanceHint,
   },
 ];
 

@@ -91,6 +91,7 @@ const cases: FormCase[] = [
                     canChooseFund: true,
                     assignedFundId: null,
                     assignedFundName: "",
+                    assignedFundBalance: null,
                     lockFund: false,
                     blockSubmit: false,
                     showUnassignedWarning: false,

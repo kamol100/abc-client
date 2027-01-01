@@ -1,3 +1,16 @@
+## Fund dropdowns: the chosen fund's balance shows beside the label — 2027-01-01
+
+**Asked:** show the fund's amount when a fund is selected or changed. The staff form has no fund dropdown; the user chose "every fund dropdown". A first version put "Current Balance: ৳…" on a line under the field; the user asked for it beside the label instead: `Fund   Balance: ৳6,705`.
+
+- `components/funds/fund-balance-hint.tsx` (new): `fundBalanceHint`, the chosen fund's balance as "Balance: ৳6,705" in the label's own line. Nothing is added under the field, so the form keeps its height. The fund transfer form keeps its own "Current Balance" line and takes that component from the same file.
+- `SelectDropdown` and the FormBuilder dropdown field take `selectedHint`: something drawn at the end of the label line from the chosen option. A dropdown with a hint asks the API again each time it is drawn (no 30 s cache), so the balance is not an old one.
+- Forms that now show it: expense, salary, invoice create/edit, invoice pay, bulk pay, client wallet recharge, reseller wallet recharge, company wallet, subscription invoice pay, my-bill expense, product in. Filter dropdowns are unchanged.
+- Expense form locked to the user's own fund: the balance comes from the profile's fund (`assignedFundBalance`), since that list is not loaded from the API.
+- No API change: `/dropdown-funds` already returns `balance`. No new translation keys (`fund.balance.label`).
+- "Payment Method" → "Fund" (asked afterwards): the fund label, placeholder and "is required" text on invoice add/edit, invoice pay and bulk pay; the Payments list column and filter; the client form's fund field; the salary view (now `salary.fund.label`); the expense field list on the marketing finance page. English and Bengali. Left alone: the wallet/online choice on the subscription pay dialog and the referral payout method, which are real payment methods. `common.payment_method` is now unused.
+- Checks: typecheck passed; `tests/unit/funds/fund-balance-hint.test.tsx` 3 passed; `scripts/ai/test-related` 143 files, 1,073 passed after the rename. Whole suite not run. The renamed labels were not opened in a browser.
+- Browser (vp.isp.test, headless Chromium, 1440 and 390 px): Add Expense dialog and `/salaries/create`: balance appears beside the Fund label on choosing a fund, changes with the fund, every label stays at the same position, no sideways overflow. Not seen in a browser: the other forms, dark theme, Bengali, a locked fund, an edit form.
+
 ## Invoice print: shows when the bill was paid, not when it was printed — 2027-01-01
 
 Branch `feat/receipt-paid-at` in isp-backend (36c97721), shadcn-client and isptik-mobile, committed and merged locally into `main` / `master` 2027-01-01 (backend 0aa2b47f, web 19fb45b9, mobile fccef01). Not pushed. After merging: web `scripts/ai/check` 2,678 passed, backend suite 5,156 passed.

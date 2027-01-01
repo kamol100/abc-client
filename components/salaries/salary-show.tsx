@@ -79,7 +79,7 @@ const SalaryShow: FC<Props> = ({ salary, open, onOpenChange }) => {
             </div>
             <div>
               <span className="text-muted-foreground">
-                {t("common.payment_method")}
+                {t("salary.fund.label")}
               </span>
               <p className="font-medium">{salary.fund?.name || "N/A"}</p>
             </div>

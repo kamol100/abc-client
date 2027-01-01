@@ -92,6 +92,7 @@ describe("expenseFundAccess", () => {
             canChooseFund: false,
             assignedFundId: 4,
             assignedFundName: "cash",
+            assignedFundBalance: null,
             lockFund: true,
             blockSubmit: false,
             showUnassignedWarning: false,
@@ -163,12 +164,12 @@ describe("expenseFundAccess", () => {
 });
 
 describe("expense fund field", () => {
-    // খরচের তথ্য ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «selects and disables the assigned fund on create»।
-    it("Expense fund access: selects and disables the assigned fund on create", () => {
+    // খরচের তথ্য ও অনুমতি যাচাই করি। এই কেসের নির্দিষ্ট শর্ত ও প্রত্যাশা: «selects and disables the assigned fund on create, with its balance from the profile»।
+    it("Expense fund access: selects and disables the assigned fund on create, with its balance from the profile", () => {
         const access = expenseFundAccess({
             mode: "create",
             roles: ["Staff"],
-            staff: staffFund,
+            staff: { fund: { ...staffFund.fund, balance: 750 } },
             canUpdateFund: false,
             canEditExpense: false,
         });
@@ -177,7 +178,7 @@ describe("expense fund field", () => {
         expect(field.isDisabled).toBe(true);
         expect(field.api).toBeUndefined();
         expect(field.defaultValue).toBe(4);
-        expect(field.options).toEqual([{ value: 4, label: "cash" }]);
+        expect(field.options).toEqual([{ value: 4, label: "cash", meta: { balance: 750 } }]);
         expect(applyFormFieldDefaults({}, [field]).fund_id).toBe(4);
     });
 

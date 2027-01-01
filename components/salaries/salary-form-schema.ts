@@ -1,5 +1,6 @@
 import { FormFieldConfig } from "../form-wrapper/form-builder-type";
 import { useTranslation } from "react-i18next";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 
 export const SalaryFormFieldSchema = (): FormFieldConfig[] => {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ export const SalaryFormFieldSchema = (): FormFieldConfig[] => {
       label: { labelText: "salary.fund.label", mandatory: true },
       placeholder: "salary.fund.placeholder",
       api: "/dropdown-funds",
+      selectedHint: fundBalanceHint,
       valueKey: "fund",
       valueMapping: { idKey: "id", labelKey: "name" },
     },

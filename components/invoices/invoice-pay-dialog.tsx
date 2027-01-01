@@ -12,6 +12,7 @@ import InputField from "@/components/form/input-field";
 import RadioField from "@/components/form/radio-field";
 import TextareaField from "@/components/form/textarea-field";
 import { Form } from "@/components/ui/form";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 import { Skeleton } from "@/components/ui/skeleton";
 import useApiMutation from "@/hooks/use-api-mutation";
 import useApiQuery, { ApiResponse } from "@/hooks/use-api-query";
@@ -227,6 +228,7 @@ const InvoicePayDialog: FC<InvoicePayDialogProps> = ({
                                 }}
                                 placeholder="invoice.pay.fund.placeholder"
                                 api="/dropdown-funds"
+                                selectedHint={fundBalanceHint}
                             />
                             <DatePicker
                                 name="payment_date"

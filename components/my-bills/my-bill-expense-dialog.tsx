@@ -7,6 +7,7 @@ import type { FormFieldConfig } from "@/components/form-wrapper/form-builder-typ
 import { billDay, myBillExpenseSchema, type MyBillRow } from "@/components/my-bills/my-bill-type";
 import { MyDialog } from "@/components/my-dialog";
 import { formatMoney } from "@/lib/helper/helper";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 
 type Props = {
     bill: MyBillRow;
@@ -21,6 +22,7 @@ const fields: FormFieldConfig[] = [
         label: { labelText: "my_bill.expense.fund.label", mandatory: true },
         placeholder: "my_bill.expense.fund.placeholder",
         api: "/dropdown-funds",
+        selectedHint: fundBalanceHint,
         valueKey: "fund",
         valueMapping: { idKey: "id", labelKey: "name" },
     },

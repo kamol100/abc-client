@@ -34,6 +34,7 @@ import {
 } from "@/components/invoices/invoice-type";
 import { BadgePercent, FileText } from "lucide-react";
 import dynamic from "next/dynamic";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissions, useProfile, useSetting } from "@/context/app-provider";
 import InvoiceDiscountDialog from "@/components/invoices/invoice-discount-dialog";
@@ -756,6 +757,7 @@ const BulkInvoicePayDialog: FC<BulkInvoicePayDialogProps> = ({
                                         api={INVOICE_PAYMENT_FUNDS_API}
                                         isDisabled={lockFund}
                                         isClearable={!lockFund}
+                                        selectedHint={fundBalanceHint}
                                     />
                                     {showUnassignedWarning && (
                                         <p role="alert" className="text-sm text-destructive">

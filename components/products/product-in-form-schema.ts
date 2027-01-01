@@ -1,5 +1,6 @@
 import { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 import { productInLinesField } from "@/components/products/product-in-lines";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 
 export const ProductInFormFieldSchema = (): FormFieldConfig[] => {
     return [
@@ -62,6 +63,7 @@ export const ProductInFormFieldSchema = (): FormFieldConfig[] => {
             type: "dropdown",
             name: "expense.fund_id",
             api: "/dropdown-funds",
+            selectedHint: fundBalanceHint,
             label: {
                 labelText: "product_in.expense.fund.label",
             },

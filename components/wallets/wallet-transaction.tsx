@@ -26,6 +26,7 @@ import {
 } from "@/components/wallets/wallet-type";
 import { BkashIcon } from "@/components/bkash-payment/bkash-icon";
 import RadioField from "@/components/form/radio-field";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 import { Skeleton } from "@/components/ui/skeleton";
 import { INVOICE_PAYMENT_FUNDS_API } from "@/components/invoices/payment-fund-access";
 import { usePaymentFundAccess } from "@/components/invoices/use-payment-fund-access";
@@ -366,6 +367,7 @@ export const ClientWalletRechargeDialog: FC<ClientWalletRechargeDialogProps> = (
                   api={INVOICE_PAYMENT_FUNDS_API}
                   isDisabled={lockFund}
                   isClearable={!lockFund}
+                  selectedHint={fundBalanceHint}
                 />
                 {showUnassignedWarning && (
                   <p role="alert" className="text-sm text-destructive">
