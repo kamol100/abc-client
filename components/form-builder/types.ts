@@ -28,6 +28,13 @@ export type SelectOption = {
     meta?: Record<string, unknown>;
 };
 
+/**
+ * Draws something at the end of a single-choice dropdown's label line from the chosen
+ * option (`null` when nothing is chosen). Must be a stable function, defined outside
+ * render. Keep it to one short line of text, so the label line keeps its height.
+ */
+export type SelectedOptionHint = (selected: SelectOption | null) => ReactNode;
+
 export type DropdownPopulate = {
     field: string;
     from: string;
@@ -146,6 +153,8 @@ export type DropdownFieldConfig = BaseFieldConfig & {
     valueMapping?: ValueMapping;
     dependsOn?: DropdownDependsOn;
     populate?: DropdownPopulate[];
+    /** Shown beside the label for the chosen option, e.g. a fund's balance. Not used in filters. */
+    selectedHint?: SelectedOptionHint;
 };
 
 export type RadioFieldConfig = BaseFieldConfig & {

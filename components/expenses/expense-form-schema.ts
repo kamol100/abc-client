@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { type ExpenseFundAccess } from "@/components/expenses/expense-fund-access";
 import { EXPENSE_STATUS_OPTIONS } from "@/components/expenses/expense-type";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 import { DropdownFieldConfig, FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 import { usePermissions } from "@/context/app-provider";
 
@@ -16,6 +17,8 @@ const fundField = (
             : [{
                 value: fundAccess.assignedFundId,
                 label: fundAccess.assignedFundName || String(fundAccess.assignedFundId),
+                // The locked list is not loaded from the API: the balance comes from the profile.
+                meta: { balance: fundAccess.assignedFundBalance },
             }];
 
     return {
@@ -27,6 +30,7 @@ const fundField = (
         valueMapping: { idKey: "id", labelKey: "name" },
         isDisabled: fundAccess.lockFund,
         isClearable: !fundAccess.lockFund,
+        selectedHint: fundBalanceHint,
         ...(fundAccess.lockFund
             ? { options: lockedOption }
             : { api: "/dropdown-funds" }),

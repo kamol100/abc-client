@@ -2720,7 +2720,7 @@
             "placeholder": "Enter permanent address"
         },
         "fund": {
-            "label": "Payment Method (Fund)",
+            "label": "Fund",
             "placeholder": "Enter fund"
         },
         "images": {
@@ -2870,10 +2870,10 @@
             }
         },
         "fund": {
-            "label": "Payment Method",
-            "placeholder": "Select payment method",
+            "label": "Fund",
+            "placeholder": "Select fund",
             "errors": {
-                "required": "Payment method is required"
+                "required": "Fund is required"
             }
         },
         "payment_date": {
@@ -2955,10 +2955,10 @@
                 "due": "Due"
             },
             "fund": {
-                "label": "Payment Method",
-                "placeholder": "Select payment method",
+                "label": "Fund",
+                "placeholder": "Select fund",
                 "errors": {
-                    "required": "Payment method is required"
+                    "required": "Fund is required"
                 }
             },
             "payment_date": {
@@ -3159,10 +3159,10 @@
             "total_paid": "Total Paid",
             "total_due": "Total Due",
             "fund": {
-                "label": "Payment Method",
-                "placeholder": "Fund",
+                "label": "Fund",
+                "placeholder": "Select fund",
                 "errors": {
-                    "required": "Payment method is required",
+                    "required": "Fund is required",
                     "unassigned": "You do not have a fund account assigned. Please contact your administrator."
                 }
             },
@@ -3573,10 +3573,10 @@
             }
         },
         "fund": {
-            "label": "Payment Method",
+            "label": "Fund",
             "placeholder": "Select fund",
             "errors": {
-                "required": "Payment method is required"
+                "required": "Fund is required"
             }
         },
         "payment_date": {
@@ -12337,7 +12337,7 @@
                 },
                 "expense_fields": {
                     "label": "Expense fields",
-                    "value": "Expense type, amount, expense by, payment method, zone, voucher, expense date"
+                    "value": "Expense type, amount, expense by, fund, zone, voucher, expense date"
                 },
                 "expense_status": {
                     "label": "Expense status",

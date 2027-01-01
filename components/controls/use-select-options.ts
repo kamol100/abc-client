@@ -46,6 +46,11 @@ type SelectOptionsInput = {
     optionLabelKey?: string;
     /** Builds the label from the whole record. Must be a stable function (defined outside render). */
     formatLabel?: SelectOptionLabelFormatter;
+    /**
+     * Ask the API again each time the dropdown is drawn, instead of trusting a recent
+     * answer. For dropdowns that show a changing value of the record, such as a balance.
+     */
+    fresh?: boolean;
 };
 
 /** The options of a dropdown: loaded from `api` when given, otherwise the static list. */
@@ -56,6 +61,7 @@ export function useSelectOptions({
     optionValueKey = "id",
     optionLabelKey = "name",
     formatLabel,
+    fresh = false,
 }: SelectOptionsInput) {
     const { t } = useTranslation();
 
@@ -74,6 +80,7 @@ export function useSelectOptions({
         },
         enabled: !!api,
         retry: 0,
+        ...(fresh ? { staleTime: 0 } : {}),
     });
 
     const options = useMemo(() => {

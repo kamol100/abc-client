@@ -20,6 +20,7 @@ import { FieldValues, useForm, useFormContext, useWatch, type UseFormReturn } fr
 import { useTranslation } from "react-i18next";
 import SelectDropdown from "@/components/select-dropdown";
 import FormTrigger from "@/components/form-trigger";
+import { FundBalanceHint } from "@/components/funds/fund-balance-hint";
 import FormBuilder from "@/components/form-wrapper/form-builder";
 import {
   FUND_MANAGE_ALL_PERMISSION,
@@ -33,7 +34,6 @@ import { MyDialog } from "@/components/my-dialog";
 import { Form } from "@/components/ui/form";
 import { useProfile, useSetting } from "@/context/app-provider";
 import { usePermissions } from "@/context/app-provider";
-import { formatMoney } from "@/lib/helper/helper";
 
 type FundTransactionFormProps = {
   /** Receiver fund uuid to preset (the fund's own transactions dialog). */
@@ -74,28 +74,6 @@ const hasSelection = (value: unknown): boolean => value != null && value !== "";
 
 const selectedUuid = (value: unknown): string | null =>
   typeof value === "string" && value !== "" ? value : null;
-
-// --- Shared ---
-
-/** "Current Balance: ৳1,220" under a field, or "unavailable" when unknown. */
-const FundBalanceHint = ({
-  balance,
-  label = "fund_transaction.current_balance",
-}: {
-  balance: unknown;
-  /** Translation key shown before the amount. */
-  label?: string;
-}) => {
-  const { t } = useTranslation();
-  const known = typeof balance === "number" || (typeof balance === "string" && balance !== "");
-
-  return (
-    <p className="text-sm text-muted-foreground">
-      {t(label)}:{" "}
-      {known ? `৳${formatMoney(balance)}` : t("fund_transaction.balance_unavailable")}
-    </p>
-  );
-};
 
 // --- Sender fund (inside FormBuilder) ---
 

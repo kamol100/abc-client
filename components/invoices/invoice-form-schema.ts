@@ -1,6 +1,7 @@
 import type { FormFieldConfig } from "@/components/form-wrapper/form-builder-type";
 import { INVOICE_PAYMENT_FUNDS_API } from "@/components/invoices/payment-fund-access";
 import { toNumber } from "@/lib/helper/helper";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 
 /** A new invoice line, before the user fills it in. */
 export const defaultInvoiceLine = {
@@ -166,6 +167,7 @@ export const InvoiceFormFieldSchema = ({
         label: { labelText: "invoice.fund.label" },
         placeholder: "invoice.fund.placeholder",
         api: INVOICE_PAYMENT_FUNDS_API,
+        selectedHint: fundBalanceHint,
         isDisabled: fundLocked,
         valueKey: "fund",
         valueMapping: { idKey: "id", labelKey: "name" },

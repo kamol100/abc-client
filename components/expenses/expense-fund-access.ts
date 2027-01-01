@@ -12,6 +12,8 @@ export interface ExpenseFundAccess {
     canChooseFund: boolean;
     assignedFundId: number | null;
     assignedFundName: string;
+    /** The assigned fund's balance as the profile has it; null when not known. */
+    assignedFundBalance: number | string | null;
     lockFund: boolean;
     blockSubmit: boolean;
     showUnassignedWarning: boolean;
@@ -20,6 +22,11 @@ export interface ExpenseFundAccess {
 const fundName = (staff: PaymentFundStaff | null | undefined): string => {
     const name = staff?.fund?.name;
     return typeof name === "string" ? name.trim() : "";
+};
+
+const fundBalance = (staff: PaymentFundStaff | null | undefined): number | string | null => {
+    const balance = staff?.fund?.balance;
+    return typeof balance === "number" || (typeof balance === "string" && balance !== "") ? balance : null;
 };
 
 const isFundAdmin = (roles: unknown[] | null): boolean =>
@@ -44,6 +51,7 @@ export function expenseFundAccess(input: {
     const fundFieldKnown = input.staff == null || Object.hasOwn(input.staff, "fund");
     const assignedFundId = fundFieldKnown ? resolveAssignedFundId(input.staff?.fund) : null;
     const assignedFundName = fundFieldKnown ? fundName(input.staff) : "";
+    const assignedFundBalance = assignedFundId == null ? null : fundBalance(input.staff);
 
     if (input.mode === "edit") {
         if (!input.canEditExpense) {
@@ -51,6 +59,7 @@ export function expenseFundAccess(input: {
                 canChooseFund: false,
                 assignedFundId: null,
                 assignedFundName: "",
+                assignedFundBalance: null,
                 lockFund: true,
                 blockSubmit: true,
                 showUnassignedWarning: false,
@@ -61,6 +70,7 @@ export function expenseFundAccess(input: {
             canChooseFund: true,
             assignedFundId,
             assignedFundName,
+            assignedFundBalance,
             lockFund: false,
             blockSubmit: false,
             showUnassignedWarning: false,
@@ -75,6 +85,7 @@ export function expenseFundAccess(input: {
             canChooseFund: false,
             assignedFundId: null,
             assignedFundName: "",
+            assignedFundBalance: null,
             lockFund: true,
             blockSubmit: true,
             showUnassignedWarning: false,
@@ -88,6 +99,7 @@ export function expenseFundAccess(input: {
         canChooseFund,
         assignedFundId,
         assignedFundName,
+        assignedFundBalance,
         lockFund: !canChooseFund,
         blockSubmit: missingFund,
         showUnassignedWarning: missingFund,

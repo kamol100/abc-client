@@ -11,6 +11,7 @@ import {
     type SubscriptionInvoiceRow,
 } from "@/components/subscription-invoices/subscription-invoice-type";
 import { formatMoney } from "@/lib/helper/helper";
+import { fundBalanceHint } from "@/components/funds/fund-balance-hint";
 
 type Props = {
     invoice: SubscriptionInvoiceRow;
@@ -25,6 +26,7 @@ const fields: FormFieldConfig[] = [
         label: { labelText: "subscription_invoice.pay.fund.label", mandatory: true },
         placeholder: "subscription_invoice.pay.fund.placeholder",
         api: "/dropdown-funds",
+        selectedHint: fundBalanceHint,
         valueKey: "fund",
         valueMapping: { idKey: "uuid", labelKey: "name" },
     },

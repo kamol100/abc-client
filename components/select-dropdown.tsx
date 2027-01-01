@@ -20,6 +20,7 @@ import type {
   LabelProps,
   SelectOption,
   SelectOptionLabelFormatter,
+  SelectedOptionHint,
 } from "@/components/form-builder/types";
 
 /** Copies values from the chosen option's API record into other form fields. */
@@ -64,6 +65,8 @@ type SelectDropdownProps = {
   /** Whether the parent holds a value. Defaults to "anything but empty". */
   isParentSet?: (parentValue: unknown) => boolean;
   populate?: DropdownPopulate[];
+  /** Drawn at the end of the label line for the chosen option (single choice only). A stable function. */
+  selectedHint?: SelectedOptionHint;
 };
 
 /**
@@ -71,7 +74,8 @@ type SelectDropdownProps = {
  * and an error. It adds the two things only a form field can do:
  *   - depend on another field (`parentFieldName` + `buildApi`): options load from an
  *     endpoint built from the parent's value, and the choice is cleared when it changes;
- *   - `populate`: copy values from the chosen record into other fields.
+ *   - `populate`: copy values from the chosen record into other fields;
+ *   - `selectedHint`: show something about the chosen record beside the label.
  */
 const SelectDropdown: FC<SelectDropdownProps> = ({
   name,
@@ -95,6 +99,7 @@ const SelectDropdown: FC<SelectDropdownProps> = ({
   resetOnParentChange = true,
   isParentSet,
   populate,
+  selectedHint,
 }) => {
   const { control: ctxControl, setValue, getValues, formState } = useFormContext();
   const control = controlProp ?? ctxControl;
@@ -151,10 +156,23 @@ const SelectDropdown: FC<SelectDropdownProps> = ({
     optionValueKey,
     optionLabelKey,
     formatLabel,
+    // The hint shows a value of the chosen record, so the list must not be a stale one.
+    fresh: Boolean(selectedHint),
   });
 
+  // The chosen option, for the hint beside the label. Watched only when there is a hint.
+  const watchedValue = useWatch({ control, name, disabled: !selectedHint || isMulti });
+  const hint =
+    selectedHint && !isMulti
+      ? selectedHint(
+        watchedValue == null || watchedValue === ""
+          ? null
+          : options.find((option) => String(option.value) === String(watchedValue)) ?? null,
+      )
+      : undefined;
+
   return (
-    <FieldShell name={name} label={label} labelFor={id} labelBoxClassName="mb-2" className="">
+    <FieldShell name={name} label={label} labelFor={id} labelSuffix={hint} labelBoxClassName="mb-2" className="">
       <Controller
         name={name}
         control={control}

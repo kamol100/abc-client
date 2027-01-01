@@ -2,6 +2,7 @@ export interface PaymentFundStaff {
     fund?: {
         id?: unknown;
         name?: unknown;
+        balance?: unknown;
     } | null;
 }
 
