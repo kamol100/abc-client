@@ -7,11 +7,12 @@ import { ArrowRight, BookOpen, ChevronDown, CircleHelp, FileText, Headset, Layer
 import { useTranslation } from "react-i18next";
 import Card from "@/components/card";
 import MyButton from "@/components/my-button";
-import { SupportHeading, SupportIcon, SupportTabs, supportPageClass } from "@/components/platform-support/support-ui";
+import { SupportHeading, SupportIcon, SupportTabs } from "@/components/platform-support/support-ui";
 import { usePermissions } from "@/context/app-provider";
 import { AppDownload } from "@/components/help/app-download";
 import { DeleteModal } from "@/components/delete-modal";
 import { HelpCardLink } from "@/components/help/help-card-link";
+import { CopyVideoLink, helpWidePageClass } from "@/components/help/help-video-page";
 
 export { HelpCardLink };
 import type { HelpTopic } from "@/types/help-topic";
@@ -63,10 +64,13 @@ export function HelpVideoCard({ card, onNavigate, onDeleted }: {
       </Link>
       <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
         <MyButton url={`/help/${card.slug}`} variant="ghost" onClick={onNavigate}><PlayCircle aria-hidden className="size-4" />{t("help.video.play")}</MyButton>
+        <div className="flex shrink-0 items-center gap-2">
+        <CopyVideoLink path={`/help/${card.slug}`} compact />
         {canDelete && <DeleteModal api_url={`help-library/${card.id}`} confirmMessage="help.video.delete_confirm"
           message="help.video.deleted" onDeleted={onDeleted}>
           <MyButton type="button" action="delete" icon={true} tooltip="help.video.delete" aria-label={t("help.video.delete")} />
         </DeleteModal>}
+        </div>
       </div>
     </div>
   );
@@ -144,7 +148,7 @@ export function HelpCentre({ cards, locale }: { cards: HelpCardView[]; locale: "
   const browse = results === null && !pending && tab === "guides" && !topic;
 
   return (
-    <div className={supportPageClass}>
+    <div className={helpWidePageClass}>
       <SupportHeading title={t("help.title")} subtitle={t("help.redesign.subtitle")} icon={BookOpen}
         action={canContact && <MyButton url="/platform-support?kind=issue&compose=issue" variant="default" action="create" title="platform_support.actions.report_issue" />} />
 
@@ -211,7 +215,7 @@ export function HelpCentre({ cards, locale }: { cards: HelpCardView[]; locale: "
             <SupportIcon icon={tab === "videos" && results === null ? PlayCircle : Search} />
             <p className="text-sm text-muted-foreground">{tab === "videos" && results === null ? t("help.empty_videos") : t("help.empty_search")}</p>
           </Card>
-          : tab === "videos" && results === null ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          : tab === "videos" && results === null ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {visible.map((card) => <HelpVideoCard key={card.id} card={card} onDeleted={() => router.refresh()} />)}
           </div>
           : <Card className="divide-y divide-border p-1 shadow-none">

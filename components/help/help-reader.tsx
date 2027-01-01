@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import Card from "@/components/card";
 import MyButton from "@/components/my-button";
 import { HelpCardLink } from "@/components/help/help-card-link";
-import { HelpVideoBar, HelpVideoList, type HelpVideoListItem } from "@/components/help/help-video-page";
+import { HelpVideoBar, HelpVideoList, helpWidePageClass, type HelpVideoListItem } from "@/components/help/help-video-page";
 import { SupportIcon, supportPageClass } from "@/components/platform-support/support-ui";
 import { usePermissions } from "@/context/app-provider";
 import { safeHelpVideoSrc, safeHostedHelpVideo } from "@/components/help/video-src";
@@ -162,7 +162,7 @@ export function HelpReader({
   // videos beside it. No header card and no description.
   if (kind === "video" && video) {
     return (
-      <div className={supportPageClass}>
+      <div className={helpWidePageClass}>
         <HelpArticleMarker articleId={articleId} />
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,27%)]">
           <article className="min-w-0 space-y-3">

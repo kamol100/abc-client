@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Link2, PlayCircle } from "lucide-react";
+import { ArrowLeft, Check, Link2, PlayCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Card from "@/components/card";
 import { DeleteModal } from "@/components/delete-modal";
@@ -18,14 +18,20 @@ export interface HelpVideoListItem {
   current?: boolean;
 }
 
-/** Copies this page's address, for sending the video to someone. */
-function CopyVideoLink() {
+/** The help list and the watch page use the full width of the screen; other support pages keep their centred column. */
+export const helpWidePageClass = "flex w-full min-w-0 flex-col gap-5 pb-16 sm:gap-6 [&>*]:shrink-0";
+
+/**
+ * Copies a video's address, for sending it to someone who can sign in.
+ * `path`: the video's page (default: the page being shown). `compact`: the icon alone, for a card.
+ */
+export function CopyVideoLink({ path, compact = false }: { path?: string; compact?: boolean }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const copy = async () => {
-    const link = `${window.location.origin}${window.location.pathname}`;
+    const link = `${window.location.origin}${path ?? window.location.pathname}`;
     let done = false;
     try {
       // Browsers offer the clipboard only on https (and localhost).
@@ -55,10 +61,19 @@ function CopyVideoLink() {
     if (timer.current) clearTimeout(timer.current);
     if (done) timer.current = setTimeout(() => setCopied(false), 2000);
   };
+  const label = t(copied ? "help.video.link_copied" : "help.video.copy_link");
+  const icon = copied ? <Check aria-hidden className="size-4" /> : <Link2 aria-hidden className="size-4" />;
+  if (compact) {
+    return (
+      <MyButton type="button" variant="outline" size="icon" className="size-9 shrink-0" onClick={() => void copy()}
+        aria-label={label} tooltip={copied ? "help.video.link_copied" : "help.video.copy_link"}>
+        {icon}
+      </MyButton>
+    );
+  }
   return (
     <MyButton type="button" variant="outline" onClick={() => void copy()} aria-live="polite">
-      {copied ? <Check aria-hidden className="size-4" /> : <Link2 aria-hidden className="size-4" />}
-      {t(copied ? "help.video.link_copied" : "help.video.copy_link")}
+      {icon}{label}
     </MyButton>
   );
 }
@@ -102,7 +117,8 @@ export function HelpVideoBar({ articleId, title }: { articleId: string; title: s
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <h1 className="min-w-0 flex-1 basis-56 break-words text-lg font-semibold tracking-tight sm:text-xl">{title}</h1>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <MyButton url="/help" variant="outline"><ArrowLeft aria-hidden className="size-4" />{t("help.video.back")}</MyButton>
         <CopyVideoLink />
         {canDelete && <DeleteModal api_url={`help-library/${articleId}`} confirmMessage="help.video.delete_confirm"
           message="help.video.deleted" redirectTo="/help">
