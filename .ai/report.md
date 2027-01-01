@@ -1,3 +1,15 @@
+## Invoice print: shows when the bill was paid, not when it was printed — 2027-01-01
+
+Branch `feat/receipt-paid-at` in isp-backend and shadcn-client. Uncommitted. No mobile change.
+
+**Asked:** the receipt's `I7284 / January-1, 2027 7:07am` line showed the time of printing; it should show when the invoice was paid.
+
+- Backend: `Invoices::loadLastPaymentAmounts` already finds each invoice's newest payment; it now also sets `last_payment_at` (that payment's `created_at`, ISO 8601, null when none). `InvoiceResource` sends it wherever `last_payment_amount` is sent: list, view, pay response, client portal. It reads the raw `created_at`, because the `Payments::createdAt()` accessor formats it as `d-F-Y` and drops the time. `payment_date` is not used: it has no time, and staff can back-date it.
+- Frontend: `last_payment_at` added to `InvoiceRowSchema`. `InvoiceReceipt` stamps `printedAt ?? receiptPaidAt(invoices) ?? now`. `receiptPaidAt` takes the newest payment across the receipt's invoices. This applies to both the basic stamp and the advanced "Date" row. `printedAt` is still a manual override (used by the settings preview and tests).
+- Checks: backend `WalletMoneyFlowsTest` 86 passed (1 new), and the invoice-related test files 857 passed; pint passed. Frontend `scripts/ai/typecheck` passed; `scripts/ai/test tests/unit/invoices tests/unit/settings` 541 passed (2 new); `scripts/ai/test-related` 460 passed. Not run: whole suites, lint, Playwright.
+- Not checked in a browser.
+- Open: the mobile receipt (`isptik-mobile/app/lib/features/print/receipt_print_page.dart:109`) still stamps `DateTime.now()`.
+
 ## Footer: "Webgen Solutions" link under Business address — 2026-12-31
 
 Branch `feat/footer-webgen-link` in shadcn-client, committed and merged locally into `master` 2026-12-31. Not pushed. No backend change.
