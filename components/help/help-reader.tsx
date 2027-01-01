@@ -53,7 +53,7 @@ export function HelpVideo({
         {!failed && (
           <video
             controls
-            preload="metadata"
+            preload="auto"
             playsInline
             aria-label={title}
             src={src}
