@@ -96,6 +96,16 @@ export interface HelpArticleView {
   video_neighbours: { previous: HelpVideoLink | null; next: HelpVideoLink | null };
   /** Every video this person can watch, in the order of the Videos tab; `current` marks this one. */
   video_list: (HelpVideoLink & { current: boolean })[];
+  /**
+   * The videos filed under the same category as this one (its playlist), with that category's
+   * name, and the videos before and after this one inside it.
+   */
+  video_playlist: {
+    category: { key: string; label: string } | null;
+    videos: (HelpVideoLink & { current: boolean })[];
+    previous: HelpVideoLink | null;
+    next: HelpVideoLink | null;
+  };
   related: {
     id: string;
     slug: string;
@@ -109,6 +119,8 @@ export interface HelpArticleView {
 export interface HelpCard {
   topic: HelpTopic;
   topic_label?: string;
+  /** The help category the article is filed under, as Help management names it. */
+  category?: string;
   id: string;
   slug: string;
   kind: HelpArticlePolicy["kind"];
@@ -131,18 +143,32 @@ export function videoView(article: HelpArticlePolicy, locale: HelpLocale): Pick<
   return { video: { id: embed.id, source: "youtube", spoken_locale: spoken, src: embed.src, poster: null }, video_status: "configured" };
 }
 
-function videoNeighbours(library: HelpLibrary, actor: HelpActor, article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpArticleView, "video_neighbours" | "video_list"> {
+function videoNeighbours(library: HelpLibrary, actor: HelpActor, article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpArticleView, "video_neighbours" | "video_list" | "video_playlist"> {
   const videos = library.articles.flatMap((item) => {
     if (!canReadHelpArticle(actor, item, { allowDrafts: library.allowDrafts })) return [];
     const view = videoView(item, locale);
     const document = view.video ? loadHelpDocument(library, item, locale) : null;
-    return document ? [{ id: item.id, link: { slug: item.slug, title: document.title, poster: view.video?.poster ?? null } }] : [];
+    return document ? [{ id: item.id, category: item.category?.key ?? null, link: { slug: item.slug, title: document.title, poster: view.video?.poster ?? null } }] : [];
   });
   const index = videos.findIndex((item) => item.id === article.id);
-  if (index < 0) return { video_neighbours: { previous: null, next: null }, video_list: [] };
+  const category = article.category ?? null;
+  if (index < 0) {
+    return {
+      video_neighbours: { previous: null, next: null }, video_list: [],
+      video_playlist: { category, videos: [], previous: null, next: null },
+    };
+  }
+  const playlist = videos.filter((item) => item.category === (category?.key ?? null));
+  const place = playlist.findIndex((item) => item.id === article.id);
   return {
     video_neighbours: { previous: videos[index - 1]?.link ?? null, next: videos[index + 1]?.link ?? null },
     video_list: videos.map((item) => ({ ...item.link, current: item.id === article.id })),
+    video_playlist: {
+      category,
+      videos: playlist.map((item) => ({ ...item.link, current: item.id === article.id })),
+      previous: playlist[place - 1]?.link ?? null,
+      next: playlist[place + 1]?.link ?? null,
+    },
   };
 }
 
@@ -213,6 +239,7 @@ function helpCard(
     id: article.id,
     topic: helpTopicFor(article),
     topic_label: article.category?.label,
+    category: article.category?.key,
     slug: article.slug,
     kind: article.kind,
     title: document.title,

@@ -79,12 +79,20 @@ export function CopyVideoLink({ path, compact = false }: { path?: string; compac
 }
 
 /** Beside the player: the other videos as small thumbnails, the one playing marked. */
-export function HelpVideoList({ videos, base = "/help" }: { videos: HelpVideoListItem[]; base?: "/help" | "/videos" }) {
+export function HelpVideoList({ videos, base = "/help", heading }: {
+  videos: HelpVideoListItem[]; base?: "/help" | "/videos";
+  /** A playlist's name (the category); without it the list is just "More videos". */
+  heading?: string;
+}) {
   const { t } = useTranslation();
   if (videos.length < 2) return null;
+  const place = videos.findIndex((video) => video.current) + 1;
   return (
     <Card className="p-2 shadow-none">
-      <h2 className="px-1 pb-2 pt-1 text-sm font-semibold">{t("help.video.more")}</h2>
+      <h2 className="px-1 pb-2 pt-1 text-sm font-semibold">
+        {heading ?? t("help.video.more")}
+        {heading && place > 0 && <span className="ms-2 text-xs font-normal text-muted-foreground">{t("help.video.position", { place, total: videos.length })}</span>}
+      </h2>
       <nav aria-label={t("help.video.more")} className="flex max-h-[70vh] flex-col gap-1 overflow-y-auto">
         {videos.map((video) => {
           const poster = safeHostedHelpVideo(video.poster, "poster");
@@ -110,7 +118,11 @@ export function HelpVideoList({ videos, base = "/help" }: { videos: HelpVideoLis
 }
 
 /** Under the player: the title, then the actions for this video. */
-export function HelpVideoBar({ articleId, title, base = "/help" }: { articleId: string; title: string; base?: "/help" | "/videos" }) {
+export function HelpVideoBar({ articleId, title, base = "/help", category }: {
+  articleId: string; title: string; base?: "/help" | "/videos";
+  /** On the Videos page: the category this video is filed under, so Back returns to that category. */
+  category?: string | null;
+}) {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canDelete = hasPermission("platform-help-admin.articles.update");
@@ -118,7 +130,7 @@ export function HelpVideoBar({ articleId, title, base = "/help" }: { articleId: 
     <div className="flex flex-wrap items-start justify-between gap-3">
       <h1 className="min-w-0 flex-1 basis-56 break-words text-lg font-semibold tracking-tight sm:text-xl">{title}</h1>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <MyButton url={base} variant="outline"><ArrowLeft aria-hidden className="size-4" />{t("help.video.back")}</MyButton>
+        <MyButton url={base === "/videos" && category ? `/videos?category=${encodeURIComponent(category)}` : base} variant="outline"><ArrowLeft aria-hidden className="size-4" />{t("help.video.back")}</MyButton>
         <CopyVideoLink />
         {canDelete && <DeleteModal api_url={`help-library/${articleId}`} confirmMessage="help.video.delete_confirm"
           message="help.video.deleted" redirectTo={base}>

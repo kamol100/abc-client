@@ -29,6 +29,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
       video={article.video}
       videoNav={article.video_neighbours}
       videoList={article.video_list}
+      playlist={article.video_playlist}
       kind="video"
       base="/videos"
       featureHref={article.feature_href}

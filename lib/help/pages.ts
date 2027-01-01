@@ -34,6 +34,7 @@ export const loadHelpIndex = cache(async (): Promise<HelpIndexPage | null> => {
       id: article.id,
       topic: helpTopicFor(article),
       topic_label: article.category?.label,
+      category: article.category?.key,
       slug: article.slug,
       kind: article.kind,
       title: document.title,

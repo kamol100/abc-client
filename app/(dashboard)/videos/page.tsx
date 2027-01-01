@@ -12,8 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Every tutorial video, on a page of its own. The same videos as the Videos tab of Help. */
-export default async function VideosPage() {
+export default async function VideosPage({ searchParams }: { searchParams: Promise<{ category?: string | string[] }> }) {
   const page = await loadHelpIndex();
   if (!page) notFound();
-  return <VideoLibrary cards={page.cards.filter((card) => card.video_status === "configured")} locale={page.locale} />;
+  const { category } = await searchParams;
+  return <VideoLibrary cards={page.cards.filter((card) => card.video_status === "configured")} locale={page.locale}
+    category={typeof category === "string" ? category : null} />;
 }

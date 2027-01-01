@@ -171,6 +171,29 @@ describe("help video fixtures", () => {
     ]);
     expect(view(plain)?.video_list).toEqual([]);
   });
+
+  // ভিডিওর পাতায় একই ক্যাটাগরির ভিডিওগুলোই প্লেলিস্ট হয়, আর আগের ও পরের ভিডিও সেই ক্যাটাগরির ভেতর থেকেই আসে কি না যাচাই করি।
+  it("Help article lookup: builds a playlist from the videos of the same category", () => {
+    const clients = { key: "clients", label: "Clients and connections" };
+    const billing = { key: "billing", label: "Billing and finance" };
+    const make = (id: string, category: { key: string; label: string }): HelpArticlePolicy =>
+      ({ ...HELP_ARTICLES.find((item) => item.id === id)!, hostedVideo: { poster: false }, category });
+    const articles = [make("clients.overview", clients), make("invoices.overview", billing), make("clients.create", clients), make("clients.edit", clients)];
+    const actor = staff(["clients.access", "clients.create", "clients.edit", "invoices.access"]);
+    const view = (article: HelpArticlePolicy) => helpArticleView({ ...library, articles }, actor, article, "en");
+    const middle = view(articles[2])?.video_playlist;
+    expect(middle?.category).toEqual(clients);
+    expect(middle?.videos.map((item) => [item.slug, item.current])).toEqual([
+      [articles[0].slug, false], [articles[2].slug, true], [articles[3].slug, false],
+    ]);
+    expect(middle?.previous?.slug).toBe(articles[0].slug);
+    expect(middle?.next?.slug).toBe(articles[3].slug);
+    // The video before it in the whole list is a billing one; the playlist skips it.
+    expect(view(articles[2])?.video_neighbours.previous?.slug).toBe(articles[1].slug);
+    const alone = view(articles[1])?.video_playlist;
+    expect(alone).toMatchObject({ category: billing, previous: null, next: null });
+    expect(alone?.videos).toHaveLength(1);
+  });
 });
 
 describe("help headings and coverage", () => {

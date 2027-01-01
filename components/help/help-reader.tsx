@@ -140,6 +140,7 @@ export function HelpReader({
   video,
   videoNav,
   videoList,
+  playlist,
   kind = "guide",
   base = "/help",
   featureHref,
@@ -153,6 +154,13 @@ export function HelpReader({
   video: HelpVideoView | null;
   videoNav?: { previous: HelpVideoLinkView | null; next: HelpVideoLinkView | null };
   videoList?: HelpVideoListItem[];
+  /** On the Videos page: the videos of this one's category, shown in place of the list of all videos. */
+  playlist?: {
+    category: { key: string; label: string } | null;
+    videos: HelpVideoListItem[];
+    previous: HelpVideoLinkView | null;
+    next: HelpVideoLinkView | null;
+  };
   kind?: "guide" | "faq" | "video";
   /** The section the video was opened from; its links stay in that section. */
   base?: "/help" | "/videos";
@@ -172,11 +180,15 @@ export function HelpReader({
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,27%)]">
           <article className="min-w-0 space-y-3">
             <HelpVideo key={video.src} video={video} title={title} />
-            <HelpVideoBar articleId={articleId} title={title} base={base} />
-            {videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} base={base} />}
+            <HelpVideoBar articleId={articleId} title={title} base={base} category={playlist?.category?.key} />
+            {playlist
+              ? <HelpVideoNeighbours previous={playlist.previous} next={playlist.next} base={base} />
+              : videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} base={base} />}
           </article>
           <aside className="min-w-0">
-            <HelpVideoList videos={videoList ?? []} base={base} />
+            {playlist
+              ? <HelpVideoList videos={playlist.videos} base={base} heading={playlist.category?.label} />
+              : <HelpVideoList videos={videoList ?? []} base={base} />}
           </aside>
         </div>
       </div>

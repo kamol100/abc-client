@@ -22,6 +22,7 @@ export interface HelpCardView {
   slug: string;
   topic: HelpTopic;
   topic_label?: string;
+  category?: string;
   kind: "guide" | "faq" | "video";
   title: string;
   summary: string;

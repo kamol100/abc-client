@@ -12936,6 +12936,9 @@
         "empty_videos": "No video is configured.",
         "videos_page": {
             "title": "Videos",
+            "all": "All",
+            "other": "Other",
+            "categories": "Video categories",
             "subtitle_one": "{{count}} tutorial video",
             "subtitle_other": "{{count}} tutorial videos"
         },
@@ -12953,6 +12956,7 @@
             "spoken_bn": "Spoken language: Bangla",
             "open": "Open the video",
             "watch": "Watch: {{title}}",
+            "position": "{{place}} of {{total}}",
             "back": "All videos",
             "copy_link": "Copy link",
             "link_copied": "Link copied",

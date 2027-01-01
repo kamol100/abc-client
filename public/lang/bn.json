@@ -12936,6 +12936,9 @@
         "empty_videos": "কোনো ভিডিও সেট করা নেই।",
         "videos_page": {
             "title": "ভিডিও",
+            "all": "সব",
+            "other": "অন্যান্য",
+            "categories": "ভিডিওর ক্যাটাগরি",
             "subtitle_one": "{{count}}টি টিউটোরিয়াল ভিডিও",
             "subtitle_other": "{{count}}টি টিউটোরিয়াল ভিডিও"
         },
@@ -12953,6 +12956,7 @@
             "spoken_bn": "কথার ভাষা: বাংলা",
             "open": "ভিডিও খুলুন",
             "watch": "ভিডিও দেখুন: {{title}}",
+            "position": "{{total}}টির মধ্যে {{place}}",
             "back": "সব ভিডিও",
             "copy_link": "লিংক কপি করুন",
             "link_copied": "লিংক কপি হয়েছে",
