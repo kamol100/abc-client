@@ -30,6 +30,8 @@ export interface HelpArticlePolicy {
   videos?: Partial<Record<HelpLocale, string>>;
   /** A video file on our own server, with or without a thumbnail beside it. */
   hostedVideo?: { poster: boolean };
+  /** A publicity video: only the platform's staff see it here, and anyone can watch it at /watch/{slug}. */
+  public?: boolean;
   file: string;
   category?: { key: string; label: string };
 }

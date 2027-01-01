@@ -46,6 +46,7 @@ export default async function HelpArticlePage({
       videoNav={article.video_neighbours}
       videoList={article.video_list}
       kind={article.kind}
+      publicPath={article.public ? `/watch/${article.slug}` : null}
       featureHref={article.feature_href}
     />
   );

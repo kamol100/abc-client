@@ -32,6 +32,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
       playlist={article.video_playlist}
       kind="video"
       base="/videos"
+      publicPath={article.public ? `/watch/${article.slug}` : null}
       featureHref={article.feature_href}
     />
   );

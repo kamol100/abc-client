@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Link2, PlayCircle } from "lucide-react";
+import { ArrowLeft, Check, Globe, Link2, PlayCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Card from "@/components/card";
 import { DeleteModal } from "@/components/delete-modal";
@@ -118,20 +118,32 @@ export function HelpVideoList({ videos, base = "/help", heading }: {
 }
 
 /** Under the player: the title, then the actions for this video. */
-export function HelpVideoBar({ articleId, title, base = "/help", category }: {
+/** Marks a publicity video: its link opens for anyone. */
+export function PublicVideoBadge({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <span title={t("help.video.public_hint")} className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary", className)}>
+      <Globe aria-hidden className="size-3" />{t("help.video.public")}
+    </span>
+  );
+}
+
+export function HelpVideoBar({ articleId, title, base = "/help", category, publicPath }: {
   articleId: string; title: string; base?: "/help" | "/videos";
   /** On the Videos page: the category this video is filed under, so Back returns to that category. */
   category?: string | null;
+  /** A public video's open address: shown with a badge, and the one Copy link copies. */
+  publicPath?: string | null;
 }) {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canDelete = hasPermission("platform-help-admin.articles.update");
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <h1 className="min-w-0 flex-1 basis-56 break-words text-lg font-semibold tracking-tight sm:text-xl">{title}</h1>
+      <h1 className="min-w-0 flex-1 basis-56 break-words text-lg font-semibold tracking-tight sm:text-xl">{title}{publicPath && <PublicVideoBadge className="ms-2 align-middle" />}</h1>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <MyButton url={base === "/videos" && category ? `/videos?category=${encodeURIComponent(category)}` : base} variant="outline"><ArrowLeft aria-hidden className="size-4" />{t("help.video.back")}</MyButton>
-        <CopyVideoLink />
+        <CopyVideoLink path={publicPath ?? undefined} />
         {canDelete && <DeleteModal api_url={`help-library/${articleId}`} confirmMessage="help.video.delete_confirm"
           message="help.video.deleted" redirectTo={base}>
           <MyButton type="button" action="delete" variant="outline" aria-label={t("help.video.delete")}>{t("common.delete")}</MyButton>

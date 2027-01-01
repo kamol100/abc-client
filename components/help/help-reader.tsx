@@ -143,6 +143,7 @@ export function HelpReader({
   playlist,
   kind = "guide",
   base = "/help",
+  publicPath,
   featureHref,
 }: {
   articleId: string;
@@ -164,6 +165,8 @@ export function HelpReader({
   kind?: "guide" | "faq" | "video";
   /** The section the video was opened from; its links stay in that section. */
   base?: "/help" | "/videos";
+  /** A public video's open address (/watch/…): Copy link then copies that one. */
+  publicPath?: string | null;
   featureHref: string | null;
 }) {
   const { t } = useTranslation();
@@ -180,7 +183,7 @@ export function HelpReader({
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,27%)]">
           <article className="min-w-0 space-y-3">
             <HelpVideo key={video.src} video={video} title={title} />
-            <HelpVideoBar articleId={articleId} title={title} base={base} category={playlist?.category?.key} />
+            <HelpVideoBar articleId={articleId} title={title} base={base} category={playlist?.category?.key} publicPath={publicPath} />
             {playlist
               ? <HelpVideoNeighbours previous={playlist.previous} next={playlist.next} base={base} />
               : videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} base={base} />}

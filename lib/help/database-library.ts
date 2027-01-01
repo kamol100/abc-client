@@ -21,6 +21,7 @@ const documentsSchema = z.array(z.object({
   // Absent from an API that does not host videos yet.
   video_file: z.boolean().optional(),
   video_poster: z.boolean().optional(),
+  public: z.boolean().optional(),
   keywords: z.array(z.string()),
   route_patterns: z.array(z.string()),
   related_ids: z.array(z.string()),
@@ -51,6 +52,7 @@ export const loadDatabaseHelp = cache(async (locale: HelpLocale): Promise<{ acto
       sourceRevision: "", file: "",
       videos: { en: row.video ?? undefined },
       hostedVideo: row.video_file ? { poster: row.video_poster === true } : undefined,
+      public: row.public === true,
     };
     articles.push(article);
     documents.set(`${locale}:${row.id}`, {

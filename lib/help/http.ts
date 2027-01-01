@@ -92,6 +92,8 @@ export interface HelpArticleView {
   headings: HelpHeading[];
   video: HelpVideoView | null;
   video_status: "configured" | "not_configured";
+  /** A publicity video: its shared link opens for anyone, without a sign-in. */
+  public: boolean;
   /** The videos before and after this one, in the order of the Videos tab. */
   video_neighbours: { previous: HelpVideoLink | null; next: HelpVideoLink | null };
   /** Every video this person can watch, in the order of the Videos tab; `current` marks this one. */
@@ -128,6 +130,8 @@ export interface HelpCard {
   summary: string;
   video_status: "configured" | "not_configured";
   video_poster: string | null;
+  /** A publicity video: its shared link opens for anyone, without a sign-in. */
+  public?: boolean;
 }
 
 export function videoView(article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpArticleView, "video" | "video_status"> {
@@ -173,9 +177,9 @@ function videoNeighbours(library: HelpLibrary, actor: HelpActor, article: HelpAr
 }
 
 /** What a list of help cards needs to know about an article's video. */
-export function videoCard(article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpCard, "video_status" | "video_poster"> {
+export function videoCard(article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpCard, "video_status" | "video_poster" | "public"> {
   const { video, video_status } = videoView(article, locale);
-  return { video_status, video_poster: video?.poster ?? null };
+  return { video_status, video_poster: video?.poster ?? null, public: article.public === true };
 }
 
 export function helpArticleView(
@@ -219,6 +223,7 @@ export function helpArticleView(
     summary_html: renderHelpSummary(document.summary, article.id, slugs),
     html,
     headings: helpHeadings(document.body),
+    public: article.public === true,
     ...videoView(article, document.locale),
     ...videoNeighbours(library, actor, article, document.locale),
     related,

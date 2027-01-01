@@ -13,6 +13,8 @@ const PUBLIC_PREFIX_PATHS = [
   "/privacy-policy",
   "/delivery-policy",
   "/pay",
+  // A public (publicity) video, shared by link (`app/(public)/watch/[slug]`).
+  "/watch",
   // The login page of a hotspot zone (`app/hotspot/[zone]`); the staff screens are `/hotspot-zones` and the like.
   "/hotspot",
   "/forgot-password",

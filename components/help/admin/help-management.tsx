@@ -35,6 +35,7 @@ const articleSchema = z.object({
   summary_en: localized(16000), summary_bn: localized(16000),
   article_en: localized(200000), article_bn: localized(200000),
   video_url_en: localized(2048),
+  is_public: z.boolean().nullish(),
 }).superRefine((article, context) => {
   if (article.status !== "published") return;
   for (const key of ["title_bn", "article_en", "article_bn"] as const) {
@@ -58,6 +59,8 @@ const editorGroups = (["en", "bn"] as const).map((locale) =>
   (["summary", "article"] as const).map((type) => ({ name: `${type}_${locale}`, body: type === "article" }))
 );
 const videoField = field("video_url_en");
+// A public video is publicity: platform staff only see it in Help, and its link opens for anyone.
+const publicField: FormFieldConfig = { type: "checkbox", name: "is_public", single: true, label: { labelText: "help.management.fields.is_public" } };
 
 /** Controlled (e.g. from a row action): the dialog shows no trigger button of its own. */
 type ControlledDialogProps = {
@@ -101,7 +104,7 @@ function ArticleDialog({ row, categories, locale, categoriesLoading, open, onOpe
       <FormBuilder mode={row ? "edit" : "create"} method={row ? "PUT" : "POST"} api={ARTICLE_URL}
         data={row ? { id: row.id } : { kind: "guide", status: "draft" }}
         queryKey={ARTICLE_URL} schema={articleSchema} grids={2}
-        formSchema={[...titles, ...shared, ...editorGroups.flat().map(({ name }) => field(name)), videoField]}>
+        formSchema={[...titles, ...shared, ...editorGroups.flat().map(({ name }) => field(name)), videoField, publicField]}>
         {(renderField) => (
           <div className="space-y-5">
             <div className="grid gap-3 sm:grid-cols-2">{titles.map((item) => <div key={item.name}>{renderField(item)}</div>)}</div>
@@ -114,6 +117,7 @@ function ArticleDialog({ row, categories, locale, categoriesLoading, open, onOpe
               ))}
             </div>
             {renderField(videoField)}
+            {renderField(publicField)}
           </div>
         )}
       </FormBuilder>

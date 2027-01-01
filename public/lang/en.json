@@ -8773,6 +8773,12 @@
             }
         }
     },
+    "public_video": {
+        "missing_title": "Video not found",
+        "default_description": "ISPTIK: ISP billing and management software.",
+        "demo": "Get a free demo",
+        "features": "See all features"
+    },
     "pricing_page": {
         "meta": {
             "title": "Pricing: ISP billing plans by client range",
@@ -12884,7 +12890,8 @@
                 "summary_bn": "Bangla summary",
                 "article_en": "English content",
                 "article_bn": "Bangla content",
-                "video_url_en": "Video: YouTube link, or file name on our server"
+                "video_url_en": "Video: YouTube link, or file name on our server",
+                "is_public": "Public video: only platform staff see it in Help, and anyone with its link can watch it without signing in"
             }
         },
         "redesign": {
@@ -12961,6 +12968,8 @@
             "copy_link": "Copy link",
             "link_copied": "Link copied",
             "now_playing": "Now playing",
+            "public": "Public",
+            "public_hint": "Public: anyone with the link can watch",
             "play": "Play",
             "delete": "Delete this video",
             "delete_confirm": "This removes the video from Help for everyone and deletes its file from the server. It cannot be undone.",

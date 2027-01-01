@@ -12,7 +12,7 @@ import { usePermissions } from "@/context/app-provider";
 import { AppDownload } from "@/components/help/app-download";
 import { DeleteModal } from "@/components/delete-modal";
 import { HelpCardLink } from "@/components/help/help-card-link";
-import { CopyVideoLink, helpWidePageClass } from "@/components/help/help-video-page";
+import { CopyVideoLink, PublicVideoBadge, helpWidePageClass } from "@/components/help/help-video-page";
 
 export { HelpCardLink };
 import type { HelpTopic } from "@/types/help-topic";
@@ -28,6 +28,7 @@ export interface HelpCardView {
   summary: string;
   video_status?: "configured" | "not_configured";
   video_poster?: string | null;
+  public?: boolean;
 }
 
 type HelpTab = "guides" | "faqs" | "videos";
@@ -39,7 +40,7 @@ const featured = ["support.getting-started", "clients.create", "invoices.overvie
 
 /** A video in the Videos tab: its thumbnail with a play mark, the title and what it shows, then its actions. */
 export function HelpVideoCard({ card, onNavigate, onDeleted, base = "/help" }: {
-  card: Pick<HelpCardView, "id" | "slug" | "kind" | "title" | "summary" | "video_poster">; onNavigate?: () => void; onDeleted?: () => void;
+  card: Pick<HelpCardView, "id" | "slug" | "kind" | "title" | "summary" | "video_poster" | "public">; onNavigate?: () => void; onDeleted?: () => void;
   /** Where the video opens: under Help, or under the Videos page. */
   base?: "/help" | "/videos";
 }) {
@@ -68,7 +69,8 @@ export function HelpVideoCard({ card, onNavigate, onDeleted, base = "/help" }: {
       <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
         <MyButton url={`${base}/${card.slug}`} variant="ghost" onClick={onNavigate}><PlayCircle aria-hidden className="size-4" />{t("help.video.play")}</MyButton>
         <div className="flex shrink-0 items-center gap-2">
-        <CopyVideoLink path={`${base}/${card.slug}`} compact />
+        {card.public && <PublicVideoBadge />}
+        <CopyVideoLink path={card.public ? `/watch/${card.slug}` : `${base}/${card.slug}`} compact />
         {canDelete && <DeleteModal api_url={`help-library/${card.id}`} confirmMessage="help.video.delete_confirm"
           message="help.video.deleted" onDeleted={onDeleted}>
           <MyButton type="button" action="delete" icon={true} tooltip="help.video.delete" aria-label={t("help.video.delete")} />

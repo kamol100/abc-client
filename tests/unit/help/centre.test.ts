@@ -236,3 +236,12 @@ describe("help headings and coverage", () => {
     expect(bangla.help.description).not.toBe(english.help.description);
   });
 });
+
+// উদ্দেশ্য: পাবলিক ভিডিওর পথ সাইন ইন ছাড়াই খোলে, কিন্তু স্টাফের ভিডিও পাতা খোলে না।
+it("Opening /watch needs no sign-in, while the staff video pages still do", async () => {
+  const { isPublicPathname } = await import("@/lib/auth/public-routes");
+  expect(isPublicPathname("/watch/pay-by-bkash")).toBe(true);
+  expect(isPublicPathname("/watch")).toBe(true);
+  expect(isPublicPathname("/videos/pay-by-bkash")).toBe(false);
+  expect(isPublicPathname("/watching")).toBe(false);
+});
