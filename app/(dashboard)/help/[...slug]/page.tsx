@@ -44,6 +44,8 @@ export default async function HelpArticlePage({
       related={article.related}
       video={article.video}
       videoNav={article.video_neighbours}
+      videoList={article.video_list}
+      kind={article.kind}
       featureHref={article.feature_href}
     />
   );

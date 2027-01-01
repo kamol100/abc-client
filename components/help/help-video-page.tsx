@@ -1,0 +1,114 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Check, Link2, PlayCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import Card from "@/components/card";
+import { DeleteModal } from "@/components/delete-modal";
+import MyButton from "@/components/my-button";
+import { safeHostedHelpVideo } from "@/components/help/video-src";
+import { usePermissions } from "@/context/app-provider";
+import { cn } from "@/lib/utils";
+
+export interface HelpVideoListItem {
+  slug: string;
+  title: string;
+  poster: string | null;
+  current?: boolean;
+}
+
+/** Copies this page's address, for sending the video to someone. */
+function CopyVideoLink() {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const copy = async () => {
+    const link = `${window.location.origin}${window.location.pathname}`;
+    let done = false;
+    try {
+      // Browsers offer the clipboard only on https (and localhost).
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(link);
+        done = true;
+      }
+    } catch {
+      done = false;
+    }
+    if (!done) {
+      // The older way, for a site served over plain http.
+      const box = document.createElement("textarea");
+      box.value = link;
+      box.setAttribute("readonly", "");
+      box.className = "fixed left-0 top-0 opacity-0";
+      document.body.appendChild(box);
+      box.select();
+      try {
+        done = document.execCommand("copy");
+      } catch {
+        done = false;
+      }
+      box.remove();
+    }
+    setCopied(done);
+    if (timer.current) clearTimeout(timer.current);
+    if (done) timer.current = setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <MyButton type="button" variant="outline" onClick={() => void copy()} aria-live="polite">
+      {copied ? <Check aria-hidden className="size-4" /> : <Link2 aria-hidden className="size-4" />}
+      {t(copied ? "help.video.link_copied" : "help.video.copy_link")}
+    </MyButton>
+  );
+}
+
+/** Beside the player: the other videos as small thumbnails, the one playing marked. */
+export function HelpVideoList({ videos }: { videos: HelpVideoListItem[] }) {
+  const { t } = useTranslation();
+  if (videos.length < 2) return null;
+  return (
+    <Card className="p-2 shadow-none">
+      <h2 className="px-1 pb-2 pt-1 text-sm font-semibold">{t("help.video.more")}</h2>
+      <nav aria-label={t("help.video.more")} className="flex max-h-[70vh] flex-col gap-1 overflow-y-auto">
+        {videos.map((video) => {
+          const poster = safeHostedHelpVideo(video.poster, "poster");
+          return (
+            <Link key={video.slug} href={`/help/${video.slug}`} aria-current={video.current ? "page" : undefined}
+              className={cn("group flex min-w-0 items-start gap-2 rounded-md p-1.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                video.current && "bg-muted")}>
+              <span className="relative block aspect-video w-28 shrink-0 overflow-hidden rounded bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- served by our own signed-in route */}
+                {poster && <img src={poster} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+                {!poster && <span className="absolute inset-0 flex items-center justify-center"><PlayCircle aria-hidden className="size-5 text-muted-foreground" /></span>}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-3 break-words text-xs font-medium leading-snug text-foreground">{video.title}</span>
+                {video.current && <span className="mt-1 block text-xs font-semibold text-primary">{t("help.video.now_playing")}</span>}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    </Card>
+  );
+}
+
+/** Under the player: the title, then the actions for this video. */
+export function HelpVideoBar({ articleId, title }: { articleId: string; title: string }) {
+  const { t } = useTranslation();
+  const { hasPermission } = usePermissions();
+  const canDelete = hasPermission("platform-help-admin.articles.update");
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <h1 className="min-w-0 flex-1 basis-56 break-words text-lg font-semibold tracking-tight sm:text-xl">{title}</h1>
+      <div className="flex shrink-0 items-center gap-2">
+        <CopyVideoLink />
+        {canDelete && <DeleteModal api_url={`help-library/${articleId}`} confirmMessage="help.video.delete_confirm"
+          message="help.video.deleted" redirectTo="/help">
+          <MyButton type="button" action="delete" variant="outline" aria-label={t("help.video.delete")}>{t("common.delete")}</MyButton>
+        </DeleteModal>}
+      </div>
+    </div>
+  );
+}

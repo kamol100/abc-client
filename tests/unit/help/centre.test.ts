@@ -166,6 +166,10 @@ describe("help video fixtures", () => {
     expect(view(videos[0])?.video_neighbours.previous).toBeNull();
     expect(view(videos[2])?.video_neighbours.next).toBeNull();
     expect(view(plain)?.video_neighbours).toEqual({ previous: null, next: null });
+    expect(view(videos[1])?.video_list.map((item) => [item.slug, item.current])).toEqual([
+      [videos[0].slug, false], [videos[1].slug, true], [videos[2].slug, false],
+    ]);
+    expect(view(plain)?.video_list).toEqual([]);
   });
 });
 

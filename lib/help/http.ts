@@ -94,6 +94,8 @@ export interface HelpArticleView {
   video_status: "configured" | "not_configured";
   /** The videos before and after this one, in the order of the Videos tab. */
   video_neighbours: { previous: HelpVideoLink | null; next: HelpVideoLink | null };
+  /** Every video this person can watch, in the order of the Videos tab; `current` marks this one. */
+  video_list: (HelpVideoLink & { current: boolean })[];
   related: {
     id: string;
     slug: string;
@@ -129,7 +131,7 @@ export function videoView(article: HelpArticlePolicy, locale: HelpLocale): Pick<
   return { video: { id: embed.id, source: "youtube", spoken_locale: spoken, src: embed.src, poster: null }, video_status: "configured" };
 }
 
-function videoNeighbours(library: HelpLibrary, actor: HelpActor, article: HelpArticlePolicy, locale: HelpLocale): HelpArticleView["video_neighbours"] {
+function videoNeighbours(library: HelpLibrary, actor: HelpActor, article: HelpArticlePolicy, locale: HelpLocale): Pick<HelpArticleView, "video_neighbours" | "video_list"> {
   const videos = library.articles.flatMap((item) => {
     if (!canReadHelpArticle(actor, item, { allowDrafts: library.allowDrafts })) return [];
     const view = videoView(item, locale);
@@ -137,8 +139,11 @@ function videoNeighbours(library: HelpLibrary, actor: HelpActor, article: HelpAr
     return document ? [{ id: item.id, link: { slug: item.slug, title: document.title, poster: view.video?.poster ?? null } }] : [];
   });
   const index = videos.findIndex((item) => item.id === article.id);
-  if (index < 0) return { previous: null, next: null };
-  return { previous: videos[index - 1]?.link ?? null, next: videos[index + 1]?.link ?? null };
+  if (index < 0) return { video_neighbours: { previous: null, next: null }, video_list: [] };
+  return {
+    video_neighbours: { previous: videos[index - 1]?.link ?? null, next: videos[index + 1]?.link ?? null },
+    video_list: videos.map((item) => ({ ...item.link, current: item.id === article.id })),
+  };
 }
 
 /** What a list of help cards needs to know about an article's video. */
@@ -189,7 +194,7 @@ export function helpArticleView(
     html,
     headings: helpHeadings(document.body),
     ...videoView(article, document.locale),
-    video_neighbours: videoNeighbours(library, actor, article, document.locale),
+    ...videoNeighbours(library, actor, article, document.locale),
     related,
     feature_href: feature ?? null,
   };

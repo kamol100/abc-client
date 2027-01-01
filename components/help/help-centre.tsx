@@ -64,7 +64,9 @@ export function HelpVideoCard({ card, onNavigate, onDeleted }: {
       <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
         <MyButton url={`/help/${card.slug}`} variant="ghost" onClick={onNavigate}><PlayCircle aria-hidden className="size-4" />{t("help.video.play")}</MyButton>
         {canDelete && <DeleteModal api_url={`help-library/${card.id}`} confirmMessage="help.video.delete_confirm"
-          message="help.video.deleted" tooltip="help.video.delete" onDeleted={onDeleted} />}
+          message="help.video.deleted" onDeleted={onDeleted}>
+          <MyButton type="button" action="delete" icon={true} tooltip="help.video.delete" aria-label={t("help.video.delete")} />
+        </DeleteModal>}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import Card from "@/components/card";
 import MyButton from "@/components/my-button";
 import { HelpCardLink } from "@/components/help/help-card-link";
+import { HelpVideoBar, HelpVideoList, type HelpVideoListItem } from "@/components/help/help-video-page";
 import { SupportIcon, supportPageClass } from "@/components/platform-support/support-ui";
 import { usePermissions } from "@/context/app-provider";
 import { safeHelpVideoSrc, safeHostedHelpVideo } from "@/components/help/video-src";
@@ -136,6 +137,8 @@ export function HelpReader({
   related,
   video,
   videoNav,
+  videoList,
+  kind = "guide",
   featureHref,
 }: {
   articleId: string;
@@ -146,12 +149,34 @@ export function HelpReader({
   related: HelpRelatedView[];
   video: HelpVideoView | null;
   videoNav?: { previous: HelpVideoLinkView | null; next: HelpVideoLinkView | null };
+  videoList?: HelpVideoListItem[];
+  kind?: "guide" | "faq" | "video";
   featureHref: string | null;
 }) {
   const { t } = useTranslation();
   const { language, setLanguage } = useLanguage();
   const router = useRouter();
   const { hasPermission } = usePermissions();
+
+  // A video article is a watch page: the player first, its title and actions under it, the other
+  // videos beside it. No header card and no description.
+  if (kind === "video" && video) {
+    return (
+      <div className={supportPageClass}>
+        <HelpArticleMarker articleId={articleId} />
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,27%)]">
+          <article className="min-w-0 space-y-3">
+            <HelpVideo key={video.src} video={video} title={title} />
+            <HelpVideoBar articleId={articleId} title={title} />
+            {videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} />}
+          </article>
+          <aside className="min-w-0">
+            <HelpVideoList videos={videoList ?? []} />
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={supportPageClass}>
