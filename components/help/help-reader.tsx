@@ -98,11 +98,13 @@ interface HelpVideoLinkView {
 }
 
 /** Under the player: the video before this one and the one that comes next, each with a small thumbnail. */
-export function HelpVideoNeighbours({ previous, next }: { previous: HelpVideoLinkView | null; next: HelpVideoLinkView | null }) {
+export function HelpVideoNeighbours({ previous, next, base = "/help" }: {
+  previous: HelpVideoLinkView | null; next: HelpVideoLinkView | null; base?: "/help" | "/videos";
+}) {
   const { t } = useTranslation();
   if (!previous && !next) return null;
   const item = (video: HelpVideoLinkView | null, side: "previous" | "next") => video ? (
-    <Link href={`/help/${video.slug}`} aria-label={`${t(`help.video.${side}`)}: ${video.title}`}
+    <Link href={`${base}/${video.slug}`} aria-label={`${t(`help.video.${side}`)}: ${video.title}`}
       className={cn("group flex min-w-0 items-center gap-3 rounded-lg border border-border bg-card p-2 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         side === "next" && "flex-row-reverse text-end")}>
       <span className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted sm:w-28">
@@ -139,6 +141,7 @@ export function HelpReader({
   videoNav,
   videoList,
   kind = "guide",
+  base = "/help",
   featureHref,
 }: {
   articleId: string;
@@ -151,6 +154,8 @@ export function HelpReader({
   videoNav?: { previous: HelpVideoLinkView | null; next: HelpVideoLinkView | null };
   videoList?: HelpVideoListItem[];
   kind?: "guide" | "faq" | "video";
+  /** The section the video was opened from; its links stay in that section. */
+  base?: "/help" | "/videos";
   featureHref: string | null;
 }) {
   const { t } = useTranslation();
@@ -167,11 +172,11 @@ export function HelpReader({
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,27%)]">
           <article className="min-w-0 space-y-3">
             <HelpVideo key={video.src} video={video} title={title} />
-            <HelpVideoBar articleId={articleId} title={title} />
-            {videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} />}
+            <HelpVideoBar articleId={articleId} title={title} base={base} />
+            {videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} base={base} />}
           </article>
           <aside className="min-w-0">
-            <HelpVideoList videos={videoList ?? []} />
+            <HelpVideoList videos={videoList ?? []} base={base} />
           </aside>
         </div>
       </div>

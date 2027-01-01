@@ -21,6 +21,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
   "/": "menu.dashboard.title",
   "/dashboard": "menu.dashboard.title",
   "/help": "help.title",
+  "/videos": "help.videos_page.title",
   "/platform-support": "menu.platform_support.title",
   "/platform-support-admin": "menu.platform_support_inbox.title",
   "/platform-support-admin/login-support": "menu.platform_support_inbox.login_support",
@@ -135,6 +136,7 @@ const ROUTE_TO_MENU_KEY: Record<string, string> = {
  */
 const DYNAMIC_ROUTE_PATTERNS: { pattern: RegExp; key: string }[] = [
   { pattern: /^\/help\//, key: "help.title" },
+  { pattern: /^\/videos\//, key: "help.videos_page.title" },
   { pattern: /^\/platform-support\/(issues|chats)\//, key: "menu.platform_support.title" },
   { pattern: /^\/platform-support-admin\/threads\//, key: "menu.platform_support_inbox.title" },
   { pattern: /^\/clients\/edit\/[^/]+$/, key: "client.edit_title" },

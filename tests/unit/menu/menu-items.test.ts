@@ -163,6 +163,7 @@ describe("admin menu order", () => {
       "/platform-support?kind=issue",
       "/platform-support?kind=chat",
       "/help",
+      "/videos",
       "/referrals",
       "/system-health",
       "/settings/general",
@@ -348,6 +349,7 @@ describe("admin menu feature locks", () => {
       "/platform-support?kind=issue",
       "/platform-support?kind=chat",
       "/help",
+      "/videos",
     ]);
     expect(group(items, 38).disabled).toBe(false);
     expect(urls(items)).not.toContain("/tickets");

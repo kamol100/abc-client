@@ -506,6 +506,7 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
         { title: t("menu.platform_support.issues"), url: "/platform-support?kind=issue", permission: "platform-support.access" },
         { title: t("menu.platform_support.chats"), url: "/platform-support?kind=chat", permission: "platform-support.access" },
         { title: t("help.title"), url: "/help", permission: "platform-support.access" },
+        { title: t("help.videos_page.title"), url: "/videos", permission: "platform-support.access" },
       ],
     },
     {

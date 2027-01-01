@@ -12934,6 +12934,11 @@
         "empty_page": "No guide is published for this page. General support is listed here.",
         "empty_search": "No matching guides.",
         "empty_videos": "No video is configured.",
+        "videos_page": {
+            "title": "Videos",
+            "subtitle_one": "{{count}} tutorial video",
+            "subtitle_other": "{{count}} tutorial videos"
+        },
         "include_page": "Include this page",
         "include_page_hint": "Sends the page path only. Query strings, hashes, and form values are left out.",
         "tabs": {

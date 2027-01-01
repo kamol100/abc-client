@@ -37,8 +37,10 @@ const topics = {
 const featured = ["support.getting-started", "clients.create", "invoices.overview", "support.contact"];
 
 /** A video in the Videos tab: its thumbnail with a play mark, the title and what it shows, then its actions. */
-export function HelpVideoCard({ card, onNavigate, onDeleted }: {
+export function HelpVideoCard({ card, onNavigate, onDeleted, base = "/help" }: {
   card: Pick<HelpCardView, "id" | "slug" | "kind" | "title" | "summary" | "video_poster">; onNavigate?: () => void; onDeleted?: () => void;
+  /** Where the video opens: under Help, or under the Videos page. */
+  base?: "/help" | "/videos";
 }) {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
@@ -46,7 +48,7 @@ export function HelpVideoCard({ card, onNavigate, onDeleted }: {
   const canDelete = card.kind === "video" && hasPermission("platform-help-admin.articles.update");
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/40">
-      <Link href={`/help/${card.slug}`} onClick={onNavigate} aria-label={t("help.video.watch", { title: card.title })}
+      <Link href={`${base}/${card.slug}`} onClick={onNavigate} aria-label={t("help.video.watch", { title: card.title })}
         className="group flex min-w-0 flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
         <span className="relative block aspect-video w-full overflow-hidden bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element -- served by our own signed-in route, not an optimisable static image */}
@@ -63,9 +65,9 @@ export function HelpVideoCard({ card, onNavigate, onDeleted }: {
         </span>
       </Link>
       <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
-        <MyButton url={`/help/${card.slug}`} variant="ghost" onClick={onNavigate}><PlayCircle aria-hidden className="size-4" />{t("help.video.play")}</MyButton>
+        <MyButton url={`${base}/${card.slug}`} variant="ghost" onClick={onNavigate}><PlayCircle aria-hidden className="size-4" />{t("help.video.play")}</MyButton>
         <div className="flex shrink-0 items-center gap-2">
-        <CopyVideoLink path={`/help/${card.slug}`} compact />
+        <CopyVideoLink path={`${base}/${card.slug}`} compact />
         {canDelete && <DeleteModal api_url={`help-library/${card.id}`} confirmMessage="help.video.delete_confirm"
           message="help.video.deleted" onDeleted={onDeleted}>
           <MyButton type="button" action="delete" icon={true} tooltip="help.video.delete" aria-label={t("help.video.delete")} />

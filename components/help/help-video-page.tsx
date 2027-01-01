@@ -79,7 +79,7 @@ export function CopyVideoLink({ path, compact = false }: { path?: string; compac
 }
 
 /** Beside the player: the other videos as small thumbnails, the one playing marked. */
-export function HelpVideoList({ videos }: { videos: HelpVideoListItem[] }) {
+export function HelpVideoList({ videos, base = "/help" }: { videos: HelpVideoListItem[]; base?: "/help" | "/videos" }) {
   const { t } = useTranslation();
   if (videos.length < 2) return null;
   return (
@@ -89,7 +89,7 @@ export function HelpVideoList({ videos }: { videos: HelpVideoListItem[] }) {
         {videos.map((video) => {
           const poster = safeHostedHelpVideo(video.poster, "poster");
           return (
-            <Link key={video.slug} href={`/help/${video.slug}`} aria-current={video.current ? "page" : undefined}
+            <Link key={video.slug} href={`${base}/${video.slug}`} aria-current={video.current ? "page" : undefined}
               className={cn("group flex min-w-0 items-start gap-2 rounded-md p-1.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 video.current && "bg-muted")}>
               <span className="relative block aspect-video w-28 shrink-0 overflow-hidden rounded bg-muted">
@@ -110,7 +110,7 @@ export function HelpVideoList({ videos }: { videos: HelpVideoListItem[] }) {
 }
 
 /** Under the player: the title, then the actions for this video. */
-export function HelpVideoBar({ articleId, title }: { articleId: string; title: string }) {
+export function HelpVideoBar({ articleId, title, base = "/help" }: { articleId: string; title: string; base?: "/help" | "/videos" }) {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canDelete = hasPermission("platform-help-admin.articles.update");
@@ -118,10 +118,10 @@ export function HelpVideoBar({ articleId, title }: { articleId: string; title: s
     <div className="flex flex-wrap items-start justify-between gap-3">
       <h1 className="min-w-0 flex-1 basis-56 break-words text-lg font-semibold tracking-tight sm:text-xl">{title}</h1>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <MyButton url="/help" variant="outline"><ArrowLeft aria-hidden className="size-4" />{t("help.video.back")}</MyButton>
+        <MyButton url={base} variant="outline"><ArrowLeft aria-hidden className="size-4" />{t("help.video.back")}</MyButton>
         <CopyVideoLink />
         {canDelete && <DeleteModal api_url={`help-library/${articleId}`} confirmMessage="help.video.delete_confirm"
-          message="help.video.deleted" redirectTo="/help">
+          message="help.video.deleted" redirectTo={base}>
           <MyButton type="button" action="delete" variant="outline" aria-label={t("help.video.delete")}>{t("common.delete")}</MyButton>
         </DeleteModal>}
       </div>
