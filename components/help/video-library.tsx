@@ -29,7 +29,13 @@ export function videoCategories(cards: HelpCardView[], fallback: string): VideoC
   return [...groups.values()];
 }
 
-const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5";
+// One grid for the whole page: 1, 2, 3, 4 or 5 columns by screen width. The videos of every
+// category run on through it one after another, so a short category is followed on the same row by
+// the next one. Each cell is two rows high: a heading line, then the card. The heading line is
+// filled only above the first video of a category and is as tall as the tallest one in its row,
+// so a row with no heading gives it no height (rows are shared with the page grid: subgrid).
+const gridClass = "grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5";
+const cellClass = "row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0 pb-6";
 
 /**
  * The Videos page: every tutorial video this person can watch. The categories are listed on top;
@@ -78,18 +84,20 @@ export function VideoLibrary({ cards, locale, category = null }: {
             {chip(null, t("help.videos_page.all"), cards.length)}
             {categories.map((item) => chip(item.key, item.label, item.cards.length))}
           </div>
-          {shown.map((item) => (
-            <section key={item.key} aria-label={item.label} className="space-y-3">
-              <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold">
-                <ListVideo aria-hidden className="size-5 text-muted-foreground" />
-                {item.label}
-                <span className="text-sm font-normal text-muted-foreground">{t("help.videos_page.subtitle", { count: item.cards.length })}</span>
-              </h2>
-              <div className={gridClass}>
-                {item.cards.map((card) => <HelpVideoCard key={card.id} card={card} base="/videos" onDeleted={() => router.refresh()} />)}
+          <div className={gridClass}>
+            {shown.flatMap((item) => item.cards.map((card, index) => (
+              <div key={card.id} className={cellClass}>
+                {index === 0
+                  ? <h2 className="flex min-w-0 items-center gap-2 pb-3 text-base font-semibold" title={item.label}>
+                    <ListVideo aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 truncate">{item.label}</span>
+                    <span className="shrink-0 text-sm font-normal text-muted-foreground" aria-label={t("help.videos_page.subtitle", { count: item.cards.length })}>{item.cards.length}</span>
+                  </h2>
+                  : <span aria-hidden />}
+                <HelpVideoCard card={card} base="/videos" onDeleted={() => router.refresh()} />
               </div>
-            </section>
-          ))}
+            )))}
+          </div>
         </>}
     </div>
   );
