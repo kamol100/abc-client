@@ -48,7 +48,6 @@ export const SalaryFormFieldSchema = (): FormFieldConfig[] => {
       options: [
         { value: "pending", label: "common.pending" },
         { value: "paid", label: "common.paid" },
-        { value: "approved", label: "common.approved" },
         { value: "cancelled", label: "common.cancelled" },
         { value: "repay", label: "common.repay" },
       ],
