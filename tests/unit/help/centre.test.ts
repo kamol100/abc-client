@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { HELP_ARTICLES, type HelpArticlePolicy } from "@/content/help/catalog";
-import { safeHelpVideoSrc, safeHostedHelpVideo } from "@/components/help/help-reader";
 import { type HelpActor } from "@/lib/help/authorization";
 import { readableHelpForRoute } from "@/lib/help/context";
 import { projectHelpLibrary } from "@/lib/help/content";
 import { helpHeadings } from "@/lib/help/headings";
 import { helpArticleView, helpContextResponse } from "@/lib/help/http";
+import { safeHelpVideoSrc, safeHostedHelpVideo } from "@/components/help/video-src";
 import { helpHostedVideo, helpVideoEmbed } from "@/lib/help/video";
 import { validateHelpCoverage } from "@/lib/help/validate";
 import { describe, expect, it } from "vitest";
@@ -149,6 +149,23 @@ describe("help video fixtures", () => {
     expect(helpHostedVideo("clients.create", { poster: false })).toEqual({ src: "/api/help/video/clients.create/video", poster: null });
     expect(helpHostedVideo("../clients", { poster: true })).toBeNull();
     expect(helpHostedVideo("clients.create", null)).toBeNull();
+  });
+
+  // ভিডিওর নিচে আগের ও পরের ভিডিও ঠিক ক্রমে আসে কি না, এবং প্রথম ও শেষ ভিডিওতে ফাঁকা থাকে কি না যাচাই করি।
+  it("Help article lookup: names the previous and next video in the order of the Videos tab", () => {
+    const ids = ["clients.overview", "clients.create", "clients.edit"];
+    const videos = ids.map((id) => ({ ...HELP_ARTICLES.find((item) => item.id === id)!, hostedVideo: { poster: id !== "clients.edit" } }));
+    const plain = HELP_ARTICLES.find((item) => item.id === "clients.archive")!;
+    const articles: HelpArticlePolicy[] = [videos[0], plain, videos[1], videos[2]];
+    const actor = staff(["clients.access", "clients.create", "clients.edit", "clients.archive"]);
+    const view = (article: HelpArticlePolicy) => helpArticleView({ ...library, articles }, actor, article, "en");
+    expect(view(videos[1])?.video_neighbours).toEqual({
+      previous: { slug: videos[0].slug, title: view(videos[0])?.title, poster: "/api/help/video/clients.overview/poster" },
+      next: { slug: videos[2].slug, title: view(videos[2])?.title, poster: null },
+    });
+    expect(view(videos[0])?.video_neighbours.previous).toBeNull();
+    expect(view(videos[2])?.video_neighbours.next).toBeNull();
+    expect(view(plain)?.video_neighbours).toEqual({ previous: null, next: null });
   });
 });
 

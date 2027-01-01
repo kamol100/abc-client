@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, BookOpen, List, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, List, MessageCircle, PlayCircle } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -9,9 +10,10 @@ import { useLanguage } from "@/hooks/use-language";
 import { cn } from "@/lib/utils";
 import Card from "@/components/card";
 import MyButton from "@/components/my-button";
-import { HelpCardLink } from "@/components/help/help-centre";
+import { HelpCardLink } from "@/components/help/help-card-link";
 import { SupportIcon, supportPageClass } from "@/components/platform-support/support-ui";
 import { usePermissions } from "@/context/app-provider";
+import { safeHelpVideoSrc, safeHostedHelpVideo } from "@/components/help/video-src";
 
 interface HelpHeadingView {
   id: string;
@@ -31,27 +33,6 @@ interface HelpVideoView {
   spoken_locale: "en" | "bn" | null;
   src: string;
   poster: string | null;
-}
-
-const HOSTED_VIDEO = /^\/api\/help\/video\/[a-z0-9]+(?:[.-][a-z0-9]+)*\/(video|poster)$/;
-
-/** Only our own help-video route, never an address from elsewhere. */
-export function safeHostedHelpVideo(src: string | null | undefined, file: "video" | "poster"): string | null {
-  return src && HOSTED_VIDEO.exec(src)?.[1] === file ? src : null;
-}
-
-export function safeHelpVideoSrc(src: string | null | undefined): string | null {
-  if (!src) return null;
-  let url: URL;
-  try {
-    url = new URL(src);
-  } catch {
-    return null;
-  }
-  if (url.origin !== "https://www.youtube-nocookie.com") return null;
-  if (url.pathname.includes("..")) return null;
-  if (url.searchParams.has("autoplay") || url.searchParams.get("autoplay") === "1") return null;
-  return url.toString();
 }
 
 export function HelpVideo({
@@ -109,6 +90,43 @@ export function HelpVideo({
   );
 }
 
+interface HelpVideoLinkView {
+  slug: string;
+  title: string;
+  poster: string | null;
+}
+
+/** Under the player: the video before this one and the one that comes next, each with a small thumbnail. */
+export function HelpVideoNeighbours({ previous, next }: { previous: HelpVideoLinkView | null; next: HelpVideoLinkView | null }) {
+  const { t } = useTranslation();
+  if (!previous && !next) return null;
+  const item = (video: HelpVideoLinkView | null, side: "previous" | "next") => video ? (
+    <Link href={`/help/${video.slug}`} aria-label={`${t(`help.video.${side}`)}: ${video.title}`}
+      className={cn("group flex min-w-0 items-center gap-3 rounded-lg border border-border bg-card p-2 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        side === "next" && "flex-row-reverse text-end")}>
+      <span className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted sm:w-28">
+        {/* eslint-disable-next-line @next/next/no-img-element -- served by our own signed-in route */}
+        {safeHostedHelpVideo(video.poster, "poster") && <img src={video.poster ?? undefined} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+        <span className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/25">
+          <PlayCircle aria-hidden className="size-6 text-background drop-shadow" />
+        </span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={cn("flex items-center gap-1 text-xs font-medium text-muted-foreground", side === "next" && "justify-end")}>
+          {side === "previous" && <ArrowLeft aria-hidden className="size-3.5" />}{t(`help.video.${side}`)}{side === "next" && <ArrowRight aria-hidden className="size-3.5" />}
+        </span>
+        <span className="mt-0.5 line-clamp-2 break-words text-sm font-semibold text-foreground">{video.title}</span>
+      </span>
+    </Link>
+  ) : <span aria-hidden className="hidden sm:block" />;
+  return (
+    <nav aria-label={t("help.video.more")} className="grid gap-3 sm:grid-cols-2">
+      {item(previous, "previous")}
+      {item(next, "next")}
+    </nav>
+  );
+}
+
 export function HelpReader({
   articleId,
   title,
@@ -117,6 +135,7 @@ export function HelpReader({
   headings,
   related,
   video,
+  videoNav,
   featureHref,
 }: {
   articleId: string;
@@ -126,6 +145,7 @@ export function HelpReader({
   headings: HelpHeadingView[];
   related: HelpRelatedView[];
   video: HelpVideoView | null;
+  videoNav?: { previous: HelpVideoLinkView | null; next: HelpVideoLinkView | null };
   featureHref: string | null;
 }) {
   const { t } = useTranslation();
@@ -167,6 +187,7 @@ export function HelpReader({
                 <ArticleContents headings={headings} />
               </details>}
               <HelpVideo key={video?.src} video={video} title={title} />
+              {video && videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} />}
               <div
                 className="max-w-prose space-y-4 break-words text-sm leading-7 text-foreground [&_a]:text-primary [&_a]:underline [&_code]:break-all [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h2]:scroll-mt-6 [&_h2]:mt-7 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:scroll-mt-6 [&_h3]:mt-5 [&_h3]:font-semibold [&_img]:max-w-full [&_img]:rounded-md [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_ul]:list-disc [&_ul]:ps-5"
                 dangerouslySetInnerHTML={{ __html: html }}

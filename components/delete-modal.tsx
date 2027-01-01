@@ -31,6 +31,8 @@ export type DeleteModalProps = {
    */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Called after the item was deleted, e.g. to refresh a server-rendered list. */
+  onDeleted?: () => void;
 };
 
 const REASON_MAX_LENGTH = 500;
@@ -48,6 +50,7 @@ export function DeleteModal({
   withReason = false,
   open,
   onOpenChange,
+  onDeleted,
 }: DeleteModalProps) {
   const controlled = open !== undefined;
   const { t } = useTranslation();
@@ -61,6 +64,7 @@ export function DeleteModal({
     successMessage: message ?? "common.item_deleted_successfully",
     defaultErrorMessage: "common.delete_failed",
     redirectTo,
+    onSuccess: onDeleted,
   });
 
   const handleDelete = async (close: () => void) => {

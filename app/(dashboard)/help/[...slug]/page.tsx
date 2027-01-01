@@ -43,6 +43,7 @@ export default async function HelpArticlePage({
       headings={article.headings}
       related={article.related}
       video={article.video}
+      videoNav={article.video_neighbours}
       featureHref={article.feature_href}
     />
   );

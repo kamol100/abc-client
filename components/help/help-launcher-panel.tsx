@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, BookOpen, CircleHelp, FilePlus2, Headset, MessageCircle, PlayCircle, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Card from "@/components/card";
-import { HelpCardLink } from "@/components/help/help-centre";
+import { HelpCardLink } from "@/components/help/help-card-link";
 import { IncludePageControl } from "@/components/platform-support/support-widget";
 import MyButton from "@/components/my-button";
 import { SupportIcon, SupportTabs } from "@/components/platform-support/support-ui";
@@ -138,10 +138,10 @@ export function HelpLauncherPanel({ onNavigate }: { onNavigate: () => void }) {
         searchRequest.current = null;
         setTab(item); setResults(null); setQuery(""); setError(false);
       }} items={[
-        { value: "page", label: t("help.tabs.page") },
+        { value: "page", label: t("help.tabs.page") },        { value: "videos", label: t("help.tabs.videos"), icon: PlayCircle },
+
         { value: "guides", label: t("help.tabs.guides"), icon: BookOpen },
         { value: "faqs", label: t("help.tabs.faqs"), icon: CircleHelp },
-        { value: "videos", label: t("help.tabs.videos"), icon: PlayCircle },
       ]} />
 
       <section aria-busy={pending} className="space-y-2">

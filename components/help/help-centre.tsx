@@ -10,6 +10,10 @@ import MyButton from "@/components/my-button";
 import { SupportHeading, SupportIcon, SupportTabs, supportPageClass } from "@/components/platform-support/support-ui";
 import { usePermissions } from "@/context/app-provider";
 import { AppDownload } from "@/components/help/app-download";
+import { DeleteModal } from "@/components/delete-modal";
+import { HelpCardLink } from "@/components/help/help-card-link";
+
+export { HelpCardLink };
 import type { HelpTopic } from "@/types/help-topic";
 
 export interface HelpCardView {
@@ -31,41 +35,38 @@ const topics = {
 } satisfies Record<HelpTopic, typeof BookOpen>;
 const featured = ["support.getting-started", "clients.create", "invoices.overview", "support.contact"];
 
-export function HelpCardLink({ card, onNavigate }: { card: Pick<HelpCardView, "slug" | "title" | "summary" | "kind">; onNavigate?: () => void }) {
-  const Icon = card.kind === "faq" ? CircleHelp : FileText;
-  return (
-    <Link href={`/help/${card.slug}`} onClick={onNavigate}
-      className="group flex min-w-0 items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1">
-        <span className="block break-words text-sm font-medium text-foreground">{card.title}</span>
-        <span className="mt-0.5 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{card.summary}</span>
-      </span>
-      <ArrowRight aria-hidden className="mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-    </Link>
-  );
-}
-
-/** A video in the Videos tab: its thumbnail with a play mark, then the title and what it shows. */
-export function HelpVideoCard({ card, onNavigate }: { card: Pick<HelpCardView, "slug" | "title" | "summary" | "video_poster">; onNavigate?: () => void }) {
+/** A video in the Videos tab: its thumbnail with a play mark, the title and what it shows, then its actions. */
+export function HelpVideoCard({ card, onNavigate, onDeleted }: {
+  card: Pick<HelpCardView, "id" | "slug" | "kind" | "title" | "summary" | "video_poster">; onNavigate?: () => void; onDeleted?: () => void;
+}) {
   const { t } = useTranslation();
+  const { hasPermission } = usePermissions();
+  // Only a video article is removed here; a guide that carries a video is edited in Help management.
+  const canDelete = card.kind === "video" && hasPermission("platform-help-admin.articles.update");
   return (
-    <Link href={`/help/${card.slug}`} onClick={onNavigate} aria-label={t("help.video.watch", { title: card.title })}
-      className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="relative block aspect-video w-full overflow-hidden bg-muted">
-        {/* eslint-disable-next-line @next/next/no-img-element -- served by our own signed-in route, not an optimisable static image */}
-        {card.video_poster && <img src={card.video_poster} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
-        <span className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/25">
-          <span className="flex size-12 items-center justify-center rounded-full bg-background/90 text-primary shadow-md">
-            <PlayCircle aria-hidden className="size-7" />
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/40">
+      <Link href={`/help/${card.slug}`} onClick={onNavigate} aria-label={t("help.video.watch", { title: card.title })}
+        className="group flex min-w-0 flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+        <span className="relative block aspect-video w-full overflow-hidden bg-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element -- served by our own signed-in route, not an optimisable static image */}
+          {card.video_poster && <img src={card.video_poster} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+          <span className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/25">
+            <span className="flex size-12 items-center justify-center rounded-full bg-background/90 text-primary shadow-md">
+              <PlayCircle aria-hidden className="size-7" />
+            </span>
           </span>
         </span>
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1 p-3">
-        <span className="break-words text-sm font-semibold text-foreground">{card.title}</span>
-        {card.summary && <span className="line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{card.summary}</span>}
-      </span>
-    </Link>
+        <span className="flex min-w-0 flex-1 flex-col gap-1 p-3">
+          <span className="break-words text-sm font-semibold text-foreground">{card.title}</span>
+          {card.summary && <span className="line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{card.summary}</span>}
+        </span>
+      </Link>
+      <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+        <MyButton url={`/help/${card.slug}`} variant="ghost" onClick={onNavigate}><PlayCircle aria-hidden className="size-4" />{t("help.video.play")}</MyButton>
+        {canDelete && <DeleteModal api_url={`help-library/${card.id}`} confirmMessage="help.video.delete_confirm"
+          message="help.video.deleted" tooltip="help.video.delete" onDeleted={onDeleted} />}
+      </div>
+    </div>
   );
 }
 
@@ -74,7 +75,7 @@ export function HelpCentre({ cards, locale }: { cards: HelpCardView[]; locale: "
   const router = useRouter();
   const { hasPermission } = usePermissions();
   const canContact = hasPermission("platform-support.create");
-  const [tab, setTab] = useState<HelpTab>("guides");
+  const [tab, setTab] = useState<HelpTab>("videos");
   const [topic, setTopic] = useState<HelpTopic | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<HelpCardView[] | null>(null);
@@ -174,9 +175,9 @@ export function HelpCentre({ cards, locale }: { cards: HelpCardView[]; locale: "
       </Card>
 
       <SupportTabs label={t("help.tabs.label")} value={tab} onChange={(value) => { clearSearch(); setTopic(null); setTab(value); }} items={[
+        { value: "videos", label: t("help.tabs.videos"), icon: PlayCircle },
         { value: "guides", label: t("help.tabs.guides"), icon: BookOpen },
         { value: "faqs", label: t("help.tabs.faqs"), icon: CircleHelp },
-        { value: "videos", label: t("help.tabs.videos"), icon: PlayCircle },
       ]} />
 
       <section ref={browseRef} tabIndex={-1} aria-busy={pending} className="space-y-3 outline-none">
@@ -209,7 +210,7 @@ export function HelpCentre({ cards, locale }: { cards: HelpCardView[]; locale: "
             <p className="text-sm text-muted-foreground">{tab === "videos" && results === null ? t("help.empty_videos") : t("help.empty_search")}</p>
           </Card>
           : tab === "videos" && results === null ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {visible.map((card) => <HelpVideoCard key={card.id} card={card} />)}
+            {visible.map((card) => <HelpVideoCard key={card.id} card={card} onDeleted={() => router.refresh()} />)}
           </div>
           : <Card className="divide-y divide-border p-1 shadow-none">
             {visible.map((card) => tab === "faqs" && results === null

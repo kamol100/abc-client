@@ -12948,6 +12948,13 @@
             "spoken_bn": "Spoken language: Bangla",
             "open": "Open the video",
             "watch": "Watch: {{title}}",
+            "play": "Play",
+            "delete": "Delete this video",
+            "delete_confirm": "This removes the video from Help for everyone and deletes its file from the server. It cannot be undone.",
+            "deleted": "The video was deleted",
+            "previous": "Previous video",
+            "next": "Up next",
+            "more": "More videos",
             "unavailable": "This video could not be played."
         }
     },

@@ -72,6 +72,12 @@ export interface HelpVideoView {
   poster: string | null;
 }
 
+export interface HelpVideoLink {
+  slug: string;
+  title: string;
+  poster: string | null;
+}
+
 export interface HelpArticleView {
   id: string;
   slug: string;
@@ -86,6 +92,8 @@ export interface HelpArticleView {
   headings: HelpHeading[];
   video: HelpVideoView | null;
   video_status: "configured" | "not_configured";
+  /** The videos before and after this one, in the order of the Videos tab. */
+  video_neighbours: { previous: HelpVideoLink | null; next: HelpVideoLink | null };
   related: {
     id: string;
     slug: string;
@@ -119,6 +127,18 @@ export function videoView(article: HelpArticlePolicy, locale: HelpLocale): Pick<
   const embed = helpVideoEmbed(own ?? article.videos?.[otherLocale]);
   if (!embed) return { video: null, video_status: "not_configured" };
   return { video: { id: embed.id, source: "youtube", spoken_locale: spoken, src: embed.src, poster: null }, video_status: "configured" };
+}
+
+function videoNeighbours(library: HelpLibrary, actor: HelpActor, article: HelpArticlePolicy, locale: HelpLocale): HelpArticleView["video_neighbours"] {
+  const videos = library.articles.flatMap((item) => {
+    if (!canReadHelpArticle(actor, item, { allowDrafts: library.allowDrafts })) return [];
+    const view = videoView(item, locale);
+    const document = view.video ? loadHelpDocument(library, item, locale) : null;
+    return document ? [{ id: item.id, link: { slug: item.slug, title: document.title, poster: view.video?.poster ?? null } }] : [];
+  });
+  const index = videos.findIndex((item) => item.id === article.id);
+  if (index < 0) return { previous: null, next: null };
+  return { previous: videos[index - 1]?.link ?? null, next: videos[index + 1]?.link ?? null };
 }
 
 /** What a list of help cards needs to know about an article's video. */
@@ -169,6 +189,7 @@ export function helpArticleView(
     html,
     headings: helpHeadings(document.body),
     ...videoView(article, document.locale),
+    video_neighbours: videoNeighbours(library, actor, article, document.locale),
     related,
     feature_href: feature ?? null,
   };
