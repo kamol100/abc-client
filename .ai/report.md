@@ -1,6 +1,6 @@
 ## Invoice print: shows when the bill was paid, not when it was printed — 2027-01-01
 
-Branch `feat/receipt-paid-at` in isp-backend (36c97721), shadcn-client and isptik-mobile, committed on the branches 2027-01-01. Not merged, not pushed.
+Branch `feat/receipt-paid-at` in isp-backend (36c97721), shadcn-client and isptik-mobile, committed and merged locally into `main` / `master` 2027-01-01 (backend 0aa2b47f, web 19fb45b9, mobile fccef01). Not pushed. After merging: web `scripts/ai/check` 2,678 passed, backend suite 5,156 passed.
 
 **Asked:** the receipt's `I7284 / January-1, 2027 7:07am` line showed the time of printing; it should show when the invoice was paid.
 
