@@ -2832,6 +2832,7 @@
         }
     },
     "invoice": {
+        "list_report_title": "ইনভয়েসের রিপোর্ট",
         "bill_to": {
             "type": {
                 "label": "বিল যার নামে",
@@ -3591,6 +3592,7 @@
         }
     },
     "payment": {
+        "list_report_title": "পেমেন্টের রিপোর্ট",
         "chain_delete_description": "এই পেমেন্ট মুছলে নিচের সব এন্ট্রিও মুছে যাবে।",
         "title_plural": "পেমেন্ট",
         "create_title": "বিল যোগ করুন",

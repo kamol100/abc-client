@@ -60,6 +60,8 @@ export const PaymentRowSchema = z.object({
     due_date: z.string().nullable().optional(),
     created_at: z.string().nullable().optional(),
     transaction_id: z.string().nullable().optional(),
+    /** The gateway or bank transaction id, as the API names it. */
+    transactionID: z.string().nullable().optional(),
     reference: z.string().nullable().optional(),
     client_id: z.coerce.number().nullable().optional(),
     client: ClientRefSchema.nullable().optional(),

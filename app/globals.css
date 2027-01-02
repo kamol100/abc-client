@@ -1564,6 +1564,11 @@ html[data-card-colors="brand"] {
     padding: 0;
   }
 
+  /* Headings repeat on every page; the total prints once, after the last row. */
+  #print-element-root .print-report-paper tfoot {
+    display: table-row-group;
+  }
+
   #print-element-root .print-report-portrait {
     page: list-report-portrait;
   }

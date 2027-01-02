@@ -2832,6 +2832,7 @@
         }
     },
     "invoice": {
+        "list_report_title": "Invoice report",
         "bill_to": {
             "type": {
                 "label": "Bill to",
@@ -3591,6 +3592,7 @@
         }
     },
     "payment": {
+        "list_report_title": "Payment report",
         "chain_delete_description": "Deleting this payment also deletes every entry below.",
         "title_plural": "Payments",
         "create_title": "Add Bill",

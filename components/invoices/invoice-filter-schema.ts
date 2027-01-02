@@ -1,5 +1,11 @@
 import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
+/** The invoice filter as the API reads it: the invoice id filter also goes as `trackID`. */
+export function invoiceListParams(params: Record<string, string>): Record<string, string> {
+    if (params.track_id && !params.trackID) return { ...params, trackID: params.track_id };
+    return params;
+}
+
 export const InvoiceFilterSchema = (): FieldConfig[] => [
     {
         type: "text",

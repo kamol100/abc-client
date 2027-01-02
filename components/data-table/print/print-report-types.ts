@@ -41,6 +41,11 @@ export type PrintReportConfig<TRow> = {
   columns: PrintColumn<TRow>[];
   /** The filter field (a dateRange) that the Today / This month … buttons set. */
   dateField?: string;
+  /**
+   * The query as the list itself sends it: the same renames and fixed values the list adds
+   * to its filter (e.g. only the staff's own payments). Without it the filter goes as it is.
+   */
+  params?(params: Record<string, string>): Record<string, string>;
 };
 
 /** The staff's choices, kept per list in this browser. */

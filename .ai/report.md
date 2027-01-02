@@ -1,3 +1,34 @@
+## List print report on Payments and Invoices — 2027-01-02
+
+Branch `feat/print-payments-invoices` in isp-backend and shadcn-client (from main / master, after the Expenses print). **Not committed.**
+
+**Asked:** add the Print report (built for Expenses) to the payments list and the invoice list.
+
+Backend
+- `PaymentsController@index`: `listPerPage()`; a print is ordered by payment date, oldest first, and skips the delete-chain eager load (`linked`).
+- `InvoicesController@index`: `listPerPage()`; a print is ordered by created date, oldest first, and skips the invoice lines and the receipt-only loads (last payment, advance payment).
+- Tests: one each in `PaymentsControllerTest` and `InvoiceFlowTest` (all rows, date order, totals, extras left out).
+
+Web
+- Print config gets an optional `params` hook: the query as the list sends it. Payments: `scopePaymentParams` (new, shared with `paymentListParams`) forces the staff's own collections without `payments.view.all`. Invoices: `invoiceListParams` (new, shared with the table) also sends `track_id` as `trackID`.
+- `components/payments/payment-print.ts` (14 columns; extras PPPoE ID, phone, transaction ID, reference, note; payer = client or "reseller (Reseller)"; wallet payments print "Wallet" as fund).
+- `components/invoices/invoice-list-print.ts` (16 columns; extras PPPoE ID, phone, created by, sub total, discount, paid, due). `PaymentRow` gets `transactionID` (the API's name); `InvoiceRow` gets `total_discount`, `amount_due`, `create_by`.
+- Footer total follows the first money column being printed (invoices showed the sub total before).
+- Print CSS: the total row prints once after the last row instead of repeating on every page (also Expenses).
+- en/bn: `payment.list_report_title`, `invoice.list_report_title`.
+- Tests: `tests/unit/payments/payment-print.test.ts` (2), `tests/unit/invoices/invoice-list-print.test.ts` (2).
+- Two payment files are CRLF; kept CRLF.
+
+Checks
+- Backend: both test files 134 passed; whole suite 5,204 passed; Pint passed on the 4 files. PHPStan on the 2 controllers: 9 errors, the same 9 without this change.
+- Web: typecheck passed; `test-related` 106 files / 643 passed; `scripts/ai/check` 395 files / 2,712 passed.
+- API on local cp: payments print 2,266 rows, sum 2,417,060 = reports.amount (December: 140 / 174,650); invoices print 2,141 rows, sum 2,484,940 = reports.after_discount_amount (December: 161 / 198,500); each print answered in about 0.2 s.
+- Browser (scripted, cp): both dialogs open with all rows, Last month preset applies, footers match the API. Invoice December PDF: 7 landscape pages, header row repeated, "n / 7" numbers, reseller and hotspot bills shown. No console errors.
+- **Not done:** a staff login without `payments.view.all` (unit-tested only); real paper print.
+- **Existing gap (not changed):** the API does not enforce `payments.view.all`; only the web adds `staff_id`. A staff member calling the API directly can list every payment.
+
+Rollout: deploy backend with the web; no migration or permission.
+
 ## List print report, starting with Expenses — 2027-01-02
 
 Branch `feat/list-print-report` in isp-backend and shadcn-client. Committed and merged locally 2027-01-02: backend main d47a0dcb (commit 8e02f231), web master bb59a0b4 (commit 7951f59d). **Not pushed.**

@@ -10,7 +10,8 @@ import MyButton from "@/components/my-button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { usePermissions } from "@/context/app-provider";
 import { useInvoiceColumns } from "./invoice-column";
-import InvoiceFilterSchema from "./invoice-filter-schema";
+import InvoiceFilterSchema, { invoiceListParams } from "./invoice-filter-schema";
+import { INVOICE_PRINT_REPORT } from "@/components/invoices/invoice-list-print";
 import InvoiceReports from "./invoice-reports";
 import { InvoiceListApiResponse } from "./invoice-type";
 
@@ -46,14 +47,9 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
 
     const params = useMemo(
         () => {
-            const queryParams: Record<string, string> = filter
-                ? (Object.fromEntries(new URLSearchParams(filter)) as Record<string, string>)
-                : {};
-
-            // Keep backward compatibility for APIs expecting trackID.
-            if (queryParams.track_id && !queryParams.trackID) {
-                queryParams.trackID = queryParams.track_id;
-            }
+            const queryParams = invoiceListParams(
+                filter ? (Object.fromEntries(new URLSearchParams(filter)) as Record<string, string>) : {},
+            );
 
             if (!reportsToolbar) {
                 queryParams.include_reports = "0";
@@ -112,6 +108,7 @@ const InvoiceTable: FC<InvoiceTableProps> = ({
         page: "invoices",
         features: {
             columns: true,
+            print: INVOICE_PRINT_REPORT,
             filter: toolbarOptions,
             add: hasPermission("invoices.create") && showCreateAction
                 ? CreateButton

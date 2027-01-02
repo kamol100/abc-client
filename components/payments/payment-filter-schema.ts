@@ -1,16 +1,30 @@
 import type { FieldConfig } from "@/components/form-wrapper/form-builder-type";
 
+/**
+ * Without "view all payments" a staff member sees only what they collected: the collector
+ * filter is always their own staff id ("0", nothing, when they have none). The list and
+ * its print both send the query through here.
+ */
+export function scopePaymentParams(
+    params: Record<string, string>,
+    canViewAllPayments: boolean,
+    ownStaffId?: string | number | null,
+): Record<string, string> {
+    if (canViewAllPayments) return params;
+    const staffId = ownStaffId == null ? "" : String(ownStaffId).trim();
+    return { ...params, staff_id: staffId === "" ? "0" : staffId };
+}
+
 export function paymentListParams(
     filter: string | null,
     canViewAllPayments: boolean,
     ownStaffId?: string | number | null,
 ): Record<string, string> | undefined {
-    const params = filter ? Object.fromEntries(new URLSearchParams(filter)) : {};
-
-    if (!canViewAllPayments) {
-        const staffId = ownStaffId == null ? "" : String(ownStaffId).trim();
-        params.staff_id = staffId === "" ? "0" : staffId;
-    }
+    const params = scopePaymentParams(
+        filter ? Object.fromEntries(new URLSearchParams(filter)) : {},
+        canViewAllPayments,
+        ownStaffId,
+    );
 
     return Object.keys(params).length > 0 ? params : undefined;
 }

@@ -160,6 +160,12 @@ export const InvoiceRowSchema = z.object({
     advance_payment: InvoiceAdvancePaymentSchema.nullable().optional(),
     discount: z.coerce.number().nullable().optional(),
     line_total_discount: z.coerce.number().nullable().optional(),
+    /** Bill discount plus line discounts. */
+    total_discount: z.coerce.number().nullable().optional(),
+    /** What is still owed on the bill. */
+    amount_due: z.coerce.number().nullable().optional(),
+    /** The staff member who made the bill. */
+    create_by: z.object({ id: z.coerce.number(), name: z.string().nullable().optional() }).nullable().optional(),
     partial_amount: z.coerce.number().nullable().optional(),
     fund_id: z.coerce.number().nullable().optional(),
     payment_date: z.string().nullable().optional(),
