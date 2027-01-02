@@ -37,7 +37,8 @@ function toNumber(value: unknown): number {
 }
 
 function cellText(value: unknown, money: boolean): string {
-  if (money) return formatMoney(toNumber(value));
+  // A money value of null is left blank on purpose (e.g. the other side of Received / Paid).
+  if (money) return value === null ? "" : formatMoney(toNumber(value));
   if (value === null || value === undefined || value === "") return "—";
   return String(value);
 }
