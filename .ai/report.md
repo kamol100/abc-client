@@ -1,6 +1,6 @@
 ## List print report, starting with Expenses — 2027-01-02
 
-Branch `feat/list-print-report` in isp-backend and shadcn-client (from main / master). **Not committed.**
+Branch `feat/list-print-report` in isp-backend and shadcn-client. Committed and merged locally 2027-01-02: backend main d47a0dcb (commit 8e02f231), web master bb59a0b4 (commit 7951f59d). **Not pushed.**
 
 **Asked:** a Print button on the list toolbar that opens a dialog with the same list, every column the list has (choose which to print), a date filter and the other filters, then print. Start with Expenses; it will go on many tables. Prototype approved first: https://claude.ai/artifact/L3fH3NGeR1e9Txg5Afocu9
 
