@@ -16,6 +16,8 @@ type ToolbarActionsProps<TData> = {
   layoutToggle: boolean;
   /** The list page's ⚙ settings dialog button. */
   settings?: ReactNode;
+  /** The Print button (`features.print`). After the columns menu. */
+  print?: ReactNode;
   /** The page's `beforeFilter` items: after the built-in buttons, before the filter. */
   beforeFilter?: ToolbarItem[];
   /** Filter reset (panel position, while open). Right before the filter control. */
@@ -27,7 +29,7 @@ type ToolbarActionsProps<TData> = {
 
 /**
  * Right slot. Built-in features always follow the page's items, in this
- * order: page items, ⚙ settings, columns, fixed/full layout, the page's
+ * order: page items, ⚙ settings, columns, print, fixed/full layout, the page's
  * `beforeFilter` items, filter reset, filter, add.
  */
 export function ToolbarActions<TData>({
@@ -36,6 +38,7 @@ export function ToolbarActions<TData>({
   columns,
   layoutToggle,
   settings,
+  print,
   beforeFilter = [],
   filterReset,
   filter,
@@ -50,6 +53,7 @@ export function ToolbarActions<TData>({
       ))}
       {settings}
       {columns && <DataTableViewOptions table={table} />}
+      {print}
       {layoutToggle && (
         <MyButton
           size="icon"

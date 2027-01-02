@@ -1,6 +1,7 @@
 import { createElement, isValidElement, type ComponentType, type ReactNode } from "react";
 import type { DataTableToolbarOptions } from "@/components/data-table/data-table-toolbar-options";
 import type { ListPageId } from "@/components/data-table/toolbar/list-pages";
+import type { PrintReportConfig } from "@/components/data-table/print/print-report-types";
 
 /**
  * How a page item behaves below the mobile breakpoint.
@@ -40,13 +41,19 @@ export type ToolbarFilterFeature = DataTableToolbarOptions & {
 
 /**
  * Built-in toolbar features. Their place and order are fixed for every table:
- * page `end` items → ⚙ settings (from `page`) → columns → layout toggle →
+ * page `end` items → ⚙ settings (from `page`) → columns → print → layout toggle →
  * page `beforeFilter` items → filter reset → filter → add.
  * A table can switch them on or off, never move them.
  */
 export type ToolbarFeatures = {
   /** Column visibility menu. Default false. */
   columns?: boolean;
+  /**
+   * Print button: a dialog to pick the rows (the list's filters), the columns and the page,
+   * then print every matching row. The list endpoint must answer `print=1` (listPerPage in
+   * the API). Off when not given.
+   */
+  print?: PrintReportConfig<unknown>;
   /** Fixed/full table layout toggle. Default true. */
   layoutToggle?: boolean;
   /**

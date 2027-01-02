@@ -8,6 +8,7 @@ import ExpenseFilterSchema from "@/components/expenses/expense-filter-schema";
 import ExpenseForm from "@/components/expenses/expense-form";
 import { ExpenseColumns } from "@/components/expenses/expense-column";
 import ExpenseReports from "@/components/expenses/expense-reports";
+import { EXPENSE_PRINT_REPORT } from "@/components/expenses/expense-print";
 import { ExpenseListApiResponse } from "@/components/expenses/expense-type";
 import useApiQuery from "@/hooks/use-api-query";
 import { useStatChipsToolbar } from "@/components/stat-chips";
@@ -63,6 +64,7 @@ const ExpenseTable: FC<ExpenseTableProps> = ({
         page: "expenses",
         features: {
             columns: true,
+            print: EXPENSE_PRINT_REPORT,
             filter: toolbarOptions,
             add: showCreateAction ? ExpenseForm : undefined,
         },
