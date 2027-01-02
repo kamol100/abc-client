@@ -13,6 +13,7 @@ import { usePermissions, useProfile } from "@/context/app-provider";
 import { PaymentColumns } from "@/components/payments/payment-column";
 import { PaymentRow } from "@/components/payments/payment-type";
 import PaymentFilterSchema, { paymentListParams } from "@/components/payments/payment-filter-schema";
+import { paymentPrintReport } from "@/components/payments/payment-print";
 
 type PaymentListPayload = {
     data: PaymentRow[];
@@ -65,6 +66,10 @@ const PaymentTable: FC<PaymentTableProps> = ({
     const walletPaid = data?.data?.reports?.wallet_paid_amount;
     const { t } = useTranslation();
     const { isMobile } = useSidebar();
+    const printReport = useMemo(
+        () => paymentPrintReport({ canViewAllPayments, ownStaffId: profile.staff?.id }),
+        [canViewAllPayments, profile.staff?.id],
+    );
 
     // Both always rendered, so the toolbar does not move when the totals arrive.
     const chips: StatChip[] = [
@@ -88,6 +93,7 @@ const PaymentTable: FC<PaymentTableProps> = ({
         page: "payments",
         features: {
             columns: true,
+            print: printReport,
             filter: { filter: PaymentFilterSchema(canViewAllPayments, !profile?.reseller) },
         },
     } : false;

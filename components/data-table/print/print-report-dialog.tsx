@@ -183,10 +183,11 @@ export default function PrintReportDialog({
   const dateValue = config.dateField ? filterValues[config.dateField] : undefined;
   const activePreset = activePrintDatePreset(dateValue);
 
-  const params = useMemo(
-    () => (query === null ? null : { ...Object.fromEntries(new URLSearchParams(query)), print: 1 }),
-    [query],
-  );
+  const params = useMemo(() => {
+    if (query === null) return null;
+    const filter = Object.fromEntries(new URLSearchParams(query));
+    return { ...(config.params ? config.params(filter) : filter), print: 1 };
+  }, [query, config]);
   const { data, isLoading, isFetching, isError, error, refetch } = useApiQuery<PaginatedApiResponse<unknown>>({
     queryKey: [config.id, "print"],
     url: config.url.replace(/^\//, ""),
@@ -212,7 +213,9 @@ export default function PrintReportDialog({
     () => Object.fromEntries(config.columns.filter((column) => column.money).map((column) => [column.id, column.label])),
     [config.columns],
   );
-  const firstMoney = config.columns.find((column) => column.money);
+  // The footer total: the first money column being printed, else the first the list has.
+  const firstMoney =
+    report.columns.find((column) => column.money) ?? config.columns.find((column) => column.money);
 
   const columnItems: PrintColumnItem[] = useMemo(
     () => [
