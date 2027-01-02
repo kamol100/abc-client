@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, BookOpen, List, MessageCircle, PlayCircle } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { HelpArticleMarker } from "@/components/platform-support/support-widget";
@@ -15,6 +15,7 @@ import { HelpVideoBar, HelpVideoList, helpWidePageClass, type HelpVideoListItem 
 import { SupportIcon, supportPageClass } from "@/components/platform-support/support-ui";
 import { usePermissions } from "@/context/app-provider";
 import { safeHelpVideoSrc, safeHostedHelpVideo } from "@/components/help/video-src";
+import { useHelpVideoWatch, useYouTubeWatch, withYouTubeMessages } from "@/components/help/help-video-watch";
 
 interface HelpHeadingView {
   id: string;
@@ -37,17 +38,28 @@ interface HelpVideoView {
 }
 
 export function HelpVideo({
+  articleId,
   video,
   title,
 }: {
+  articleId: string;
   video: HelpVideoView | null;
   title: string;
 }) {
   const { t } = useTranslation();
   const hosted = video?.source === "hosted";
-  const src = hosted ? safeHostedHelpVideo(video?.src, "video") : safeHelpVideoSrc(video?.src);
+  const safeSrc = hosted ? safeHostedHelpVideo(video?.src, "video") : safeHelpVideoSrc(video?.src);
+  const src = safeSrc && !hosted ? withYouTubeMessages(safeSrc) : safeSrc;
   const [failed, setFailed] = useState(false);
+  // Seconds played, for the platform's tutorial statistics.
+  const watch = useHelpVideoWatch(articleId);
+  const frame = useRef<HTMLIFrameElement>(null);
+  useYouTubeWatch(frame, Boolean(src) && !hosted && !failed, watch.sample, watch.flush);
   if (!src || !video) return null;
+  const onPlayer = (event: SyntheticEvent<HTMLVideoElement>) => {
+    const player = event.currentTarget;
+    watch.sample(player.currentTime, !player.paused && !player.ended, player.duration);
+  };
   if (hosted) {
     return (
       <figure className="space-y-2">
@@ -60,6 +72,10 @@ export function HelpVideo({
             src={src}
             poster={safeHostedHelpVideo(video.poster, "poster") ?? undefined}
             onError={() => setFailed(true)}
+            onLoadedMetadata={onPlayer}
+            onTimeUpdate={onPlayer}
+            onPause={(event) => { onPlayer(event); watch.flush(); }}
+            onEnded={(event) => { onPlayer(event); watch.flush(); }}
             className="aspect-video w-full rounded-md border border-border bg-black"
           />
         )}
@@ -74,6 +90,7 @@ export function HelpVideo({
       </figcaption>}
       {!failed && (
         <iframe
+          ref={frame}
           title={title}
           src={src}
           loading="lazy"
@@ -182,7 +199,7 @@ export function HelpReader({
         <HelpArticleMarker articleId={articleId} />
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,27%)]">
           <article className="min-w-0 space-y-3">
-            <HelpVideo key={video.src} video={video} title={title} />
+            <HelpVideo key={video.src} articleId={articleId} video={video} title={title} />
             <HelpVideoBar articleId={articleId} title={title} base={base} category={playlist?.category?.key} publicPath={publicPath} />
             {playlist
               ? <HelpVideoNeighbours previous={playlist.previous} next={playlist.next} base={base} />
@@ -231,7 +248,7 @@ export function HelpReader({
                 <summary className="cursor-pointer text-sm font-semibold">{t("help.on_this_page")}</summary>
                 <ArticleContents headings={headings} />
               </details>}
-              <HelpVideo key={video?.src} video={video} title={title} />
+              <HelpVideo key={video?.src} articleId={articleId} video={video} title={title} />
               {video && videoNav && <HelpVideoNeighbours previous={videoNav.previous} next={videoNav.next} />}
               <div
                 className="max-w-prose space-y-4 break-words text-sm leading-7 text-foreground [&_a]:text-primary [&_a]:underline [&_code]:break-all [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h2]:scroll-mt-6 [&_h2]:mt-7 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:scroll-mt-6 [&_h3]:mt-5 [&_h3]:font-semibold [&_img]:max-w-full [&_img]:rounded-md [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_ul]:list-disc [&_ul]:ps-5"

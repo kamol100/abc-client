@@ -167,10 +167,11 @@ export function buildMenuConfig(t: (key: string) => string): MenuItemConfig[] {
       title: t("help.management.heading"),
       url: "#",
       icon: FileText,
-      permissions: ["platform-help-admin.articles.access", "platform-help-admin.categories.access"],
+      permissions: ["platform-help-admin.articles.access", "platform-help-admin.categories.access", "platform-help-admin.video-stats.access"],
       items: [
         { title: t("help.management.articles"), url: "/help-management", permission: "platform-help-admin.articles.access" },
         { title: t("help.management.categories"), url: "/help-management/categories", permission: "platform-help-admin.categories.access" },
+        { title: t("help.stats.title"), url: "/help-management/statistics", permission: "platform-help-admin.video-stats.access" },
       ],
     },
     {

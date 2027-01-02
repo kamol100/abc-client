@@ -12861,6 +12861,59 @@
         }
     },
     "help": {
+        "stats": {
+            "title": "Tutorial statistics",
+            "popular_title": "Most watched tutorials",
+            "tenants_title": "Tenants and resellers",
+            "staff_title": "Staff who watched",
+            "staff_of": "Staff of {{company}}",
+            "for_tutorial": "Who watched “{{title}}”",
+            "company_staff": "Company staff",
+            "finished_of": "{{finished}} finished of {{total}}",
+            "clear_pick": "Show everyone again",
+            "empty": "No one has watched a tutorial in this period.",
+            "empty_tutorials": "No published tutorials.",
+            "tabs": {
+                "label": "Tutorial statistics",
+                "tutorials": "Tutorials",
+                "tenants": "Tenants",
+                "staff": "Staff"
+            },
+            "summary": {
+                "viewers": "Staff watched",
+                "tenants": "Tenants",
+                "views": "Views",
+                "minutes": "Minutes watched"
+            },
+            "filters": {
+                "date": "Watched between",
+                "company": "Company",
+                "search_tenant": "Company or reseller",
+                "search_staff": "Staff, company or reseller"
+            },
+            "columns": {
+                "rank": "#",
+                "tutorial": "Tutorial",
+                "viewers": "Staff watched",
+                "views": "Views",
+                "tenants": "Tenants",
+                "watch_time": "Watch time",
+                "average": "Average per staff",
+                "completion": "Finished",
+                "last_watched": "Last watched",
+                "company": "Company",
+                "reseller": "Reseller",
+                "staff_count": "Staff",
+                "videos": "Tutorials",
+                "videos_finished": "Tutorials",
+                "staff": "Staff"
+            },
+            "time": {
+                "hours_minutes": "{{hours}}h {{minutes}}m",
+                "minutes_seconds": "{{minutes}}m {{seconds}}s",
+                "seconds": "{{seconds}}s"
+            }
+        },
         "app_download": {
             "title": "ISPtik staff app for Android",
             "version": "Version {{version}} (build {{build}})",
