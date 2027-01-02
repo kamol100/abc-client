@@ -27,6 +27,14 @@ describe("dashboard breadcrumb title", () => {
     expect(getPageTitleKey("/subscription")).toBe("menu.subscription.title");
   });
 
+  // হেল্প ম্যানেজমেন্টের তিনটি পাতার ব্রেডক্রাম্বে নিজের নাম আসে, ড্যাশবোর্ড নয় কিনা যাচাই।
+  it("names the Help management pages after their menu entries", () => {
+    expect(getPageTitleKey("/help-management")).toBe("help.management.articles");
+    expect(getPageTitleKey("/help-management/categories")).toBe("help.management.categories");
+    expect(getPageTitleKey("/help-management/statistics")).toBe("help.stats.title");
+    expect(getPageTitleKey("/help-management/preview/12")).toBe("help.management.articles");
+  });
+
   // হটস্পটের জোন ও প্যাকেজ পেজে "Dashboard" না দেখিয়ে পেজের নিজের নাম দেখায় কিনা যাচাই করা
   it("names the hotspot pages after their own titles", () => {
     expect(getPageTitleKey("/hotspot-zones")).toBe("hotspot.zone.title");

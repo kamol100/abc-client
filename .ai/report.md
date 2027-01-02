@@ -1,3 +1,32 @@
+## Tutorial statistics: who watches the help videos, for how long, and which are popular — 2027-01-02
+
+Branch `feat/help-video-stats` in isp-backend and shadcn-client. **Not committed.**
+
+**Asked:** statistics for the help videos (/videos): which tenant and which employee watches each tutorial, how much time they spend, and tutorial popularity.
+
+**User decisions:** ISPTIK (platform) only; time = seconds actually played (plus how much was finished); popularity ranked by unique staff viewers; signed-in staff only (no public /watch or login-page views).
+
+Backend
+- New table `help_video_views` (migration `2027_01_13_100000`): one row per visit (view_key), article, company, reseller, user, distinct seconds played, video length, finished (≥ 90 %).
+- `POST /help-library/{article}/watch` (`help-library.watch`, throttle 60/min): the player's running total; the largest total wins, capped at the video length. Not recorded for ISPTIK's own staff (company 1) or while impersonating. Only for articles the person may open (`HelpLibrary::mayOpen`, moved out of the media endpoint, same cache).
+- `GET /platform-help-admin/video-stats` (tutorials + summary), `/tenants` (per company and reseller), `/viewers` (per staff member), filters date / article / company / search. Three new platform-only permissions `platform-help-admin.video-stats.{access,tenants,viewers}`.
+- Tests: `HelpVideoStatsTest` (3 new).
+
+Web
+- Player: `help-video-watch.ts` counts distinct played seconds (pauses, seeks, replays add nothing), reports after 3 s, then every 15 s while playing, on pause/end and when leaving (keepalive), through the same-origin route `app/api/help/video/[articleId]/watch`. YouTube embeds report through the player's message channel (`enablejsapi=1`, no YouTube script loaded).
+- New page Help management → Tutorial statistics (`/help-management/statistics`): summary chips, tabs Tutorials / Tenants / Staff, shared date range; clicking a tutorial opens who watched it, clicking a company opens its staff. en/bn keys `help.stats.*`.
+- Tests: `video-watch.test.ts` (5), `video-stats.test.tsx` (2); menu test updated for the new link.
+
+Checks
+- Backend: `HelpVideoStatsTest` + `HelpLibraryTest` 9 passed; route/permission sweep files (ResellerArchitecture, PermissionGaps, PlatformSupportAuthorization, UpdatePermissionCommand, …) passed after adding the reseller scope to the model; PHPStan on changed files: no errors; Pint passed. Tests run on SQLite only.
+- Web: typecheck passed; `scripts/ai/test-related` 77 files, 449 passed; new test files 7 passed.
+- Local (approved): migration run alone with `--path`, `update:permission` created the 3 permissions. The first run failed on MariaDB: two NOT NULL `timestamp` columns (MariaDB refuses the second and gives the first ON UPDATE CURRENT_TIMESTAMP); both are `dateTime` now.
+- Browser (Chrome, headless, scripted): tenant staff on cp.isp.test played the hosted video 20 s → stored 20 of 274 s; played a YouTube video → reports 3, 18, 26 s, stored 26 s. ISPTIK admin played a video → reports answered 204, nothing stored. Stats page as ISPTIK at 1440 px: summary, ranking, pick tutorial → staff tab, tenants tab; 390 px: no sideways scroll. Breadcrumb said "Dashboard" on all Help management pages: entries added for articles, categories and statistics (+ test).
+- After the fixes: backend HelpVideoStats + HelpLibrary + ResellerArchitecture 32 passed; web typecheck passed, related 78 files / 455 passed, new tests 7 passed.
+- **Not done:** dark theme look (the app's theme setting, not the system's, was not switched), whole suites. Local DB keeps the 2 test visits (user 8, company 5).
+
+Rollout: `php artisan migrate`, `php artisan update:permission` (grants for platform roles other than Super Admin).
+
 ## Heavy data use notification (100 GB a day) — 2027-01-02
 
 Branch `feat/client-daily-usage-alert` in isp-backend, shadcn-client and isptik-mobile. **Not committed.**

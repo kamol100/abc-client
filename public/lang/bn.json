@@ -12861,6 +12861,59 @@
         }
     },
     "help": {
+        "stats": {
+            "title": "টিউটোরিয়াল পরিসংখ্যান",
+            "popular_title": "সবচেয়ে বেশি দেখা টিউটোরিয়াল",
+            "tenants_title": "টেন্যান্ট ও রিসেলার",
+            "staff_title": "যে স্টাফরা দেখেছেন",
+            "staff_of": "{{company}} এর স্টাফ",
+            "for_tutorial": "“{{title}}” কারা দেখেছেন",
+            "company_staff": "কোম্পানির স্টাফ",
+            "finished_of": "{{total}}টির মধ্যে {{finished}}টি শেষ",
+            "clear_pick": "আবার সবাইকে দেখান",
+            "empty": "এই সময়ে কেউ কোনো টিউটোরিয়াল দেখেননি।",
+            "empty_tutorials": "কোনো প্রকাশিত টিউটোরিয়াল নেই।",
+            "tabs": {
+                "label": "টিউটোরিয়াল পরিসংখ্যান",
+                "tutorials": "টিউটোরিয়াল",
+                "tenants": "টেন্যান্ট",
+                "staff": "স্টাফ"
+            },
+            "summary": {
+                "viewers": "যত স্টাফ দেখেছেন",
+                "tenants": "টেন্যান্ট",
+                "views": "দেখা হয়েছে",
+                "minutes": "মোট মিনিট দেখা"
+            },
+            "filters": {
+                "date": "দেখার সময়কাল",
+                "company": "কোম্পানি",
+                "search_tenant": "কোম্পানি বা রিসেলার",
+                "search_staff": "স্টাফ, কোম্পানি বা রিসেলার"
+            },
+            "columns": {
+                "rank": "#",
+                "tutorial": "টিউটোরিয়াল",
+                "viewers": "যত স্টাফ দেখেছেন",
+                "views": "দেখা হয়েছে",
+                "tenants": "টেন্যান্ট",
+                "watch_time": "দেখার সময়",
+                "average": "স্টাফ প্রতি গড়",
+                "completion": "শেষ করেছেন",
+                "last_watched": "শেষ দেখা",
+                "company": "কোম্পানি",
+                "reseller": "রিসেলার",
+                "staff_count": "স্টাফ",
+                "videos": "টিউটোরিয়াল",
+                "videos_finished": "টিউটোরিয়াল",
+                "staff": "স্টাফ"
+            },
+            "time": {
+                "hours_minutes": "{{hours}} ঘণ্টা {{minutes}} মিনিট",
+                "minutes_seconds": "{{minutes}} মিনিট {{seconds}} সেকেন্ড",
+                "seconds": "{{seconds}} সেকেন্ড"
+            }
+        },
         "app_download": {
             "title": "অ্যান্ড্রয়েডের জন্য ISPtik স্টাফ অ্যাপ",
             "version": "ভার্সন {{version}} (বিল্ড {{build}})",

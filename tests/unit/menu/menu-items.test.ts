@@ -78,6 +78,7 @@ describe("admin menu order", () => {
       "/platform-support-admin/login-support",
       "/help-management",
       "/help-management/categories",
+      "/help-management/statistics",
       "/invoices",
       "/payments",
       "/invoice-types",
@@ -199,6 +200,8 @@ describe("admin menu permissions", () => {
     const categories = selectMenuItems(menu, access(["platform-help-admin.categories.access"]));
     expect(group(articles, 40).items?.map((item) => item.url)).toEqual(["/help-management"]);
     expect(group(categories, 40).items?.map((item) => item.url)).toEqual(["/help-management/categories"]);
+    const statistics = selectMenuItems(menu, access(["platform-help-admin.video-stats.access"]));
+    expect(group(statistics, 40).items?.map((item) => item.url)).toEqual(["/help-management/statistics"]);
     expect(selectMenuItems(menu, access(["platform-support.access"])).some((item) => item.id === 40)).toBe(false);
   });
 
