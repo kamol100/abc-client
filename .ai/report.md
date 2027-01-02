@@ -1,3 +1,31 @@
+## Print report on Funds and the Fund Statement — 2027-01-02
+
+Branch `feat/print-funds` in isp-backend and shadcn-client. **Not committed, not pushed.**
+
+**Asked:** add Print to the fund list and the fund statement.
+
+Backend
+- `FundController@index`: `listPerPage()`; a print skips the `transactions` eager load (the list never shows it, and it loads every transaction of every fund on each list request too — left as it is for the normal list).
+- `GET /fund-statement` needs no change: it is not paginated.
+- Test: 1 new in `FundControllerTest` (12 funds on one page, total balance).
+
+Web
+- Shared print config, two new optional fields: `rowsOf(data)` for an endpoint that is not a paginated list, and `footerTotal` (the money column the dialog footer totals). `PrintReportButton` takes `table` as optional: without a table, columns with a `listColumn` start ticked.
+- `components/funds/fund-print.ts`: `FUND_PRINT_REPORT` (7 columns, no date filter; names capitalised as on screen) and `FUND_STATEMENT_PRINT_REPORT` (the statement's 8 columns; extras staff, withdraw, expense, salary, balance now; footer = closing). Filters: period (sent as from/to; an emptied date means today) and one fund.
+- Funds list toolbar: `print: FUND_PRINT_REPORT`. Statement dialog on /funds: a Print button next to the period, starting from the dialog's period.
+- Statement types moved from `fund-statement.tsx` to `fund-type.ts` (shared with the print config).
+- No new i18n keys: existing labels used.
+- Tests: `tests/unit/funds/fund-print.test.ts` (5).
+- The /fund-statement page (cash book / fund cards) keeps its own Print: it prints that two-sided layout, which the column report cannot.
+
+Checks
+- Backend: `FundControllerTest` 28 passed; Pint passed on the 2 files (it also tidied 2 old `\Carbon\Carbon` lines in the test).
+- Web: typecheck passed; `test-related` 49 files / 256 passed. Whole suite not run.
+- Browser (scripted, cp): funds print 15 rows, totals 808,775 / 13,000 / 49,260; statement print (this month) 15 funds, totals equal the on-screen statement (opening 764,275 → closing 808,775), one landscape page. No console errors.
+- **Not done:** real paper print; a staff login that sees only its own fund.
+
+Rollout: deploy backend with the web; no migration or permission.
+
 ## List print report on Payments and Invoices — 2027-01-02
 
 Branch `feat/print-payments-invoices` in isp-backend and shadcn-client. Committed and merged locally 2027-01-02: backend main 2976b8d1 (commit 457fbb90), web master 0263c9aa (commit 13cc5ca5). **Not pushed.**

@@ -197,7 +197,10 @@ export default function PrintReportDialog({
     placeholderData: keepPreviousData,
     staleTime: 0,
   });
-  const rows = useMemo(() => data?.data?.data ?? [], [data]);
+  const rows = useMemo(
+    () => (config.rowsOf ? (data?.data ? config.rowsOf(data.data) : []) : (data?.data?.data ?? [])),
+    [data, config],
+  );
   const matched = data?.data?.pagination?.total ?? rows.length;
   const truncated = matched > rows.length;
 
@@ -213,9 +216,12 @@ export default function PrintReportDialog({
     () => Object.fromEntries(config.columns.filter((column) => column.money).map((column) => [column.id, column.label])),
     [config.columns],
   );
-  // The footer total: the first money column being printed, else the first the list has.
-  const firstMoney =
-    report.columns.find((column) => column.money) ?? config.columns.find((column) => column.money);
+  // The footer total: the report's own choice if printed, else the first money column being
+  // printed, else the first the list has.
+  const footerMoney =
+    report.columns.find((column) => column.money && column.id === config.footerTotal) ??
+    report.columns.find((column) => column.money) ??
+    config.columns.find((column) => column.money);
 
   const columnItems: PrintColumnItem[] = useMemo(
     () => [
@@ -271,11 +277,11 @@ export default function PrintReportDialog({
             {isFetching && <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />}
             <span className="truncate">
               {t("data_table.print.footer_rows", { count: report.rowCount })}
-              {firstMoney && (
+              {footerMoney && (
                 <>
                   {" · "}
                   {t("data_table.print.total")}{" "}
-                  <b className="font-semibold text-foreground tabular-nums">{formatMoney(report.sums[firstMoney.id] ?? 0)}</b>
+                  <b className="font-semibold text-foreground tabular-nums">{formatMoney(report.sums[footerMoney.id] ?? 0)}</b>
                 </>
               )}
             </span>

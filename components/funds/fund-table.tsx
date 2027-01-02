@@ -8,6 +8,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableToolbarConfig } from "@/components/data-table/toolbar/toolbar-config";
 import FundFilterSchema from "@/components/funds/fund-filter-schema";
 import FundForm from "@/components/funds/fund-form";
+import { FUND_PRINT_REPORT } from "@/components/funds/fund-print";
 import FundStatement from "@/components/funds/fund-statement";
 import { getFundColumns } from "@/components/funds/fund-column";
 import { FundReport, FundRow } from "@/components/funds/fund-type";
@@ -110,6 +111,7 @@ const FundTable: FC<FundTableProps> = ({
     features: {
       columns: true,
       filter: toolbarOptions,
+      print: FUND_PRINT_REPORT,
       add: showCreateAction ? FundForm : undefined,
     },
   };

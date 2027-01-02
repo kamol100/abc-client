@@ -46,6 +46,16 @@ export type PrintReportConfig<TRow> = {
    * to its filter (e.g. only the staff's own payments). Without it the filter goes as it is.
    */
   params?(params: Record<string, string>): Record<string, string>;
+  /**
+   * The rows, for an endpoint that is not a paginated list (it gets the answer's `data`).
+   * Without it the rows are `data.data`, as every list sends them.
+   */
+  rowsOf?(data: unknown): TRow[];
+  /**
+   * The money column the dialog's footer totals while it is printed (e.g. a statement's
+   * closing). Without it, the first money column being printed.
+   */
+  footerTotal?: string;
 };
 
 /** The staff's choices, kept per list in this browser. */

@@ -62,3 +62,31 @@ export type FundRow = z.infer<typeof FundRowSchema>;
 
 export type FundFormInput = z.input<typeof FundFormSchema>;
 export type FundPayload = z.output<typeof FundFormSchema>;
+
+/** One fund's money in a statement period (taka), as GET /fund-statement sends it. */
+export type StatementAmounts = {
+  opening: number;
+  collected: number;
+  received: number;
+  handed_over: number;
+  withdrawn: number;
+  expense: number;
+  salary: number;
+  closing: number;
+};
+
+export type StatementFund = StatementAmounts & {
+  id: string;
+  name: string;
+  staff: string | null;
+  balance: number;
+  /** False when the balance is not what the fund's transactions add up to. */
+  proven: boolean;
+};
+
+export type StatementPayload = {
+  from: string;
+  to: string;
+  funds: StatementFund[];
+  totals: StatementAmounts;
+};

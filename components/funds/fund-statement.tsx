@@ -15,6 +15,12 @@ import MyButton from "@/components/my-button";
 import { MyDialog } from "@/components/my-dialog";
 import MyTooltip from "@/components/my-tooltip";
 import FundStatementPeriodInput from "@/components/funds/fund-statement-period-input";
+import {
+  FUND_STATEMENT_PRINT_REPORT,
+  fundStatementPrintFilters,
+  fundStatementPrintValues,
+} from "@/components/funds/fund-print";
+import { PrintReportButton } from "@/components/data-table/print/print-report-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -27,33 +33,7 @@ import {
 } from "@/components/ui/table";
 import { formatMoney, toNumber } from "@/lib/helper/helper";
 import { cn } from "@/lib/utils";
-
-type StatementAmounts = {
-  opening: number;
-  collected: number;
-  received: number;
-  handed_over: number;
-  withdrawn: number;
-  expense: number;
-  salary: number;
-  closing: number;
-};
-
-type StatementFund = StatementAmounts & {
-  id: string;
-  name: string;
-  staff: string | null;
-  balance: number;
-  /** False when the balance is not what the fund's transactions add up to. */
-  proven: boolean;
-};
-
-type StatementPayload = {
-  from: string;
-  to: string;
-  funds: StatementFund[];
-  totals: StatementAmounts;
-};
+import type { StatementAmounts, StatementPayload } from "@/components/funds/fund-type";
 
 const PRESETS: FundStatementPreset[] = ["today", "month", "year"];
 
@@ -84,6 +64,7 @@ const FundStatementBody: FC = () => {
 
   const funds = data?.data?.funds ?? [];
   const totals = data?.data?.totals;
+  const printFilters = useMemo(() => fundStatementPrintFilters(), []);
 
   return (
     <div className="space-y-4">
@@ -101,12 +82,18 @@ const FundStatementBody: FC = () => {
             </MyButton>
           ))}
         </div>
-        <div className="flex flex-1 sm:justify-end">
+        <div className="flex flex-1 gap-2 sm:justify-end">
           <FundStatementPeriodInput
             id="fund-statement-dialog-period"
             period={period}
             onChange={setPeriod}
             className="w-full sm:w-60"
+          />
+          {/* The same print report as the lists: pick columns, filter, print. Starts from this period. */}
+          <PrintReportButton
+            config={FUND_STATEMENT_PRINT_REPORT}
+            filterSchema={printFilters}
+            getFilterValues={() => fundStatementPrintValues(period)}
           />
         </div>
       </div>
