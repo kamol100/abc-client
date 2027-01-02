@@ -21,6 +21,7 @@ export const NOTIFICATION_EVENTS = [
     { value: "sms_phone_missing", category: "client" },
     { value: "client_limit_warning", category: "client" },
     { value: "client_slab_moved", category: "client" },
+    { value: "client_daily_usage_high", category: "client" },
     { value: "ticket_created", category: "support" },
     { value: "ticket_updated", category: "support" },
     { value: "ticket_status_changed", category: "support" },

@@ -1,3 +1,29 @@
+## Heavy data use notification (100 GB a day) — 2027-01-02
+
+Branch `feat/client-daily-usage-alert` in isp-backend, shadcn-client and isptik-mobile. **Not committed.**
+
+**Asked:** when a client's data use reaches 100 GB in a day, create a notification.
+
+Backend
+- New bell event `client_daily_usage_high` (category client, so it has its own switch under notification settings and in staff push settings; it follows the usual audience: company staff for company clients, that reseller's staff for reseller clients).
+- `ClientDailyUsageAlert` (new): after each usage poll, one query per network finds clients whose day total (upload + download, usage day in `usage.timezone`, Asia/Dhaka) crossed the limit in that poll, and emits once. Event key `client.daily_usage:{client uuid}:{date}` keeps it to one per client per day. Data: client name, PPPoE username, usage GB, limit GB, date; opens the client view.
+- `ClientUsageCollector` returns the bytes each poll added per day and calls the alert; client query also loads `uuid` and `name`.
+- `config/notifications.php`: `client_daily_usage_gb` (env `NOTIFICATIONS_CLIENT_DAILY_USAGE_GB`, default 100, 1 GB = 1024³ bytes like the apps; 0 turns it off).
+- Push text strings (en/bn) in `resources/push/notification-strings.json`.
+- Tests: 3 new in `ClientUsageTest` (once on crossing, again next day + reseller audience, off at 0).
+
+Web: catalog entry + en/bn `notifications.events.client_daily_usage_high`.
+
+Mobile: strings in `notification_strings.dart`, event added to the Client group of the staff push page.
+
+Checks
+- Backend: `ClientUsageTest` + `ClientTrafficReportTest` 30 passed; notification/push/settings feature tests 366 passed; PHPStan on changed files: no errors in the code (only the usual unmatched ignore pattern when run on a subset). Whole suite not run.
+- Web: typecheck passed; `scripts/ai/test-related` 26 files, 148 passed.
+- Mobile: `flutter test test/push_test.dart` 9 passed; `flutter analyze` on the 2 files: only the existing deprecation notice.
+- **Not done:** browser/phone check, real router poll.
+
+Rollout: no migration, no permission. Needs a queue restart so the usage job picks up the new code.
+
 ## Client create: packages follow the network; first invoice full month or rest of month — 2027-01-02
 
 Branch `feat/new-client-invoice-period` in isp-backend, shadcn-client and isptik-mobile. **Not committed.**

@@ -11325,6 +11325,10 @@
                 "title": "বড় স্ল্যাবে নেওয়া হয়েছে",
                 "message": "এখন {{clients}} জন ক্লায়েন্ট, তাই প্ল্যান {{from_limit}} জন থেকে {{to_limit}} জন পর্যন্ত স্ল্যাবে গেছে। নতুন দাম: ৳{{price}}।"
             },
+            "client_daily_usage_high": {
+                "title": "অতিরিক্ত ডেটা ব্যবহার",
+                "message": "{{client_name}} ({{pppoe_username}}) {{date}} তারিখে {{usage}} GB ব্যবহার করেছেন, এক দিনে {{limit}} GB-এর বেশি।"
+            },
             "ticket_created": {
                 "title": "টিকিট খোলা হয়েছে",
                 "message": "{{client_name}}-এর টিকিট {{ticket_no}} খোলা হয়েছে"
