@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ClientRowSchema } from "@/components/clients/client-type";
+import { networkPackagesApi } from "@/components/clients/network-packages-api";
 
 const ArchivedResellerSchema = z.object({
     id: z.number(),
@@ -50,12 +51,8 @@ export const ResellerRestoreSchema = z.object({
     ),
 });
 
-/** The caller's own packages (`GET /dropdown-network-packages`), on the client's network when it has one. */
-export function ownPackagesApi(networkId: number | string | null | undefined): string {
-    return networkId === null || networkId === undefined || networkId === ""
-        ? "/dropdown-network-packages"
-        : `/dropdown-network-packages/${encodeURIComponent(String(networkId))}`;
-}
+/** The caller's own packages, on the client's network when it has one. */
+export const ownPackagesApi = networkPackagesApi;
 
 /**
  * The archived client's package when it is still one the caller may put it on, else null: the

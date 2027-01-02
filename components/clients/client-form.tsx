@@ -91,6 +91,7 @@ const ClientForm: FC<Props> = ({
         paymentDeadline: settings.payment_deadline,
         canEditTerminationDate: hasPermission("clients.update-termination-date"),
         isResellerUser,
+        billNewClient: Number(settings.create_invoice_billing_type_auto) === 1,
       })}
       grids={2}
       data={data}

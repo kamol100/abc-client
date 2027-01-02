@@ -1,7 +1,10 @@
+import { createElement } from "react";
 import { AccordionSection } from "@/components/form-wrapper/form-builder-type";
 import { clientPackageOptionLabel } from "@/components/client-packages/client-package-option-label";
 import { paymentDeadlineSetting } from "@/components/settings/core/values";
 import { CLIENT_TYPE_CORPORATE, CLIENT_TYPE_HOME, isCorporateClient } from "@/components/clients/client-kind";
+import { networkPackagesApi } from "@/components/clients/network-packages-api";
+import ClientInvoicePeriodField, { INVOICE_PERIOD_FULL_MONTH } from "@/components/clients/client-invoice-period-field";
 
 /** The PPPoE username and password are shown only for a client that has a PPPoE user. */
 const hasPppoeUser = { field: "type", when: (value: unknown) => !isCorporateClient(value) };
@@ -37,6 +40,11 @@ type Props = {
   canEditTerminationDate?: boolean;
   /** Reseller staff: a new client always starts inactive (the API sets it), so no status field. */
   isResellerUser?: boolean;
+  /**
+   * The "Create invoice for billing type auto" setting: a new active auto client gets its first
+   * internet bill, and the form asks whether it is for the full month or the rest of the month.
+   */
+  billNewClient?: boolean;
 };
 
 const paymentTermOptions = Array.from({ length: 12 }, (_, i) => ({
@@ -61,6 +69,7 @@ export const ClientFormFieldSchema = ({
   paymentDeadline,
   canEditTerminationDate = false,
   isResellerUser = false,
+  billNewClient = false,
 }: Props): AccordionSection[] => {
   return [
     {
@@ -231,9 +240,28 @@ export const ClientFormFieldSchema = ({
           name: "package_id",
           label: { labelText: "client.package.label", mandatory: true },
           placeholder: "client.package.placeholder",
-          api: "/dropdown-network-packages",
           valueKey: "package",
           valueMapping: { idKey: "id", labelKey: "name", formatLabel: clientPackageOptionLabel },
+          // Only the chosen network's packages; another network clears the package (the API
+          // refuses a package of another network too).
+          dependsOn: {
+            field: "network_id",
+            buildApi: networkPackagesApi,
+            resetOnChange: true,
+          },
+        },
+        // The first internet bill of a new client, when the company bills new auto clients. A reseller's
+        // new client starts inactive and gets no bill. Hidden, it holds the default (full month).
+        {
+          type: "custom",
+          name: "invoice_period",
+          className: "col-span-full",
+          permission: mode === "create" && !isResellerUser && billNewClient,
+          visibleWhen: {
+            all: [{ field: "package_id" }, { field: "billing_type", equals: "auto" }, { field: "status", equals: 1 }],
+            resetValue: INVOICE_PERIOD_FULL_MONTH,
+          },
+          render: ({ name }) => createElement(ClientInvoicePeriodField, { name }),
         },
         {
           type: "dropdown",
