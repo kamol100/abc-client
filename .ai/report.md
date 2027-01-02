@@ -1,6 +1,6 @@
 ## Print report on Fund Transactions — 2027-01-02
 
-Branch `feat/print-fund-transactions` in isp-backend and shadcn-client. **Not committed, not pushed.**
+Branch `feat/print-fund-transactions` in isp-backend and shadcn-client. Committed and merged locally 2027-01-02: backend main d6323d8d (commit 893e1c3e), web master f28479cb (commit 5efca02a). **Not pushed.**
 
 **Asked:** add Print to the fund transactions list.
 
