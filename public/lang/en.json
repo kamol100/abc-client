@@ -11325,6 +11325,10 @@
                 "title": "Moved to a bigger slab",
                 "message": "You now have {{clients}} clients, so your plan moved from up to {{from_limit}} to up to {{to_limit}} clients. New price: ৳{{price}}."
             },
+            "client_daily_usage_high": {
+                "title": "Heavy data use",
+                "message": "{{client_name}} ({{pppoe_username}}) used {{usage}} GB on {{date}}, more than {{limit}} GB in one day."
+            },
             "ticket_created": {
                 "title": "Ticket opened",
                 "message": "Ticket {{ticket_no}} opened for {{client_name}}"
