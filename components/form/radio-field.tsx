@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { Control, Controller, FieldValues, RegisterOptions } from "react-hook-form";
@@ -9,6 +10,10 @@ type RadioOption = {
     label: string;
     value: string | number;
     disabled?: boolean;
+    /** Values for the label's translation, e.g. { days: 9 }. */
+    labelValues?: Record<string, string | number>;
+    /** Drawn after the label, e.g. the amount this choice bills. Keep it one line. */
+    trailing?: ReactNode;
 };
 
 type RadioFieldProps = {
@@ -72,7 +77,8 @@ const RadioField: React.FC<RadioFieldProps> = ({
                                         opt.disabled && "opacity-50 cursor-not-allowed"
                                     )}
                                 >
-                                    {t(opt.label)}
+                                    {t(opt.label, opt.labelValues)}
+                                    {opt.trailing}
                                 </label>
                             </div>
                         ))}

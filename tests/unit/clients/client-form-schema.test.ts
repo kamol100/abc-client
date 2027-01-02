@@ -143,4 +143,42 @@ describe("ClientFormFieldSchema", () => {
     expect(statusOf(false)?.permission).toBe(true);
     expect(statusOf(true)?.permission).toBe(false);
   });
+  // প্যাকেজ তালিকা বেছে নেওয়া নেটওয়ার্কের প্যাকেজ থেকে আসে এবং নেটওয়ার্ক বদলালে প্যাকেজ মুছে যায় কিনা যাচাই করি।
+  it("Client form schema: loads only the chosen network's packages and clears the package on another network", () => {
+    const pkg = ClientFormFieldSchema({ mode: "create" })
+      .flatMap((section) => section.form)
+      .find((field) => field.name === "package_id");
+
+    expect(pkg?.type).toBe("dropdown");
+    if (pkg?.type !== "dropdown") return;
+    expect(pkg.api).toBeUndefined();
+    expect(pkg.dependsOn?.field).toBe("network_id");
+    expect(pkg.dependsOn?.resetOnChange).toBe(true);
+    expect(pkg.dependsOn?.buildApi(7)).toBe("/dropdown-network-packages/7");
+  });
+
+  // সেটিং চালু থাকলে শুধু কোম্পানির নতুন ক্লায়েন্ট তৈরিতে বিলের সময়কাল দেখায়, রিসেলার বা এডিটে দেখায় না কিনা যাচাই করি।
+  it("Client form schema: shows the invoice period only on a company create with the setting on", () => {
+    const periodOf = (props: Parameters<typeof ClientFormFieldSchema>[0]) =>
+      ClientFormFieldSchema(props)
+        .flatMap((section) => section.form)
+        .find((field) => field.name === "invoice_period");
+
+    expect(periodOf({ mode: "create", billNewClient: true })?.permission).toBe(true);
+    expect(periodOf({ mode: "create", billNewClient: false })?.permission).toBe(false);
+    expect(periodOf({ mode: "create", billNewClient: true, isResellerUser: true })?.permission).toBe(false);
+    expect(periodOf({ mode: "edit", billNewClient: true })?.permission).toBe(false);
+  });
+
+  // বিলের সময়কাল শুধু প্যাকেজ বাছাই, অটো বিলিং ও সক্রিয় অবস্থায় দেখায় এবং লুকানো থাকলে পুরো মাস ধরে রাখে কিনা যাচাই করি।
+  it("Client form schema: shows the invoice period after a package for an active auto client and keeps full month while hidden", () => {
+    const period = ClientFormFieldSchema({ mode: "create", billNewClient: true })
+      .flatMap((section) => section.form)
+      .find((field) => field.name === "invoice_period");
+
+    expect(period?.visibleWhen).toEqual({
+      all: [{ field: "package_id" }, { field: "billing_type", equals: "auto" }, { field: "status", equals: 1 }],
+      resetValue: "full_month",
+    });
+  });
 });

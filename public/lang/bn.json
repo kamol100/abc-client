@@ -2665,6 +2665,11 @@
             "label": "বিলিং টাইপ",
             "placeholder": "বিলিং টাইপ নির্বাচন করুন"
         },
+        "invoice_period": {
+            "label": "প্রথম ইনভয়েস",
+            "full_month": "পুরো মাস",
+            "rest_of_month": "মাসের বাকি দিন ({{days}} দিন)"
+        },
         "cable_type": {
             "label": "ক্যাবল টাইপ",
             "placeholder": "ক্যাবল টাইপ নির্বাচন করুন",

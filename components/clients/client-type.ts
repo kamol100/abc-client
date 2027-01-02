@@ -246,6 +246,12 @@ const HomeClientFormSchema = z.object({
         z.coerce.number().int(),
     ),
     billing_type: nullableText,
+    // The first internet bill of a new auto client (create only): the API's default is the full month.
+    invoice_period: z.preprocess(
+        // An edit form has no such field: nothing is sent.
+        (value) => (value === undefined ? undefined : isBlankClientValue(value) ? null : value),
+        z.enum(["full_month", "rest_of_month"]).nullable().optional(),
+    ),
     invoice_day: z.preprocess(
         (value) => (isBlankClientValue(value) ? "01" : value),
         z.string(),

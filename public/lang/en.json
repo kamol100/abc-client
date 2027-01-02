@@ -2672,6 +2672,11 @@
             "label": "Billing Type",
             "placeholder": "Select billing type"
         },
+        "invoice_period": {
+            "label": "First invoice",
+            "full_month": "Full month",
+            "rest_of_month": "Rest of month ({{days}} days)"
+        },
         "cable_type": {
             "label": "Cable Type",
             "placeholder": "Select cable type",

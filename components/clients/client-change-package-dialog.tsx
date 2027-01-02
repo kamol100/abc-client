@@ -5,6 +5,7 @@ import { MyDialog } from "@/components/my-dialog";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SelectInput } from "@/components/controls/select-input";
 import { clientPackageOptionLabel } from "@/components/client-packages/client-package-option-label";
+import { networkPackagesApi } from "@/components/clients/network-packages-api";
 import useApiMutation from "@/hooks/use-api-mutation";
 import { Package } from "lucide-react";
 import { FC, ReactNode, useState } from "react";
@@ -123,7 +124,8 @@ const ClientChangePackageDialog: FC<ClientChangePackageDialogProps> = ({
                     value={packageId}
                     onChange={(value) => setPackageId(Array.isArray(value) ? null : value)}
                     label={{ labelText: t("client.package.label") }}
-                    api="/dropdown-network-packages"
+                    // The API refuses a package of another network than the client's.
+                    api={networkPackagesApi(client.network_id ?? client.network?.id)}
                     formatLabel={clientPackageOptionLabel}
                     placeholder="client.package.placeholder"
                 />

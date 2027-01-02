@@ -1,3 +1,34 @@
+## Client create: packages follow the network; first invoice full month or rest of month — 2027-01-02
+
+Branch `feat/new-client-invoice-period` in isp-backend, shadcn-client and isptik-mobile. **Not committed.**
+
+**Asked:** (1) on client create, load packages from the selected network, add a server check, and do the same on mobile; (2) when "Create invoice for billing type auto" is on, after picking the package let staff choose the first invoice: full month (default) or the rest of the month, with amounts, on web and mobile.
+
+**User decisions:** a request without the choice bills the full month (older app versions change too); both amounts use the package price only, with no client discount (same as the old rule); an old client already on another network's package still saves while its package and network are unchanged; the mobile form gets a Billing type field that defaults to Auto, like the web (app clients used to be saved as `manual`).
+
+Backend
+- `ClientService`: a package must be on the client's network (`package_other_network`, 422) on create, on edit when the package or network changes, and on change package. The edit check (and the owner check, moved next to it) now runs before any router call.
+- `NewClientInternetBillService::createFor(..., $period)`: `full_month` = package price (the default), `rest_of_month` = price ÷ 30 × days left (as before). `preview()` feeds the new `GET /client-new-invoice-preview?package_id=` (`clients.new-invoice-preview`, checks `clients.create` itself; `enabled` is false for resellers or when the setting is off; only the caller's own packages).
+- `StoreClientRequest`: `invoice_period` nullable, `full_month|rest_of_month`.
+- Tests: `ClientPackageNetworkTest` (new, 6), `NewClientInternetBillTest` (default is now the full month, + period / preview tests), 2 `ClientControllerTest` cases updated for the earlier refusal.
+
+Web
+- Client form: Package `dependsOn` Network (`/dropdown-network-packages/{network}`, cleared when the network changes; the edit form keeps its pair). New "First invoice" radio (`client-invoice-period-field.tsx`) under Package, full width, only on a company create with the setting on, and only while a package is chosen, billing type Auto and status Active. Hidden, it holds `full_month`. Amounts come from the preview; while they load, a fixed-size skeleton holds their place. Rest of month is disabled on the 30th/31st.
+- The change package dialog now lists only the client's network (the API refuses others). `networkPackagesApi` replaces two copies of the same URL builder. `RadioField` options take `labelValues` and `trailing`.
+- `invoice_period` added to the client Zod schema (not sent by the edit form). en/bn keys `client.invoice_period.*`.
+
+Mobile
+- New client: a Network dropdown (selected automatically when there is only one), Package lists only that network's packages, then Billing type (Auto/Manual/No bill this month) and a "First invoice" card (full month / rest of month with amounts) under the same conditions as the web. Older APIs without `/dropdown-networks` or the preview keep the old form.
+- Client edit: the package list is `/dropdown-network-packages/{network.id}`; the dropdown URL template now fills any dotted `{key}` from the record (`optionsPath`).
+
+Checks
+- Backend: whole suite 5,178 passed; the 4 touched files 199 passed after the last edit; pint passed; PHPStan on the changed files: 12 errors, all in lines not touched.
+- Web: `scripts/ai/check`: typecheck passed, 390 files, 2,692 tests passed. One snapshot updated (the client edit payload; the sample numbers moved by one field).
+- Mobile: `flutter test` 784 passed (7 new); `flutter analyze` on the changed folders shows only the existing deprecation notices.
+- **Not done:** browser check (no browser tool in this session; the local app was running), phone check, lint, Playwright. Needed: open New client at 390 and 1440 px, choose a network and then a package, watch the First invoice row appear and its amounts load, switch the network, save both choices, and check the invoice amount.
+
+Leftovers / rollout: no migration or permission (`update:permission` not needed). After deploy, older app versions create full-month bills. Existing clients whose package is on another network were not listed or repaired.
+
 ## Salary form: no "Approved" status — 2027-01-01
 
 **Asked:** remove the approved status from the salary form.
