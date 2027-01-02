@@ -16,14 +16,21 @@ const PrintReportDialog = dynamic(() => import("@/components/data-table/print/pr
 });
 
 type PrintReportButtonProps<TData> = {
-  table: Table<TData>;
+  /**
+   * The list table: Print starts with the columns it shows. Without one, the screen shows a
+   * fixed table, so every column with a `listColumn` starts ticked.
+   */
+  table?: Table<TData>;
   config: PrintReportConfig<unknown>;
   filterSchema: FieldConfig[];
   /** The list's filter values at the moment Print is pressed. */
   getFilterValues: () => FieldValues;
 };
 
-/** The toolbar's Print button (`features.print`). Each press opens the dialog afresh from the list's state. */
+/**
+ * The Print button: the toolbar's (`features.print`), or a page's own for a report that is
+ * not a list table. Each press opens the dialog afresh from the current state.
+ */
 export function PrintReportButton<TData>({ table, config, filterSchema, getFilterValues }: PrintReportButtonProps<TData>) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -31,6 +38,7 @@ export function PrintReportButton<TData>({ table, config, filterSchema, getFilte
   const [session, setSession] = useState<{ key: number; filters: FieldValues } | null>(null);
 
   const isListVisible = (listColumn: string) => {
+    if (!table) return true;
     const column = table
       .getAllLeafColumns()
       .find(
