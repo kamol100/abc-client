@@ -1,3 +1,33 @@
+## List print report, starting with Expenses — 2027-01-02
+
+Branch `feat/list-print-report` in isp-backend and shadcn-client (from main / master). **Not committed.**
+
+**Asked:** a Print button on the list toolbar that opens a dialog with the same list, every column the list has (choose which to print), a date filter and the other filters, then print. Start with Expenses; it will go on many tables. Prototype approved first: https://claude.ai/artifact/L3fH3NGeR1e9Txg5Afocu9
+
+Backend
+- `Controller::listPerPage()` / `isListPrint()`: `?print=1` returns every matching row in one page, up to `PRINT_MAX_ROWS` (5,000); `pagination.total` still says how many matched. Any list opts in by calling `listPerPage()` instead of `item_per_page()`.
+- `ExpenseController@index` uses it; a print is ordered by expense date, oldest first (the list stays newest first).
+- Tests: 2 new in `ExpenseControllerTest` (all rows on one page with filters and totals; date order).
+
+Web
+- Shared module `components/data-table/print/`: `PrintReportButton` (toolbar, lazy-loads the dialog), `PrintReportDialog`, `PrintReportPaper` (A4 sheet), `PrintColumnList` (dnd-kit, tick + drag), `PrintFilterSummary`, pure helpers `print-report-build` (rows, groups, subtotals, totals), `print-report-settings` (saved per list and account in browser storage, merged with today's columns), `print-date-presets`.
+- Toolbar: new `features.print` (a `PrintReportConfig`), button placed after the columns menu.
+- Expenses: `components/expenses/expense-print.ts` (11 columns; Vendor and Note are extras; grouping by staff, fund, zone, type, vendor, status).
+- Dialog: starts from the list's current filters and visible columns; date presets Today / This month / Last month / This year; the list's filter fields; columns (All / Reset, serial number column); page options: title, portrait/landscape, group by with subtotals, totals, filter summary, signature lines. Preview fits the sheet to the available width. Footer: row count (all pages), total, Cancel, Print. Warning when more rows match than one report holds.
+- Print CSS (globals.css): A4 named pages by orientation with "page / pages" numbers, white sheet in either theme, white page background behind a report.
+- en/bn keys `data_table.print.*`, `expense.print.title`, `expense.vendor.label`.
+- Tests: `tests/unit/data-table/print-report.test.ts` (8).
+
+Checks
+- Backend: `ExpenseControllerTest` 32 passed; whole suite 5,202 passed; Pint on the 3 changed files (it also respaced 3 old lines of the test file). PHPStan on the changed controllers: 3 errors, all in the untouched `expenseType()` method.
+- Web: typecheck passed; `test-related` 67 files / 380 passed; new tests 8 passed; `scripts/ai/check` 2,707 passed, 1 failed: `invoice-print-settings.test.tsx` timed out at 5 s under full-suite load and passes alone (7/7). Not caused by this change.
+- API on local cp (company 5): list 10 of 125; `print=1` 125 rows, per_page 5000, oldest first; with December dates 4 rows, total 52,600.
+- Browser (Chromium, scripted, cp.isp.test): Print opens the dialog; Last month preset applies and lights up; Note ticked; landscape; printed PDF is one landscape A4 page with header, period, table, total and "1 / 1"; dark theme keeps a white sheet; phone width 390 stacks the settings above the preview; reopening keeps the choices; keyboard drag moved Expense ID two places down in the printed header and back. No console errors.
+- **Not done:** a real paper print from a browser print dialog; mouse drag (keyboard drag checked); other tables.
+- Known: switching between the phone and desktop layouts while the dialog is open closes it (the toolbar is rebuilt for the other layout).
+
+Rollout: backend deploy with the web; no migration, no new permission (uses `expenses.access`).
+
 ## Tutorial statistics: who watches the help videos, for how long, and which are popular — 2027-01-02
 
 Branch `feat/help-video-stats` in isp-backend and shadcn-client. **Not committed.**

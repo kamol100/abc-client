@@ -580,7 +580,55 @@
     "data_table": {
         "no_results": "কোনো ফলাফল পাওয়া যায়নি",
         "no_permission": "এই তালিকা দেখার অনুমতি আপনার নেই।",
-        "load_failed": "তালিকাটি লোড করা যায়নি। আবার চেষ্টা করুন।"
+        "load_failed": "তালিকাটি লোড করা যায়নি। আবার চেষ্টা করুন।",
+        "print": {
+            "print": "প্রিন্ট",
+            "description": "সারি ও কলাম বেছে নিন, তারপর প্রিন্ট করুন",
+            "date": "তারিখ",
+            "preset": {
+                "today": "আজ",
+                "this_month": "এই মাস",
+                "last_month": "গত মাস",
+                "this_year": "এই বছর"
+            },
+            "filters": "ফিল্টার",
+            "filters_hint": "তালিকায় যে ফিল্টার দেওয়া আছে তা দিয়ে শুরু হয়।",
+            "no_filters": "নেই",
+            "columns": "কলাম",
+            "columns_shown": "{{total}}টির মধ্যে {{shown}}টি দেখানো হচ্ছে",
+            "columns_hint": "ক্রম বদলাতে হ্যান্ডেল টেনে সরান। অতিরিক্ত = তালিকার টেবিলে দেখানো হয় না।",
+            "extra": "অতিরিক্ত",
+            "move_column": "{{column}} কলাম সরান",
+            "serial": "ক্রমিক",
+            "page": "পৃষ্ঠা",
+            "report_title": "রিপোর্টের শিরোনাম",
+            "orientation": "পৃষ্ঠার দিক",
+            "portrait": "লম্বালম্বি",
+            "landscape": "আড়াআড়ি",
+            "group_by": "গ্রুপ করুন",
+            "no_grouping": "গ্রুপ ছাড়া",
+            "show_totals": "মোট দেখান",
+            "show_filters": "পৃষ্ঠায় ফিল্টারের সারাংশ দেখান",
+            "show_signatures": "স্বাক্ষরের লাইন",
+            "total": "মোট",
+            "subtotal": "উপমোট",
+            "grand_total_of": "সর্বমোট, {{column}}",
+            "row_count_one": "{{count}}টি সারি",
+            "row_count_other": "{{count}}টি সারি",
+            "group_rows_one": "{{count}}টি সারি",
+            "group_rows_other": "{{count}}টি সারি",
+            "footer_rows_one": "{{count}}টি সারি, সব পৃষ্ঠা",
+            "footer_rows_other": "{{count}}টি সারি, সব পৃষ্ঠা",
+            "truncated": "একটি রিপোর্টে {{total}}টির মধ্যে প্রথম {{shown}}টি সারি ধরে। বাকিগুলো প্রিন্ট করতে তারিখ বা ফিল্টার ছোট করুন।",
+            "no_rows": "এই ফিল্টারে কোনো সারি নেই।",
+            "no_columns": "প্রিন্ট করতে অন্তত একটি কলাম বেছে নিন।",
+            "all_dates": "সব তারিখ",
+            "retry": "আবার চেষ্টা করুন",
+            "prepared_by": "প্রস্তুতকারী",
+            "checked_by": "যাচাইকারী",
+            "approved_by": "অনুমোদনকারী",
+            "printed_by": "প্রিন্ট করেছেন {{name}} · {{time}}"
+        }
     },
     "login": {
         "title": "লগইন",
@@ -3830,6 +3878,12 @@
         }
     },
     "expense": {
+        "print": {
+            "title": "খরচের রিপোর্ট"
+        },
+        "vendor": {
+            "label": "বিক্রেতা"
+        },
         "title_plural": "এক্সপেন্স",
         "create_title": "এক্সপেন্স যোগ করুন",
         "edit_title": "এক্সপেন্স এডিট",

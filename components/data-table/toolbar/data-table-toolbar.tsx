@@ -32,6 +32,7 @@ import {
   ToolbarSimpleSearchTrigger,
 } from "@/components/data-table/toolbar/toolbar-filter";
 import { useMobileSimpleSearch } from "@/components/data-table/toolbar/use-mobile-simple-search";
+import { PrintReportButton } from "@/components/data-table/print/print-report-button";
 
 export type DataTableToolbarProps<TData> = {
   table: Table<TData>;
@@ -176,6 +177,16 @@ export function DataTableToolbar<TData>({
           columns={features.columns ?? false}
           layoutToggle={features.layoutToggle ?? true}
           settings={page && features.settings !== false ? <SettingsButton section={listSettingsSection(page)} /> : null}
+          print={
+            features.print ? (
+              <PrintReportButton
+                table={table}
+                config={features.print}
+                filterSchema={filter?.filter ?? []}
+                getFilterValues={() => filterHook.form.getValues()}
+              />
+            ) : null
+          }
           beforeFilter={visibleItems(config.beforeFilter, isMobile)}
           filterReset={filterReset}
           filter={filterControl}

@@ -580,7 +580,55 @@
     "data_table": {
         "no_results": "No results",
         "no_permission": "You do not have permission to see this list.",
-        "load_failed": "Could not load this list. Please try again."
+        "load_failed": "Could not load this list. Please try again.",
+        "print": {
+            "print": "Print",
+            "description": "Pick the rows and columns, then print",
+            "date": "Date",
+            "preset": {
+                "today": "Today",
+                "this_month": "This month",
+                "last_month": "Last month",
+                "this_year": "This year"
+            },
+            "filters": "Filters",
+            "filters_hint": "Starts with the filters set on the list.",
+            "no_filters": "None",
+            "columns": "Columns",
+            "columns_shown": "{{shown}} of {{total}} shown",
+            "columns_hint": "Drag the handle to change the order. Extra = not shown in the list table.",
+            "extra": "Extra",
+            "move_column": "Move column {{column}}",
+            "serial": "SL",
+            "page": "Page",
+            "report_title": "Report title",
+            "orientation": "Orientation",
+            "portrait": "Portrait",
+            "landscape": "Landscape",
+            "group_by": "Group by",
+            "no_grouping": "No grouping",
+            "show_totals": "Show totals",
+            "show_filters": "Show filter summary on the page",
+            "show_signatures": "Signature lines",
+            "total": "Total",
+            "subtotal": "Subtotal",
+            "grand_total_of": "Grand total, {{column}}",
+            "row_count_one": "{{count}} row",
+            "row_count_other": "{{count}} rows",
+            "group_rows_one": "{{count}} row",
+            "group_rows_other": "{{count}} rows",
+            "footer_rows_one": "{{count}} row, all pages",
+            "footer_rows_other": "{{count}} rows, all pages",
+            "truncated": "Only the first {{shown}} of {{total}} rows fit in one report. Narrow the dates or filters to print the rest.",
+            "no_rows": "No rows match these filters.",
+            "no_columns": "Tick at least one column to print.",
+            "all_dates": "All dates",
+            "retry": "Try again",
+            "prepared_by": "Prepared by",
+            "checked_by": "Checked by",
+            "approved_by": "Approved by",
+            "printed_by": "Printed by {{name}} · {{time}}"
+        }
     },
     "login": {
         "title": "Login",
@@ -3830,6 +3878,12 @@
         }
     },
     "expense": {
+        "print": {
+            "title": "Expense report"
+        },
+        "vendor": {
+            "label": "Vendor"
+        },
         "title_plural": "Expenses",
         "create_title": "Add Expense",
         "edit_title": "Edit Expense",
