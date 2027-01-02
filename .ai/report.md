@@ -1,6 +1,6 @@
 ## List print report on Payments and Invoices — 2027-01-02
 
-Branch `feat/print-payments-invoices` in isp-backend and shadcn-client (from main / master, after the Expenses print). **Not committed.**
+Branch `feat/print-payments-invoices` in isp-backend and shadcn-client. Committed and merged locally 2027-01-02: backend main 2976b8d1 (commit 457fbb90), web master 0263c9aa (commit 13cc5ca5). **Not pushed.**
 
 **Asked:** add the Print report (built for Expenses) to the payments list and the invoice list.
 
