@@ -1,6 +1,6 @@
 ## Print report on Funds and the Fund Statement — 2027-01-02
 
-Branch `feat/print-funds` in isp-backend and shadcn-client. **Not committed, not pushed.**
+Branch `feat/print-funds` in isp-backend and shadcn-client. Committed and merged locally 2027-01-02: backend main e77b10f3 (commit 3fd868ee), web master c343d656 (commit a5adcd0d). **Not pushed.**
 
 **Asked:** add Print to the fund list and the fund statement.
 
