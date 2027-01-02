@@ -10,6 +10,7 @@ import FundTransactionForm from "@/components/fund-transactions/fund-transaction
 import FundTransactionFilterSchema from "@/components/fund-transactions/fund-transaction-filter-schema";
 import { getFundTransactionColumns } from "@/components/fund-transactions/fund-transaction-column";
 import FundTransactionReports from "@/components/fund-transactions/fund-transaction-reports";
+import { fundTransactionPrintReport } from "@/components/fund-transactions/fund-transaction-print";
 import { FundTransactionListPayload } from "@/components/fund-transactions/fund-transaction-type";
 import { useStatChipsToolbar } from "@/components/stat-chips";
 import { useSidebar } from "@/components/ui/sidebar";
@@ -80,6 +81,11 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
     [includeFundFilter]
   );
 
+  const printReport = useMemo(
+    () => fundTransactionPrintReport({ url: apiUrl, showFund: showFundColumn }),
+    [apiUrl, showFundColumn]
+  );
+
   const columns = useMemo(
     () => getFundTransactionColumns(showFundColumn),
     [showFundColumn]
@@ -120,6 +126,7 @@ const FundTransactionTable: FC<FundTransactionTableProps> = ({
       settings: !minimalToolbar,
       layoutToggle: !minimalToolbar,
       filter: toolbarOptions,
+      print: printReport,
       add: CreateAction,
     },
   };

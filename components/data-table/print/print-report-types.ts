@@ -27,6 +27,7 @@ export type PrintColumn<TRow> = {
   groupable?: boolean;
   // Method syntax on purpose: a PrintReportConfig<ExpenseRow> must fit the toolbar's
   // PrintReportConfig<unknown>, and method parameters are checked bivariantly.
+  // For a money column, null prints as a blank cell (and adds nothing); undefined prints 0.
   value(row: TRow, t: TFunction): string | number | null | undefined;
 };
 

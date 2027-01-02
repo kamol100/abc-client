@@ -1,3 +1,29 @@
+## Print report on Fund Transactions — 2027-01-02
+
+Branch `feat/print-fund-transactions` in isp-backend and shadcn-client. **Not committed, not pushed.**
+
+**Asked:** add Print to the fund transactions list.
+
+Backend
+- `FundTransactionController`: `index` (all transactions) and `show` (one fund's) share a new `listPage()`: `listPerPage()`; a print is ordered oldest first (created_at, id) and skips the advance-payment delete chain (only the row actions use it).
+- `show` used to eager-load `Fund` (capital F), which the resource's `whenLoaded('fund')` never saw; it now loads `fund`, so one fund's list also sends the fund name (the dialog hides that column).
+- Test: 1 new in `FundTransactionControllerTest` (12 rows on one page, oldest first, type totals; both endpoints).
+
+Web
+- `components/fund-transactions/fund-transaction-print.ts`: `fundTransactionPrintReport({ url, showFund })`. The amount prints as **Received** (deposits, including the receiving side of a transfer) and **Paid** (transfer out, withdraw, expense, salary), so each total means something; both follow the list's Amount column. Extra: the other fund of a transfer ("to Bank · TNS-3"). One fund's list has no fund column and its own saved settings.
+- Print on the /fund-transactions page and in one fund's transactions dialog (Funds → View).
+- Shared: a money value of `null` now prints as a blank cell (undefined still prints 0); existing reports do not return null for money.
+- No new i18n keys (Received/Paid from the cash book, "Linked fund transfer" label).
+- Tests: `tests/unit/fund-transactions/fund-transaction-print.test.ts` (4).
+
+Checks
+- Backend: `FundTransactionControllerTest` 50 passed; Pint passed on the controller (the test file already failed Pint before this change; not reformatted).
+- Web: typecheck passed; `test-related` 260 passed. Whole suite not run.
+- Browser (scripted, cp): all-time 4,842 rows, oldest first; this month 79 rows, Received 56,260 = API deposits, Paid 11,760 = transfer 7,000 + expense 3,860 + salary 900; Cash fund dialog this month 46 rows, 27,260 / 2,260 (same as its Fund Statement row). PDF 5 pages. No console errors.
+- **Not done:** real paper print; a staff login that sees only its own fund.
+
+Rollout: deploy backend with the web; no migration or permission.
+
 ## Print report on Funds and the Fund Statement — 2027-01-02
 
 Branch `feat/print-funds` in isp-backend and shadcn-client. Committed and merged locally 2027-01-02: backend main e77b10f3 (commit 3fd868ee), web master c343d656 (commit a5adcd0d). **Not pushed.**
